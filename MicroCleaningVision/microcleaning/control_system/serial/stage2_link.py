@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -15,6 +16,7 @@ from typing import Any, Callable
 from microcleaning.contracts import SafetyDecision
 from microcleaning.control_system.planning.stage2_axes import Stage2Dispatch
 from microcleaning.control_system.safety.motion_gate import MotionRequest, require_motion_allow
+from microcleaning.control_system.serial.serial_port import available_ports_message, open_serial_port
 from microcleaning.control_system.serial.stage2_protocol import (
     Stage2ProtocolError,
     Stage2Reply,
@@ -25,6 +27,8 @@ from microcleaning.control_system.serial.stage2_protocol import (
     parse_stage2_reply,
 )
 
+
+logger = logging.getLogger(__name__)
 
 SerialFactory = Callable[[], Any]
 
@@ -171,7 +175,7 @@ class Stage2SerialLink:
             and not self.port
             and self._serial_factory is None
         ):
-            raise PermissionError("未指定串口，拒绝打开 COM")
+            raise PermissionError(f"未指定串口，拒绝打开 COM。{available_ports_message()}")
         require_motion_allow(request, decision, dispatch.lines)
         sent: list[str] = []
         replies: list[str] = []
@@ -295,6 +299,8 @@ class Stage2SerialLink:
             raise Stage2ProtocolError("UNSAFE_LINE", "步进口拒绝喷水报文")
         connection = self._ensure_connection()
         connection.write(payload)
+        if self._session is None:
+            logger.debug("TX %s", payload.hex())
         flush = getattr(connection, "flush", None)
         if callable(flush):
             flush()
@@ -303,6 +309,8 @@ class Stage2SerialLink:
         raw = connection.readline()
         if not raw:
             raise TimeoutError("RESPONSE_TIMEOUT")
+        if self._session is None and isinstance(raw, bytes):
+            logger.debug("RX %s", raw.hex())
         reply = parse_stage2_reply(raw)
         self._emit("rx", reply.raw.strip())
         return reply
@@ -343,22 +351,7 @@ class Stage2SerialLink:
         if self._serial_factory is not None:
             self._connection = self._serial_factory()
             return self._connection
-        try:
-            import serial
-        except ImportError as exc:
-            raise RuntimeError(
-                "缺少 pyserial。确认需要实机通信后运行：\n"
-                r".\.venv\Scripts\python.exe -m pip install -r requirements\control-serial.txt"
-            ) from exc
-        self._connection = serial.Serial(
-            port=self.port,
-            baudrate=self.baudrate,
-            bytesize=8,
-            parity="N",
-            stopbits=1,
-            timeout=self.timeout,
-            write_timeout=self.timeout,
-        )
+        self._connection = open_serial_port(self.port, self.baudrate, self.timeout)
         return self._connection
 
 
