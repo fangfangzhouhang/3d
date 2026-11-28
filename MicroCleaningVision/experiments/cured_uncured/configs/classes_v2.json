@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "definition_status": "v2 定版：固化结构锚定 + 未固化目标圈定；2026-11-28 新口径",
+  "imaging": {
+    "sensor": "MindVision MV-SUA630M (grayscale)",
+    "default_scale_um_per_px": 0.2854,
+    "default_field_of_view_mm": [0.881, 0.589],
+    "depth_of_field_um": 6,
+    "z_repeatability_um_range": [30, 50],
+    "note": "scale_um_per_px 必须从 manifest 读取，不许硬编码此处默认值"
+  },
+  "classes": [
+    {
+      "name": "cured_structure",
+      "index": 0,
+      "priority": 3,
+      "color": [50, 180, 255],
+      "description": "已固化结构：像素级掩码，保护对象；喷洗规划需膨胀出安全边距"
+    },
+    {
+      "name": "uncured_target",
+      "index": 1,
+      "priority": 2,
+      "color": [255, 90, 70],
+      "description": "未固化目标：像素级掩码 + 实例级清单；每团独立编号"
+    },
+    {
+      "name": "substrate",
+      "index": 2,
+      "priority": 1,
+      "color": [80, 210, 120],
+      "description": "基底/空地：无结构、无未固化材料的区域"
+    }
+  ],
+  "ignore": {
+    "name": "ignore_uncertain",
+    "index": 255,
+    "priority": 4,
+    "color": [150, 150, 150],
+    "description": "不可判区：失焦、反光、边缘过渡带、薄到无法确认的疑似区；未被任何实例覆盖的像素一律为此类"
+  },
+  "composition_priority_note": "合成优先级：ignore_uncertain(4) > cured_structure(3) > uncured_target(2) > substrate(1)。安全优先：重叠处宁可判结构也不能判成可喷目标。未覆盖像素一律 255 不可判，绝不自动填基底。",
+  "migration_from_v1": {
+    "structure": "cured_structure",
+    "residue": "uncured_target（须按新规范人工复核）",
+    "substrate": "substrate",
+    "ignore": "ignore_uncertain"
+  }
+}

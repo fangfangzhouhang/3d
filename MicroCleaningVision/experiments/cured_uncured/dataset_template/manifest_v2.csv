@@ -1,0 +1,5 @@
+filename,part_id,design_id,batch_id,state,role,width,height,stage_x_mm,stage_y_mm,z_focus,focus_score,exposure_ms,gain,scale_um_per_px,split,split_role,annotation_status,human_verified,test_ground_truth_allowed,paired_id,notes
+EXAMPLE_part001_pre_001.png,EXAMPLE_part001,EXAMPLE_design_A,EXAMPLE_batch_01,pre,pre,640,480,1.234,5.678,0.100,0.95,10.0,1.0,0.2854,train,,draft,False,False,,EXAMPLE：此行为填写示例，不是真实数据
+EXAMPLE_part001_golden_001.png,EXAMPLE_part001,EXAMPLE_design_A,EXAMPLE_batch_01,clean,golden,640,480,1.234,5.678,0.102,0.97,10.0,1.0,0.2854,train,,draft,False,False,EXAMPLE_part001_pre_001.png,EXAMPLE：金标准参考图示例
+EXAMPLE_part002_pre_001.png,EXAMPLE_part002,EXAMPLE_design_A,EXAMPLE_batch_01,partial,pre,640,480,2.345,6.789,0.098,0.88,10.0,1.0,0.2854,train,,draft,False,False,,EXAMPLE：部分显影示例
+EXAMPLE_part003_pre_001.png,EXAMPLE_part003,EXAMPLE_design_B,EXAMPLE_batch_02,pre,pre,640,480,3.456,7.890,0.105,0.92,12.0,1.5,0.2854,val,,none,False,False,,EXAMPLE：不同批次/设计示例
