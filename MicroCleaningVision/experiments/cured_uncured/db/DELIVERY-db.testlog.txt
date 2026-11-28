@@ -1,0 +1,335 @@
+=== 1) Existing baseline tests (tests/) (exit=0) ===
+test_clean_passes (test_framework.TestAuditCleanDataset.test_clean_passes)
+Well-formed dataset with no errors passes audit. ... ok
+test_batch_id_leakage_detected (test_framework.TestAuditCrossSplitLeakage.test_batch_id_leakage_detected)
+Same batch_id in both train and val → audit must flag leakage. ... ok
+test_part_id_leakage_detected (test_framework.TestAuditCrossSplitLeakage.test_part_id_leakage_detected)
+Same part_id in both train and test → audit must flag leakage. ... ok
+test_dimension_mismatch (test_framework.TestAuditDimensionMismatch.test_dimension_mismatch)
+Manifest says 640x480 but actual image is 320x240. ... ok
+test_false_ground_truth (test_framework.TestAuditFalseGroundTruth.test_false_ground_truth)
+Unverified data marked as allowed ground truth → must be caught. ... ok
+test_missing_part_id (test_framework.TestAuditFieldMissing.test_missing_part_id)
+Row with empty part_id → audit must flag field missing. ... ok
+test_empty_mask (test_framework.TestConnectedComponents.test_empty_mask) ... ok
+test_two_separate_blobs (test_framework.TestConnectedComponents.test_two_separate_blobs) ... ok
+test_label_mapping (test_framework.TestConvertSeed.test_label_mapping) ... ok
+test_seed_report_numbers (test_framework.TestConvertSeed.test_seed_report_numbers)
+Run conversion on actual seed_v0 and verify pinned numbers. ... ok
+test_single_pixel_dilate (test_framework.TestDilate.test_single_pixel_dilate) ... ok
+test_synthetic_evaluation (test_framework.TestEvaluateV2Integration.test_synthetic_evaluation)
+Run full evaluation on synthetic data. ... ok
+test_centroid_matching (test_framework.TestInstanceMetrics.test_centroid_matching)
+Instance matched by centroid proximity even with low IoU. ... ok
+test_no_instances (test_framework.TestInstanceMetrics.test_no_instances) ... ok
+test_one_missed_instance (test_framework.TestInstanceMetrics.test_one_missed_instance)
+Pred misses one of two GT instances. ... ok
+test_two_instances_perfect_match (test_framework.TestInstanceMetrics.test_two_instances_perfect_match)
+Two separate blobs in GT and pred at same locations. ... ok
+test_ignore_pixels_excluded (test_framework.TestPixelMetrics.test_ignore_pixels_excluded)
+Pixels marked ignore should not affect metrics. ... ok
+test_no_overlap (test_framework.TestPixelMetrics.test_no_overlap) ... ok
+test_no_samples (test_framework.TestPixelMetrics.test_no_samples) ... ok
+test_no_samples_with_false_positives_still_reports_no_samples (test_framework.TestPixelMetrics.test_no_samples_with_false_positives_still_reports_no_samples) ... ok
+test_partial_overlap_iou (test_framework.TestPixelMetrics.test_partial_overlap_iou) ... ok
+test_perfect_match (test_framework.TestPixelMetrics.test_perfect_match) ... ok
+test_no_overlap_no_risk (test_framework.TestSafetyMetrics.test_no_overlap_no_risk)
+Predicted uncured does not touch cured structure. ... ok
+test_over_spray_on_substrate (test_framework.TestSafetyMetrics.test_over_spray_on_substrate)
+Predicted uncured on clean substrate → over-spray. ... ok
+test_overlap_detected (test_framework.TestSafetyMetrics.test_overlap_detected)
+Predicted uncured overlaps with dilated cured → mis-spray. ... ok
+test_candidate_in_protection_excluded (test_framework.TestSprayCandidates.test_candidate_in_protection_excluded)
+Candidate near structure should be excluded. ... ok
+test_candidate_outside_protection (test_framework.TestSprayCandidates.test_candidate_outside_protection)
+Candidate far from structure should not be excluded. ... ok
+test_apply_shift_roundtrip (test_framework.TestTemplateDiff.test_apply_shift_roundtrip)
+Shift and unshift should recover most of the image. ... ok
+test_identical_images_no_candidates (test_framework.TestTemplateDiff.test_identical_images_no_candidates)
+Two identical images should produce no candidates. ... ok
+test_phase_correlation_no_shift (test_framework.TestTemplateDiff.test_phase_correlation_no_shift)
+Identical images should report zero shift. ... ok
+test_shifted_array_with_two_blobs_detected (test_framework.TestTemplateDiff.test_shifted_array_with_two_blobs_detected)
+Patterned array shifted by (2, 3) with two added blobs → registration + recovery. ... ok
+test_two_blobs_detected (test_framework.TestTemplateDiff.test_two_blobs_detected)
+Add two distinct blobs to a uniform clean image; both should be found. ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.403s
+
+OK
+
+=== 2) New DB tests (db/tests/) (exit=0) ===
+{"initialized": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmp55nre_pp\\cli_mcv.db"}
+{
+  "rows_read": 4,
+  "designs_inserted": 2,
+  "parts_inserted": 3,
+  "calibrations_inserted": 0,
+  "sample_groups_inserted": 3,
+  "images_inserted": 4,
+  "images_skipped_existing": 0
+}
+{"exported": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmp55nre_pp\\cli_exported.csv"}
+[
+  {
+    "sample_group_id": 1,
+    "part_id": "EXAMPLE_part001",
+    "batch_id": "EXAMPLE_batch_01",
+    "design_id": "EXAMPLE_design_A",
+    "is_golden": false,
+    "state": "undeveloped",
+    "pre_count": 1,
+    "post_count": 0,
+    "golden_count": 1,
+    "image_count": 2,
+    "recheck_count": 0,
+    "missing": [
+      "post_image",
+      "recheck"
+    ],
+    "is_complete": false
+  },
+  {
+    "sample_group_id": 2,
+    "part_id": "EXAMPLE_part002",
+    "batch_id": "EXAMPLE_batch_01",
+    "design_id": "EXAMPLE_design_A",
+    "is_golden": false,
+    "state": "partial",
+    "pre_count": 1,
+    "post_count": 0,
+    "golden_count": 0,
+    "image_count": 1,
+    "recheck_count": 0,
+    "missing": [
+      "post_image",
+      "recheck"
+    ],
+    "is_complete": false
+  },
+  {
+    "sample_group_id": 3,
+    "part_id": "EXAMPLE_part003",
+    "batch_id": "EXAMPLE_batch_02",
+    "design_id": "EXAMPLE_design_B",
+    "is_golden": false,
+    "state": "undeveloped",
+    "pre_count": 1,
+    "post_count": 0,
+    "golden_count": 0,
+    "image_count": 1,
+    "recheck_count": 0,
+    "missing": [
+      "post_image",
+      "recheck"
+    ],
+    "is_complete": false
+  }
+]
+[
+  {
+    "batch_id": "EXAMPLE_batch_01",
+    "part_id": "EXAMPLE_part001",
+    "design_id": "EXAMPLE_design_A",
+    "material": null,
+    "sample_group_count": 1,
+    "image_count": 2
+  },
+  {
+    "batch_id": "EXAMPLE_batch_01",
+    "part_id": "EXAMPLE_part002",
+    "design_id": "EXAMPLE_design_A",
+    "material": null,
+    "sample_group_count": 1,
+    "image_count": 1
+  },
+  {
+    "batch_id": "EXAMPLE_batch_02",
+    "part_id": "EXAMPLE_part003",
+    "design_id": "EXAMPLE_design_B",
+    "material": null,
+    "sample_group_count": 1,
+    "image_count": 1
+  }
+]
+test_bad_rows_report_line_numbers_and_rollback (test_db.TestManifestImportExport.test_bad_rows_report_line_numbers_and_rollback) ... ok
+test_idempotent_import_and_roundtrip_synthetic (test_db.TestManifestImportExport.test_idempotent_import_and_roundtrip_synthetic) ... ok
+test_template_manifest_roundtrip_and_idempotency (test_db.TestManifestImportExport.test_template_manifest_roundtrip_and_idempotency) ... ok
+test_cli_and_parameterized_state_and_z_unit (test_db.TestQueries.test_cli_and_parameterized_state_and_z_unit)
+Verify CLI entrypoint and parameterized state_map=None / z_focus_unit='steps'. ... ok
+test_sample_group_completeness_and_batch_counts (test_db.TestQueries.test_sample_group_completeness_and_batch_counts) ... ok
+test_all_14_tables_exist_and_process_tables_empty (test_db.TestSchemaAndConstraints.test_all_14_tables_exist_and_process_tables_empty) ... ok
+test_calibration_versioning_and_immutability (test_db.TestSchemaAndConstraints.test_calibration_versioning_and_immutability) ... ok
+test_default_db_path_constant (test_db.TestSchemaAndConstraints.test_default_db_path_constant) ... ok
+test_enum_checks_and_rechecks_append_only (test_db.TestSchemaAndConstraints.test_enum_checks_and_rechecks_append_only) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.106s
+
+OK
+
+=== 3) Combined discovery (.) (exit=0) ===
+{"initialized": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmp3z006kgq\\cli_mcv.db"}
+{
+  "rows_read": 4,
+  "designs_inserted": 2,
+  "parts_inserted": 3,
+  "calibrations_inserted": 0,
+  "sample_groups_inserted": 3,
+  "images_inserted": 4,
+  "images_skipped_existing": 0
+}
+{"exported": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmp3z006kgq\\cli_exported.csv"}
+[
+  {
+    "sample_group_id": 1,
+    "part_id": "EXAMPLE_part001",
+    "batch_id": "EXAMPLE_batch_01",
+    "design_id": "EXAMPLE_design_A",
+    "is_golden": false,
+    "state": "undeveloped",
+    "pre_count": 1,
+    "post_count": 0,
+    "golden_count": 1,
+    "image_count": 2,
+    "recheck_count": 0,
+    "missing": [
+      "post_image",
+      "recheck"
+    ],
+    "is_complete": false
+  },
+  {
+    "sample_group_id": 2,
+    "part_id": "EXAMPLE_part002",
+    "batch_id": "EXAMPLE_batch_01",
+    "design_id": "EXAMPLE_design_A",
+    "is_golden": false,
+    "state": "partial",
+    "pre_count": 1,
+    "post_count": 0,
+    "golden_count": 0,
+    "image_count": 1,
+    "recheck_count": 0,
+    "missing": [
+      "post_image",
+      "recheck"
+    ],
+    "is_complete": false
+  },
+  {
+    "sample_group_id": 3,
+    "part_id": "EXAMPLE_part003",
+    "batch_id": "EXAMPLE_batch_02",
+    "design_id": "EXAMPLE_design_B",
+    "is_golden": false,
+    "state": "undeveloped",
+    "pre_count": 1,
+    "post_count": 0,
+    "golden_count": 0,
+    "image_count": 1,
+    "recheck_count": 0,
+    "missing": [
+      "post_image",
+      "recheck"
+    ],
+    "is_complete": false
+  }
+]
+[
+  {
+    "batch_id": "EXAMPLE_batch_01",
+    "part_id": "EXAMPLE_part001",
+    "design_id": "EXAMPLE_design_A",
+    "material": null,
+    "sample_group_count": 1,
+    "image_count": 2
+  },
+  {
+    "batch_id": "EXAMPLE_batch_01",
+    "part_id": "EXAMPLE_part002",
+    "design_id": "EXAMPLE_design_A",
+    "material": null,
+    "sample_group_count": 1,
+    "image_count": 1
+  },
+  {
+    "batch_id": "EXAMPLE_batch_02",
+    "part_id": "EXAMPLE_part003",
+    "design_id": "EXAMPLE_design_B",
+    "material": null,
+    "sample_group_count": 1,
+    "image_count": 1
+  }
+]
+test_bad_rows_report_line_numbers_and_rollback (db.tests.test_db.TestManifestImportExport.test_bad_rows_report_line_numbers_and_rollback) ... ok
+test_idempotent_import_and_roundtrip_synthetic (db.tests.test_db.TestManifestImportExport.test_idempotent_import_and_roundtrip_synthetic) ... ok
+test_template_manifest_roundtrip_and_idempotency (db.tests.test_db.TestManifestImportExport.test_template_manifest_roundtrip_and_idempotency) ... ok
+test_cli_and_parameterized_state_and_z_unit (db.tests.test_db.TestQueries.test_cli_and_parameterized_state_and_z_unit)
+Verify CLI entrypoint and parameterized state_map=None / z_focus_unit='steps'. ... ok
+test_sample_group_completeness_and_batch_counts (db.tests.test_db.TestQueries.test_sample_group_completeness_and_batch_counts) ... ok
+test_all_14_tables_exist_and_process_tables_empty (db.tests.test_db.TestSchemaAndConstraints.test_all_14_tables_exist_and_process_tables_empty) ... ok
+test_calibration_versioning_and_immutability (db.tests.test_db.TestSchemaAndConstraints.test_calibration_versioning_and_immutability) ... ok
+test_default_db_path_constant (db.tests.test_db.TestSchemaAndConstraints.test_default_db_path_constant) ... ok
+test_enum_checks_and_rechecks_append_only (db.tests.test_db.TestSchemaAndConstraints.test_enum_checks_and_rechecks_append_only) ... ok
+test_clean_passes (tests.test_framework.TestAuditCleanDataset.test_clean_passes)
+Well-formed dataset with no errors passes audit. ... ok
+test_batch_id_leakage_detected (tests.test_framework.TestAuditCrossSplitLeakage.test_batch_id_leakage_detected)
+Same batch_id in both train and val → audit must flag leakage. ... ok
+test_part_id_leakage_detected (tests.test_framework.TestAuditCrossSplitLeakage.test_part_id_leakage_detected)
+Same part_id in both train and test → audit must flag leakage. ... ok
+test_dimension_mismatch (tests.test_framework.TestAuditDimensionMismatch.test_dimension_mismatch)
+Manifest says 640x480 but actual image is 320x240. ... ok
+test_false_ground_truth (tests.test_framework.TestAuditFalseGroundTruth.test_false_ground_truth)
+Unverified data marked as allowed ground truth → must be caught. ... ok
+test_missing_part_id (tests.test_framework.TestAuditFieldMissing.test_missing_part_id)
+Row with empty part_id → audit must flag field missing. ... ok
+test_empty_mask (tests.test_framework.TestConnectedComponents.test_empty_mask) ... ok
+test_two_separate_blobs (tests.test_framework.TestConnectedComponents.test_two_separate_blobs) ... ok
+test_label_mapping (tests.test_framework.TestConvertSeed.test_label_mapping) ... ok
+test_seed_report_numbers (tests.test_framework.TestConvertSeed.test_seed_report_numbers)
+Run conversion on actual seed_v0 and verify pinned numbers. ... ok
+test_single_pixel_dilate (tests.test_framework.TestDilate.test_single_pixel_dilate) ... ok
+test_synthetic_evaluation (tests.test_framework.TestEvaluateV2Integration.test_synthetic_evaluation)
+Run full evaluation on synthetic data. ... ok
+test_centroid_matching (tests.test_framework.TestInstanceMetrics.test_centroid_matching)
+Instance matched by centroid proximity even with low IoU. ... ok
+test_no_instances (tests.test_framework.TestInstanceMetrics.test_no_instances) ... ok
+test_one_missed_instance (tests.test_framework.TestInstanceMetrics.test_one_missed_instance)
+Pred misses one of two GT instances. ... ok
+test_two_instances_perfect_match (tests.test_framework.TestInstanceMetrics.test_two_instances_perfect_match)
+Two separate blobs in GT and pred at same locations. ... ok
+test_ignore_pixels_excluded (tests.test_framework.TestPixelMetrics.test_ignore_pixels_excluded)
+Pixels marked ignore should not affect metrics. ... ok
+test_no_overlap (tests.test_framework.TestPixelMetrics.test_no_overlap) ... ok
+test_no_samples (tests.test_framework.TestPixelMetrics.test_no_samples) ... ok
+test_no_samples_with_false_positives_still_reports_no_samples (tests.test_framework.TestPixelMetrics.test_no_samples_with_false_positives_still_reports_no_samples) ... ok
+test_partial_overlap_iou (tests.test_framework.TestPixelMetrics.test_partial_overlap_iou) ... ok
+test_perfect_match (tests.test_framework.TestPixelMetrics.test_perfect_match) ... ok
+test_no_overlap_no_risk (tests.test_framework.TestSafetyMetrics.test_no_overlap_no_risk)
+Predicted uncured does not touch cured structure. ... ok
+test_over_spray_on_substrate (tests.test_framework.TestSafetyMetrics.test_over_spray_on_substrate)
+Predicted uncured on clean substrate → over-spray. ... ok
+test_overlap_detected (tests.test_framework.TestSafetyMetrics.test_overlap_detected)
+Predicted uncured overlaps with dilated cured → mis-spray. ... ok
+test_candidate_in_protection_excluded (tests.test_framework.TestSprayCandidates.test_candidate_in_protection_excluded)
+Candidate near structure should be excluded. ... ok
+test_candidate_outside_protection (tests.test_framework.TestSprayCandidates.test_candidate_outside_protection)
+Candidate far from structure should not be excluded. ... ok
+test_apply_shift_roundtrip (tests.test_framework.TestTemplateDiff.test_apply_shift_roundtrip)
+Shift and unshift should recover most of the image. ... ok
+test_identical_images_no_candidates (tests.test_framework.TestTemplateDiff.test_identical_images_no_candidates)
+Two identical images should produce no candidates. ... ok
+test_phase_correlation_no_shift (tests.test_framework.TestTemplateDiff.test_phase_correlation_no_shift)
+Identical images should report zero shift. ... ok
+test_shifted_array_with_two_blobs_detected (tests.test_framework.TestTemplateDiff.test_shifted_array_with_two_blobs_detected)
+Patterned array shifted by (2, 3) with two added blobs → registration + recovery. ... ok
+test_two_blobs_detected (tests.test_framework.TestTemplateDiff.test_two_blobs_detected)
+Add two distinct blobs to a uniform clean image; both should be found. ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 1.582s
+
+OK
+
