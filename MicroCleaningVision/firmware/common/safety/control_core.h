@@ -6,6 +6,8 @@
 
 #include "fw_types.h"
 
+#define FW_PUMP_MAX_DURATION_MS 30000u
+
 typedef enum {
   FW_STATE_IDLE,
   FW_STATE_ARM_PENDING,
@@ -47,6 +49,7 @@ typedef struct {
 } fw_core_t;
 
 void fw_core_init(fw_core_t *core, const fw_config_t *config);
+bool fw_pump_duration_valid(uint32_t duration_ms);
 void fw_core_step(fw_core_t *core, fw_inputs_t inputs);
 fw_result_t fw_core_command(
     fw_core_t *core, fw_inputs_t inputs, const fw_command_t *command);

@@ -138,11 +138,14 @@ class STM32SerialController(ControllerPort):
             )
         return done
 
-    def execute(self, request: ActionRequest, decision: SafetyDecision) -> ExecutionReceipt:
+    def execute(self, request: ActionRequest, decision: SafetyDecision, *,
+                done_timeout: float | None = None) -> ExecutionReceipt:
         if not self.arm_pump:
             raise PermissionError("PUMP 被拒绝：控制器未武装，需要显式 --arm-pump")
         if request.primitive != PUMP_IN_PLACE:
             raise PermissionError("STM32SerialController 只翻译 PUMP_IN_PLACE，不发送 XY/MOVE")
+        if done_timeout is not None and (self._session is None or not 0 < done_timeout <= 32):
+            raise ValueError("长档 DONE 超时必须使用共享会话，且最多 32 秒")
         self._require_allow(request, decision)
         started = _now()
         try:
@@ -211,7 +214,7 @@ class STM32SerialController(ControllerPort):
                     False,
                     "INVALID_ACK",
                 )
-            done = self._read_response()
+            done = self._read_response(timeout=done_timeout)
         except (TimeoutError, STM32ProtocolError, OSError) as exc:
             return ExecutionReceipt(
                 request.action_id,
@@ -333,9 +336,10 @@ class STM32SerialController(ControllerPort):
             flush()
         return self._read_response(expected_kind=expected_kind)
 
-    def _read_response(self, *, expected_kind: str | None = None) -> STM32Response:
+    def _read_response(self, *, expected_kind: str | None = None,
+                       timeout: float | None = None) -> STM32Response:
         connection = self._ensure_connection()
-        raw = connection.readline()
+        raw = connection.readline() if timeout is None else connection.readline(timeout=timeout)
         if not raw:
             raise TimeoutError("RESPONSE_TIMEOUT")
         if self._session is None and isinstance(raw, bytes):

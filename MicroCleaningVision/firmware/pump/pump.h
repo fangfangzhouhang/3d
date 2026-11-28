@@ -2,7 +2,7 @@
 #ifndef STAGE2_PUMP_H
 #define STAGE2_PUMP_H
 
-/* 初始化低电平有效的继电器输出，保持关闭。 */
+/* 按板级极性配置初始化流体输出，保持关闭。 */
 void pump_init(void);
 
 /* 开/关输出，不代表液体已经到达目标；当前接口不负责定时。 */

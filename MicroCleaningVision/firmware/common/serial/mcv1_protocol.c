@@ -36,12 +36,12 @@ static bool parse_duration(const char *text, uint32_t *duration_ms) {
   }
   for (index = 0u; text[index] != '\0'; ++index) {
     const char character = text[index];
-    if (character < '0' || character > '9' || value > 2000u) {
+    if (character < '0' || character > '9' || value > FW_PUMP_MAX_DURATION_MS) {
       return false;
     }
     value = value * 10u + (uint32_t)(character - '0');
   }
-  if (value < MCV1_MIN_PUMP_DURATION_MS || value > MCV1_MAX_PUMP_DURATION_MS) {
+  if (!fw_pump_duration_valid(value)) {
     return false;
   }
   *duration_ms = value;

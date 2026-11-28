@@ -69,7 +69,8 @@ try {
   $env:ZIG_LOCAL_CACHE_DIR = Join-Path $buildRoot 'zig-cache'
   $tests = @('pump\tests\test_pump.c', 'motion\tests\test_stepmotor.c',
     'motion\tests\test_z_axis_config.c', 'motion\tests\test_limit_input.c',
-    'common\tests\test_command_flow.c', 'common\tests\test_interlocks.c')
+    'common\tests\test_command_flow.c', 'common\tests\test_interlocks.c',
+    'common\tests\test_fluid_output_polarity.c')
   foreach ($relative in $tests) {
     $testSource = Join-Path $firmwareRoot $relative
     $name = [System.IO.Path]::GetFileNameWithoutExtension($testSource)
@@ -79,6 +80,12 @@ try {
     & $executable
     if ($LASTEXITCODE -ne 0) { throw "C assertions failed: $name" }
   }
+  $activeHighExecutable = Join-Path $buildRoot 'test_fluid_output_active_high.exe'
+  & $ZigPath cc @compilerArgs '-DFW_FLUID_OUTPUT_ACTIVE_HIGH=1' '-DTEST_EXPECT_FLUID_ACTIVE_HIGH=1' @sources (Join-Path $commonRoot 'tests\test_fluid_output_polarity.c') -o $activeHighExecutable
+  if ($LASTEXITCODE -ne 0) { throw 'Active-high fluid output compilation failed.' }
+  & $activeHighExecutable
+  if ($LASTEXITCODE -ne 0) { throw 'Active-high fluid output assertions failed.' }
+
   $armExecutable = Join-Path $buildRoot 'test_arm_required.exe'
   & $ZigPath cc @compilerArgs '-DFW_REQUIRE_ARM_BUTTON=1' @sources (Join-Path $commonRoot 'tests\test_arm_required.c') -o $armExecutable
   if ($LASTEXITCODE -ne 0) { throw 'ARM-required compilation failed.' }
@@ -116,6 +123,6 @@ try {
   $env:ZIG_GLOBAL_CACHE_DIR = $previousZigGlobalCache
   $env:ZIG_LOCAL_CACHE_DIR = $previousZigLocalCache
 }
-$testCount = $tests.Count + 1 # Includes the separate ARM-required build.
+$testCount = $tests.Count + 2 # Includes the active-high and ARM-required builds.
 Write-Output "Main firmware: $testCount/$testCount C executables passed. No camera, COM port, flash, motor or pump used."
 Write-Output "Generated executables (Git ignored): $buildRoot"

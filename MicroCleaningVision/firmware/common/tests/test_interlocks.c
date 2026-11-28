@@ -24,6 +24,70 @@ static void elapsed(unsigned int ms) {
   flush_pump_responses();
 }
 
+static void long_pump_deadline_and_duration_bounds(void) {
+  unsigned int at_ms;
+
+  command("MCV1|PUMP|over_max|30001", "MCV1|ERR|over_max|BAD_DURATION\r\n");
+  command("MCV1|PUMP|overflow|4294967296", "MCV1|ERR|overflow|BAD_DURATION\r\n");
+  command("MCV1|PUMP|between_presets|29999", "MCV1|ERR|between_presets|BAD_DURATION\r\n");
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+
+  command("MCV1|PUMP|long_max|30000", "MCV1|ACK|long_max\r\n");
+  assert((GPIOB->output & GPIO_Pin_0) == 0u);
+  fake_uart_clear();
+  for (at_ms = 1u; at_ms < 30000u; ++at_ms) {
+    elapsed(1u);
+    assert((GPIOB->output & GPIO_Pin_0) == 0u);
+    if (at_ms == 2000u) {
+      command("MCV1|PUMP|long_other|5000", "MCV1|ERR|long_other|BUSY\r\n");
+      command("MCV1|PUMP|long_max|30000", "MCV1|ACK|long_max\r\n");
+      assert((GPIOB->output & GPIO_Pin_0) == 0u);
+      fake_uart_clear();
+    }
+  }
+  assert(strcmp(fake_uart_output(), "") == 0);
+  elapsed(1u);
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+  assert(strcmp(fake_uart_output(), "MCV1|DONE|long_max\r\n") == 0);
+  command("MCV1|PUMP|long_max|30000", "MCV1|DONE|long_max\r\n");
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+  puts("long_pump_deadline_and_duration_bounds: PASS");
+}
+
+static void long_pump_stop_closes_output(void) {
+  command("MCV1|PUMP|long_stop|5000", "MCV1|ACK|long_stop\r\n");
+  elapsed(2500u);
+  assert((GPIOB->output & GPIO_Pin_0) == 0u);
+  command("STOP", "MCV1|ERR|long_stop|STOPPED\r\nMCV1|ACK|STOP\r\nMCV1|DONE|STOP\r\nSTEP_STOPPED\r\n");
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+  fake_uart_clear();
+  elapsed(2500u);
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+  assert(strcmp(fake_uart_output(), "") == 0);
+
+  command("MCV1|PUMP|long_mcv1_stop|30000", "MCV1|ACK|long_mcv1_stop\r\n");
+  assert((GPIOB->output & GPIO_Pin_0) == 0u);
+  command("MCV1|STOP", "MCV1|ERR|long_mcv1_stop|STOPPED\r\nMCV1|ACK|STOP\r\nMCV1|DONE|STOP\r\n");
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+  puts("long_pump_stop_closes_output: PASS");
+}
+
+static void long_pump_estop_closes_and_latches(void) {
+  command("MCV1|PUMP|long_estop|10000", "MCV1|ACK|long_estop\r\n");
+  elapsed(2500u);
+  assert((GPIOB->output & GPIO_Pin_0) == 0u);
+  fake_uart_clear();
+  GPIOB->input |= GPIO_Pin_12;
+  elapsed(0u);
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+  assert(strcmp(fake_uart_output(), "MCV1|ERR|long_estop|ESTOP\r\n") == 0);
+  GPIOB->input &= (uint16_t)~GPIO_Pin_12;
+  command("MCV1|PUMP|long_latched|30000", "MCV1|ERR|long_latched|ESTOP\r\n");
+  assert((GPIOB->output & GPIO_Pin_0) != 0u);
+  command("CLEAR", "CLEARED\r\n");
+  puts("long_pump_estop_closes_and_latches: PASS");
+}
+
 int main(void) {
   unsigned int i;
   fake_board_reset();
@@ -69,6 +133,10 @@ int main(void) {
   command("CLEAR", "CLEARED\r\n");
   assert((GPIOB->output & GPIO_Pin_0) != 0u);
   assert(!TIM2->enabled && !TIM3->enabled);
+
+  long_pump_deadline_and_duration_bounds();
+  long_pump_stop_closes_output();
+  long_pump_estop_closes_and_latches();
 
   command("TO_NEEDLE", "STEP2_START X=0 FWD Y=7680 FWD\r\n");
   fake_timer_ticks(TIM2, 4u);

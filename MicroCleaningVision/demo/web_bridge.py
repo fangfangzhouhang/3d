@@ -1,6 +1,6 @@
 """Loopback-only Web Kiosk bridge v1. Transport uses the Python standard library.
 Existing engine modules retain their existing NumPy/OpenCV dependencies.
-Mock is the default. Real mode uses an explicitly configured serial port for jogs.
+Mock is the default. Real mode uses an explicitly configured serial port for jogs and pump tests.
 """
 from __future__ import annotations
 import argparse
@@ -174,6 +174,8 @@ class Bridge:
             serial_factory=serial_factory, confirm=partial(self._confirm_jog_motion, confirm_motion),
             confirm_canceller=self.confirm.cancel_all)
         self.sink = ControllerJogSink(self.controller)
+        self._pump_serial_factory = serial_factory if mode == "real" else None
+        self._pump_cancellation = None
         self.adjust_sink = None
         self.adjust_controller = None
         self.adjust_position_path = self.root / "adjustment_position.json"
@@ -191,6 +193,7 @@ class Bridge:
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
         self.pin = cfg["pin"]
         self._serial_port = serial_port if mode == "real" else None
+        self._fluid_backend_spec = cfg.get("fluid_output_backend", {})
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
         self.z_lower_limit_fitted = cfg.get("z_lower_limit_fitted") is True
         self._z_limits = self._build_z_limits()
@@ -245,10 +248,12 @@ class Bridge:
         self.poller = threading.Thread(target=self._poll, name="web-state", daemon=True)
         self.poller.start()
 
-    def _log(self, message, *, operator_message=None):
+    def _log(self, message, *, operator_message=None, pump_test=None):
         self.state["logs"].append(dict(id=secrets.token_hex(4), time=time.time(), message=message))
         if operator_message is not None:
             self.state["logs"][-1]["operator_message"] = operator_message
+        if pump_test is not None:
+            self.state["logs"][-1]["pump_test"] = pump_test
         self.state["logs"] = self.state["logs"][-100:]
         self._publish()
 
@@ -818,12 +823,19 @@ class Bridge:
                 else:
                     self._publish()
 
-    def _launch(self, operation):
+    def _launch(self, operation, *, pump_cancellation=None):
         while self._z_polling and not self.closed.is_set():
             self.changed.wait(.05)
         if self.worker_busy:
             raise IntentError("BUSY", "上一项操作尚未结束")
         self._refresh_positions()
+        if pump_cancellation is not None:
+            if self.closed.is_set() or self.state["stopped"]:
+                raise IntentError("STOPPED", "停止后请先复位或归零")
+            if not self.controller.armed:
+                raise IntentError("JOG_NOT_ARMED", "请先武装一次，再申请泵测试")
+            self.sink.disarm()
+            self._pump_cancellation = pump_cancellation
         self.worker_busy = True
         self.confirm.reset_cancel()
         generation = self.generation
@@ -838,11 +850,51 @@ class Bridge:
                 with self.lock:
                     self._refresh_positions()
                     self.worker_busy = False
+                    if pump_cancellation is not None:
+                        self._pump_cancellation = None
                     self.state["confirmation"] = None
                     self._publish()
         self.worker = threading.Thread(target=run, name="web-intent-owner", daemon=True)
         self.worker.start()
         self._publish()
+
+    def _request_pump_test(self, request_id, args):
+        from demo.fluid_output import FluidBackendContext, load_fluid_backend
+        from demo.pump_test import DURATION_PRESETS_MS, PumpTestPlan
+        from microcleaning.control_system.orchestration.workbench_events import Cancellation
+
+        if self.mode != "real":
+            raise IntentError("MODE_NOT_ALLOWED", "泵测试只接受 Real 模式", 403)
+        if not self.controller.armed:
+            raise IntentError("JOG_NOT_ARMED", "请先武装一次，再申请泵测试")
+        duration, repeats = args.get("duration_ms"), args.get("repeats")
+        if type(duration) is not int or duration not in DURATION_PRESETS_MS:
+            raise IntentError("INVALID_PUMP_DURATION", "喷射时长只接受 300、5000、10000、30000 ms", 400)
+        if type(repeats) is not int or not 1 <= repeats <= 10:
+            raise IntentError("INVALID_PUMP_REPEATS", "重复次数须为 1–10 的整数", 400)
+        if args.keys() != {"duration_ms", "repeats"}:
+            raise IntentError("INVALID_ARGS", "泵测试只接受 duration_ms 和 repeats", 400)
+        context = FluidBackendContext(self._serial_port, self.position_path, self._pump_serial_factory)
+        try:
+            backend = load_fluid_backend(self._fluid_backend_spec, context)
+        except (ImportError, AttributeError, TypeError, ValueError) as exc:
+            raise IntentError("FLUID_BACKEND_CONFIG", "流体输出后端无法加载，请核对本机配置", 503) from exc
+        plan = PumpTestPlan(request_id, duration, repeats)
+        cancellation = Cancellation()
+
+        def run(_generation):
+            result = plan.run(backend=backend, confirm=self.confirm._ask,
+                              cancellation=cancellation, log_path=self.root / "pump_tests.jsonl")
+            label = {"completed": "已完成", "interrupted": "已截断", "rejected": "已拒绝"}[result["status"]]
+            detail = result.get("log_error") or result["reason_code"]
+            stop_detail = " · 停泵回执未确认" if result["stop_confirmed"] is False else ""
+            with self.lock:
+                if detail and detail not in {"STOPPED", "HUMAN_DECLINED"}:
+                    self.state["error"] = detail
+                self._log(f"泵测试 {duration} ms × {repeats} {label} · 完成 {result['completed_repeats']} 次"
+                          + (f" · {detail}" if detail else "") + stop_detail, pump_test=result)
+
+        self._launch(run, pump_cancellation=cancellation)
 
     def _alive(self, generation):
         return generation == self.generation and not self.closed.is_set() and not self.state["stopped"]
@@ -1368,12 +1420,16 @@ class Bridge:
             raise IntentError("INVALID_ARGS", "args 必须是对象", 400)
         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
         with self.lock:
+            if action == "pump.test" and self._pump_cancellation is not None:
+                raise IntentError("BUSY", "泵测试尚未结束，可随时停止")
             if request_id in self.seen:
                 if self.seen[request_id] != signature:
                     raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
                 return {"accepted": True, "duplicate": True}
             if action == "stop":
                 self.generation += 1
+                if self._pump_cancellation is not None:
+                    self._pump_cancellation.cancel()
                 self.state.update(stopped=True, phase="stopped", pump=False, confirmation=None)
                 self._invalidate_cached_positions()
                 self.sink.stop()
@@ -1476,6 +1532,8 @@ class Bridge:
                 elif action == "disarm":
                     self._active_sink().disarm()
                     self._publish()
+                elif action == "pump.test":
+                    self._request_pump_test(request_id, args)
                 elif action in ("target.enter", "target.leave", "target.spray", "target.recheck"):
                     self._treatment_action(action, args)
                 elif isinstance(action, str) and action.startswith("adjust."):
@@ -1585,6 +1643,8 @@ class Bridge:
         self.closed.set()
         with self.lock:
             self.generation += 1
+            if self._pump_cancellation is not None:
+                self._pump_cancellation.cancel()
             self.confirm.cancel_all()
             self.sink.stop()
             if self.adjust_sink:

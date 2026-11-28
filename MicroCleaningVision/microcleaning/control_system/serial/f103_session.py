@@ -121,17 +121,19 @@ class _GuardedConnection:
         if callable(flush):
             flush()
 
-    def readline(self) -> bytes:
-        if self.cancellation is None:
+    def readline(self, *, timeout: float | None = None) -> bytes:
+        if self.cancellation is None and timeout is None:
             line = self.raw.readline()
         else:
             # 分段等待保持原总超时和完整行语义；UI 取消至多等待一个 50ms 片段。
             original = getattr(self.raw, "timeout", self.timeout)
-            budget = self.timeout if original is None else max(0.001, float(original))
+            budget = timeout if timeout is not None else (
+                self.timeout if original is None else max(0.001, float(original)))
             deadline, chunks = time.monotonic() + budget, []
             try:
                 while time.monotonic() < deadline:
-                    self.cancellation.check()
+                    if self.cancellation is not None:
+                        self.cancellation.check()
                     if hasattr(self.raw, "timeout"):
                         self.raw.timeout = min(0.05, max(0.001, deadline - time.monotonic()))
                     part = _as_bytes(self.raw.readline())

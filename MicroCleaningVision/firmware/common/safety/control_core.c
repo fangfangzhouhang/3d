@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 #define FW_MIN_PUMP_MS 100u
-#define FW_MAX_PUMP_MS 2000u
+#define FW_MAX_SHORT_PUMP_MS 2000u
 #define FW_PENDING_LED_PHASE_MS 500u
 
 static bool deadline_reached(
@@ -11,8 +11,11 @@ static bool deadline_reached(
   return (uint32_t)(now - start) >= duration;
 }
 
-static bool pump_duration_valid(uint32_t duration_ms) {
-  return duration_ms >= FW_MIN_PUMP_MS && duration_ms <= FW_MAX_PUMP_MS;
+bool fw_pump_duration_valid(uint32_t duration_ms) {
+  /* Preserve the short-pulse range and allow only the three new long presets. */
+  return (duration_ms >= FW_MIN_PUMP_MS && duration_ms <= FW_MAX_SHORT_PUMP_MS) ||
+         duration_ms == 5000u || duration_ms == 10000u ||
+         duration_ms == FW_PUMP_MAX_DURATION_MS;
 }
 
 static bool config_valid(const fw_config_t *config) {
@@ -28,7 +31,7 @@ static bool state_valid(fw_state_t state) {
 
 static bool timing_valid(const fw_core_t *core) {
   if (core->state == FW_STATE_PUMPING) {
-    return pump_duration_valid(core->pump_duration_ms) &&
+    return fw_pump_duration_valid(core->pump_duration_ms) &&
            core->arm_pending_started_ms == 0u;
   }
 
@@ -192,7 +195,7 @@ fw_result_t fw_core_command(
       return FW_RESULT_OK;
 
     case FW_CMD_PUMP:
-      if (!pump_duration_valid(command->duration_ms)) {
+      if (!fw_pump_duration_valid(command->duration_ms)) {
         if (core->state == FW_STATE_PUMPING) {
           stop_pump(core);
         }
