@@ -36,7 +36,7 @@ PUMP_ON_MS = 300  # 本脚本固定 300ms。主机定点短喷许可已是 500ms
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="按空格将物体移到画面中央")
-    parser.add_argument("--serial-port", default="COM5", help="Stage2 COM 口")
+    parser.add_argument("--serial-port", help="Stage2 COM 口")
     parser.add_argument("--baudrate", type=int, default=115200)
     parser.add_argument("--camera-index", type=int, default=1)
     parser.add_argument("--camera-backend", type=int, default=1400, help="1400=MSMF, 700=DSHOW")
@@ -46,6 +46,10 @@ def main() -> int:
     parser.add_argument("--maintenance-mode", action="store_true", help="显式维护模式；移动前逐次输入 YES，位置账本失效")
     parser.add_argument("--position-path", type=Path, default=ROOT / "output/stage2/position.json")
     args = parser.parse_args()
+    if not args.serial_port:
+        from microcleaning.control_system.serial.serial_port import available_ports_message
+
+        parser.error(f"请显式指定 --serial-port。{available_ports_message()}")
     if not args.maintenance_mode or not args.no_spray:
         parser.error("旧居中工具仅允许 --maintenance-mode --no-spray；正式喷洗请使用五页工作台")
     from microcleaning.control_system.safety.maintenance import authorize_maintenance_move, MAINTENANCE_STEP_CAP

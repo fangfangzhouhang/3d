@@ -1,0 +1,25 @@
+home: PIXEL_IDENTICAL raw=0 outside=0 max=0
+report-empty: PIXEL_IDENTICAL raw=0 outside=0 max=0
+detect baseline-control: raw=0 max=0
+detect current-control: raw=0 max=0
+detect: PIXEL_IDENTICAL raw=0 outside=0 max=0
+monitor: PIXEL_IDENTICAL raw=0 outside=0 max=0
+review-empty: PIXEL_IDENTICAL raw=0 outside=0 max=0
+work-empty: PIXEL_IDENTICAL raw=0 outside=0 max=0
+jog: PIXEL_IDENTICAL raw=0 outside=0 max=0
+gallery: PIXEL_IDENTICAL raw=0 outside=0 max=0
+slide-platform: PIXEL_IDENTICAL raw=0 outside=0 max=0
+main-adjust-align: PIXEL_IDENTICAL raw=0 outside=0 max=0
+main-adjust-confirm: PIXEL_IDENTICAL raw=0 outside=0 max=0
+review-shapes baseline-control: raw=0 max=0
+review-shapes current-control: raw=0 max=0
+review-shapes: PIXEL_IDENTICAL raw=0 outside=0 max=0
+annotation: PIXEL_IDENTICAL raw=0 outside=0 max=0
+work-targets: PIXEL_IDENTICAL raw=0 outside=0 max=0
+recheck baseline-control: raw=0 max=0
+recheck current-control: raw=0 max=0
+recheck: PIXEL_IDENTICAL raw=0 outside=0 max=0
+done-review: PIXEL_IDENTICAL raw=0 outside=0 max=0
+treatment: PIXEL_IDENTICAL raw=0 outside=0 max=0
+slide-target: PIXEL_IDENTICAL raw=0 outside=0 max=0
+Delta 11 pixel evidence: D:\大创\delta11-evidence\pixels-delta11-2026-11-14T06-23-05-272Z

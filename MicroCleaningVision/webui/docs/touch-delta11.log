@@ -1,0 +1,10 @@
+Delta 11 touch audit PASS: 40 checks / 150 candidate elements
+✔ Delta 11 every registered page and manual mode has explicit computed scroll permission (40291.9927ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40442.9169

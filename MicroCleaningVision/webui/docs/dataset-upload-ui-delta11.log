@@ -1,0 +1,10 @@
+Delta 11 report upload PASS: three persisted states, native pan, cancelled drag, request rejection, keyboard activation, real pull and refresh recovery
+✔ Delta 11 report upload follows persisted local / queued / uploaded states (30476.3804ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30632.842

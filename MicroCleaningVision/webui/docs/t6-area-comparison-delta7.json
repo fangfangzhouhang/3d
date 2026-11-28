@@ -1,0 +1,67 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "policy": "T6 residual ratio is the unchanged script AFTER / script BEFORE; only manual geometry supplies the new before area",
+  "unit": "mm2 for new geometry; legacy script areas retain their historical synthetic scale",
+  "rounds": [
+    {
+      "round": 1,
+      "legacy": {
+        "area_before": 150,
+        "area_after": 98,
+        "residual_ratio": 0.6533333333333333,
+        "rate": 34.66666666666667,
+        "rate_display": 35
+      },
+      "geometry": {
+        "id": "T6",
+        "rate": 34.66666666666667,
+        "rate_display": 35,
+        "area_before": 22.171868998714793,
+        "area_after": 14.485621079160332,
+        "passed": false,
+        "residual_ratio": 0.6533333333333333
+      },
+      "mean_rate": 74.61661129568105,
+      "mean_rate_display": 75
+    },
+    {
+      "round": 2,
+      "legacy": {
+        "area_before": 150,
+        "area_after": 0,
+        "residual_ratio": 0,
+        "rate": 100,
+        "rate_display": 100
+      },
+      "geometry": {
+        "id": "T6",
+        "rate": 100,
+        "rate_display": 100,
+        "area_before": 22.171868998714793,
+        "area_after": 0,
+        "passed": true,
+        "residual_ratio": 0
+      },
+      "mean_rate": 98.0952380952381,
+      "mean_rate_display": 98
+    }
+  ],
+  "savedAreaBefore": 23.20312017246771,
+  "editedAreaBefore": 22.171868998714785,
+  "ledger": [
+    {
+      "raw": 22.171868998714785,
+      "text": "22.172 mm²"
+    },
+    {
+      "raw": 22.171868998714785,
+      "text": "22.172 mm²"
+    }
+  ],
+  "report": {
+    "raw": 22.171868998714785,
+    "text": "22.172 mm²"
+  },
+  "archive": "annotation-report-delta7.json"
+}

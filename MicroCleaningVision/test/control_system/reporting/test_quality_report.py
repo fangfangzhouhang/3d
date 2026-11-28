@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from integration.test_workbench_flow import run_reviewed
+from control_system.orchestration.test_workbench_events import run_reviewed
 from microcleaning.control_system.reporting import export_report, read_run, record_quality_review
 from microcleaning.control_system.reporting.evidence_reader import resolve_asset
 

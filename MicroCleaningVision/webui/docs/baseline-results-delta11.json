@@ -1,0 +1,50 @@
+{
+  "command": [
+    "D:\\大创\\wt-web-kiosk\\MicroCleaningVision\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "test",
+    "-p",
+    "test*.py",
+    "-v"
+  ],
+  "cwd": "D:\\大创\\delta11-evidence\\baseline-tree\\MicroCleaningVision",
+  "exitCode": 1,
+  "wallSeconds": 281.40600000001723,
+  "tests": 886,
+  "reportedSeconds": 279.713,
+  "summary": "FAILED (failures=6, errors=1)",
+  "failureSet": [
+    "ERROR: test_connect_only_page_disabled (test_jog_panel.JogPageTkTests.test_connect_only_page_disabled)",
+    "FAIL: test_explicit_legacy_options_and_three_view_layout_at_minimum_size (test_coverage_panel.CoveragePanelTests.test_explicit_legacy_options_and_three_view_layout_at_minimum_size)",
+    "FAIL: test_mock_page_arms_and_jogs_to_320 (test_jog_panel.JogPageTkTests.test_mock_page_arms_and_jogs_to_320)",
+    "FAIL: test_own_tk_key_events_repeat_stop_and_close (test_stepper_jog.TkTests.test_own_tk_key_events_repeat_stop_and_close)",
+    "FAIL: test_real_tk_archive_success_failure_and_controls_remain_visible (test_archive_lifecycle.ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible) (fail=False)",
+    "FAIL: test_real_tk_archive_success_failure_and_controls_remain_visible (test_archive_lifecycle.ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible) (fail=True)",
+    "FAIL: test_real_tk_user_must_confirm_and_footer_stays_visible (test_data_retention.RetentionTests.test_real_tk_user_must_confirm_and_footer_stays_visible)"
+  ],
+  "failures": 6,
+  "errors": 1,
+  "skipped": 0,
+  "failureSetIdentical": true,
+  "addedFailures": [],
+  "removedFailures": [],
+  "capture": "separate raw stdout/stderr bytes; PYTHONUTF8=1",
+  "logs": {
+    "stdout": {
+      "bytes": 192442,
+      "sha256": "6bdaa82621a0c080b1c8787689df814e44b56312f1165e37d84b51c8387db742"
+    },
+    "stderr": {
+      "bytes": 168707,
+      "sha256": "5f9cf29b1c4a33773881986362a5dcaf6d28cd420083310f150cb1f4493bab97"
+    },
+    "combined": {
+      "bytes": 361149,
+      "sha256": "ae14e54ebb1df231ec740cd02fe1879ca842c4fec1329a9dd88302201d6df0fd"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+✔ circle: known analytic image area and existing panorama dimensions give the same mm² (1.6983ms)
+✔ rect: known analytic image area and existing panorama dimensions give the same mm² (1.3159ms)
+✔ ellipse: known analytic image area and existing panorama dimensions give the same mm² (0.1908ms)
+✔ polygon: known analytic image area and existing panorama dimensions give the same mm² (0.1899ms)
+✔ concave polygons and either contour orientation retain the same positive area (0.3027ms)
+✔ rectangles and ellipses use the full bounding box without depending on drag direction (0.342ms)
+✔ freehand simplification removes sub-epsilon wobble and preserves the real corner (2.8923ms)
+✔ dense freehand contours stay within 48 vertices and retain circular area within 3 percent (3.0003ms)
+✔ legacy manual target starts a redraw without inventing a radius or migrating its source record (0.5732ms)
+✔ a nonzero shoelace area does not make a crossing contour a valid simple polygon (0.6555ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.5437

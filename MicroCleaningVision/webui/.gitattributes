@@ -1,0 +1,3 @@
+# Delta 7 evidence hashes refer to raw bytes; do not convert captured line ends.
+docs/*delta7*.log -text
+docs/*delta7*.json -text

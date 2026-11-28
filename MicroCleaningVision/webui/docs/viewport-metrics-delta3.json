@@ -1,0 +1,182 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "browser": "156.0.8078.80",
+  "headless": true,
+  "deviceScaleFactor": 1,
+  "python": "D:\\大创\\wt-web-kiosk\\MicroCleaningVision\\.venv\\Scripts\\python.exe",
+  "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "startedAt": "2026-11-09T15:00:27.143Z",
+  "sourceFiles": {
+    "demo/web_bridge.py": "e527be1d970d5d87852253b13c38930204096d64ae38f86d4397f40c096b17b2",
+    "webui/app.js": "60b1bdc89e7765bf46fb9942475b6d13de07b6b98c9d6c4bf5ac77d89df905ff",
+    "webui/components.js": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c",
+    "webui/pages.js": "04cdcf3fe7c9ba302a68963d7ad9d4a69cbbdb2fafdd5e5c126a20e31eb27550",
+    "webui/adjust.js": "4e4936350cd4968adc83f8f76dbef1dc256d5fead6d19f84b3a1c8f9ca2d4720",
+    "webui/loop.js": "c07a589aabde2ae275723fc86c7ebea008d3f616fb8c916622767f32d76d53d0",
+    "webui/styles.css": "d97f889b887c2045d8d8ad433352765c1d96dc2239f18a72a8735ddd3701cd6e",
+    "webui/tokens.css": "9c7f7238205e66b5016ddb934ee89b8b5ace7a52d27d2f9b9af4fa391378e03d"
+  },
+  "captures": [
+    {
+      "file": "adjust-align-1920x1080-delta3.png",
+      "capture": "adjust-align-1920x1080-delta3.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "0e2cb37fac9f98ed5b69af874cbfa8831f07539671ebd3d654a986fed7a4ad80"
+    },
+    {
+      "file": "adjust-align-1280x720-delta3.png",
+      "capture": "adjust-align-1280x720-delta3.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "documentWidth": 1280,
+      "rootWidth": 1280,
+      "rootScrollWidth": 1280,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 720
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "eb88e83498602555e8fc0cace4815f89ab68e1c24735c70a3d384529c8a944d1"
+    },
+    {
+      "file": "adjust-confirm-1920x1080-delta3.png",
+      "capture": "adjust-confirm-1920x1080-delta3.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "6d2ba04a59de90ea67ec68670304754a7cf547f454b908679a68dbc6e045b649"
+    },
+    {
+      "file": "adjust-confirm-1280x720-delta3.png",
+      "capture": "adjust-confirm-1280x720-delta3.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "documentWidth": 1280,
+      "rootWidth": 1280,
+      "rootScrollWidth": 1280,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 720
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "bbfe37ea7ec589debd5ed6a6467b2b58482111a3c7a466babf56538cf3f0691a"
+    },
+    {
+      "file": "panorama-review-1920x1080-delta3.png",
+      "capture": "panorama-review-1920x1080-delta3.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "3aee81e029f423c6152f07e30e243096a7a95e8edbde9ecaec8cc3d6aec64f39"
+    },
+    {
+      "file": "panorama-review-1280x720-delta3.png",
+      "capture": "panorama-review-1280x720-delta3.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "documentWidth": 1280,
+      "rootWidth": 1280,
+      "rootScrollWidth": 1280,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 720
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "f0e3944eacfc0ca2db8c97018134204e20039d45365cd5c85aedd3c6bb9455f3"
+    },
+    {
+      "file": "recheck-decision-1920x1080-delta3.png",
+      "capture": "recheck-decision-1920x1080-delta3.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "c6f9cb1a934512a83b1a7630c116e0a177ce5729979dbb996df657ea1c230118"
+    },
+    {
+      "file": "recheck-decision-1280x720-delta3.png",
+      "capture": "recheck-decision-1280x720-delta3.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "documentWidth": 1280,
+      "rootWidth": 1280,
+      "rootScrollWidth": 1280,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 720
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "8c950f889858b1fa8d063cd60457970a0842aa541c03e16aa592dfd45bbe1e96"
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "browser": "157.0.8103.50",
+  "headless": true,
+  "launchArgs": [
+    "--disable-gpu"
+  ],
+  "deviceScaleFactor": 1,
+  "python": "D:/大创/wt-web-kiosk/MicroCleaningVision/.venv/Scripts/python.exe",
+  "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "startedAt": "2026-11-10T15:21:09.534Z",
+  "sourceFiles": {
+    "demo/web_bridge.py": "c2c264de80788fd6206c3900bd22b40bb90ac70530ff9e88e7ec9fcfe3e49e17",
+    "webui/app.js": "35c2ac6a225a8440b9c06cc06ddd14805d634dea7834770cb65ebd72ba2bc63e",
+    "webui/components.js": "ecbc8ffe2f1fca0a37f935f77d5831bff9ad4b1dc163db5e3bfcc6df64c2ee38",
+    "webui/pages.js": "740475a7b6489152362d92007ff22f3967ba9ea0450da2bc6486716c0c17b502",
+    "webui/adjust.js": "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402",
+    "webui/loop.js": "f7432737030b89670a07ea29b0dac674d41d078d92fc8585b27e76673491494f",
+    "webui/styles.css": "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1",
+    "webui/tokens.css": "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b",
+    "webui/motion.js": "8335e51f934fe58c24a9cdb8cf3b50abf85ec213df493447cd3ae0725be18720"
+  },
+  "checks": {
+    "history": [
+      {
+        "label": "work",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "work",
+          "hash": "#work",
+          "url": "http://127.0.0.1:61189/#work",
+          "length": 3
+        },
+        "after": {
+          "route": "work",
+          "hash": "#work",
+          "url": "http://127.0.0.1:61189/#work",
+          "length": 3
+        }
+      },
+      {
+        "label": "empty report",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:61189/#report",
+          "length": 3
+        },
+        "after": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:61189/#report",
+          "length": 3
+        }
+      },
+      {
+        "label": "home",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "home",
+          "hash": "#home",
+          "url": "http://127.0.0.1:61189/#home",
+          "length": 3
+        },
+        "after": {
+          "route": "home",
+          "hash": "#home",
+          "url": "http://127.0.0.1:61189/#home",
+          "length": 3
+        }
+      },
+      {
+        "label": "automatic panorama review",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:61189/#review",
+          "length": 3
+        },
+        "after": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:61189/#review",
+          "length": 3
+        }
+      },
+      {
+        "label": "automatic recheck decision",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:61189/#review",
+          "length": 3
+        },
+        "after": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:61189/#review",
+          "length": 3
+        }
+      },
+      {
+        "label": "completed report",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:61189/#report",
+          "length": 3
+        },
+        "after": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:61189/#report",
+          "length": 3
+        }
+      }
+    ],
+    "scrolling": [
+      {
+        "label": "work left rail",
+        "selector": ".rail",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 524,
+          "scrollHeight": 1534,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 270,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "panorama left rail",
+        "selector": ".panorama-rail",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 286,
+          "scrollHeight": 443,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 157,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "log drawer",
+        "selector": ".drawer",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 424,
+          "scrollHeight": 982,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 205,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "completed report",
+        "selector": ".report-page",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 424,
+          "scrollHeight": 1746,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 205,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      }
+    ],
+    "internalNavigation": {
+      "routes": [
+        "work",
+        "report",
+        "home",
+        "work"
+      ],
+      "historyDepth": 3,
+      "unchanged": true
+    },
+    "css": {
+      "html": "none",
+      "body": "none",
+      "root": "none"
+    },
+    "contextMenu": {
+      "defaultPrevented": true
+    },
+    "longPress": {
+      "at3999ms": "no keypad",
+      "at4000ms": "PIN keypad visible",
+      "buttons": 12,
+      "pinSubmitted": false,
+      "maintenanceMenuOpened": false
+    }
+  },
+  "captures": [
+    {
+      "file": "work-1920x1080-delta6.png",
+      "capture": "work-1920x1080-delta6.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 1,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "99dd860120e3fd27e863541310f8362a3ff14d25348964f1e1db2895f41e981a"
+    }
+  ],
+  "pageErrors": [],
+  "intents": [
+    {
+      "name": "camera.open",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "detect",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "clean",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "61fdd3a606b94be5879024cafd89170f",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "recheck.finish",
+      "args": {},
+      "source": "browser"
+    }
+  ]
+}

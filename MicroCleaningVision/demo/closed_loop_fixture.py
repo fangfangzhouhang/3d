@@ -85,10 +85,13 @@ class MockFrames:
 
 class MockF103Serial:
     """严格回复原协议；计数假设不代表真实位移或硬件验收。"""
-    def __init__(self, frames: MockFrames, scenario="success"):
+    def __init__(self, frames: MockFrames, scenario="success", *, z_short=False):
         self.frames, self.scenario = frames, scenario
         self.writes, self._queue = [], []
         self.counts, self.pending, self.position = (0, 0), (0, 0), (0, 0)
+        self.z_short = z_short
+        self.z_up = self.z_down = False
+        self.z_sent = self._z_pending = 0
         self.pump_count, self.opens, self.close_count = 0, 0, 0
         self.closed = False
 
@@ -119,8 +122,18 @@ class MockF103Serial:
             self.position = tuple(a + b for a, b in zip(self.position, self.pending))
             self.pending = (0, 0)
             self._queue.append(f"STEP2 X={x} BX=0 Y={y} BY=0\r\n".encode("ascii"))
+        elif text == "PULSEZ" or text.startswith("PULSEZ "):
+            self._pulse_z(text.split()[1:])
+        elif text == "READZ":
+            if self._z_pending:
+                self.z_sent = max(0, self._z_pending - int(self.z_short))
+                self._z_pending = 0
+            self._queue.append(
+                f"Z UP={int(self.z_up)} DOWN={int(self.z_down)} SENT={self.z_sent} BUSY=0\r\n".encode("ascii")
+            )
         elif text == "STOP":
             self.pending = (0, 0)
+            self._z_pending = 0
             self._queue.append(b"STEP_STOPPED\r\n")
         elif text == "MCV1|PING":
             self._queue.append(b"MCV1|PONG\n")
@@ -139,6 +152,28 @@ class MockF103Serial:
         else:
             raise AssertionError(f"Mock 不允许未知命令：{text}")
         return len(data)
+
+    def _pulse_z(self, args):
+        if not 1 <= len(args) <= 2:
+            self._queue.append(b"ERR: UNKNOWN\r\n")
+            return
+        magnitude, *optional_direction = args
+        direction = optional_direction[0] if optional_direction else "UP"
+        if not magnitude.isdecimal() or direction not in ("UP", "DOWN"):
+            self._queue.append(b"ERR: BAD_PULSEZ\r\n")
+            return
+        steps = int(magnitude)
+        if not steps:
+            self._queue.append(b"ERR: N=0\r\n")
+        elif steps > 20000:
+            self._queue.append(b"ERR: N>20000\r\n")
+        elif any(self.pending) or self._z_pending:
+            self._queue.append(b"ERR: BUSY\r\n")
+        elif (direction == "UP" and self.z_up) or (direction == "DOWN" and self.z_down):
+            self._queue.append(b"ERR: Z_LIMIT\r\n")
+        else:
+            self.z_sent, self._z_pending = 0, steps
+            self._queue.append(f"STEPZ_START N={steps} {direction}\r\n".encode("ascii"))
 
     def flush(self):
         pass

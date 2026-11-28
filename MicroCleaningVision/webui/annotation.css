@@ -1,0 +1,48 @@
+/* Delta 7 is isolated to the new shell view. Existing screens retain their CSS. */
+mcv-annotation{display:block;height:100%;min-height:0}
+.annotation-view{height:100%;min-height:0;overflow:hidden}
+.annotation-modebar{flex:none}
+.annotation-modebar .mode-description{flex:1}
+.annotation-reading{margin-left:auto;display:flex;align-items:baseline;gap:.6rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.annotation-reading small{color:var(--muted)}
+.annotation-reading strong{font-size:var(--type-status);min-width:6ch;text-align:right}
+.annotation-main{display:grid;grid-template-columns:168px minmax(0,1fr);gap:var(--gap);flex:1;min-height:0}
+.annotation-toolbar{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;overscroll-behavior:none;touch-action:pan-y;padding:var(--pad);scrollbar-width:thin}
+.annotation-toolbar>.btn{width:100%;flex-shrink:0}
+.annotation-toolbar>.muted{margin-bottom:.25rem}
+.annotation-history{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.annotation-tool-hint{font-size:var(--small);line-height:1.7;margin:4px 0 0}
+.annotation-viewport{min-width:0;min-height:0;position:relative;overflow:hidden;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.annotation-viewport>[data-editor-canvas]{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.annotation-viewport>[data-editor-canvas][aria-disabled=true]{cursor:default}
+.annotation-viewport>[data-editor-canvas]:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.annotation-zoom{position:absolute;top:var(--pad);right:var(--pad);display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:var(--tile-radius);padding:6px}
+.annotation-zoom .btn{min-width:var(--touch);padding:.5rem}
+.annotation-zoom>span{min-width:4ch;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.annotation-empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem 2rem;pointer-events:none;max-width:90%;width:max-content}
+.annotation-empty[hidden]{display:none}
+.annotation-empty strong{font-size:var(--type-subtitle)}
+.annotation-empty p{color:var(--muted);line-height:1.7;margin:.6rem 0 0}
+.annotation-lens{position:absolute;width:180px;height:180px;pointer-events:none;z-index:8;border:3px solid var(--ink);border-radius:var(--radius-circle);background:var(--bg);box-shadow:0 12px 30px var(--scrim)}
+.annotation-lens[hidden]{display:none}
+.annotation-canvas-caption{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:var(--gap);padding:.6rem var(--pad);font-size:var(--small);background:var(--glass);color:var(--muted);pointer-events:none}
+.annotation-actionbar{flex:none}
+.annotation-actionbar>p{color:var(--muted);margin:0;line-height:1.5}
+.annotation-view .btn{min-height:var(--touch);min-width:var(--touch)}
+@media(max-width:1100px){
+ .annotation-main{grid-template-columns:136px minmax(0,1fr)}
+ .annotation-toolbar{padding:10px}
+ .annotation-tool-hint{display:none}
+ .annotation-modebar{flex-wrap:wrap}
+ .annotation-modebar .mode-description{display:none}
+ .annotation-reading strong{font-size:var(--type-subtitle)}
+ .annotation-actionbar>p{max-width:45%;font-size:var(--small)}
+ .annotation-canvas-caption>span:last-child{display:none}
+}
+@media(orientation:portrait){
+ .annotation-main{grid-template-columns:128px minmax(0,1fr)}
+ .annotation-reading{margin-left:auto}
+ .annotation-actionbar{flex-wrap:wrap}
+ .annotation-actionbar>p{max-width:none;width:100%}
+ .annotation-history{margin-top:8px}
+}

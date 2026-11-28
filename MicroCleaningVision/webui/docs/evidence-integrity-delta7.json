@@ -1,0 +1,351 @@
+{
+  "integrity": "PASS",
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "sourceBindingsChecked": 42,
+  "screenshotBindingsChecked": 27,
+  "sourceBindings": [
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "demo/web_bridge.py",
+      "sha256": "30d52e394c4fca1c4523db6b1b93780b5f77abcba5e38702d64786aed21668ca"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/index.html",
+      "sha256": "f276a8869699c8bb6c6fa0845c34bd05b70ec32ad668bb2f95c9754e28f40f69"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/app.js",
+      "sha256": "e7554b620a9cf96672d69cf43785195f09000d7a3bd57e8fdb49e4d55210f3fe"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/components.js",
+      "sha256": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/pages.js",
+      "sha256": "427396223f653ff800cd2e88a1d77d80689f5040025caf1736ef8a3c45ac2b31"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/adjust.js",
+      "sha256": "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/loop.js",
+      "sha256": "9347a1c6a8e057b59efa265744a1221de6fd94cdf6ce0485096831b23ded7fba"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/styles.css",
+      "sha256": "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/tokens.css",
+      "sha256": "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/motion.js",
+      "sha256": "fcace0e1dc513db18c67d7f8484a7356c08397a1a5b5724666849d093e7ccaa6"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/shape-geometry.js",
+      "sha256": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/annotation.js",
+      "sha256": "d313b868c1a96e3751b0c5ee364c9a08548ac7e95183937075fa956caabe516b"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/annotation.css",
+      "sha256": "a5bc9d4a24fd89c24d755bc9bf7b03dfd1c8f83c1c21cc5ec045bef70e8eb95c"
+    },
+    {
+      "evidence": "editor-lifecycle-delta7.json",
+      "file": "webui/shape_bridge.py",
+      "sha256": "f27ec3b7cc763f3ac3dcb4f134e5f2e41f7fdf29f4773df8e0b46470aff2c871"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "demo/web_bridge.py",
+      "sha256": "30d52e394c4fca1c4523db6b1b93780b5f77abcba5e38702d64786aed21668ca"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/index.html",
+      "sha256": "f276a8869699c8bb6c6fa0845c34bd05b70ec32ad668bb2f95c9754e28f40f69"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/app.js",
+      "sha256": "e7554b620a9cf96672d69cf43785195f09000d7a3bd57e8fdb49e4d55210f3fe"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/components.js",
+      "sha256": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/pages.js",
+      "sha256": "427396223f653ff800cd2e88a1d77d80689f5040025caf1736ef8a3c45ac2b31"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/adjust.js",
+      "sha256": "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/loop.js",
+      "sha256": "9347a1c6a8e057b59efa265744a1221de6fd94cdf6ce0485096831b23ded7fba"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/styles.css",
+      "sha256": "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/tokens.css",
+      "sha256": "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/motion.js",
+      "sha256": "fcace0e1dc513db18c67d7f8484a7356c08397a1a5b5724666849d093e7ccaa6"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/shape-geometry.js",
+      "sha256": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/annotation.js",
+      "sha256": "d313b868c1a96e3751b0c5ee364c9a08548ac7e95183937075fa956caabe516b"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/annotation.css",
+      "sha256": "a5bc9d4a24fd89c24d755bc9bf7b03dfd1c8f83c1c21cc5ec045bef70e8eb95c"
+    },
+    {
+      "evidence": "lifecycle-delta7.json",
+      "file": "webui/shape_bridge.py",
+      "sha256": "f27ec3b7cc763f3ac3dcb4f134e5f2e41f7fdf29f4773df8e0b46470aff2c871"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "demo/web_bridge.py",
+      "sha256": "30d52e394c4fca1c4523db6b1b93780b5f77abcba5e38702d64786aed21668ca"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/app.js",
+      "sha256": "e7554b620a9cf96672d69cf43785195f09000d7a3bd57e8fdb49e4d55210f3fe"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/components.js",
+      "sha256": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/pages.js",
+      "sha256": "427396223f653ff800cd2e88a1d77d80689f5040025caf1736ef8a3c45ac2b31"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/adjust.js",
+      "sha256": "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/loop.js",
+      "sha256": "9347a1c6a8e057b59efa265744a1221de6fd94cdf6ce0485096831b23ded7fba"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/styles.css",
+      "sha256": "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/tokens.css",
+      "sha256": "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/motion.js",
+      "sha256": "fcace0e1dc513db18c67d7f8484a7356c08397a1a5b5724666849d093e7ccaa6"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/shape-geometry.js",
+      "sha256": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/annotation.js",
+      "sha256": "d313b868c1a96e3751b0c5ee364c9a08548ac7e95183937075fa956caabe516b"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/annotation.css",
+      "sha256": "a5bc9d4a24fd89c24d755bc9bf7b03dfd1c8f83c1c21cc5ec045bef70e8eb95c"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/shape_bridge.py",
+      "sha256": "f27ec3b7cc763f3ac3dcb4f134e5f2e41f7fdf29f4773df8e0b46470aff2c871"
+    },
+    {
+      "evidence": "pixel-pairs-delta7.json",
+      "file": "webui/index.html",
+      "sha256": "f276a8869699c8bb6c6fa0845c34bd05b70ec32ad668bb2f95c9754e28f40f69"
+    }
+  ],
+  "captures": [
+    {
+      "file": "annotation-empty-1920x1080-delta7.png",
+      "sha256": "7a37b37021c155d3a88814f46be97a24a217494720414b6ae07dde1d529422eb"
+    },
+    {
+      "file": "annotation-polygon-drawing-1920x1080-delta7.png",
+      "sha256": "18d3d0689cc2cfec6d66517a2f739228ab58d027cbedd88881e9d5d4ff7289fe"
+    },
+    {
+      "file": "annotation-edit-1920x1080-delta7.png",
+      "sha256": "f0a05fba9ad9daf954531ba4d118f6fb83bd023d6404b8902b3fcac1fac93d30"
+    },
+    {
+      "file": "annotation-completed-review-1920x1080-delta7.png",
+      "sha256": "adc50722fe8a21d0ed08aa2e9e94e4d5f2e3115915afa5b6cf96e5b0468f7631"
+    },
+    {
+      "file": "gesture-work-1920x1080-delta7.png",
+      "sha256": "a7e520d45a56eba87306cafd9a44aa1f9e6a40c45377ec16cfb3b7199fe09614"
+    },
+    {
+      "file": "pixel-home-baseline-delta7.png",
+      "sha256": "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030"
+    },
+    {
+      "file": "pixel-home-delta7.png",
+      "sha256": "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030"
+    },
+    {
+      "file": "pixel-work-empty-baseline-delta7.png",
+      "sha256": "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c"
+    },
+    {
+      "file": "pixel-work-empty-delta7.png",
+      "sha256": "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c"
+    },
+    {
+      "file": "pixel-report-empty-baseline-delta7.png",
+      "sha256": "c93a4633fc597c7bc2a5e634db4d33f363b3e75779d90a9c9a94f19e9a530062"
+    },
+    {
+      "file": "pixel-report-empty-delta7.png",
+      "sha256": "c93a4633fc597c7bc2a5e634db4d33f363b3e75779d90a9c9a94f19e9a530062"
+    },
+    {
+      "file": "pixel-jog-baseline-delta7.png",
+      "sha256": "a7426b7c01be295c0774e92052ff4ab20bbd4d8bbe5bd912c3028913598c928c"
+    },
+    {
+      "file": "pixel-jog-delta7.png",
+      "sha256": "a7426b7c01be295c0774e92052ff4ab20bbd4d8bbe5bd912c3028913598c928c"
+    },
+    {
+      "file": "pixel-review-t1-t5-baseline-delta7.png",
+      "sha256": "83b093108eac368daf9c33590d94803950a384e943dda1dbbdb7945450412d66"
+    },
+    {
+      "file": "pixel-review-t1-t5-delta7.png",
+      "sha256": "83b093108eac368daf9c33590d94803950a384e943dda1dbbdb7945450412d66"
+    },
+    {
+      "file": "pixel-adjust-align-nonzero-baseline-delta7.png",
+      "sha256": "8f3824f7f6dc00ec98c5c5ed26ccaf277c8f95448ac42bf2eb7457a45c36d2af"
+    },
+    {
+      "file": "pixel-adjust-align-nonzero-delta7.png",
+      "sha256": "8f3824f7f6dc00ec98c5c5ed26ccaf277c8f95448ac42bf2eb7457a45c36d2af"
+    },
+    {
+      "file": "pixel-adjust-confirm-baseline-delta7.png",
+      "sha256": "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5"
+    },
+    {
+      "file": "pixel-adjust-confirm-delta7.png",
+      "sha256": "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5"
+    },
+    {
+      "file": "pixel-recheck-baseline-delta7.png",
+      "sha256": "08f78d4269068c128fa889d0988d915519e09687de9947d0f134f324f7880bc6"
+    },
+    {
+      "file": "pixel-recheck-delta7.png",
+      "sha256": "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59"
+    },
+    {
+      "file": "pixel-report-complete-baseline-delta7.png",
+      "sha256": "2c2d81b66259e24d96374e06ba84ec327c9b46fcab29fb4a09e306b794c5fab4"
+    },
+    {
+      "file": "pixel-report-complete-delta7.png",
+      "sha256": "2c2d81b66259e24d96374e06ba84ec327c9b46fcab29fb4a09e306b794c5fab4"
+    },
+    {
+      "file": "pixel-manual-review-t6-baseline-delta7.png",
+      "sha256": "124452d62fce46dc90d21048ffbe60f18165a6536dbb4ef097d927636ee21a42"
+    },
+    {
+      "file": "pixel-manual-review-t6-delta7.png",
+      "sha256": "d871dac061c884ccb495418c2f47aec1ac350faeec19515667efd8c684dd27a0"
+    },
+    {
+      "file": "pixel-control-recheck-a-delta7.png",
+      "sha256": "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59"
+    },
+    {
+      "file": "pixel-control-recheck-b-delta7.png",
+      "sha256": "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59"
+    }
+  ],
+  "scenarios": [
+    {
+      "file": "editor-lifecycle-delta7.json",
+      "sha256": "76929e46dd73d32e4e8a7e264e77f286d5448a096be8c48982647866d3e5f957"
+    },
+    {
+      "file": "lifecycle-delta7.json",
+      "sha256": "1ae51b1145a5854cf471da0ced970aef52f420e86a18acd5b5d3aefbd6869519"
+    },
+    {
+      "file": "pixel-pairs-delta7.json",
+      "sha256": "72b22f73db5e562d182e7209d5c45ea47d586369c1ef09798623f05889c05d82"
+    }
+  ],
+  "archive": {
+    "file": "annotation-report-delta7.json",
+    "sha256": "fccac9794eff4d30f7cc6d2d14268b5f937847dbb4d40ac8b79b53af81bf26c3"
+  },
+  "editorIntegration": "PASS",
+  "pixelAcceptance": "REVIEW_REQUIRED",
+  "browserAcceptance": "REVIEW_REQUIRED",
+  "overallAcceptanceSource": "test-comparison-delta7.json"
+}

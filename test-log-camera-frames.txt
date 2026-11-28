@@ -1,0 +1,406 @@
+--- 运动路径源码对版 ---
+> python motion-check.py
+STOP, arm, confirm, jog, zero and motion worker source blocks match 47613a5.
+
+--- 假 SDK 相机专项 ---
+> python -m pytest test/test_mv_camera.py -q
+..............                                                           [100%]
+14 passed in 11.05s
+
+--- 本机 SDK 零设备与 HTTP 冒烟 ---
+> python $env:TEMP\mcv-camera-frames-smoke.py
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+MindVision frame provider: RuntimeError: no MV-SUA630M camera found (enumerated 0)
+Python 位数：64
+已加载安装目录内绑定：D:\MindVision\Demo\Python\Basic\mvsdk.py
+原生 SDK CameraEnumerateDevice：0 台，状态 -16
+Provider 正常结束，无相机预览： RuntimeError: no MV-SUA630M camera found (enumerated 0)
+HTTP health=ok, mode=real, phase=live, evidence=mock, frame=data:image/png
+真实 CameraInit 与 serial.Serial 调用次数：0
+
+--- 串口专项 ---
+> python -m pytest test/control_system/serial/ -q
+...................................................... [ 76%]
+.................                                                        [100%]
+71 passed, 18 subtests passed in 0.65s
+
+--- Web 桥和控制系统 ---
+> python -m pytest test/test_web_bridge.py test/control_system/ -q
+................................................... [ 11%]
+............................................... [ 22%]
+.............................................................................................. [ 44%]
+.............................................................. [ 58%]
+................................................................................................................................. [ 88%]
+................................................           [100%]
+431 passed, 207 subtests passed in 146.65s (0:02:26)
+
+--- 工作树全量，15 组 ---
+> python -u (Join-Path $mcvEvidence 'full-shards.py')
+
+--- Group 1/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/control_system/orchestration/test_cleaning_loop.py test/control_system/orchestration/test_maintenance_isolation.py test/control_system/orchestration/test_position_lifecycle.py test/control_system/orchestration/test_recheck_choice_broker.py test/control_system/orchestration/test_result_evidence.py test/control_system/orchestration/test_target_adapter.py test/control_system/orchestration/test_task_model.py test/control_system/orchestration/test_workbench_events.py test/control_system/planning/test_cleaning_plan.py test/control_system/planning/test_coverage_analysis.py test/control_system/planning/test_coverage_analysis_report.py test/control_system/planning/test_coverage_archive.py test/control_system/planning/test_coverage_metrics.py test/control_system/planning/test_coverage_model.py test/control_system/planning/test_coverage_planner.py test/control_system/planning/test_coverage_visualization.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-01.xml -o faulthandler_timeout=90
+......................................................................................................... [ 55%]
+...................................................................................                   [100%]
+188 passed, 154 subtests passed in 128.85s (0:02:08)
+
+--- Group 2/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/control_system/planning/test_path_preview.py test/control_system/planning/test_sequence_planner.py test/control_system/planning/test_stage2_geometry.py test/control_system/planning/test_stage2_position.py test/control_system/planning/test_stage2_x_axis.py test/control_system/replay/test_mock_mcl.py test/control_system/replay/test_replay.py test/control_system/reporting/test_coverage_evidence.py test/control_system/reporting/test_quality_report.py test/control_system/reporting/test_report_history.py test/control_system/safety/test_motion_gate.py test/control_system/safety/test_pump_in_place.py test/control_system/serial/test_f103_session.py test/control_system/serial/test_serial_diagnostics.py test/control_system/serial/test_stage2_link.py test/control_system/serial/test_stm32_protocol.py test/control_system/serial/test_stm32_serial.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-02.xml -o faulthandler_timeout=90
+...................................................................... [ 37%]
+..................................................................................................................... [ 98%]
+..                                                                       [100%]
+189 passed, 29 subtests passed in 87.49s (0:01:27)
+
+--- Group 3/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_archive_lifecycle.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-03.xml -o faulthandler_timeout=90
+Timeout (0:01:30)!
+Thread 0x00008e28 (most recent call first):
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1599 in _readerthread
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1010 in run
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1073 in _bootstrap_inner
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1030 in _bootstrap
+
+Thread 0x000033e4 (most recent call first):
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1599 in _readerthread
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1010 in run
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1073 in _bootstrap_inner
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1030 in _bootstrap
+
+Thread 0x0000aff0 (most recent call first):
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1167 in _wait_for_tstate_lock
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1147 in join
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1628 in _communicate
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1209 in communicate
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 559 in run
+  File "D:\\u5927\u521b\wt-camera-frames\MicroCleaningVision\test\test_archive_lifecycle.py", line 105 in test_infinite_archive_real_tk_close_and_application_exit_are_bounded
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589 in _callTestMethod
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634 in run
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 690 in __call__
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\unittest.py", line 408 in runtest
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\runner.py", line 361 in from_call
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\main.py", line 387 in _main
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\main.py", line 333 in wrap_session
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\config\__init__.py", line 262 in _main
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\_pytest\config\__init__.py", line 286 in _console_main
+  File "C:\Users\ASUS\AppData\Roaming\Python\Python312\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+F..                                                                    [100%]
+================================== FAILURES ===================================
+_ ArchiveLifecycleTests.test_infinite_archive_real_tk_close_and_application_exit_are_bounded _
+test\test_archive_lifecycle.py:105: in test_infinite_archive_real_tk_close_and_application_exit_are_bounded
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--close-probe', temp],
+C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:1630: in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+E   subprocess.TimeoutExpired: Command '['C:\\Users\\ASUS\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'D:\\大创\\wt-camera-frames\\MicroCleaningVision\\test\\test_archive_lifecycle.py', '--close-probe', 'C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmphy1el14q']' timed out after 12 seconds
+_ ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible (fail=False) _
+test\test_archive_lifecycle.py:185: in test_real_tk_archive_success_failure_and_controls_remain_visible
+    raise AssertionError(errors)
+E   AssertionError: [AssertionError('real Tk status timeout')]
+_ ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible (fail=True) _
+test\test_archive_lifecycle.py:185: in test_real_tk_archive_success_failure_and_controls_remain_visible
+    raise AssertionError(errors)
+E   AssertionError: [AssertionError('real Tk status timeout')]
+=========================== short test summary info ===========================
+FAILED test/test_archive_lifecycle.py::ArchiveLifecycleTests::test_infinite_archive_real_tk_close_and_application_exit_are_bounded
+SUBFAILED(fail=False) test/test_archive_lifecycle.py::ArchiveLifecycleTests::test_real_tk_archive_success_failure_and_controls_remain_visible
+SUBFAILED(fail=True) test/test_archive_lifecycle.py::ArchiveLifecycleTests::test_real_tk_archive_success_failure_and_controls_remain_visible
+3 failed, 2 passed in 159.81s (0:02:39)
+
+--- Group 4/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_coverage_panel.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-04.xml -o faulthandler_timeout=90
+..s....                                                                  [100%]
+6 passed, 1 skipped in 12.03s
+
+--- Group 5/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_data_retention.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-05.xml -o faulthandler_timeout=90
+...........F..F.                                                         [100%]
+================================== FAILURES ===================================
+____ RetentionTests.test_manual_shared_duplicate_and_conflicting_snapshot _____
+test\test_data_retention.py:108: in test_manual_shared_duplicate_and_conflicting_snapshot
+    first=self.wait_archive()
+          ^^^^^^^^^^^^^^^^^^^
+test\test_data_retention.py:48: in wait_archive
+    self.assertFalse(worker.is_alive())
+E   AssertionError: True is not false
+_ RetentionTests.test_real_tk_confirm_runs_actual_archive_and_receives_verified_event _
+test\test_data_retention.py:223: in test_real_tk_confirm_runs_actual_archive_and_receives_verified_event
+    self.assertIn('逐文件 SHA256 校验通过',dialog.status.cget('text'))
+E   AssertionError: '逐文件 SHA256 校验通过' not found in '正在后台保存并校验；你可以继续查看页面。'
+=========================== short test summary info ===========================
+FAILED test/test_data_retention.py::RetentionTests::test_manual_shared_duplicate_and_conflicting_snapshot
+FAILED test/test_data_retention.py::RetentionTests::test_real_tk_confirm_runs_actual_archive_and_receives_verified_event
+2 failed, 14 passed in 86.27s (0:01:26)
+
+--- Group 6/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_device_connection.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-06.xml -o faulthandler_timeout=90
+...............                [100%]
+15 passed, 42 subtests passed in 6.47s
+
+--- Group 7/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_jog_panel.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-07.xml -o faulthandler_timeout=90
+...........FF                                                            [100%]
+================================== FAILURES ===================================
+_______________ JogPageTkTests.test_connect_only_page_disabled ________________
+test\test_jog_panel.py:228: in test_connect_only_page_disabled
+    page = window.views["jog"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'jog'
+_____________ JogPageTkTests.test_mock_page_arms_and_jogs_to_320 ______________
+test\test_jog_panel.py:195: in test_mock_page_arms_and_jogs_to_320
+    self.assertIn("jog", window.views)
+E   AssertionError: 'jog' not found in {'cover': <demo.workbench_views.CoverPage object .!frame.!frame3.!coverpage>, 'detection': <demo.workbench_views.DetectionPage object .!frame.!frame3.!detectionpage>, 'review': <demo.workbench_views.ReviewPage object .!frame.!frame3.!reviewpage>, 'monitor': <demo.workbench_views.MonitorPage object .!frame.!frame3.!monitorpage>, 'results': <demo.workbench_views.ResultsPage object .!frame.!frame3.!resultspage>}
+=========================== short test summary info ===========================
+FAILED test/test_jog_panel.py::JogPageTkTests::test_connect_only_page_disabled
+FAILED test/test_jog_panel.py::JogPageTkTests::test_mock_page_arms_and_jogs_to_320
+2 failed, 11 passed in 4.24s
+
+--- Group 8/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/data_learning/test_annotation_evaluation.py test/data_learning/test_data_audit.py test/data_learning/test_data_learning.py test/data_learning/test_dataset_manifest.py test/data_learning/test_eval_split.py test/data_learning/test_focus_calibration.py test/data_learning/test_metadata_builder.py test/data_learning/test_probe_usb_camera.py test/data_learning/test_review_round.py test/data_learning/test_run_archive.py test/data_learning/test_train_entry.py test/data_learning/test_usb_camera.py test/integration/test_closed_loop_dry_run.py test/integration/test_closed_loop_station.py test/integration/test_interactive_rewash.py test/integration/test_workbench_coverage_flow.py test/integration/test_workbench_flow.py test/test_coverage_session.py test/test_demo_pipeline.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-08.xml -o faulthandler_timeout=90
+........................................................... [ 33%]
+................................................................................................................ [ 97%]
+.....                                                                    [100%]
+176 passed, 45 subtests passed in 56.80s
+
+--- Group 9/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_live_station.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-09.xml -o faulthandler_timeout=90
+.................                                                        [100%]
+17 passed in 2.93s
+
+--- Group 10/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_station_workbench.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-10.xml -o faulthandler_timeout=90
+........                                                                 [100%]
+8 passed in 14.37s
+
+--- Group 11/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_stepper_jog.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-11.xml -o faulthandler_timeout=90
+...........................                                              [100%]
+27 passed in 3.09s
+
+--- Group 12/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_workbench_archive.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-12.xml -o faulthandler_timeout=90
+............................                                             [100%]
+28 passed in 29.71s
+
+--- Group 13/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_workbench_coverage_tk.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-13.xml -o faulthandler_timeout=90
+...                                                                      [100%]
+3 passed in 5.35s
+
+--- Group 14/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_jog_stop.py test/test_manual_jog.py test/test_mv_camera.py test/test_web_bridge.py test/test_web_kiosk_config.py test/test_web_kiosk_launcher.py test/test_workbench_coverage.py test/vision/test_package_exports.py test/vision/test_roi_segmentation.py test/vision/test_roi_verification.py test/vision/test_scale_measure.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-14.xml -o faulthandler_timeout=90
+........................................................................................ [ 47%]
+............................................................................................... [ 98%]
+...                                                                      [100%]
+186 passed, 105 subtests passed in 46.14s
+
+--- Group 15/15 ---
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/vision/test_target_verification.py test/vision/test_tune_local_contrast.py test/vision/test_vision.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-shard-15.xml -o faulthandler_timeout=90
+............................................                             [100%]
+44 passed in 0.92s
+
+Full collection summary: 6 failed, 913 passed, 375 subtests passed, 1 skipped
+
+--- 初次同字节临时快照全量，单进程 ---
+> python -u (Join-Path $mcvEvidence 'full-final.py')
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-candidate-py\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/ -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-final.xml -o faulthandler_timeout=90
+......................................................................................................... [ 11%]
+..................................................................................................... [ 22%]
+............................................................. [ 29%]
+.................................................................... [ 36%]
+.......................................................... [ 42%]
+..................................................... [ 48%]
+........................F............................. [ 54%]
+.............................................................. [ 61%]
+.............................. [ 64%]
+.............FF.......................................................................................... [ 75%]
+...................................................Full run exceeded 480 seconds
+
+--- 最终同字节 Git 快照全量，单进程 ---
+> python -u (Join-Path $mcvEvidence 'full-git.py')
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-candidate-py\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/ -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\full-git.xml -o faulthandler_timeout=90
+......................................................................................................... [ 11%]
+..................................................................................................... [ 22%]
+............................................................. [ 29%]
+.................................................................... [ 36%]
+.......................................................... [ 42%]
+..................................................... [ 48%]
+...................................................... [ 54%]
+.............................................................. [ 61%]
+.............................. [ 64%]
+.............FF....................................................................................s..... [ 75%]
+............................................................................................................... [ 87%]
+........................................... [ 92%]
+.................................................................... [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_______________ JogPageTkTests.test_connect_only_page_disabled ________________
+test\test_jog_panel.py:228: in test_connect_only_page_disabled
+    page = window.views["jog"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'jog'
+_____________ JogPageTkTests.test_mock_page_arms_and_jogs_to_320 ______________
+test\test_jog_panel.py:195: in test_mock_page_arms_and_jogs_to_320
+    self.assertIn("jog", window.views)
+E   AssertionError: 'jog' not found in {'cover': <demo.workbench_views.CoverPage object .!frame.!frame3.!coverpage>, 'detection': <demo.workbench_views.DetectionPage object .!frame.!frame3.!detectionpage>, 'review': <demo.workbench_views.ReviewPage object .!frame.!frame3.!reviewpage>, 'monitor': <demo.workbench_views.MonitorPage object .!frame.!frame3.!monitorpage>, 'results': <demo.workbench_views.ResultsPage object .!frame.!frame3.!resultspage>}
+=========================== short test summary info ===========================
+FAILED test/test_jog_panel.py::JogPageTkTests::test_connect_only_page_disabled
+FAILED test/test_jog_panel.py::JogPageTkTests::test_mock_page_arms_and_jogs_to_320
+2 failed, 917 passed, 1 skipped, 377 subtests passed in 448.45s (0:07:28)
+pytest exit=1
+
+--- rerun-shard-03 ---
+> 工作树整组复跑，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_archive_lifecycle.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\rerun-shard-03.xml -o faulthandler_timeout=90
+...                                                                    [100%]
+3 passed, 2 subtests passed in 14.00s
+pytest exit=0
+
+--- rerun-shard-04-repeat ---
+> 工作树整组复跑，见日志内完整命令
+> python -m pytest test/test_coverage_panel.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\rerun-shard-04-repeat.xml -o faulthandler_timeout=90
+..s....                                                                  [100%]
+6 passed, 1 skipped in 12.10s
+
+--- rerun-shard-04 ---
+> 工作树整组复跑，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_coverage_panel.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\rerun-shard-04.xml -o faulthandler_timeout=90
+.s....s                                                                  [100%]
+5 passed, 2 skipped in 13.12s
+pytest exit=0
+
+--- rerun-shard-05 ---
+> 工作树整组复跑，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_data_retention.py -q --tb=short --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\rerun-shard-05.xml -o faulthandler_timeout=90
+................                                                         [100%]
+16 passed in 20.47s
+pytest exit=0
+
+--- 工作树整组复跑后的 920 项聚合 ---
+> python -u (Join-Path $mcvEvidence 'retry-shards.py')
+2 failed, 916 passed, 377 subtests passed, 2 skipped
+
+--- 单进程跳过项所在的工作台组 ---
+> 见工作树全量第 10 组命令
+........                                                                 [100%]
+8 passed in 14.37s
+
+--- recheck-baseline-01 ---
+> 单用例复测，见日志内完整命令
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-47613-reference-py\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_archive_lifecycle.py::ArchiveLifecycleTests::test_infinite_archive_real_tk_close_and_application_exit_are_bounded -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-baseline-01.xml
+.                                                                        [100%]
+1 passed in 8.64s
+
+--- recheck-baseline-02 ---
+> 单用例复测，见日志内完整命令
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-47613-reference-py\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_archive_lifecycle.py::ArchiveLifecycleTests::test_real_tk_archive_success_failure_and_controls_remain_visible -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-baseline-02.xml
+.                                                                      [100%]
+1 passed, 2 subtests passed in 4.71s
+
+--- recheck-baseline-03 ---
+> 单用例复测，见日志内完整命令
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-47613-reference-py\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_coverage_panel.py::CoveragePanelTests::test_explicit_legacy_options_and_three_view_layout_at_minimum_size -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-baseline-03.xml
+.                                                                        [100%]
+1 passed in 2.61s
+
+--- recheck-baseline-04 ---
+> 单用例复测，见日志内完整命令
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-47613-reference-py\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_data_retention.py::RetentionTests::test_manual_shared_duplicate_and_conflicting_snapshot -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-baseline-04.xml
+.                                                                        [100%]
+1 passed in 4.13s
+
+--- recheck-baseline-05 ---
+> 单用例复测，见日志内完整命令
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-47613-reference-py\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_data_retention.py::RetentionTests::test_real_tk_confirm_runs_actual_archive_and_receives_verified_event -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-baseline-05.xml
+.                                                                        [100%]
+1 passed in 4.54s
+
+--- recheck-camera-01 ---
+> 单用例复测，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_archive_lifecycle.py::ArchiveLifecycleTests::test_infinite_archive_real_tk_close_and_application_exit_are_bounded -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-camera-01.xml
+.                                                                        [100%]
+1 passed in 6.70s
+
+--- recheck-camera-02 ---
+> 单用例复测，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_archive_lifecycle.py::ArchiveLifecycleTests::test_real_tk_archive_success_failure_and_controls_remain_visible -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-camera-02.xml
+.                                                                      [100%]
+1 passed, 2 subtests passed in 5.77s
+
+--- recheck-camera-03 ---
+> 单用例复测，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_coverage_panel.py::CoveragePanelTests::test_explicit_legacy_options_and_three_view_layout_at_minimum_size -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-camera-03.xml
+.                                                                        [100%]
+1 passed in 2.57s
+
+--- recheck-camera-04 ---
+> 单用例复测，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_data_retention.py::RetentionTests::test_manual_shared_duplicate_and_conflicting_snapshot -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-camera-04.xml
+.                                                                        [100%]
+1 passed in 4.08s
+
+--- recheck-camera-05 ---
+> 单用例复测，见日志内完整命令
+checkout=D:\大创\wt-camera-frames\MicroCleaningVision
+> C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe -m pytest test/test_data_retention.py::RetentionTests::test_real_tk_confirm_runs_actual_archive_and_receives_verified_event -q --tb=short -o faulthandler_timeout=90 --junitxml D:\大创\wt-camera-frames\MicroCleaningVision\output\camera-frames-validation\evidence\recheck-camera-05.xml
+.                                                                        [100%]
+1 passed in 3.98s
+
+--- recheck-snapshot-git ---
+> 单用例复测，见日志内完整命令
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-candidate-py\MicroCleaningVision
+> python -m pytest test/data_learning/test_run_archive.py::RunArchiveTests::test_repository_destination_rejected -q --tb=short
+.                                                                        [100%]
+1 passed in 0.19s
+
+--- recheck-snapshot-no-git ---
+> 单用例复测，见日志内完整命令
+checkout=C:\Users\ASUS\AppData\Local\Temp\mcv-camera-47613-reference-py\MicroCleaningVision
+> python -m pytest test/data_learning/test_run_archive.py::RunArchiveTests::test_repository_destination_rejected -q --tb=short
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________ RunArchiveTests.test_repository_destination_rejected _____________
+test\data_learning\test_run_archive.py:238: in test_repository_destination_rejected
+    with self.assertRaisesRegex(ArchiveError, "INSIDE_REPOSITORY"):
+E   AssertionError: ArchiveError not raised
+=========================== short test summary info ===========================
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_repository_destination_rejected
+1 failed in 0.60s

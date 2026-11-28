@@ -1,0 +1,814 @@
+{
+    "baseCommit":  "64e0283",
+    "baseCommitFull":  "64e028395e8047c1822466b90899e7f7ae42862f",
+    "evidence":  "synthetic_ui_scenario",
+    "physical_effect_verified":  false,
+    "browser":  "157.0.4341.42",
+    "browserExecutable":  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "headless":  true,
+    "viewport":  [
+                     1920,
+                     1080
+                 ],
+    "deviceScaleFactor":  1,
+    "samePageAndContext":  true,
+    "bridgeRevision":  "same live Mock bridge process across baseline/current captures",
+    "baselineAssets":  {
+                           "index.html":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db",
+                           "tokens.css":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51",
+                           "styles.css":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0",
+                           "app.js":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193",
+                           "components.js":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c",
+                           "pages.js":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf",
+                           "adjust.js":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1",
+                           "loop.js":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                       },
+    "baselineAssetPaths":  [
+                               "index.html",
+                               "tokens.css",
+                               "styles.css",
+                               "app.js",
+                               "components.js",
+                               "pages.js",
+                               "adjust.js",
+                               "loop.js"
+                           ],
+    "baselineIndexContainsAnnotationEditor":  false,
+    "staticAnimationsDisabled":  true,
+    "waitAfterNavigationMs":  1000,
+    "fixedDate":  "2026-11-11T04:00:00.000Z",
+    "captures":  [
+                     {
+                         "label":  "home",
+                         "route":  "home",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "d7cec9c1b7efea0bd877dd6b09102ae5e898ff602dfc8ea673d957b641864e92",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "05dceed87293b6505c73751314edcc094f16eeb1b4b0f5841db9006b4187348e",
+                         "currentLayoutSha256":  "05dceed87293b6505c73751314edcc094f16eeb1b4b0f5841db9006b4187348e",
+                         "baselineElementCount":  23,
+                         "currentElementCount":  23,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-home-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-home-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030",
+                                                  "after":  "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030"
+                                              }
+                     },
+                     {
+                         "label":  "work-empty",
+                         "route":  "work",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "d7cec9c1b7efea0bd877dd6b09102ae5e898ff602dfc8ea673d957b641864e92",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "05553f595f898c7ead65469f665a02c2ff15346a489bcb99936db4b2456f0703",
+                         "currentLayoutSha256":  "05553f595f898c7ead65469f665a02c2ff15346a489bcb99936db4b2456f0703",
+                         "baselineElementCount":  174,
+                         "currentElementCount":  174,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-work-empty-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-work-empty-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c",
+                                                  "after":  "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c"
+                                              }
+                     },
+                     {
+                         "label":  "report-empty",
+                         "route":  "report",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "d7cec9c1b7efea0bd877dd6b09102ae5e898ff602dfc8ea673d957b641864e92",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "b7485d87d71e528df52a7bd72c9794feb4d461f43cb322a27c167ef80ef6e79f",
+                         "currentLayoutSha256":  "b7485d87d71e528df52a7bd72c9794feb4d461f43cb322a27c167ef80ef6e79f",
+                         "baselineElementCount":  62,
+                         "currentElementCount":  62,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-report-empty-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-report-empty-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "809eb488d736c162f42562dca38b84c8a7c4b5d6ab877835783a88344e728d10",
+                                                  "after":  "c93a4633fc597c7bc2a5e634db4d33f363b3e75779d90a9c9a94f19e9a530062"
+                                              }
+                     },
+                     {
+                         "label":  "jog",
+                         "route":  "jog",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "390d335a9cf1187c447dd537d75dff147a99e7edf7292f05af7922f5426d5e4b",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "f1966701d7ff13b2ca3a05abe978ab07c851d627c1e3d7370271e04ad4f96331",
+                         "currentLayoutSha256":  "f1966701d7ff13b2ca3a05abe978ab07c851d627c1e3d7370271e04ad4f96331",
+                         "baselineElementCount":  157,
+                         "currentElementCount":  157,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-jog-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-jog-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "e8c0cc025d9ef8e4b8011db332ad1a86588f1031bfc5a3a2a3fee1275ffbca34",
+                                                  "after":  "e8c0cc025d9ef8e4b8011db332ad1a86588f1031bfc5a3a2a3fee1275ffbca34"
+                                              }
+                     },
+                     {
+                         "label":  "review-t1-t5",
+                         "route":  "review",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "ef757d3cce8bc9725ae86085c3f26a33a840338d8ce6c3a0e6ed02852619fef6",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "59f42108b3b15c5b29a77f21ade35f9640bb26b9dbf9744f401620857a37506a",
+                         "currentLayoutSha256":  "59f42108b3b15c5b29a77f21ade35f9640bb26b9dbf9744f401620857a37506a",
+                         "baselineElementCount":  94,
+                         "currentElementCount":  94,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-review-t1-t5-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-review-t1-t5-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "83b093108eac368daf9c33590d94803950a384e943dda1dbbdb7945450412d66",
+                                                  "after":  "83b093108eac368daf9c33590d94803950a384e943dda1dbbdb7945450412d66"
+                                              }
+                     },
+                     {
+                         "label":  "adjust-align-nonzero",
+                         "route":  "work",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "90bbc7b71def8ccac746b12d144c09b401a1f32790af472c21440521d9d114bd",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "5e5b1b050e1b5d337d92e43a9f5b5dae6f039ec567904574405478a2b3c25e73",
+                         "currentLayoutSha256":  "5e5b1b050e1b5d337d92e43a9f5b5dae6f039ec567904574405478a2b3c25e73",
+                         "baselineElementCount":  139,
+                         "currentElementCount":  139,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-adjust-align-nonzero-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-adjust-align-nonzero-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "8f3824f7f6dc00ec98c5c5ed26ccaf277c8f95448ac42bf2eb7457a45c36d2af",
+                                                  "after":  "be5c73d9c13749e1dac47e9f20f0db0de789863cd77aeb8b236162d3cf750687"
+                                              }
+                     },
+                     {
+                         "label":  "adjust-confirm",
+                         "route":  "work",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "8cc91514b4409fcab7511af747376c61c7dadecd849fc827824c1c6ed87b688a",
+                         "layoutEqual":  false,
+                         "baselineLayoutSha256":  "e9c331e526509eaa677de7f9af495c85a2c2275dd6b28d565a888a026b533411",
+                         "currentLayoutSha256":  "e8ccebed164b2420ec5996db6dd957dfe612b9170adb69aa5604e6ba292e1056",
+                         "baselineElementCount":  65,
+                         "currentElementCount":  65,
+                         "differingElementCount":  1,
+                         "layoutDifferences":  [
+                                                   {
+                                                       "index":  49,
+                                                       "baseline":  {
+                                                                        "tag":  "span",
+                                                                        "class":  "offset ",
+                                                                        "role":  null,
+                                                                        "ariaLabel":  null,
+                                                                        "disabled":  false,
+                                                                        "text":  "偏移 +0.50 mm · +160 步",
+                                                                        "rect":  [
+                                                                                     1121.484,
+                                                                                     336.969,
+                                                                                     201.516,
+                                                                                     25
+                                                                                 ],
+                                                                        "style":  {
+                                                                                      "color":  "rgb(198, 217, 46)",
+                                                                                      "backgroundColor":  "rgba(0, 0, 0, 0)",
+                                                                                      "fontFamily":  "\"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+                                                                                      "fontSize":  "17px",
+                                                                                      "fontWeight":  "700",
+                                                                                      "lineHeight":  "normal",
+                                                                                      "letterSpacing":  "normal",
+                                                                                      "borderTopColor":  "rgb(198, 217, 46)",
+                                                                                      "borderTopWidth":  "0px",
+                                                                                      "borderTopStyle":  "none",
+                                                                                      "borderRadius":  "0px",
+                                                                                      "opacity":  "1",
+                                                                                      "display":  "block",
+                                                                                      "visibility":  "visible"
+                                                                                  },
+                                                                        "parent":  "div",
+                                                                        "index":  4,
+                                                                        "path":  null
+                                                                    },
+                                                       "current":  {
+                                                                       "tag":  "span",
+                                                                       "class":  "offset",
+                                                                       "role":  null,
+                                                                       "ariaLabel":  null,
+                                                                       "disabled":  false,
+                                                                       "text":  "偏移 +0.50 mm · +160 步",
+                                                                       "rect":  [
+                                                                                    1121.484,
+                                                                                    336.969,
+                                                                                    201.516,
+                                                                                    25
+                                                                                ],
+                                                                       "style":  {
+                                                                                     "color":  "rgb(198, 217, 46)",
+                                                                                     "backgroundColor":  "rgba(0, 0, 0, 0)",
+                                                                                     "fontFamily":  "\"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+                                                                                     "fontSize":  "17px",
+                                                                                     "fontWeight":  "700",
+                                                                                     "lineHeight":  "normal",
+                                                                                     "letterSpacing":  "normal",
+                                                                                     "borderTopColor":  "rgb(198, 217, 46)",
+                                                                                     "borderTopWidth":  "0px",
+                                                                                     "borderTopStyle":  "none",
+                                                                                     "borderRadius":  "0px",
+                                                                                     "opacity":  "1",
+                                                                                     "display":  "block",
+                                                                                     "visibility":  "visible"
+                                                                                 },
+                                                                       "parent":  "div",
+                                                                       "index":  4,
+                                                                       "path":  null
+                                                                   }
+                                                   }
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-adjust-confirm-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-adjust-confirm-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5",
+                                                  "after":  "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5"
+                                              }
+                     },
+                     {
+                         "label":  "recheck",
+                         "route":  "review",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "409850a6ff138a49b095bd77474d27bdaa999c5fcdb6654dde9bfb5ec64c4570",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "31cfb0b60aa67bff0e369db9d98bd4c96b64e9e2208a8b41a51da1c0ecdcfeaa",
+                         "currentLayoutSha256":  "31cfb0b60aa67bff0e369db9d98bd4c96b64e9e2208a8b41a51da1c0ecdcfeaa",
+                         "baselineElementCount":  94,
+                         "currentElementCount":  94,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-recheck-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-recheck-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59",
+                                                  "after":  "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59"
+                                              }
+                     },
+                     {
+                         "label":  "report-complete",
+                         "route":  "report",
+                         "baselineMode":  true,
+                         "currentMode":  false,
+                         "stateEqual":  true,
+                         "stateSha256":  "3a2656a4c9787276a6d559876a9312898e3446e6dfd87cc1e79378c8d8253d5d",
+                         "layoutEqual":  true,
+                         "baselineLayoutSha256":  "050e81febfb0867e1438056f4e8f58347c34901ac93a70949ba9fa049a9f1d8e",
+                         "currentLayoutSha256":  "050e81febfb0867e1438056f4e8f58347c34901ac93a70949ba9fa049a9f1d8e",
+                         "baselineElementCount":  241,
+                         "currentElementCount":  241,
+                         "differingElementCount":  0,
+                         "layoutDifferences":  [
+
+                                               ],
+                         "files":  {
+                                       "before":  "pixel-attempt1-report-complete-baseline-delta7.png",
+                                       "after":  "pixel-attempt1-report-complete-delta7.png"
+                                   },
+                         "screenshotSha256":  {
+                                                  "before":  "f8a0aeb81a8158a2764818d7f2265503f09ffc900c30321fd1f773bc19a5ae46",
+                                                  "after":  "f8a0aeb81a8158a2764818d7f2265503f09ffc900c30321fd1f773bc19a5ae46"
+                                              }
+                     }
+                 ],
+    "assetResponses":  [
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/index.html",
+                               "sha256":  "40fb23226bfebb2ac9b72e49ae815f0d85b8f35b4d9cde8fd6d8abbb7b0559db"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/tokens.css",
+                               "sha256":  "c902a2ea0827bf2dd6ed8a1057b9f24018c1424187b3d714e0667f019ed37d51"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/styles.css",
+                               "sha256":  "6b4a82b64b8f871979a631a51140f60a0307e45056e3022b0786793ee49e1aa0"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/app.js",
+                               "sha256":  "4961a0a48cbd2241b56abd1e6551d5e4d1ff92878f0e80932ca2b8583773a193"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/components.js",
+                               "sha256":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/pages.js",
+                               "sha256":  "4dfa0bafe0e939782c513e98b158eefe81303fd4dda629614839e12149b1a2bf"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/loop.js",
+                               "sha256":  "9d63e756bebc89ebefce4921d21beff6c49ff0aecde18a7a77096c96ffcb816a"
+                           },
+                           {
+                               "mode":  "baseline",
+                               "path":  "/adjust.js",
+                               "sha256":  "15a6389a66e74dfd4d416bd814a4dd69ecedc3f4a5411286333fc4abf2b4c0c1"
+                           }
+                       ],
+    "pageErrors":  [
+
+                   ],
+    "intents":  [
+                    {
+                        "name":  "zero",
+                        "args":  {
+
+                                 },
+                        "source":  "http"
+                    },
+                    {
+                        "name":  "confirm",
+                        "args":  {
+                                     "id":  "924d8ab1bef7490e9052f3c8a2afba31",
+                                     "answer":  true
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "camera.open",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "detect",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "adjust.enter",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "arm",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "jog",
+                        "args":  {
+                                     "dx":  1,
+                                     "dy":  0,
+                                     "steps":  160
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "confirm",
+                        "args":  {
+                                     "id":  "bbd899831e0b414aa9b46ddd509c4d17",
+                                     "answer":  true
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "adjust.next",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "adjust.commit",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "clean",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "confirm",
+                        "args":  {
+                                     "id":  "bedd0eb6cedb4049854b6befa860eea9",
+                                     "answer":  true
+                                 },
+                        "source":  "browser"
+                    },
+                    {
+                        "name":  "recheck.finish",
+                        "args":  {
+
+                                 },
+                        "source":  "browser"
+                    }
+                ],
+    "sourceFiles":  {
+                        "demo/web_bridge.py":  "c2c264de80788fd6206c3900bd22b40bb90ac70530ff9e88e7ec9fcfe3e49e17",
+                        "webui/app.js":  "e7554b620a9cf96672d69cf43785195f09000d7a3bd57e8fdb49e4d55210f3fe",
+                        "webui/components.js":  "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c",
+                        "webui/pages.js":  "427396223f653ff800cd2e88a1d77d80689f5040025caf1736ef8a3c45ac2b31",
+                        "webui/adjust.js":  "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402",
+                        "webui/loop.js":  "9347a1c6a8e057b59efa265744a1221de6fd94cdf6ce0485096831b23ded7fba",
+                        "webui/styles.css":  "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1",
+                        "webui/tokens.css":  "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b",
+                        "webui/motion.js":  "fcace0e1dc513db18c67d7f8484a7356c08397a1a5b5724666849d093e7ccaa6",
+                        "webui/shape-geometry.js":  "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+                        "webui/annotation.js":  "7fef88e4ec22fa653ef04484a28715114fb6ede3d965186aa3d20728d140fdc1",
+                        "webui/annotation.css":  "a5bc9d4a24fd89c24d755bc9bf7b03dfd1c8f83c1c21cc5ec045bef70e8eb95c",
+                        "webui/shape_bridge.py":  "f27ec3b7cc763f3ac3dcb4f134e5f2e41f7fdf29f4773df8e0b46470aff2c871"
+                    },
+    "attempt":  "attempt1"
+}

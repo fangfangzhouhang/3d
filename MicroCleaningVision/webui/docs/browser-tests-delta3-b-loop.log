@@ -1,0 +1,1 @@
+{"scenario":"two_round_loop","rounds":[{"round":1,"included_ids":["T1","T2","T3","T5","T6"],"cleared_ids":["T1","T2","T5"],"residual_ids":["T3","T6"],"rate":60},{"round":2,"included_ids":["T3","T6"],"cleared_ids":["T3","T6"],"residual_ids":[],"rate":100}],"archive":"report_a6aa723f92eb5b65-delta3.json","captures":4,"totalCaptures":8,"pageErrors":[]}

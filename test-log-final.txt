@@ -1,0 +1,28 @@
+......................................................................................................... [ 11%]
+..................................................................................................... [ 22%]
+............................................................. [ 29%]
+.................................................................... [ 36%]
+.......................................................... [ 43%]
+..................................................... [ 49%]
+...................................................... [ 55%]
+.............................................................. [ 62%]
+.............................. [ 65%]
+.............FF.......................................................................................... [ 76%]
+................................................... [ 82%]
+............................................................ [ 89%]
+....................................... [ 93%]
+...........................................................              [100%]
+================================== FAILURES ===================================
+_______________ JogPageTkTests.test_connect_only_page_disabled ________________
+test\test_jog_panel.py:228: in test_connect_only_page_disabled
+    page = window.views["jog"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'jog'
+_____________ JogPageTkTests.test_mock_page_arms_and_jogs_to_320 ______________
+test\test_jog_panel.py:195: in test_mock_page_arms_and_jogs_to_320
+    self.assertIn("jog", window.views)
+E   AssertionError: 'jog' not found in {'cover': <demo.workbench_views.CoverPage object .!frame.!frame3.!coverpage>, 'detection': <demo.workbench_views.DetectionPage object .!frame.!frame3.!detectionpage>, 'review': <demo.workbench_views.ReviewPage object .!frame.!frame3.!reviewpage>, 'monitor': <demo.workbench_views.MonitorPage object .!frame.!frame3.!monitorpage>, 'results': <demo.workbench_views.ResultsPage object .!frame.!frame3.!resultspage>}
+=========================== short test summary info ===========================
+FAILED test/test_jog_panel.py::JogPageTkTests::test_connect_only_page_disabled
+FAILED test/test_jog_panel.py::JogPageTkTests::test_mock_page_arms_and_jogs_to_320
+2 failed, 904 passed, 377 subtests passed in 218.08s (0:03:38)

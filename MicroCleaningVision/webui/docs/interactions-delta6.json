@@ -1,0 +1,1940 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "browser": "157.0.8103.50",
+  "headless": true,
+  "launchArgs": [
+    "--disable-gpu"
+  ],
+  "deviceScaleFactor": 1,
+  "python": "D:/大创/wt-web-kiosk/MicroCleaningVision/.venv/Scripts/python.exe",
+  "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "startedAt": "2026-11-10T15:15:42.776Z",
+  "sourceFiles": {
+    "demo/web_bridge.py": "c2c264de80788fd6206c3900bd22b40bb90ac70530ff9e88e7ec9fcfe3e49e17",
+    "webui/app.js": "35c2ac6a225a8440b9c06cc06ddd14805d634dea7834770cb65ebd72ba2bc63e",
+    "webui/components.js": "ecbc8ffe2f1fca0a37f935f77d5831bff9ad4b1dc163db5e3bfcc6df64c2ee38",
+    "webui/pages.js": "740475a7b6489152362d92007ff22f3967ba9ea0450da2bc6486716c0c17b502",
+    "webui/adjust.js": "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402",
+    "webui/loop.js": "f7432737030b89670a07ea29b0dac674d41d078d92fc8585b27e76673491494f",
+    "webui/styles.css": "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1",
+    "webui/tokens.css": "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b",
+    "webui/motion.js": "8335e51f934fe58c24a9cdb8cf3b50abf85ec213df493447cd3ae0725be18720"
+  },
+  "checks": {
+    "holdMid": {
+      "offset": "0.495866px",
+      "visible": "1"
+    },
+    "pinEntry": {
+      "opacity": "0.996346",
+      "transform": "matrix(0.999854, 0, 0, 0.999854, 0, 0)"
+    },
+    "loading": [
+      {
+        "disabled": true,
+        "spinner": true
+      },
+      {
+        "disabled": true,
+        "spinner": true
+      }
+    ],
+    "reviewCount": "已纳入 4 / 5 个目标",
+    "repeatSafety": {
+      "heldMs": 700,
+      "jogIntents": 1,
+      "deltaSteps": {
+        "x": 160,
+        "y": 0
+      },
+      "armedAfter": false,
+      "confirmationRequired": true,
+      "automaticRearm": false
+    },
+    "recheck": {
+      "mean": "85%",
+      "rows": [
+        {
+          "id": "T1",
+          "text": "T1100% · 达标",
+          "opacity": "1",
+          "transform": "none",
+          "delay": "0s",
+          "rate": 100
+        },
+        {
+          "id": "T2",
+          "text": "T297% · 达标",
+          "opacity": "1",
+          "transform": "none",
+          "delay": "0s",
+          "rate": 97
+        },
+        {
+          "id": "T3",
+          "text": "T342% · 未达标",
+          "opacity": "1",
+          "transform": "none",
+          "delay": "0s",
+          "rate": 42
+        },
+        {
+          "id": "T5",
+          "text": "T5100% · 达标",
+          "opacity": "1",
+          "transform": "none",
+          "delay": "0s",
+          "rate": 100
+        }
+      ]
+    },
+    "reportFallback": {
+      "collapsibleRounds": false,
+      "implementation": "220ms entry fade and landing on report rounds and log sections"
+    },
+    "reduced": {
+      "duration": "0.15s",
+      "transform": "none",
+      "settled": {
+        "opacity": "1",
+        "transform": "none"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "label": "cover-1920x1080",
+      "route": "home",
+      "layoutEqual": true,
+      "layout": {
+        ".home": [
+          {
+            "rect": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(6, 6, 7)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MICROCLEANING · VISIONMOCK · 未接实机微觅智造微纳 3D 打印聚焦显影技术开拓者识别定位 · 定点清洗 · 闭环复检点击任意处进入工作台理想架构示意 · 非实物照片"
+          }
+        ],
+        ".hero-copy": [
+          {
+            "rect": [
+              76.797,
+              399.594,
+              424.328,
+              176.594
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "微觅智造微纳 3D 打印聚焦显影技术开拓者"
+          }
+        ],
+        ".topbar": [],
+        ".work": [],
+        ".rail": [],
+        ".stage": [],
+        ".deck": [],
+        ".position-card": [],
+        ".loop-view": [],
+        ".loop-modebar": [],
+        ".loop-main": [],
+        ".panorama-rail": [],
+        ".panorama-plane": [],
+        ".review-target": [],
+        ".panorama-target": [],
+        ".review-count": [],
+        ".loop-actionbar": [],
+        ".adjust-console": [],
+        ".adjust-frame": [],
+        ".adjust-comparison": [],
+        ".recheck-rate-card": [],
+        ".recheck-verdict": [],
+        ".report-page": [],
+        ".report-conclusion": [],
+        ".report-rounds": [],
+        ".report-log-section": [],
+        ".dialog": []
+      },
+      "files": {
+        "before": "cover-1920x1080-baseline-delta6.png",
+        "after": "cover-1920x1080-delta6.png",
+        "opacityControl": "cover-1920x1080-delta6.png"
+      },
+      "baselineDisabledOpacities": [],
+      "allowedPixelRegions": []
+    },
+    {
+      "label": "work-rest-1920x1080",
+      "route": "work",
+      "layoutEqual": true,
+      "layout": {
+        ".home": [],
+        ".hero-copy": [],
+        ".topbar": [
+          {
+            "rect": [
+              0,
+              0,
+              1920,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MCVMOCK相机·无数据COM·模拟XY·无数据泵·无数据本机在线<clock>日志停止"
+          }
+        ],
+        ".work": [
+          {
+            "rect": [
+              0,
+              56,
+              1920,
+              1024
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MICROCLEANING · VISION清洗工作台显微智能自清洗平台 · 工位 01相机·无数据COM·模拟XY·无数据泵·无数据工作页全图审核结果报告展示首页平台位置 · 脉冲账本平台 X未知 平台 Y未知 脉冲账本估算 · 机械行程未知人工微调对焦方差— 合成像素指标未设实物合格阈值污染目标— 处Mock 场景数量不代表清洁程度全机状态待机相机未打开模式Mock 仿真串口协议替身泵 / 阀未运行闭环进度1抓图2识别3审核4规划5清洗6复检7归档操作提示物理急停未验收，实机不放行。位置未知：点动前先人工对位并归零。扫描与复检使用确定性合成脚本，不代表实物效果。G0 物理急停未验收 · 实机不放行 · MOCKLIVE VIEW · MOCK摄像头未打开开启合成画面，开始一轮工作打开摄像头MOCK 合成图 · 待机 · 非实物效果目标审核尚无检测结果打开摄像头扫描合成全图进入全图审核停止"
+          }
+        ],
+        ".rail": [
+          {
+            "rect": [
+              10,
+              66,
+              472.5,
+              1003.984
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MICROCLEANING · VISION清洗工作台显微智能自清洗平台 · 工位 01相机·无数据COM·模拟XY·无数据泵·无数据工作页全图审核结果报告展示首页平台位置 · 脉冲账本平台 X未知 平台 Y未知 脉冲账本估算 · 机械行程未知人工微调对焦方差— 合成像素指标未设实物合格阈值污染目标— 处Mock 场景数量不代表清洁程度全机状态待机相机未打开模式Mock 仿真串口协议替身泵 / 阀未运行闭环进度1抓图2识别3审核4规划5清洗6复检7归档操作提示物理急停未验收，实机不放行。位置未知：点动前先人工对位并归零。扫描与复检使用确定性合成脚本，不代表实物效果。"
+          }
+        ],
+        ".stage": [
+          {
+            "rect": [
+              492.5,
+              66,
+              1417.5,
+              795.188
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "G0 物理急停未验收 · 实机不放行 · MOCKLIVE VIEW · MOCK摄像头未打开开启合成画面，开始一轮工作打开摄像头MOCK 合成图 · 待机 · 非实物效果"
+          }
+        ],
+        ".deck": [
+          {
+            "rect": [
+              492.5,
+              871.188,
+              1417.5,
+              198.797
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "目标审核尚无检测结果打开摄像头扫描合成全图进入全图审核停止"
+          }
+        ],
+        ".position-card": [
+          {
+            "rect": [
+              10,
+              340.391,
+              472.5,
+              249
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(44, 46, 54)",
+            "text": "平台位置 · 脉冲账本平台 X未知 平台 Y未知 脉冲账本估算 · 机械行程未知人工微调"
+          }
+        ],
+        ".loop-view": [],
+        ".loop-modebar": [],
+        ".loop-main": [],
+        ".panorama-rail": [],
+        ".panorama-plane": [],
+        ".review-target": [],
+        ".panorama-target": [],
+        ".review-count": [],
+        ".loop-actionbar": [],
+        ".adjust-console": [],
+        ".adjust-frame": [],
+        ".adjust-comparison": [],
+        ".recheck-rate-card": [],
+        ".recheck-verdict": [],
+        ".report-page": [],
+        ".report-conclusion": [],
+        ".report-rounds": [],
+        ".report-log-section": [],
+        ".dialog": []
+      },
+      "files": {
+        "before": "work-rest-1920x1080-baseline-delta6.png",
+        "after": "work-rest-1920x1080-delta6.png",
+        "opacityControl": "work-rest-1920x1080-opacity-control-delta6.png"
+      },
+      "baselineDisabledOpacities": [
+        "0.42",
+        "0.42"
+      ],
+      "allowedPixelRegions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1504.46875,
+            901.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1105.953125,
+            975.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1504.46875,
+            901.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1105.953125,
+            975.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1504.46875,
+            901.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1105.953125,
+            975.578125,
+            388.515625,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "label": "panorama-review-1920x1080",
+      "route": "review",
+      "layoutEqual": true,
+      "layout": {
+        ".home": [],
+        ".hero-copy": [],
+        ".topbar": [
+          {
+            "rect": [
+              0,
+              0,
+              1920,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MCVMOCK相机·模拟COM·模拟XY·无数据泵·无数据本机在线<clock>日志停止"
+          }
+        ],
+        ".work": [],
+        ".rail": [],
+        ".stage": [],
+        ".deck": [],
+        ".position-card": [],
+        ".loop-view": [
+          {
+            "rect": [
+              0,
+              56,
+              1920,
+              1024
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "← 工作页全图 · 目标审核扫描拼接完成 · 点目标看详情，点空白处补标漏检✓扫描2审核3清洗4复检本轮扫描范围 30 × 20 mm · 拼图 255 帧脚本时长 240 秒 · 非实际耗时全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下目标清单 · 点选纳入 / 排除✓T1 算法检出已纳入✓T2 算法检出已纳入✓T3 算法检出已纳入T4 算法检出已排除✓T5 算法检出已纳入选中目标T4全图坐标 X 22.20 mm · Y 12.40 mm来源：算法检出 · 状态：已排除G0 物理急停未验收 · 实机不放行 · MOCKT1T2T3T4T5重新扫描点图补标：关已纳入 4 / 5 个目标开始清洗 · 4 个目标 →"
+          }
+        ],
+        ".loop-modebar": [
+          {
+            "rect": [
+              10,
+              66,
+              1900,
+              70
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(44, 46, 54)",
+            "text": "← 工作页全图 · 目标审核扫描拼接完成 · 点目标看详情，点空白处补标漏检✓扫描2审核3清洗4复检"
+          }
+        ],
+        ".loop-main": [
+          {
+            "rect": [
+              10,
+              146,
+              1900,
+              858
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "本轮扫描范围 30 × 20 mm · 拼图 255 帧脚本时长 240 秒 · 非实际耗时全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下目标清单 · 点选纳入 / 排除✓T1 算法检出已纳入✓T2 算法检出已纳入✓T3 算法检出已纳入T4 算法检出已排除✓T5 算法检出已纳入选中目标T4全图坐标 X 22.20 mm · Y 12.40 mm来源：算法检出 · 状态：已排除G0 物理急停未验收 · 实机不放行 · MOCKT1T2T3T4T5"
+          }
+        ],
+        ".panorama-rail": [
+          {
+            "rect": [
+              10,
+              146,
+              400,
+              858
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "本轮扫描范围 30 × 20 mm · 拼图 255 帧脚本时长 240 秒 · 非实际耗时全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下目标清单 · 点选纳入 / 排除✓T1 算法检出已纳入✓T2 算法检出已纳入✓T3 算法检出已纳入T4 算法检出已排除✓T5 算法检出已纳入选中目标T4全图坐标 X 22.20 mm · Y 12.40 mm来源：算法检出 · 状态：已排除"
+          }
+        ],
+        ".panorama-plane": [
+          {
+            "rect": [
+              420,
+              146,
+              1490,
+              858
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(35, 37, 45)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "G0 物理急停未验收 · 实机不放行 · MOCKT1T2T3T4T5"
+          }
+        ],
+        ".review-target": [
+          {
+            "rect": [
+              27,
+              326.219,
+              366,
+              50
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "",
+            "text": "✓T1 算法检出已纳入"
+          },
+          {
+            "rect": [
+              27,
+              376.219,
+              366,
+              50
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "",
+            "text": "✓T2 算法检出已纳入"
+          },
+          {
+            "rect": [
+              27,
+              426.219,
+              366,
+              50
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "",
+            "text": "✓T3 算法检出已纳入"
+          },
+          {
+            "rect": [
+              27,
+              476.219,
+              366,
+              50
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "",
+            "text": "T4 算法检出已排除"
+          },
+          {
+            "rect": [
+              27,
+              526.219,
+              366,
+              50
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "✓T5 算法检出已纳入"
+          }
+        ],
+        ".panorama-target": [
+          {
+            "rect": [
+              838,
+              374.391,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(255, 255, 255)",
+            "text": "T1"
+          },
+          {
+            "rect": [
+              1374.391,
+              340.078,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(255, 255, 255)",
+            "text": "T2"
+          },
+          {
+            "rect": [
+              1296.906,
+              528.828,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(255, 255, 255)",
+            "text": "T3"
+          },
+          {
+            "rect": [
+              1493.594,
+              648.953,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px dashed rgb(198, 217, 46)",
+            "text": "T4"
+          },
+          {
+            "rect": [
+              897.594,
+              717.594,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(255, 255, 255)",
+            "text": "T5"
+          }
+        ],
+        ".review-count": [
+          {
+            "rect": [
+              1547.656,
+              1032,
+              121.313,
+              20
+            ],
+            "color": "rgb(154, 160, 171)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(154, 160, 171)",
+            "text": "已纳入 4 / 5 个目标"
+          }
+        ],
+        ".loop-actionbar": [
+          {
+            "rect": [
+              10,
+              1014,
+              1900,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "重新扫描点图补标：关已纳入 4 / 5 个目标开始清洗 · 4 个目标 →"
+          }
+        ],
+        ".adjust-console": [],
+        ".adjust-frame": [],
+        ".adjust-comparison": [],
+        ".recheck-rate-card": [],
+        ".recheck-verdict": [],
+        ".report-page": [],
+        ".report-conclusion": [],
+        ".report-rounds": [],
+        ".report-log-section": [],
+        ".dialog": []
+      },
+      "files": {
+        "before": "panorama-review-1920x1080-baseline-delta6.png",
+        "after": "panorama-review-1920x1080-delta6.png",
+        "opacityControl": "panorama-review-1920x1080-delta6.png"
+      },
+      "baselineDisabledOpacities": [],
+      "allowedPixelRegions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "label": "adjust-align-1920x1080",
+      "route": "work",
+      "layoutEqual": true,
+      "layout": {
+        ".home": [],
+        ".hero-copy": [],
+        ".topbar": [
+          {
+            "rect": [
+              0,
+              0,
+              1920,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MCVMOCK相机·模拟COM·模拟XY·模拟泵·无数据本机在线<clock>日志停止"
+          }
+        ],
+        ".work": [],
+        ".rail": [],
+        ".stage": [],
+        ".deck": [],
+        ".position-card": [
+          {
+            "rect": [
+              10,
+              130,
+              400,
+              198.359
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(44, 46, 54)",
+            "text": "平台位置 · 脉冲账本平台 X0 步平台 Y0 步本次偏移 ΔX +0.50 mm · ΔY 0.00 mm+160 / 0 步"
+          }
+        ],
+        ".loop-view": [
+          {
+            "rect": [
+              0,
+              56,
+              1920,
+              1024
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "人工微调自动定位已暂停 · 对着画面把平台挪到实际位置，确认后账本按偏移修正1对位2确认平台位置 · 脉冲账本平台 X0 步平台 Y0 步本次偏移 ΔX +0.50 mm · ΔY 0.00 mm+160 / 0 步步长0.1 mm0.5 mm1 mm微调档 · 名义 320 步/mm粗调 5–20 mm →参考点人工归零 · 以当前为参考点账本整体不可信时用：只重记参考点，不自动回零。武装一次未武装：请先点击「武装一次」左上双轴同步Y＋单轴点动右上双轴同步X－单轴点动本次偏移+0.50 , 0.00mmX＋单轴点动左下双轴同步Y－单轴点动右下双轴同步武装只放行一次移动尝试 · 单条上限 20000 步（与点动同一安全链）G0 物理急停未验收 · 实机不放行 · MOCKT1T2T3T4T5账本以为的位置T4实际位置 · 正在对位（Mock）MOCK 合成图 · 微调中 · 非实物效果退出微调下一步：确认修正 →"
+          }
+        ],
+        ".loop-modebar": [
+          {
+            "rect": [
+              10,
+              66,
+              1900,
+              54
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(25, 28, 21)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(198, 217, 46)",
+            "text": "人工微调自动定位已暂停 · 对着画面把平台挪到实际位置，确认后账本按偏移修正1对位2确认"
+          }
+        ],
+        ".loop-main": [
+          {
+            "rect": [
+              10,
+              130,
+              1900,
+              874
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "平台位置 · 脉冲账本平台 X0 步平台 Y0 步本次偏移 ΔX +0.50 mm · ΔY 0.00 mm+160 / 0 步步长0.1 mm0.5 mm1 mm微调档 · 名义 320 步/mm粗调 5–20 mm →参考点人工归零 · 以当前为参考点账本整体不可信时用：只重记参考点，不自动回零。武装一次未武装：请先点击「武装一次」左上双轴同步Y＋单轴点动右上双轴同步X－单轴点动本次偏移+0.50 , 0.00mmX＋单轴点动左下双轴同步Y－单轴点动右下双轴同步武装只放行一次移动尝试 · 单条上限 20000 步（与点动同一安全链）G0 物理急停未验收 · 实机不放行 · MOCKT1T2T3T4T5账本以为的位置T4实际位置 · 正在对位（Mock）MOCK 合成图 · 微调中 · 非实物效果"
+          }
+        ],
+        ".panorama-rail": [],
+        ".panorama-plane": [],
+        ".review-target": [],
+        ".panorama-target": [],
+        ".review-count": [],
+        ".loop-actionbar": [
+          {
+            "rect": [
+              10,
+              1014,
+              1900,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "退出微调下一步：确认修正 →"
+          }
+        ],
+        ".adjust-console": [
+          {
+            "rect": [
+              10,
+              130,
+              400,
+              874
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "平台位置 · 脉冲账本平台 X0 步平台 Y0 步本次偏移 ΔX +0.50 mm · ΔY 0.00 mm+160 / 0 步步长0.1 mm0.5 mm1 mm微调档 · 名义 320 步/mm粗调 5–20 mm →参考点人工归零 · 以当前为参考点账本整体不可信时用：只重记参考点，不自动回零。武装一次未武装：请先点击「武装一次」左上双轴同步Y＋单轴点动右上双轴同步X－单轴点动本次偏移+0.50 , 0.00mmX＋单轴点动左下双轴同步Y－单轴点动右下双轴同步武装只放行一次移动尝试 · 单条上限 20000 步（与点动同一安全链）"
+          }
+        ],
+        ".adjust-frame": [
+          {
+            "rect": [
+              420,
+              130,
+              1490,
+              874
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "G0 物理急停未验收 · 实机不放行 · MOCKT1T2T3T4T5账本以为的位置T4实际位置 · 正在对位（Mock）MOCK 合成图 · 微调中 · 非实物效果"
+          }
+        ],
+        ".adjust-comparison": [],
+        ".recheck-rate-card": [],
+        ".recheck-verdict": [],
+        ".report-page": [],
+        ".report-conclusion": [],
+        ".report-rounds": [],
+        ".report-log-section": [],
+        ".dialog": []
+      },
+      "files": {
+        "before": "adjust-align-1920x1080-baseline-delta6.png",
+        "after": "adjust-align-1920x1080-delta6.png",
+        "opacityControl": "adjust-align-1920x1080-opacity-control-delta6.png"
+      },
+      "baselineDisabledOpacities": [
+        "0.42",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "allowedPixelRegions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            539.359375,
+            374,
+            48
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            757.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            823.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            823.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            889.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            539.359375,
+            374,
+            48
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            757.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            823.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            823.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            889.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            539.359375,
+            374,
+            48
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            757.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            823.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            823.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            889.046875,
+            119.34375,
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "label": "adjust-confirm-1920x1080",
+      "route": "work",
+      "layoutEqual": true,
+      "layout": {
+        ".home": [],
+        ".hero-copy": [],
+        ".topbar": [
+          {
+            "rect": [
+              0,
+              0,
+              1920,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MCVMOCK相机·模拟COM·模拟XY·模拟泵·无数据本机在线<clock>日志停止"
+          }
+        ],
+        ".work": [],
+        ".rail": [],
+        ".stage": [],
+        ".deck": [],
+        ".position-card": [],
+        ".loop-view": [
+          {
+            "rect": [
+              0,
+              56,
+              1920,
+              1024
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "人工微调核对偏移再落账 · 只有确认后，账本才会改✓对位2确认G0 物理急停未验收 · 实机不放行 · MOCK← 返回对位确认修正X 轴账本 0 步→160 步偏移 +0.50 mm · +160 步Y 轴账本 0 步→0 步无偏移确认后，系统按新位置继续本轮流程；本次修正记入日志，报告页可查。若刚才挪错了，选「撤销移动」——平台反向走回原位，账本不变。确认修正撤销移动并返回"
+          }
+        ],
+        ".loop-modebar": [
+          {
+            "rect": [
+              10,
+              66,
+              1900,
+              54
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(25, 28, 21)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(198, 217, 46)",
+            "text": "人工微调核对偏移再落账 · 只有确认后，账本才会改✓对位2确认"
+          }
+        ],
+        ".loop-main": [],
+        ".panorama-rail": [],
+        ".panorama-plane": [],
+        ".review-target": [],
+        ".panorama-target": [],
+        ".review-count": [],
+        ".loop-actionbar": [],
+        ".adjust-console": [],
+        ".adjust-frame": [],
+        ".adjust-comparison": [
+          {
+            "rect": [
+              597,
+              313.969,
+              726,
+              66
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "",
+            "border": "",
+            "text": "X 轴账本 0 步→160 步偏移 +0.50 mm · +160 步"
+          },
+          {
+            "rect": [
+              597,
+              379.969,
+              726,
+              66
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "",
+            "border": "",
+            "text": "Y 轴账本 0 步→0 步无偏移"
+          }
+        ],
+        ".recheck-rate-card": [],
+        ".recheck-verdict": [],
+        ".report-page": [],
+        ".report-conclusion": [],
+        ".report-rounds": [],
+        ".report-log-section": [],
+        ".dialog": []
+      },
+      "files": {
+        "before": "adjust-confirm-1920x1080-baseline-delta6.png",
+        "after": "adjust-confirm-1920x1080-delta6.png",
+        "opacityControl": "adjust-confirm-1920x1080-delta6.png"
+      },
+      "baselineDisabledOpacities": [],
+      "allowedPixelRegions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "label": "recheck-1920x1080",
+      "route": "review",
+      "layoutEqual": true,
+      "layout": {
+        ".home": [],
+        ".hero-copy": [],
+        ".topbar": [
+          {
+            "rect": [
+              0,
+              0,
+              1920,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MCVMOCK相机·模拟COM·模拟XY·模拟泵·无数据本机在线<clock>日志停止"
+          }
+        ],
+        ".work": [],
+        ".rail": [],
+        ".stage": [],
+        ".deck": [],
+        ".position-card": [],
+        ".loop-view": [
+          {
+            "rect": [
+              0,
+              56,
+              1920,
+              1024
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "复检 · 第 1 轮Mock 按原坐标重扫全图 · 逐个目标对照脚本判定✓扫描✓审核✓清洗4复检G0 物理急停未验收 · 实机不放行 · MOCKT1✓T2✓T3!T5✓本轮平均清洗率85%第 1 轮 · 纳入 4 个目标达标线 90%逐个目标按面积去除率计算逐个判定 · 按目标 ID 对照T1100% · 达标T297% · 达标T342% · 未达标T5100% · 达标人工决定再洗一轮 · 仅未达标 1 个结束本轮 · 生成报告多个目标同向偏移？→ 进人工微调Mock 脚本面积 · 非实测去除率"
+          }
+        ],
+        ".loop-modebar": [
+          {
+            "rect": [
+              10,
+              66,
+              1900,
+              54
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(44, 46, 54)",
+            "text": "复检 · 第 1 轮Mock 按原坐标重扫全图 · 逐个目标对照脚本判定✓扫描✓审核✓清洗4复检"
+          }
+        ],
+        ".loop-main": [
+          {
+            "rect": [
+              10,
+              130,
+              1900,
+              940
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "G0 物理急停未验收 · 实机不放行 · MOCKT1✓T2✓T3!T5✓本轮平均清洗率85%第 1 轮 · 纳入 4 个目标达标线 90%逐个目标按面积去除率计算逐个判定 · 按目标 ID 对照T1100% · 达标T297% · 达标T342% · 未达标T5100% · 达标人工决定再洗一轮 · 仅未达标 1 个结束本轮 · 生成报告多个目标同向偏移？→ 进人工微调Mock 脚本面积 · 非实测去除率"
+          }
+        ],
+        ".panorama-rail": [
+          {
+            "rect": [
+              1510,
+              130,
+              400,
+              940
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "本轮平均清洗率85%第 1 轮 · 纳入 4 个目标达标线 90%逐个目标按面积去除率计算逐个判定 · 按目标 ID 对照T1100% · 达标T297% · 达标T342% · 未达标T5100% · 达标人工决定再洗一轮 · 仅未达标 1 个结束本轮 · 生成报告多个目标同向偏移？→ 进人工微调Mock 脚本面积 · 非实测去除率"
+          }
+        ],
+        ".panorama-plane": [
+          {
+            "rect": [
+              10,
+              130,
+              1490,
+              940
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(35, 37, 45)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "G0 物理急停未验收 · 实机不放行 · MOCKT1✓T2✓T3!T5✓"
+          }
+        ],
+        ".review-target": [],
+        ".panorama-target": [
+          {
+            "rect": [
+              428,
+              383,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(126, 217, 87)",
+            "text": "T1✓"
+          },
+          {
+            "rect": [
+              964.391,
+              345.391,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(126, 217, 87)",
+            "text": "T2✓"
+          },
+          {
+            "rect": [
+              886.906,
+              552.188,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(255, 120, 71)",
+            "text": "T3!"
+          },
+          {
+            "rect": [
+              487.594,
+              759,
+              58,
+              58
+            ],
+            "color": "rgb(255, 255, 255)",
+            "background": "rgba(20, 20, 22, 0.88)",
+            "font": "700 16px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "2px solid rgb(126, 217, 87)",
+            "text": "T5✓"
+          }
+        ],
+        ".review-count": [],
+        ".loop-actionbar": [],
+        ".adjust-console": [],
+        ".adjust-frame": [],
+        ".adjust-comparison": [],
+        ".recheck-rate-card": [
+          {
+            "rect": [
+              1510,
+              130,
+              400,
+              176.766
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(44, 46, 54)",
+            "text": "本轮平均清洗率85%第 1 轮 · 纳入 4 个目标达标线 90%逐个目标按面积去除率计算"
+          }
+        ],
+        ".recheck-verdict": [
+          {
+            "rect": [
+              1527,
+              359.766,
+              366,
+              46
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "",
+            "text": "T1100% · 达标"
+          },
+          {
+            "rect": [
+              1527,
+              405.766,
+              366,
+              46
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "",
+            "text": "T297% · 达标"
+          },
+          {
+            "rect": [
+              1527,
+              451.766,
+              366,
+              46
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "",
+            "text": "T342% · 未达标"
+          },
+          {
+            "rect": [
+              1527,
+              497.766,
+              366,
+              46
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "15.5px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "T5100% · 达标"
+          }
+        ],
+        ".report-page": [],
+        ".report-conclusion": [],
+        ".report-rounds": [],
+        ".report-log-section": [],
+        ".dialog": []
+      },
+      "files": {
+        "before": "recheck-1920x1080-baseline-delta6.png",
+        "after": "recheck-1920x1080-delta6.png",
+        "opacityControl": "recheck-1920x1080-delta6.png"
+      },
+      "baselineDisabledOpacities": [],
+      "allowedPixelRegions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "label": "report-1920x1080",
+      "route": "report",
+      "layoutEqual": true,
+      "layout": {
+        ".home": [],
+        ".hero-copy": [],
+        ".topbar": [
+          {
+            "rect": [
+              0,
+              0,
+              1920,
+              56
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "MCVMOCK相机·模拟COM·模拟XY·模拟泵·无数据本机在线<clock>日志停止"
+          }
+        ],
+        ".work": [],
+        ".rail": [],
+        ".stage": [],
+        ".deck": [],
+        ".position-card": [],
+        ".loop-view": [],
+        ".loop-modebar": [],
+        ".loop-main": [],
+        ".panorama-rail": [],
+        ".panorama-plane": [],
+        ".review-target": [],
+        ".panorama-target": [],
+        ".review-count": [],
+        ".loop-actionbar": [],
+        ".adjust-console": [],
+        ".adjust-frame": [],
+        ".adjust-comparison": [],
+        ".recheck-rate-card": [],
+        ".recheck-verdict": [],
+        ".report-page": [
+          {
+            "rect": [
+              0,
+              56,
+              1920,
+              1024
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgba(0, 0, 0, 0)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "0px none rgb(242, 243, 245)",
+            "text": "结果报告工作页全图审核结果报告展示首页相机·模拟COM·模拟XY·模拟泵·无数据MOCK · 本轮结果Mock 复检仍有未达标目标Mock 合成场景 · 非物理去除率 · 物理效果未验证完成时间：2026/11/10 <clock> · 协议版本：mcv-web-v1识别目标4 处未被人工排除的目标非物理去除率已处理4 处Mock 处理标记非物理去除率复检残留1 处请核对纳入目标的未达标状态非物理去除率复检画面复检画面 · Mock 合成图 · 非实物效果目标清单编号坐标（x / y）审核状态处理状态T130.0% / 30.0%已批准✓ 已处理T266.0% / 26.0%已批准✓ 已处理T360.8% / 48.0%已批准✓ 已处理T474.0% / 62.0%未批准未处理T534.0% / 70.0%已批准✓ 已处理本轮日志 · 最近 8 条Mock 结果已归档；不代表真实清洗效果<clock>Mock 第 1 轮按原坐标复检：平均清洗率 85% · 3 个达标 / 1 个未达标 · Mock 脚本面积，非实测去除率 · 等待人工决定<clock>T5 模拟处理完成<clock>T3 模拟处理完成<clock>T2 模拟处理完成<clock>T1 模拟处理完成<clock>人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）<clock>向 +X 点动 160 步 · 已完成<clock>轮次记录 · 1 轮每目标清洗率 = 1 − 复检残留面积 ÷ 清洗前面积；本轮平均率按未取整原值算术平均后四舍五入。Mock 脚本面积 · 非实测去除率轮次平均清洗率逐目标清洗率未达标目标第 1 轮纳入 4 个85%T1 100% 达标T2 97% 达标T3 42% 未达标T5 100% 达标T3审核排除目标：T4，未清洗。顶栏计数与结论仅统计未被人工排除的目标；各轮平均率仅统计该轮纳入目标。"
+          }
+        ],
+        ".report-conclusion": [
+          {
+            "rect": [
+              10,
+              132,
+              1900,
+              183.797
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(198, 217, 46)",
+            "text": "MOCK · 本轮结果Mock 复检仍有未达标目标Mock 合成场景 · 非物理去除率 · 物理效果未验证完成时间：2026/11/10 <clock> · 协议版本：mcv-web-v1"
+          }
+        ],
+        ".report-rounds": [
+          {
+            "rect": [
+              10,
+              1731.609,
+              1900,
+              272.391
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(44, 46, 54)",
+            "text": "轮次记录 · 1 轮每目标清洗率 = 1 − 复检残留面积 ÷ 清洗前面积；本轮平均率按未取整原值算术平均后四舍五入。Mock 脚本面积 · 非实测去除率轮次平均清洗率逐目标清洗率未达标目标第 1 轮纳入 4 个85%T1 100% 达标T2 97% 达标T3 42% 未达标T5 100% 达标T3审核排除目标：T4，未清洗。顶栏计数与结论仅统计未被人工排除的目标；各轮平均率仅统计该轮纳入目标。"
+          }
+        ],
+        ".report-log-section": [
+          {
+            "rect": [
+              10,
+              1318.109,
+              1900,
+              403.5
+            ],
+            "color": "rgb(242, 243, 245)",
+            "background": "rgb(27, 29, 35)",
+            "font": "14px \"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+            "border": "1px solid rgb(44, 46, 54)",
+            "text": "本轮日志 · 最近 8 条Mock 结果已归档；不代表真实清洗效果<clock>Mock 第 1 轮按原坐标复检：平均清洗率 85% · 3 个达标 / 1 个未达标 · Mock 脚本面积，非实测去除率 · 等待人工决定<clock>T5 模拟处理完成<clock>T3 模拟处理完成<clock>T2 模拟处理完成<clock>T1 模拟处理完成<clock>人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）<clock>向 +X 点动 160 步 · 已完成<clock>"
+          }
+        ],
+        ".dialog": []
+      },
+      "files": {
+        "before": "report-1920x1080-baseline-delta6.png",
+        "after": "report-1920x1080-delta6.png",
+        "opacityControl": "report-1920x1080-delta6.png"
+      },
+      "baselineDisabledOpacities": [],
+      "allowedPixelRegions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "cover-1920x1080-baseline-delta6.png",
+      "sha256": "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030"
+    },
+    {
+      "file": "cover-1920x1080-delta6.png",
+      "sha256": "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030"
+    },
+    {
+      "file": "cover-hold-mid-1920x1080-delta6.png",
+      "sha256": "c7dcd5f10ee2ab50cc8a5fdf9602413981ef7d263ada263368509055c324e193"
+    },
+    {
+      "file": "pin-enter-1920x1080-delta6.png",
+      "sha256": "583d41aca3309855d30d31c670c249a0e185faddba9245ea1d1477108bbbe601"
+    },
+    {
+      "file": "work-rest-1920x1080-baseline-delta6.png",
+      "sha256": "07de434e87074b3d512e24f6c4ac3c2852a37892da0a207302c69e6a6672d189"
+    },
+    {
+      "file": "work-rest-1920x1080-delta6.png",
+      "sha256": "016015e66c5b6b8ca424f0e5a0072c378de82f1a121bb65dc31caacd6780288d"
+    },
+    {
+      "file": "work-rest-1920x1080-opacity-control-delta6.png",
+      "sha256": "23247503a455c86a4ef0ffda2133800e773134bf57816d1385dc727a5c309ace"
+    },
+    {
+      "file": "button-pending-1920x1080-delta6.png",
+      "sha256": "ea6be4b5ff1b99ecd91de3ac951190700d9af7b9335086babf4e9829f8b4782e"
+    },
+    {
+      "file": "panorama-review-1920x1080-baseline-delta6.png",
+      "sha256": "bec4d3d49b8a9e7e82f50e3e058499b18c0d54fc0ac68b2eeb34863e3329d9c7"
+    },
+    {
+      "file": "panorama-review-1920x1080-delta6.png",
+      "sha256": "bec4d3d49b8a9e7e82f50e3e058499b18c0d54fc0ac68b2eeb34863e3329d9c7"
+    },
+    {
+      "file": "adjust-align-1920x1080-baseline-delta6.png",
+      "sha256": "8db55497cc767b0cf7d3771aab1f8882bc36e6118318736e56a1415a1323d1f8"
+    },
+    {
+      "file": "adjust-align-1920x1080-delta6.png",
+      "sha256": "9b526590117ad965f8a7cebf8efed1f6672537079544a861991aa8ba75235458"
+    },
+    {
+      "file": "adjust-align-1920x1080-opacity-control-delta6.png",
+      "sha256": "b593747c33ecaf0eec3785471849a4fe3b159cbef6a4185b7c801c969503105a"
+    },
+    {
+      "file": "adjust-confirm-1920x1080-baseline-delta6.png",
+      "sha256": "3177a1d000ed23ad5a99a8ddddbea912e6841690332fbf7b2199a1db7a149a14"
+    },
+    {
+      "file": "adjust-confirm-1920x1080-delta6.png",
+      "sha256": "39e9a086bbb0155979bde81ea53baa4a354ed6360abdff2021b4457b0df96e83"
+    },
+    {
+      "file": "recheck-1920x1080-baseline-delta6.png",
+      "sha256": "be48911d1f3f13a59d89580e25bde2e3f14ddbb93a423fc71ee4ba09897b9402"
+    },
+    {
+      "file": "recheck-1920x1080-delta6.png",
+      "sha256": "e014b39ae50b402efff3f98e34f0c7d6c574e77ef2f62e117d9a9b59903ef34c"
+    },
+    {
+      "file": "report-1920x1080-baseline-delta6.png",
+      "sha256": "355c8fa3966b8ad0b12c58f55be337deb45dd98011b294d756f6fe5817d2870e"
+    },
+    {
+      "file": "report-1920x1080-delta6.png",
+      "sha256": "77289a7b98f047317fd560a4a463603d8fa9f59e72235ab56a6fb725c901cf10"
+    }
+  ],
+  "pageErrors": [],
+  "intents": [
+    {
+      "name": "camera.open",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "detect",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "target.review",
+      "args": {
+        "id": "T4",
+        "included": false
+      },
+      "source": "browser"
+    },
+    {
+      "name": "zero",
+      "args": {},
+      "source": "http"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "914fa097449e498680ab2856db28d1ba",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.enter",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "jog",
+      "args": {
+        "dx": 1,
+        "dy": 0,
+        "steps": 160
+      },
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "e375a175737a45749a92ab0af6851646",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.next",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.commit",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "clean",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "00cea7298bdb477f8fe137c2297ae9fa",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "recheck.finish",
+      "args": {},
+      "source": "browser"
+    }
+  ]
+}

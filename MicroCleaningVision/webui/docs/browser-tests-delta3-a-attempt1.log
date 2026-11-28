@@ -1,0 +1,347 @@
+{
+  "protocol": "mcv-web-v1",
+  "revision": 60,
+  "mode": "mock",
+  "phase": "review",
+  "step": 2,
+  "camera": true,
+  "pump": false,
+  "stopped": false,
+  "selected": "T2",
+  "targets": [
+    {
+      "id": "T1",
+      "name": "合成污染目标",
+      "x": 37.51530612244898,
+      "y": 37.52040816326531,
+      "area": 245,
+      "approved": true,
+      "cleaned": false
+    },
+    {
+      "id": "T2",
+      "name": "合成污染目标",
+      "x": 62.50506072874493,
+      "y": 45.82658569500674,
+      "area": 247,
+      "approved": true,
+      "cleaned": false
+    },
+    {
+      "id": "T3",
+      "name": "合成污染目标",
+      "x": 46.85450819672131,
+      "y": 70.84016393442624,
+      "area": 244,
+      "approved": true,
+      "cleaned": false
+    }
+  ],
+  "report": null,
+  "confirmation": null,
+  "focus": 162.2,
+  "light": true,
+  "logs": [
+    {
+      "id": "5e115163",
+      "time": 1794235143.3158805,
+      "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+    },
+    {
+      "id": "887418bd",
+      "time": 1794235143.3158805,
+      "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+    },
+    {
+      "id": "54ae8733",
+      "time": 1794235145.5180056,
+      "message": "Mock 合成画面已打开"
+    },
+    {
+      "id": "bfd4cb4f",
+      "time": 1794235146.6018186,
+      "message": "原 local 算法检出 3 个目标 · 像素面积"
+    },
+    {
+      "id": "09ebd64f",
+      "time": 1794235146.7661865,
+      "message": "人工参考点已记为零点 · 不执行自动回零"
+    },
+    {
+      "id": "379fac92",
+      "time": 1794235146.7876022,
+      "message": "已武装：只放行下一次点动尝试"
+    },
+    {
+      "id": "326684e0",
+      "time": 1794235146.9636796,
+      "message": "点动完成；位置为脉冲账本估算",
+      "operator_message": "向 +X 点动 320 步 · 已完成"
+    },
+    {
+      "id": "26408c02",
+      "time": 1794235147.0583,
+      "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+    },
+    {
+      "id": "c18c982b",
+      "time": 1794235147.2173579,
+      "message": "已武装：只放行下一次点动尝试"
+    },
+    {
+      "id": "f14bd499",
+      "time": 1794235147.5251355,
+      "message": "点动完成；位置为脉冲账本估算",
+      "operator_message": "向 +X 点动 160 步 · 已完成"
+    },
+    {
+      "id": "973e3ea0",
+      "time": 1794235148.9638505,
+      "message": "人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）"
+    },
+    {
+      "id": "6146dbf5",
+      "time": 1794235149.0785882,
+      "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+    },
+    {
+      "id": "2ff4ba38",
+      "time": 1794235149.1478517,
+      "message": "退出人工微调 · 净偏移为零，账本未变"
+    },
+    {
+      "id": "8cbd7c04",
+      "time": 1794235149.337652,
+      "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+    },
+    {
+      "id": "3301ad0e",
+      "time": 1794235149.3557098,
+      "message": "已武装：只放行下一次点动尝试"
+    },
+    {
+      "id": "f41be3a6",
+      "time": 1794235149.5783646,
+      "message": "点动完成；位置为脉冲账本估算",
+      "operator_message": "向 +X 点动 160 步 · 已完成"
+    },
+    {
+      "id": "f766be94",
+      "time": 1794235149.606424,
+      "message": "已武装：只放行下一次点动尝试"
+    },
+    {
+      "id": "19f38dd3",
+      "time": 1794235149.75529,
+      "message": "点动完成；位置为脉冲账本估算",
+      "operator_message": "向 +Y 点动 32 步 · 已完成"
+    },
+    {
+      "id": "da84e45f",
+      "time": 1794235149.8853307,
+      "message": "撤销移动已准备 · 每个反向意图均须武装一次并人工确认"
+    },
+    {
+      "id": "070c0d25",
+      "time": 1794235149.9668303,
+      "message": "已武装：只放行下一次点动尝试"
+    },
+    {
+      "id": "08268229",
+      "time": 1794235150.2392614,
+      "message": "人工拒绝，未打开串口",
+      "operator_message": "向 −Y 点动 32 步 · 未完成"
+    },
+    {
+      "id": "20326c8f",
+      "time": 1794235150.3851886,
+      "message": "已武装：只放行下一次点动尝试"
+    },
+    {
+      "id": "ae8958b5",
+      "time": 1794235150.6187375,
+      "message": "位置账本无法持久化：[WinError 5] 拒绝访问。: 'D:\\\\大创\\\\repo-3d\\\\MicroCleaningVision\\\\output\\\\web_kiosk_delta3\\\\adjust-2026-11-09T14-39-02-820Z\\\\.adjustment_position.json.35831f285d274a34bd10bff1052a952d.tmp' -> 'D:\\\\大创\\\\repo-3d\\\\MicroCleaningVision\\\\output\\\\web_kiosk_delta3\\\\adjust-2026-11-09T14-39-02-820Z\\\\adjustment_position.json'",
+      "operator_message": "向 −Y 点动 32 步 · 未完成"
+    }
+  ],
+  "error": null,
+  "adjustment": {
+    "active": true,
+    "step": "confirm",
+    "base_position": {
+      "format": "stage2-position-v0",
+      "known": true,
+      "x_steps": 480,
+      "y_steps": 0,
+      "zero_set_at": "2026-11-09T14:39:06.740091+00:00",
+      "updated_at": "2026-11-09T14:39:07.511119+00:00",
+      "last_run_id": "jog_340256419d054a4eadfe02097e18572a",
+      "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+      "status": "READY",
+      "pending_motion": null,
+      "reference_epoch": "d652dd8dd67947ec83d8dc8b05fec343",
+      "coordinate_frame": "stage2_steps_from_human_zero"
+    },
+    "delta_steps": {
+      "x": 160,
+      "y": 32
+    },
+    "delta_mm": {
+      "x": 0.5,
+      "y": 0.1
+    },
+    "target_id": "T2",
+    "return_phase": "review",
+    "return_step": 2,
+    "cancelling": true,
+    "remaining_moves": 2,
+    "invalidated": true,
+    "view": {
+      "width_mm": 12.5,
+      "height_mm": 9.375,
+      "x_positive": "right",
+      "y_positive": "up",
+      "evidence": "synthetic_ui_scenario"
+    },
+    "cancel_delta_steps": {
+      "x": 160,
+      "y": 32
+    },
+    "cancel_move_count": 2,
+    "provisional_position": {
+      "format": "stage2-position-v0",
+      "known": false,
+      "x_steps": null,
+      "y_steps": null,
+      "zero_set_at": "2026-11-09T14:39:06.740091+00:00",
+      "updated_at": "2026-11-09T14:39:10.593833+00:00",
+      "last_run_id": "jog_b54c2fa5f54e4952b46016c2630bba2a",
+      "note": "发送过程意外中断：位置不可信",
+      "status": "POSITION_UNCERTAIN",
+      "pending_motion": null,
+      "reference_epoch": "d652dd8dd67947ec83d8dc8b05fec343",
+      "coordinate_frame": "stage2_steps_from_human_zero"
+    }
+  },
+  "adjustment_history": [
+    {
+      "outcome": "committed",
+      "time": 1794235148.9628477,
+      "base_position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 320,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:39:06.740091+00:00",
+        "updated_at": "2026-11-09T14:39:06.949439+00:00",
+        "last_run_id": "jog_894639ccee81498882558fde39acf86f",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "d652dd8dd67947ec83d8dc8b05fec343",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "delta_steps": {
+        "x": 160,
+        "y": 0
+      },
+      "cancelled_delta_steps": null,
+      "reversed_intents": 0,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:39:06.740091+00:00",
+        "updated_at": "2026-11-09T14:39:07.511119+00:00",
+        "last_run_id": "jog_340256419d054a4eadfe02097e18572a",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "d652dd8dd67947ec83d8dc8b05fec343",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    },
+    {
+      "outcome": "exit_zero_delta",
+      "time": 1794235149.147332,
+      "base_position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:39:06.740091+00:00",
+        "updated_at": "2026-11-09T14:39:07.511119+00:00",
+        "last_run_id": "jog_340256419d054a4eadfe02097e18572a",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "d652dd8dd67947ec83d8dc8b05fec343",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "delta_steps": {
+        "x": 0,
+        "y": 0
+      },
+      "cancelled_delta_steps": null,
+      "reversed_intents": 0,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:39:06.740091+00:00",
+        "updated_at": "2026-11-09T14:39:07.511119+00:00",
+        "last_run_id": "jog_340256419d054a4eadfe02097e18572a",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "d652dd8dd67947ec83d8dc8b05fec343",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    }
+  ],
+  "position": {
+    "format": "stage2-position-v0",
+    "known": false,
+    "x_steps": null,
+    "y_steps": null,
+    "zero_set_at": "2026-11-09T14:39:06.740091+00:00",
+    "updated_at": "2026-11-09T14:39:10.609206+00:00",
+    "last_run_id": "4d4e649b33e581e82cbd60a4",
+    "note": "Adjustment position uncertain",
+    "status": "POSITION_UNCERTAIN",
+    "pending_motion": null,
+    "reference_epoch": "d652dd8dd67947ec83d8dc8b05fec343",
+    "coordinate_frame": "stage2_steps_from_human_zero"
+  },
+  "armed": false,
+  "busy": false,
+  "steps_per_mm": 320,
+  "max_steps": 20000,
+  "maintenance": false,
+  "kiosk_managed": false
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 1
+
+    at file:///D:/%E5%A4%A7%E5%88%9B/repo-3d/MicroCleaningVision/webui/docs/verify-adjust-delta3.mjs:63:26
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.15.0

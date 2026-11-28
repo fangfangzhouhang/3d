@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Callable
@@ -10,12 +11,19 @@ from pathlib import Path
 from microcleaning.contracts import ActionRequest, ExecutionReceipt, Observation, SafetyDecision, SafetyOutcome, StateEstimate
 from microcleaning.control_system.planning.stage2_axes import parse_movexy_line
 from microcleaning.control_system.planning.stage2_geometry import CycleGeometry
-from microcleaning.control_system.planning.stage2_position import begin_motion, load_position, mark_unknown, record_completed, record_not_started
+from microcleaning.control_system.planning.stage2_position import (
+    PositionLifecycleError, Stage2Position, begin_motion, load_position, mark_unknown, record_completed, record_not_started,
+)
 from microcleaning.control_system.safety.fixed_rule import DEFAULT_IN_PLACE_DURATION_MS, FixedActionPolicy, PUMP_IN_PLACE_RULE_VERSION, propose_pump_in_place
 from microcleaning.control_system.safety.governor import approve_human_gate, evaluate_action
-from microcleaning.control_system.safety.motion_gate import approve_motion_gate, evaluate_motion, motion_request_digest
+from microcleaning.control_system.safety.motion_gate import MotionRequest, approve_motion_gate, evaluate_motion, motion_request_digest
 from microcleaning.control_system.serial.f103_session import F103SerialSession, F103StepThenPumpResult
-from microcleaning.control_system.serial.stage2_link import Stage2SerialLink, Stage2TransmitError, Stage2TransmitResult
+from microcleaning.control_system.serial.stage2_link import (
+    MIN_SPEED_HZ, SerialFactory, Stage2SerialLink, Stage2TransmitError, Stage2TransmitResult, _reason_code, idle_wait_seconds,
+)
+from microcleaning.control_system.serial.stage2_protocol import (
+    Stage2ProtocolError, encode_hello, encode_pulse_z, encode_read_z,
+)
 from microcleaning.control_system.serial.stm32_serial import STM32SerialController
 from microcleaning.vision.contamination import ContaminationMeasurement
 from microcleaning.vision.state_estimator import estimate_state
@@ -450,3 +458,162 @@ def _require_current_return_approval(request, decision) -> None:
     expires = datetime.fromisoformat(decision.expires_at or "")
     if expires.tzinfo is None or datetime.now(timezone.utc) >= expires:
         raise PermissionError("RETURN_APPROVAL_EXPIRED_BEFORE_PUMP")
+
+@dataclass(frozen=True)
+class ZJogExecution:
+    """A standalone Z jog's pulse evidence and final ledger state."""
+
+    position: Stage2Position
+    sent_lines: tuple[str, ...]
+    replies: tuple[str, ...]
+    error: Stage2TransmitError | None
+    firmware_rejected: bool = False
+    position_error: str | None = None
+
+    def to_dict(self) -> dict[str, object]:
+        protocol = "stage2-pulsez-v0.3"
+        return {
+            "protocol": protocol,
+            "sent_lines": list(self.sent_lines),
+            "replies": list(self.replies),
+            "error": None if self.error is None else {**self.error.to_dict(), "protocol": protocol},
+            "firmware_rejected": self.firmware_rejected,
+            "position_error": self.position_error,
+        }
+
+
+class _ZJogLink(Stage2SerialLink):
+    """Use the existing Stage 2 connection and cancellation for standalone Z."""
+
+    def _write_payload(self, connection, payload: bytes, written: list[bytes]) -> None:
+        motion = payload.startswith(b"PULSEZ ")
+        if motion:
+            self._motion_attempted = True
+        super()._write_payload(connection, payload, written)
+        if motion and written[-1] != payload:
+            raise OSError("PULSEZ 写入不完整，位置不可信")
+
+    def _stop_without_cancel(self, replies: list[str]) -> bool:
+        # request_stop writes at most once on this connection. The sole reader
+        # drains any earlier READZ or PULSEZ reply before accepting STEP_STOPPED.
+        if not self.request_stop():
+            return False
+        try:
+            for _ in range(self._read_limit):
+                raw = self._connection.readline()
+                if not raw:
+                    break
+                self._debug_frame("RX", raw)
+                text = raw.decode("ascii", errors="replace").strip() if isinstance(raw, bytes) else raw.strip()
+                replies.append(text)
+                if text == "STEP_STOPPED":
+                    return True
+        except Exception:
+            return False
+        return False
+
+    def _wait_idle_z(self, steps: int) -> None:
+        # READZ does not give the global speed. Pace polling and allow any
+        # firmware speed while requiring the pulse counter to keep progressing.
+        deadline = time.monotonic() + idle_wait_seconds(steps, MIN_SPEED_HZ)
+        progress_interval = max(self.timeout, 1.0)
+        progress_deadline = time.monotonic() + progress_interval
+        last_sent = 0
+        while time.monotonic() < min(deadline, progress_deadline):
+            reply = self._exchange(encode_read_z())
+            if reply.kind != "Z":
+                raise Stage2ProtocolError("BAD_READZ", reply.raw)
+            if not last_sent <= reply.z_sent <= steps:
+                raise Stage2ProtocolError("BAD_Z_COUNT", reply.raw)
+            if not reply.z_busy:
+                if reply.z_sent != steps:
+                    raise Stage2ProtocolError("INCOMPLETE_MOTION", reply.raw)
+                return
+            if reply.z_sent > last_sent:
+                last_sent = reply.z_sent
+                progress_deadline = time.monotonic() + progress_interval
+            self._stop_requested.wait(0.05)
+        self._check_stop()
+        raise TimeoutError("READZ 在等待范围内未报告完整运动")
+
+
+def execute_z_jog(
+    *,
+    position_path: Path,
+    position_before: Stage2Position,
+    request: MotionRequest,
+    direction: str,
+    steps: int,
+    port: str | None,
+    baudrate: int,
+    timeout: float,
+    serial_factory: SerialFactory | None,
+    on_link: Callable[[Stage2SerialLink | None], None],
+) -> ZJogExecution:
+    """Execute one confirmed Z request while the caller owns the resource lease."""
+    payload = encode_pulse_z(steps, direction)
+    line = payload.decode("ascii").strip()
+    if request.lines != (line,) or request.position_before_steps != position_before.xy():
+        raise PermissionError("Z_APPROVED_REQUEST_MISMATCH")
+    if not port and serial_factory is None:
+        raise PermissionError("JOG_SERIAL_PORT_REQUIRED")
+
+    link = _ZJogLink(port=port, baudrate=baudrate, timeout=timeout, armed=True, serial_factory=serial_factory)
+    replies: list[str] = []
+
+    def record_reply(event: dict[str, str]) -> None:
+        if event["phase"] == "rx":
+            replies.append(event["message"])
+
+    link.on_progress = record_reply
+    pending = False
+    firmware_rejected = False
+    sent_lines: tuple[str, ...] = ()
+    error = None
+    position_error = None
+    try:
+        on_link(link)
+        link._check_stop()
+        if load_position(position_path).reference_epoch != position_before.reference_epoch:
+            raise PositionLifecycleError("POSITION_CHANGED_BEFORE_MOTION")
+        begin_motion(position_path, request.lines, run_id=request.task_id, motion_id=request.request_id,
+                     expected_before=request.position_before_steps, expected_z_before=position_before.z_steps)
+        pending = True
+        link._clear_input()
+        hello = link._exchange(encode_hello())
+        if hello.kind != "STEP_OK":
+            raise Stage2ProtocolError("NO_HELLO", hello.raw)
+        start = link._exchange(payload)
+        if start.raw == "ERR: Z_LIMIT":
+            firmware_rejected = True
+            raise Stage2ProtocolError("Z_LIMIT", start.raw)
+        if start.raw in {"ERR: BUSY", "ERR: ESTOP", "ERR: FAULT"}:
+            raise Stage2ProtocolError(start.raw.split()[-1], start.raw)
+        if start.kind != "STEPZ_START" or start.z_steps != steps or start.z_direction != direction:
+            raise Stage2ProtocolError("BAD_START", start.raw)
+        link._wait_idle_z(steps)
+        link._check_stop()
+        record_completed(position_path, request.lines, run_id=request.task_id, motion_id=request.request_id)
+        link.close()
+        link._check_stop()
+        sent_lines = request.lines
+    except (Exception, KeyboardInterrupt) as exc:
+        reason = "OPERATOR_STOPPED" if link._stop_requested.is_set() else _reason_code(exc)
+        firmware_rejected = firmware_rejected and reason != "OPERATOR_STOPPED"
+        stopped = not firmware_rejected and link._stop_into(replies)
+        try:
+            if reason in {"OPERATOR_STOPPED", "ESTOP", "FAULT"} or (link._motion_attempted and not firmware_rejected):
+                mark_unknown(position_path, run_id=request.task_id, reason=f"Z 点动失败 {reason}；请重新人工归零")
+            elif pending:
+                record_not_started(position_path, run_id=request.task_id, motion_id=request.request_id)
+        except Exception as persistence_exc:
+            # A failed lifecycle write must not hide the original failure or wire replies.
+            position_error = str(persistence_exc)
+        error = Stage2TransmitError(reason, str(exc), sent_lines=(),
+                                   in_flight_line=line if link._motion_attempted else None,
+                                   replies=tuple(replies), stopped=stopped, motion_attempted=link._motion_attempted)
+    finally:
+        link.close()
+        on_link(None)
+    return ZJogExecution(load_position(position_path), sent_lines, tuple(replies), error,
+                         firmware_rejected, position_error)

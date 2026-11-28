@@ -1,0 +1,22 @@
+{"scrollProbe":"work left rail","scrollTop":0,"clientHeight":524,"scrollHeight":1534,"touchAction":"pan-y","overscroll":"none"}
+{"scrollProbe":"panorama left rail","scrollTop":0,"clientHeight":286,"scrollHeight":443,"touchAction":"pan-y","overscroll":"none"}
+{"scrollProbe":"log drawer","scrollTop":0,"clientHeight":424,"scrollHeight":982,"touchAction":"pan-y","overscroll":"none"}
+{"scrollProbe":"completed report","scrollTop":0,"clientHeight":424,"scrollHeight":1746,"touchAction":"pan-y","overscroll":"none"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+null !== ''
+
+    at file:///D:/%E5%A4%A7%E5%88%9B/repo-3d/MicroCleaningVision/webui/docs/verify-gestures-delta5.mjs:96:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: null,
+  expected: '',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.15.0

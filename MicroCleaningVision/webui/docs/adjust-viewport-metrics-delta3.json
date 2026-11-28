@@ -1,0 +1,84 @@
+{
+  "captures": [
+    {
+      "file": "adjust-align-1920x1080-delta3.png",
+      "capture": "adjust-align-1920x1080-delta3.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "0e2cb37fac9f98ed5b69af874cbfa8831f07539671ebd3d654a986fed7a4ad80"
+    },
+    {
+      "file": "adjust-align-1280x720-delta3.png",
+      "capture": "adjust-align-1280x720-delta3.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "documentWidth": 1280,
+      "rootWidth": 1280,
+      "rootScrollWidth": 1280,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 720
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "eb88e83498602555e8fc0cace4815f89ab68e1c24735c70a3d384529c8a944d1"
+    },
+    {
+      "file": "adjust-confirm-1920x1080-delta3.png",
+      "capture": "adjust-confirm-1920x1080-delta3.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "6d2ba04a59de90ea67ec68670304754a7cf547f454b908679a68dbc6e045b649"
+    },
+    {
+      "file": "adjust-confirm-1280x720-delta3.png",
+      "capture": "adjust-confirm-1280x720-delta3.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "documentWidth": 1280,
+      "rootWidth": 1280,
+      "rootScrollWidth": 1280,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 720
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "bbfe37ea7ec589debd5ed6a6467b2b58482111a3c7a466babf56538cf3f0691a"
+    }
+  ]
+}

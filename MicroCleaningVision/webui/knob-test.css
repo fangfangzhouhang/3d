@@ -1,0 +1,130 @@
+.knob-test-body {
+  overflow: auto;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.knob-test-app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.knob-test-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: var(--pad);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.knob-test-topbar h1 {
+  font-size: var(--type-subtitle);
+  margin-right: auto;
+}
+
+.knob-test-stop {
+  position: relative;
+  z-index: 310;
+  min-width: 6.5rem;
+}
+
+.knob-test-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.knob-test-readings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.knob-test-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--tile-radius);
+  border: 1px solid var(--line);
+  background: var(--card2);
+  font-variant-numeric: tabular-nums;
+}
+
+.knob-test-reading.is-selected {
+  border-color: var(--accent);
+}
+
+.knob-test-reading strong {
+  font-size: var(--type-heading);
+  color: var(--paper);
+}
+
+.knob-test-axes,
+.knob-test-gears {
+  display: grid;
+  gap: 8px;
+}
+
+.knob-test-axes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.knob-test-gears {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.knob-test-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  font-size: var(--small);
+}
+
+.knob-test-status-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--card2);
+  border: 1px solid var(--line);
+}
+
+.knob-test-log-list {
+  max-height: 220px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--small);
+}
+
+.knob-test-log-item {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.knob-test-log-item strong {
+  color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .knob-test-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .knob-test-readings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

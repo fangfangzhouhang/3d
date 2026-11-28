@@ -1,4 +1,4 @@
-"""Stage 2 步进双轴口的文本协议 v0.3。不编码 MCV1/PUMP。
+"""Stage 2 步进口的文本协议 v0.3。不编码 MCV1/PUMP。
 
 共用约定：说明文档/硬件组/串口协议与参数.md
 
@@ -7,6 +7,9 @@
 双轴命令：
     MOVEXY <Nx> <FWD|REV> <Ny> <FWD|REV> → STEP2_START X=.. .. Y=.. ..
     READXY                              → STEP2 X=.. BX=.. Y=.. BY=..
+Z 轴命令：
+    PULSEZ <N> <UP|DOWN>                 → STEPZ_START N=.. ..
+    READZ                               → Z UP=.. DOWN=.. SENT=.. BUSY=..
 """
 
 from __future__ import annotations
@@ -39,6 +42,13 @@ class Stage2Reply:
     x_busy: bool | None = None
     y_sent: int | None = None
     y_busy: bool | None = None
+    # Z 轴扩展字段
+    z_steps: int | None = None
+    z_direction: str | None = None
+    z_up: bool | None = None
+    z_down: bool | None = None
+    z_sent: int | None = None
+    z_busy: bool | None = None
 
 
 _HELLO_REPLY = "STEP_OK v0.3"
@@ -46,6 +56,8 @@ _PULSE_REPLY = re.compile(r"^STEP_START N=(\d+) (FWD|REV)$")
 _READ_REPLY = re.compile(r"^STEP_SENT=(\d+) BUSY=([01])(?: FREQ=\d+)?$")
 _XY_START_REPLY = re.compile(r"^STEP2_START X=(\d+) (FWD|REV) Y=(\d+) (FWD|REV)$")
 _XY_READ_REPLY = re.compile(r"^STEP2 X=(\d+) BX=([01]) Y=(\d+) BY=([01])$")
+_Z_START_REPLY = re.compile(r"^STEPZ_START N=([0-9]+) (UP|DOWN)$")
+_Z_READ_REPLY = re.compile(r"^Z UP=([01]) DOWN=([01]) SENT=([0-9]+) BUSY=([01])$")
 
 _DIRECTIONS = {"FWD", "REV"}
 
@@ -77,6 +89,10 @@ def encode_read_xy() -> bytes:
     return b"READXY\r\n"
 
 
+def encode_read_z() -> bytes:
+    return b"READZ\r\n"
+
+
 def encode_stop() -> bytes:
     return b"STOP\r\n"
 
@@ -85,6 +101,15 @@ def encode_pulse(steps: int, direction: str) -> bytes:
     _check_steps(steps)
     _check_direction(direction)
     line = f"PULSE {steps} {direction}\r\n"
+    _no_unsafe(line, reason_detail="禁止把喷水写进步进口")
+    return line.encode("ascii")
+
+
+def encode_pulse_z(steps: int, direction: str) -> bytes:
+    _check_steps(steps)
+    if not isinstance(direction, str) or direction not in ("UP", "DOWN"):
+        raise Stage2ProtocolError("BAD_DIRECTION", "Z 方向只能是 UP 或 DOWN")
+    line = f"PULSEZ {steps} {direction}\r\n"
     _no_unsafe(line, reason_detail="禁止把喷水写进步进口")
     return line.encode("ascii")
 
@@ -147,6 +172,21 @@ def parse_stage2_reply(raw: bytes | str) -> Stage2Reply:
             x_busy=xy_read.group(2) == "1",
             y_sent=int(xy_read.group(3)),
             y_busy=xy_read.group(4) == "1",
+        )
+
+    z_start = _Z_START_REPLY.match(text)
+    if z_start:
+        return Stage2Reply("STEPZ_START", text, z_steps=int(z_start.group(1)), z_direction=z_start.group(2))
+
+    z_read = _Z_READ_REPLY.match(text)
+    if z_read:
+        return Stage2Reply(
+            "Z",
+            text,
+            z_up=z_read.group(1) == "1",
+            z_down=z_read.group(2) == "1",
+            z_sent=int(z_read.group(3)),
+            z_busy=z_read.group(4) == "1",
         )
 
     pulse = _PULSE_REPLY.match(text)

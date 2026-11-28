@@ -1,0 +1,15 @@
+﻿{
+  "integrity": "PASS",
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "sourceBindingsChecked": 42,
+  "screenshotBindingsChecked": 27,
+  "archive": {
+    "file": "annotation-report-delta7.json",
+    "sha256": "fccac9794eff4d30f7cc6d2d14268b5f937847dbb4d40ac8b79b53af81bf26c3"
+  },
+  "editorIntegration": "PASS",
+  "pixelAcceptance": "REVIEW_REQUIRED",
+  "browserAcceptance": "REVIEW_REQUIRED",
+  "overallAcceptanceSource": "test-comparison-delta7.json"
+}

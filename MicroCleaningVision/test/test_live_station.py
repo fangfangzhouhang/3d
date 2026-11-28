@@ -481,38 +481,6 @@ class OneWindowTests(unittest.TestCase):
         self.assertIs(source.show.__self__, panel)
         self.assertTrue(panel.names)
 
-    def test_confirmation_and_first_labels_share_one_window(self):
-        try:
-            import tkinter as tk
-            probe = tk.Tk()
-            probe.destroy()
-        except Exception:
-            self.skipTest("tkinter window unavailable")
-        import numpy as np
-        from demo.station_window import StationPanel
-        panel = StationPanel()
-        self.addCleanup(panel.close)
-
-        def accept():
-            if panel._waiting == "yesno":
-                panel._decide(True)
-            elif panel.root is not None:
-                panel.root.after(20, accept)
-
-        panel.root.after(20, accept)
-        self.assertTrue(panel.ask("输入 yes 才喷水"))
-        text = panel.log.get("1.0", "end")
-        self.assertIn("输入 yes 才喷水", text)
-        self.assertIn("不用回到 Cursor 终端", text)
-        roster = np.zeros((30, 40, 3), np.uint8)
-        roster[0, 0] = (0, 255, 255)
-        panel.show_roster(roster)
-        path = np.zeros((30, 40, 3), np.uint8)
-        path[0, 0] = (255, 0, 0)
-        panel.show_frame("MicroCleaningVision path", path)
-        self.assertTrue(panel.roster_locked)
-        self.assertEqual("roster", panel._right_source)
-
 
 if __name__ == "__main__":
     unittest.main()

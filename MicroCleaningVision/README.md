@@ -44,6 +44,8 @@ cd D:\大创\3d\MicroCleaningVision
 .\.venv\Scripts\python.exe -B -m microcleaning.control_system.planning.coverage_analysis_report --verify D:\coverage\split_analysis
 ```
 
+> 注：旧 Tk 桌面工作台及独立 `demo.coverage_panel` / `closed_loop_station --workbench` 入口已退役，现行桌面/触屏交互入口已迁移至 Web Kiosk（`tools/kiosk/`）；无头 Mock 闭环保留 `python -m demo.closed_loop_station --mock`。
+
 先用下方P4入口或已有文件生成完整输入归档；输出目录必须是新目录。直径单位继承Profile，这些数值是人为情景；图表可选依赖为 `requirements/coverage-analysis.txt`，`--no-figures` 不要求Matplotlib。
 
 最终覆盖专项108项16.674秒、全量598项131.465秒OK，失败/错误/跳过0；原4项实际Tk通过。五类合成目标加两组basis对照，7份报告/363 run重算一致。分裂36px下扫描56点/95.16%，贪心17点/95.78%，但贪心访问连线更长；假定2px误差时，保守目标22点达95.30%条件覆盖。212份受保护文件及15份旧完整Plan保持一致，未提交/推送或操作实物。P6五页工作台接入仍待批准。
@@ -54,10 +56,7 @@ cd D:\大创\3d\MicroCleaningVision
 
 独立覆盖预览已可运行：调直径后后台重新规划，原尺寸完整 Mask 展示覆盖/遗漏/重叠与编号驻点；支持图层切换、逐点播放、PNG 和完整数据归档、校验后重放。所有计划不可执行，尺寸须显式给定，虚拟几何比例不代表实际清除率。接口、所有权、操作及限制见 [P3/P4 交接](说明文档/软件组/智能覆盖规划_P3_P4.md)。
 
-```powershell
-cd D:\大创\3d\MicroCleaningVision
-.\.venv\Scripts\python.exe -m demo.coverage_panel --synthetic split --diameter-px 36
-```
+> 原先的 `demo.coverage_panel` Tk 入口已随 Tk 工作台退役移除；无头覆盖计算与规划接口保留在 `demo.coverage_session` 及 `microcleaning.control_system.planning`。
 
 这里的 36px 是人为指定的模拟尺寸。新旧覆盖专项 78 项、5.293 秒通过，其中本轮新增 31 项、实际 Tk mainloop 4 项；全量 568 项、95.406 秒通过，失败/错误/跳过均 0。102 份受保护旧文件哈希未变；未提交/推送，未连接实物。P5 对比分析和 P6 五页工作台集成仍待批准。
 
@@ -75,10 +74,7 @@ cd D:\大创\3d\MicroCleaningVision
 
 工作台v3已支持复检后人工复洗（无业务次数上限）、仅重拍、下一污渍和暂停；固定首次ROI/分割参数，前后放大及重合图解释清洗率。空前景0%且无效，偏移不作为合格依据。XY pending生命周期和绑定标定的喷头预计图已接入，报告保留每轮清洗与每次复检，由用户选择导出/打印。
 
-```powershell
-cd D:\大创\3d\MicroCleaningVision
-.\.venv\Scripts\python.exe -m demo.closed_loop_station --mock --workbench --algorithm hsv --mock-scenario workbench-residual
-```
+> 原先的 `--workbench` Tk 桌面工作台启动命令已退役，请改用 Web Kiosk 或无头 `python -m demo.closed_loop_station --mock`（见下方“单入口闭环”）。
 
 最终全量 490 项，111.520 秒，失败/错误/跳过均为 0；此前全量 483 项也通过。 本轮使用合成图、协议串口替身及真实 Tk 控件，证据等级 E2。未连接真实相机或 COM，未操作电机、水泵、固件或打印机；没有获得实物零偏移、喷头精度或清洁效果验收。 详见[操作手册](说明文档/软件组/可视化工作台操作手册.md)及[详细验收](说明文档/软件组/工作台复洗与位置管理验收_2026-10-10.md)。本地 `fzh-branch@23bf6ea173885401c375c51b6865bbc7de7ffb5b` 加本轮未提交改动；只读 GitHub API 核对远端为 `19a2a73bd3817ab8b8aa7b6711a9da3acf3c30fe`。没有拉取、合并、提交或推送。
 
@@ -86,11 +82,7 @@ cd D:\大创\3d\MicroCleaningVision
 
 2026-10-09 新工作台：封面 → 实时检测 → 目标审核 → 清洗监控 → 结果与报告。审核并锁定确认子集后才进入原执行链；原图与实时图并列、高亮当前目标、中文解释日志和真实进度。原记录自动保存，报告由用户选择导出/打印。详见 [可视化工作台操作手册](说明文档/软件组/可视化工作台操作手册.md)。
 
-```powershell
-.\.venv\Scripts\python.exe -m demo.closed_loop_station --mock --workbench --mock-scenario workbench-mixed
-```
-
-真实入口默认启用新工作台，配置与每阶段授权仍须现场确认；本轮仅完成软件 Mock 验证，未操作实物。
+真实入口图形界面已迁移至 Web Kiosk，`demo.closed_loop_station` 保留无头闭环能力；配置与每阶段授权仍须现场确认。
 
 显微表面的视觉、路径和 STM32 步进实验。新入口 `demo.closed_loop_station` 将抓图、选污渍、人工确认、移动、定点短喷、回原观察位、单目标复检接在同一进程里。默认 Mock，实物闭环尚未验收；旧 `demo.demo_pipeline` 的单帧模式继续保留。
 

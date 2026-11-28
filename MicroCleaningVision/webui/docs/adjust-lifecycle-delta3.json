@@ -1,0 +1,2961 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "browser": "156.0.8078.80",
+  "headless": true,
+  "deviceScaleFactor": 1,
+  "python": "D:\\大创\\wt-web-kiosk\\MicroCleaningVision\\.venv\\Scripts\\python.exe",
+  "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "startedAt": "2026-11-09T15:00:16.529Z",
+  "sourceFiles": {
+    "demo/web_bridge.py": "e527be1d970d5d87852253b13c38930204096d64ae38f86d4397f40c096b17b2",
+    "webui/app.js": "60b1bdc89e7765bf46fb9942475b6d13de07b6b98c9d6c4bf5ac77d89df905ff",
+    "webui/components.js": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c",
+    "webui/pages.js": "04cdcf3fe7c9ba302a68963d7ad9d4a69cbbdb2fafdd5e5c126a20e31eb27550",
+    "webui/adjust.js": "4e4936350cd4968adc83f8f76dbef1dc256d5fead6d19f84b3a1c8f9ca2d4720",
+    "webui/loop.js": "c07a589aabde2ae275723fc86c7ebea008d3f616fb8c916622767f32d76d53d0",
+    "webui/styles.css": "d97f889b887c2045d8d8ad433352765c1d96dc2239f18a72a8735ddd3701cd6e",
+    "webui/tokens.css": "9c7f7238205e66b5016ddb934ee89b8b5ace7a52d27d2f9b9af4fa391378e03d"
+  },
+  "phases": [
+    "idle",
+    "live",
+    "scanning",
+    "review",
+    "stopped",
+    "idle"
+  ],
+  "intents": [
+    {
+      "name": "camera.open",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "detect",
+      "args": {},
+      "source": "http"
+    },
+    {
+      "name": "target.select",
+      "args": {
+        "id": "T2"
+      },
+      "source": "http"
+    },
+    {
+      "name": "zero",
+      "args": {},
+      "source": "http"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "e2c71a321dbd472cbfc268ae4fd2fb84",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "http"
+    },
+    {
+      "name": "jog",
+      "args": {
+        "dx": 1,
+        "dy": 0,
+        "steps": 320
+      },
+      "source": "http"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "bb71dfdabcd0441eb4a2d0bff8526e71",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.enter",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "jog",
+      "args": {
+        "dx": 1,
+        "dy": 0,
+        "steps": 160
+      },
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "c753f5a2a89846b189c0e83ea4bd901c",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.exit",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.back",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.next",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.commit",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.enter",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.exit",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.enter",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "http"
+    },
+    {
+      "name": "jog",
+      "args": {
+        "dx": 1,
+        "dy": 0,
+        "steps": 160
+      },
+      "source": "http"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "18ed596757a54e96a3c5e55264cee2b2",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "http"
+    },
+    {
+      "name": "jog",
+      "args": {
+        "dx": 0,
+        "dy": 1,
+        "steps": 32
+      },
+      "source": "http"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "67ee3913b57c46f6abd0b01f54b34a53",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.next",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.cancel",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.cancel",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "8d3aaf05a28d487f8a7f693d3d2f36ab",
+        "answer": false
+      },
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.cancel",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "94d98feba3bd426fb8a5f39a8437090d",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "adjust.cancel",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "a569bf6155184c978bc119cf79b46a1f",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.enter",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "arm",
+      "args": {},
+      "source": "http"
+    },
+    {
+      "name": "jog",
+      "args": {
+        "dx": 1,
+        "dy": 0,
+        "steps": 32
+      },
+      "source": "http"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "9a999ced11bd410492befd48d49136d3",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.next",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "stop",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "zero",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "58dc7a1fc67949448e16798cb20020c3",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "adjust.exit",
+      "args": {},
+      "source": "browser"
+    }
+  ],
+  "checkpoints": {
+    "aligned": {
+      "protocol": "mcv-web-v1",
+      "revision": 26,
+      "mode": "mock",
+      "phase": "review",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        }
+      ],
+      "error": null,
+      "adjustment": {
+        "active": true,
+        "step": "align",
+        "base_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 320,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:18.000649+00:00",
+          "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        },
+        "delta_steps": {
+          "x": 160,
+          "y": 0
+        },
+        "delta_mm": {
+          "x": 0.5,
+          "y": 0
+        },
+        "target_id": "T2",
+        "return_phase": "review",
+        "return_step": 2,
+        "cancelling": false,
+        "remaining_moves": 0,
+        "invalidated": false,
+        "view": {
+          "width_mm": 30,
+          "height_mm": 20,
+          "x_positive": "right",
+          "y_positive": "up",
+          "evidence": "synthetic_ui_scenario"
+        },
+        "provisional_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 480,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:18.742740+00:00",
+          "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        }
+      },
+      "adjustment_history": [],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 320,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+        "updated_at": "2026-11-09T15:00:18.000649+00:00",
+        "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    },
+    "confirmation": {
+      "protocol": "mcv-web-v1",
+      "revision": 27,
+      "mode": "mock",
+      "phase": "review",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        }
+      ],
+      "error": null,
+      "adjustment": {
+        "active": true,
+        "step": "confirm",
+        "base_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 320,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:18.000649+00:00",
+          "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        },
+        "delta_steps": {
+          "x": 160,
+          "y": 0
+        },
+        "delta_mm": {
+          "x": 0.5,
+          "y": 0
+        },
+        "target_id": "T2",
+        "return_phase": "review",
+        "return_step": 2,
+        "cancelling": false,
+        "remaining_moves": 0,
+        "invalidated": false,
+        "view": {
+          "width_mm": 30,
+          "height_mm": 20,
+          "x_positive": "right",
+          "y_positive": "up",
+          "evidence": "synthetic_ui_scenario"
+        },
+        "provisional_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 480,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:18.742740+00:00",
+          "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        }
+      },
+      "adjustment_history": [],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 320,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+        "updated_at": "2026-11-09T15:00:18.000649+00:00",
+        "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    },
+    "committed": {
+      "protocol": "mcv-web-v1",
+      "revision": 30,
+      "mode": "mock",
+      "phase": "review",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "032dfe4c",
+          "time": 1794236420.1847434,
+          "message": "人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）"
+        }
+      ],
+      "error": null,
+      "adjustment": null,
+      "adjustment_history": [
+        {
+          "outcome": "committed",
+          "time": 1794236420.1837456,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 320,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.000649+00:00",
+            "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 160,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        }
+      ],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+        "updated_at": "2026-11-09T15:00:18.742740+00:00",
+        "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    },
+    "zeroExit": {
+      "protocol": "mcv-web-v1",
+      "revision": 32,
+      "mode": "mock",
+      "phase": "review",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "032dfe4c",
+          "time": 1794236420.1847434,
+          "message": "人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）"
+        },
+        {
+          "id": "63bbc60c",
+          "time": 1794236420.3821642,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "34d2806c",
+          "time": 1794236420.4681857,
+          "message": "退出人工微调 · 净偏移为零，账本未变"
+        }
+      ],
+      "error": null,
+      "adjustment": null,
+      "adjustment_history": [
+        {
+          "outcome": "committed",
+          "time": 1794236420.1837456,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 320,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.000649+00:00",
+            "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 160,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        },
+        {
+          "outcome": "exit_zero_delta",
+          "time": 1794236420.4661844,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        }
+      ],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+        "updated_at": "2026-11-09T15:00:18.742740+00:00",
+        "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    },
+    "cancelPrepared": {
+      "protocol": "mcv-web-v1",
+      "revision": 47,
+      "mode": "mock",
+      "phase": "review",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "032dfe4c",
+          "time": 1794236420.1847434,
+          "message": "人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）"
+        },
+        {
+          "id": "63bbc60c",
+          "time": 1794236420.3821642,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "34d2806c",
+          "time": 1794236420.4681857,
+          "message": "退出人工微调 · 净偏移为零，账本未变"
+        },
+        {
+          "id": "1a709c4b",
+          "time": 1794236420.6510441,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "ec78ad6f",
+          "time": 1794236420.678952,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "8fcb1e7c",
+          "time": 1794236420.8716197,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "8d251ef9",
+          "time": 1794236420.8989623,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "1d9c91cf",
+          "time": 1794236421.2108378,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +Y 点动 32 步 · 已完成"
+        },
+        {
+          "id": "04d9cb9d",
+          "time": 1794236421.423218,
+          "message": "撤销移动已准备 · 每个反向意图均须武装一次并人工确认"
+        }
+      ],
+      "error": null,
+      "adjustment": {
+        "active": true,
+        "step": "confirm",
+        "base_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 480,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:18.742740+00:00",
+          "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        },
+        "delta_steps": {
+          "x": 160,
+          "y": 32
+        },
+        "delta_mm": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "target_id": "T2",
+        "return_phase": "review",
+        "return_step": 2,
+        "cancelling": true,
+        "remaining_moves": 2,
+        "invalidated": false,
+        "view": {
+          "width_mm": 30,
+          "height_mm": 20,
+          "x_positive": "right",
+          "y_positive": "up",
+          "evidence": "synthetic_ui_scenario"
+        },
+        "cancel_delta_steps": {
+          "x": 160,
+          "y": 32
+        },
+        "cancel_move_count": 2,
+        "provisional_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 640,
+          "y_steps": 32,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:21.141747+00:00",
+          "last_run_id": "jog_b50a8c1acba443db931e5d03cd779408",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        }
+      },
+      "adjustment_history": [
+        {
+          "outcome": "committed",
+          "time": 1794236420.1837456,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 320,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.000649+00:00",
+            "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 160,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        },
+        {
+          "outcome": "exit_zero_delta",
+          "time": 1794236420.4661844,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        }
+      ],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+        "updated_at": "2026-11-09T15:00:18.742740+00:00",
+        "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    },
+    "cancelDeclined": {
+      "protocol": "mcv-web-v1",
+      "revision": 53,
+      "mode": "mock",
+      "phase": "review",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "032dfe4c",
+          "time": 1794236420.1847434,
+          "message": "人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）"
+        },
+        {
+          "id": "63bbc60c",
+          "time": 1794236420.3821642,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "34d2806c",
+          "time": 1794236420.4681857,
+          "message": "退出人工微调 · 净偏移为零，账本未变"
+        },
+        {
+          "id": "1a709c4b",
+          "time": 1794236420.6510441,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "ec78ad6f",
+          "time": 1794236420.678952,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "8fcb1e7c",
+          "time": 1794236420.8716197,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "8d251ef9",
+          "time": 1794236420.8989623,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "1d9c91cf",
+          "time": 1794236421.2108378,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +Y 点动 32 步 · 已完成"
+        },
+        {
+          "id": "04d9cb9d",
+          "time": 1794236421.423218,
+          "message": "撤销移动已准备 · 每个反向意图均须武装一次并人工确认"
+        },
+        {
+          "id": "c4814528",
+          "time": 1794236421.502546,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "27e0da4d",
+          "time": 1794236421.6667676,
+          "message": "人工拒绝，未打开串口",
+          "operator_message": "向 −Y 点动 32 步 · 未完成"
+        }
+      ],
+      "error": null,
+      "adjustment": {
+        "active": true,
+        "step": "confirm",
+        "base_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 480,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:18.742740+00:00",
+          "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        },
+        "delta_steps": {
+          "x": 160,
+          "y": 32
+        },
+        "delta_mm": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "target_id": "T2",
+        "return_phase": "review",
+        "return_step": 2,
+        "cancelling": true,
+        "remaining_moves": 2,
+        "invalidated": false,
+        "view": {
+          "width_mm": 30,
+          "height_mm": 20,
+          "x_positive": "right",
+          "y_positive": "up",
+          "evidence": "synthetic_ui_scenario"
+        },
+        "cancel_delta_steps": {
+          "x": 160,
+          "y": 32
+        },
+        "cancel_move_count": 2,
+        "provisional_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 640,
+          "y_steps": 32,
+          "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+          "updated_at": "2026-11-09T15:00:21.141747+00:00",
+          "last_run_id": "jog_b50a8c1acba443db931e5d03cd779408",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        }
+      },
+      "adjustment_history": [
+        {
+          "outcome": "committed",
+          "time": 1794236420.1837456,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 320,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.000649+00:00",
+            "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 160,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        },
+        {
+          "outcome": "exit_zero_delta",
+          "time": 1794236420.4661844,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        }
+      ],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+        "updated_at": "2026-11-09T15:00:18.742740+00:00",
+        "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    },
+    "cancelled": {
+      "protocol": "mcv-web-v1",
+      "revision": 66,
+      "mode": "mock",
+      "phase": "review",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "032dfe4c",
+          "time": 1794236420.1847434,
+          "message": "人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）"
+        },
+        {
+          "id": "63bbc60c",
+          "time": 1794236420.3821642,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "34d2806c",
+          "time": 1794236420.4681857,
+          "message": "退出人工微调 · 净偏移为零，账本未变"
+        },
+        {
+          "id": "1a709c4b",
+          "time": 1794236420.6510441,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "ec78ad6f",
+          "time": 1794236420.678952,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "8fcb1e7c",
+          "time": 1794236420.8716197,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "8d251ef9",
+          "time": 1794236420.8989623,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "1d9c91cf",
+          "time": 1794236421.2108378,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +Y 点动 32 步 · 已完成"
+        },
+        {
+          "id": "04d9cb9d",
+          "time": 1794236421.423218,
+          "message": "撤销移动已准备 · 每个反向意图均须武装一次并人工确认"
+        },
+        {
+          "id": "c4814528",
+          "time": 1794236421.502546,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "27e0da4d",
+          "time": 1794236421.6667676,
+          "message": "人工拒绝，未打开串口",
+          "operator_message": "向 −Y 点动 32 步 · 未完成"
+        },
+        {
+          "id": "ef68ef8b",
+          "time": 1794236421.7686498,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "9135d87c",
+          "time": 1794236422.0152705,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 −Y 点动 32 步 · 已完成"
+        },
+        {
+          "id": "a8d3f613",
+          "time": 1794236422.083999,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "497810a8",
+          "time": 1794236422.3209934,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 −X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "16caf838",
+          "time": 1794236422.321894,
+          "message": "人工微调撤销完成 · 原 ΔX +0.50 mm（+160 步） / ΔY +0.10 mm（+32 步） · 2 次反向点动已确认，Δ 清零，账本未变"
+        }
+      ],
+      "error": null,
+      "adjustment": null,
+      "adjustment_history": [
+        {
+          "outcome": "committed",
+          "time": 1794236420.1837456,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 320,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.000649+00:00",
+            "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 160,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        },
+        {
+          "outcome": "exit_zero_delta",
+          "time": 1794236420.4661844,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        },
+        {
+          "outcome": "cancelled",
+          "time": 1794236422.3209934,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "cancelled_delta_steps": {
+            "x": 160,
+            "y": 32
+          },
+          "reversed_intents": 2,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        }
+      ],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 480,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+        "updated_at": "2026-11-09T15:00:18.742740+00:00",
+        "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    },
+    "recovered": {
+      "protocol": "mcv-web-v1",
+      "revision": 80,
+      "mode": "mock",
+      "phase": "idle",
+      "step": 2,
+      "camera": true,
+      "pump": false,
+      "stopped": false,
+      "selected": "T2",
+      "targets": [
+        {
+          "id": "T1",
+          "source": "detected",
+          "included": true,
+          "gx": 9,
+          "gy": 6,
+          "x": 30,
+          "y": 30,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T2",
+          "source": "detected",
+          "included": true,
+          "gx": 19.8,
+          "gy": 5.2,
+          "x": 66,
+          "y": 26,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T3",
+          "source": "detected",
+          "included": true,
+          "gx": 18.24,
+          "gy": 9.6,
+          "x": 60.8,
+          "y": 48,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T4",
+          "source": "detected",
+          "included": true,
+          "gx": 22.2,
+          "gy": 12.4,
+          "x": 74,
+          "y": 62,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        },
+        {
+          "id": "T5",
+          "source": "detected",
+          "included": true,
+          "gx": 10.2,
+          "gy": 14,
+          "x": 34,
+          "y": 70,
+          "verdicts": [],
+          "approved": true,
+          "cleaned": false,
+          "area": null,
+          "name": "Mock 脚本检出目标"
+        }
+      ],
+      "report": null,
+      "confirmation": null,
+      "focus": null,
+      "light": true,
+      "logs": [
+        {
+          "id": "479ed6a9",
+          "time": 1794236414.4071832,
+          "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+        },
+        {
+          "id": "a560c59e",
+          "time": 1794236414.4071832,
+          "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+        },
+        {
+          "id": "71162a47",
+          "time": 1794236416.6183817,
+          "message": "Mock 合成画面已打开"
+        },
+        {
+          "id": "73be8cbb",
+          "time": 1794236417.5680182,
+          "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+        },
+        {
+          "id": "25a40536",
+          "time": 1794236417.784149,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        },
+        {
+          "id": "85966c09",
+          "time": 1794236417.7996833,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "f0d2fc40",
+          "time": 1794236418.02681,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 320 步 · 已完成"
+        },
+        {
+          "id": "ba321afd",
+          "time": 1794236418.23891,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "7a68e2f4",
+          "time": 1794236418.3998835,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "2913344f",
+          "time": 1794236418.7578518,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "032dfe4c",
+          "time": 1794236420.1847434,
+          "message": "人工微调修正 ΔX +0.50 mm（+160 步） / ΔY +0.00 mm（+0 步）"
+        },
+        {
+          "id": "63bbc60c",
+          "time": 1794236420.3821642,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "34d2806c",
+          "time": 1794236420.4681857,
+          "message": "退出人工微调 · 净偏移为零，账本未变"
+        },
+        {
+          "id": "1a709c4b",
+          "time": 1794236420.6510441,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "ec78ad6f",
+          "time": 1794236420.678952,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "8fcb1e7c",
+          "time": 1794236420.8716197,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "8d251ef9",
+          "time": 1794236420.8989623,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "1d9c91cf",
+          "time": 1794236421.2108378,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +Y 点动 32 步 · 已完成"
+        },
+        {
+          "id": "04d9cb9d",
+          "time": 1794236421.423218,
+          "message": "撤销移动已准备 · 每个反向意图均须武装一次并人工确认"
+        },
+        {
+          "id": "c4814528",
+          "time": 1794236421.502546,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "27e0da4d",
+          "time": 1794236421.6667676,
+          "message": "人工拒绝，未打开串口",
+          "operator_message": "向 −Y 点动 32 步 · 未完成"
+        },
+        {
+          "id": "ef68ef8b",
+          "time": 1794236421.7686498,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "9135d87c",
+          "time": 1794236422.0152705,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 −Y 点动 32 步 · 已完成"
+        },
+        {
+          "id": "a8d3f613",
+          "time": 1794236422.083999,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "497810a8",
+          "time": 1794236422.3209934,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 −X 点动 160 步 · 已完成"
+        },
+        {
+          "id": "16caf838",
+          "time": 1794236422.321894,
+          "message": "人工微调撤销完成 · 原 ΔX +0.50 mm（+160 步） / ΔY +0.10 mm（+32 步） · 2 次反向点动已确认，Δ 清零，账本未变"
+        },
+        {
+          "id": "7aa5cc06",
+          "time": 1794236422.4983108,
+          "message": "进入人工微调 · 自动定位已暂停 · 主账本等待确认"
+        },
+        {
+          "id": "813f2d19",
+          "time": 1794236422.5259926,
+          "message": "已武装：只放行下一次点动尝试"
+        },
+        {
+          "id": "3aeed2ff",
+          "time": 1794236422.8399973,
+          "message": "点动完成；位置为脉冲账本估算",
+          "operator_message": "向 +X 点动 32 步 · 已完成"
+        },
+        {
+          "id": "f349ea53",
+          "time": 1794236423.0660412,
+          "message": "已停止 Mock 流转；重新归零后才能点动"
+        },
+        {
+          "id": "01e03d10",
+          "time": 1794236423.3632443,
+          "message": "人工参考点已记为零点 · 不执行自动回零"
+        }
+      ],
+      "error": null,
+      "adjustment": {
+        "active": true,
+        "step": "align",
+        "base_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 0,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:23.287954+00:00",
+          "updated_at": "2026-11-09T15:00:23.287954+00:00",
+          "last_run_id": null,
+          "note": "人工对位后归零；只是计数起点，不是回零",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "78d0de4a111a44f694f78d9fa5adeb50",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        },
+        "delta_steps": {
+          "x": 0,
+          "y": 0
+        },
+        "delta_mm": {
+          "x": 0,
+          "y": 0
+        },
+        "target_id": "T2",
+        "return_phase": "idle",
+        "return_step": -1,
+        "cancelling": false,
+        "remaining_moves": 0,
+        "invalidated": false,
+        "view": {
+          "width_mm": 30,
+          "height_mm": 20,
+          "x_positive": "right",
+          "y_positive": "up",
+          "evidence": "synthetic_ui_scenario"
+        },
+        "provisional_position": {
+          "format": "stage2-position-v0",
+          "known": true,
+          "x_steps": 0,
+          "y_steps": 0,
+          "zero_set_at": "2026-11-09T15:00:23.287954+00:00",
+          "updated_at": "2026-11-09T15:00:23.287954+00:00",
+          "last_run_id": null,
+          "note": "人工对位后归零；只是计数起点，不是回零",
+          "status": "READY",
+          "pending_motion": null,
+          "reference_epoch": "78d0de4a111a44f694f78d9fa5adeb50",
+          "coordinate_frame": "stage2_steps_from_human_zero"
+        }
+      },
+      "adjustment_history": [
+        {
+          "outcome": "committed",
+          "time": 1794236420.1837456,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 320,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.000649+00:00",
+            "last_run_id": "jog_e2a26468b3f648e39f31769495dfb6a5",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 160,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        },
+        {
+          "outcome": "exit_zero_delta",
+          "time": 1794236420.4661844,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "cancelled_delta_steps": null,
+          "reversed_intents": 0,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        },
+        {
+          "outcome": "cancelled",
+          "time": 1794236422.3209934,
+          "base_position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "cancelled_delta_steps": {
+            "x": 160,
+            "y": 32
+          },
+          "reversed_intents": 2,
+          "position": {
+            "format": "stage2-position-v0",
+            "known": true,
+            "x_steps": 480,
+            "y_steps": 0,
+            "zero_set_at": "2026-11-09T15:00:17.743018+00:00",
+            "updated_at": "2026-11-09T15:00:18.742740+00:00",
+            "last_run_id": "jog_7366f3ad75384bd7816defe3e783f61b",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "status": "READY",
+            "pending_motion": null,
+            "reference_epoch": "4d5905f908a74041a44a478ffc7757cd",
+            "coordinate_frame": "stage2_steps_from_human_zero"
+          },
+          "evidence": "synthetic_ui_scenario",
+          "physical_effect_verified": false
+        }
+      ],
+      "panorama": {
+        "range_mm": {
+          "width": 30,
+          "height": 20
+        },
+        "frame_count": 255,
+        "duration_seconds": 240,
+        "duration_evidence": "synthetic_ui_scenario",
+        "generated_elapsed_seconds": 0.906,
+        "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+        "width_px": 1200,
+        "height_px": 800,
+        "seams_are_illustrative": true,
+        "evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false
+      },
+      "current_round": 0,
+      "rounds": [],
+      "recheck": null,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 0,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T15:00:23.287954+00:00",
+        "updated_at": "2026-11-09T15:00:23.287954+00:00",
+        "last_run_id": null,
+        "note": "人工对位后归零；只是计数起点，不是回零",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "78d0de4a111a44f694f78d9fa5adeb50",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "armed": false,
+      "busy": false,
+      "steps_per_mm": 320,
+      "max_steps": 20000,
+      "maintenance": false,
+      "kiosk_managed": false,
+      "target_count": 5,
+      "detected_count": 5,
+      "manual_count": 0,
+      "included_count": 5,
+      "excluded_count": 0,
+      "rounds_count": 0
+    }
+  },
+  "pageErrors": []
+}

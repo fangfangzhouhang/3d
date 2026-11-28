@@ -1,0 +1,23 @@
+test_annotate_adds_one_manual_circle_with_analytic_area_and_counters (test_annotation_bridge_delta7.AnnotationBridgeTests.test_annotate_adds_one_manual_circle_with_analytic_area_and_counters) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_detected_and_unknown_targets_cannot_be_reshaped (test_annotation_bridge_delta7.AnnotationBridgeTests.test_detected_and_unknown_targets_cannot_be_reshaped) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_duplicate_request_is_idempotent_and_changed_reuse_is_rejected (test_annotation_bridge_delta7.AnnotationBridgeTests.test_duplicate_request_is_idempotent_and_changed_reuse_is_rejected) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_edit_is_in_place_preserves_review_decision_and_removes_opposite_geometry (test_annotation_bridge_delta7.AnnotationBridgeTests.test_edit_is_in_place_preserves_review_decision_and_removes_opposite_geometry) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_geometry_t6_uses_unchanged_script_residual_ratios_both_rounds (test_annotation_bridge_delta7.AnnotationBridgeTests.test_geometry_t6_uses_unchanged_script_residual_ratios_both_rounds) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_invalid_geometry_is_atomic_and_does_not_consume_a_target_id (test_annotation_bridge_delta7.AnnotationBridgeTests.test_invalid_geometry_is_atomic_and_does_not_consume_a_target_id) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_legacy_target_add_and_all_script_targets_remain_unmigrated (test_annotation_bridge_delta7.AnnotationBridgeTests.test_legacy_target_add_and_all_script_targets_remain_unmigrated) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_session_snapshot_and_archive_keep_circle_points_mutually_exclusive (test_annotation_bridge_delta7.AnnotationBridgeTests.test_session_snapshot_and_archive_keep_circle_points_mutually_exclusive) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_wrong_phase_busy_and_stopped_states_reject_without_ledger_effects (test_annotation_bridge_delta7.AnnotationBridgeTests.test_wrong_phase_busy_and_stopped_states_reject_without_ledger_effects) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.933s
+
+OK

@@ -1,0 +1,291 @@
+{
+  "protocol": "mcv-web-v1",
+  "mode": "mock",
+  "evidence": "synthetic_ui_scenario",
+  "before": 6,
+  "processed": 5,
+  "residual": 1,
+  "physical_effect_verified": false,
+  "conclusion": "Mock 复检仍有目标",
+  "time": 1794236300.4045253,
+  "rounds": [
+    {
+      "round": 1,
+      "included_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T5",
+        "T6"
+      ],
+      "cleared_ids": [
+        "T1",
+        "T2",
+        "T5"
+      ],
+      "residual_ids": [
+        "T3",
+        "T6"
+      ],
+      "rate": 60,
+      "included_count": 5,
+      "cleared_count": 3,
+      "residual_count": 2
+    },
+    {
+      "round": 2,
+      "included_ids": [
+        "T3",
+        "T6"
+      ],
+      "cleared_ids": [
+        "T3",
+        "T6"
+      ],
+      "residual_ids": [],
+      "rate": 100,
+      "included_count": 2,
+      "cleared_count": 2,
+      "residual_count": 0
+    }
+  ],
+  "rounds_count": 2,
+  "excluded_ids": [
+    "T4"
+  ],
+  "targets": [
+    {
+      "id": "T1",
+      "source": "detected",
+      "included": true,
+      "gx": 9.0,
+      "gy": 6.0,
+      "x": 30.0,
+      "y": 30.0,
+      "verdicts": [
+        {
+          "round": 1,
+          "verdict": "cleared",
+          "gx": 9.0,
+          "gy": 6.0
+        }
+      ],
+      "approved": true,
+      "cleaned": true,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T2",
+      "source": "detected",
+      "included": true,
+      "gx": 19.8,
+      "gy": 5.2,
+      "x": 66.0,
+      "y": 26.0,
+      "verdicts": [
+        {
+          "round": 1,
+          "verdict": "cleared",
+          "gx": 19.8,
+          "gy": 5.2
+        }
+      ],
+      "approved": true,
+      "cleaned": true,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T3",
+      "source": "detected",
+      "included": true,
+      "gx": 18.24,
+      "gy": 9.6,
+      "x": 60.8,
+      "y": 48.0,
+      "verdicts": [
+        {
+          "round": 1,
+          "verdict": "residual",
+          "gx": 18.24,
+          "gy": 9.6
+        },
+        {
+          "round": 2,
+          "verdict": "cleared",
+          "gx": 18.24,
+          "gy": 9.6
+        }
+      ],
+      "approved": true,
+      "cleaned": true,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T4",
+      "source": "detected",
+      "included": false,
+      "gx": 22.2,
+      "gy": 12.4,
+      "x": 74.0,
+      "y": 62.0,
+      "verdicts": [],
+      "approved": false,
+      "cleaned": false,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T5",
+      "source": "detected",
+      "included": true,
+      "gx": 10.2,
+      "gy": 14.0,
+      "x": 34.0,
+      "y": 70.0,
+      "verdicts": [
+        {
+          "round": 1,
+          "verdict": "cleared",
+          "gx": 10.2,
+          "gy": 14.0
+        }
+      ],
+      "approved": true,
+      "cleaned": true,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T6",
+      "source": "manual",
+      "included": true,
+      "gx": 17.396,
+      "gy": 11.8881,
+      "x": 57.986666666666665,
+      "y": 59.44049999999999,
+      "verdicts": [
+        {
+          "round": 1,
+          "verdict": "residual",
+          "gx": 17.396,
+          "gy": 11.8881
+        },
+        {
+          "round": 2,
+          "verdict": "cleared",
+          "gx": 17.396,
+          "gy": 11.8881
+        }
+      ],
+      "approved": true,
+      "cleaned": true,
+      "area": null,
+      "name": "人工补标目标"
+    }
+  ],
+  "adjustments": [
+    {
+      "outcome": "committed",
+      "time": 1794236296.9499736,
+      "base_position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 0,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:58:16.212622+00:00",
+        "updated_at": "2026-11-09T14:58:16.212622+00:00",
+        "last_run_id": null,
+        "note": "人工对位后归零；只是计数起点，不是回零",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "cdf98b4bb78c484aadacdaee3c7a3a48",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "delta_steps": {
+        "x": 160,
+        "y": 0
+      },
+      "cancelled_delta_steps": null,
+      "reversed_intents": 0,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 160,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:58:16.212622+00:00",
+        "updated_at": "2026-11-09T14:58:16.652142+00:00",
+        "last_run_id": "jog_7a23c429d60b4db38ad89d038ccce4fd",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "cdf98b4bb78c484aadacdaee3c7a3a48",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    },
+    {
+      "outcome": "cancelled",
+      "time": 1794236298.1216085,
+      "base_position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 160,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:58:16.212622+00:00",
+        "updated_at": "2026-11-09T14:58:16.652142+00:00",
+        "last_run_id": "jog_7a23c429d60b4db38ad89d038ccce4fd",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "cdf98b4bb78c484aadacdaee3c7a3a48",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "delta_steps": {
+        "x": 0,
+        "y": 0
+      },
+      "cancelled_delta_steps": {
+        "x": 0,
+        "y": 160
+      },
+      "reversed_intents": 1,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 160,
+        "y_steps": 0,
+        "zero_set_at": "2026-11-09T14:58:16.212622+00:00",
+        "updated_at": "2026-11-09T14:58:16.652142+00:00",
+        "last_run_id": "jog_7a23c429d60b4db38ad89d038ccce4fd",
+        "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "cdf98b4bb78c484aadacdaee3c7a3a48",
+        "coordinate_frame": "stage2_steps_from_human_zero"
+      },
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    }
+  ],
+  "rate_definition": "达标目标数 ÷ 本轮纳入目标数；与包含排除目标的整任务 residual 分开",
+  "panorama": {
+    "range_mm": {
+      "width": 30,
+      "height": 20
+    },
+    "frame_count": 255,
+    "duration_seconds": 240,
+    "duration_evidence": "synthetic_ui_scenario",
+    "generated_elapsed_seconds": 0.922,
+    "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+    "width_px": 1200,
+    "height_px": 800,
+    "seams_are_illustrative": true,
+    "evidence": "synthetic_ui_scenario",
+    "physical_effect_verified": false
+  }
+}

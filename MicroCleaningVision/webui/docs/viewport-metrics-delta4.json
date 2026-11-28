@@ -1,0 +1,142 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "browser": "156.0.8078.80",
+  "headless": true,
+  "deviceScaleFactor": 1,
+  "python": "D:\\大创\\wt-web-kiosk\\MicroCleaningVision\\.venv\\Scripts\\python.exe",
+  "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "startedAt": "2026-11-10T11:21:02.222Z",
+  "sourceFiles": {
+    "demo/web_bridge.py": "c2c264de80788fd6206c3900bd22b40bb90ac70530ff9e88e7ec9fcfe3e49e17",
+    "webui/app.js": "60b1bdc89e7765bf46fb9942475b6d13de07b6b98c9d6c4bf5ac77d89df905ff",
+    "webui/components.js": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c",
+    "webui/pages.js": "e421d3f65ad362d3f8b0d945e544362286969caae568596755c7bef5e96d6622",
+    "webui/adjust.js": "4e4936350cd4968adc83f8f76dbef1dc256d5fead6d19f84b3a1c8f9ca2d4720",
+    "webui/loop.js": "4ec6a19d939377db3285a67d9cbb25dff4317b2a94198e74a6c36a79d16f0213",
+    "webui/styles.css": "5caa249d2b9ad780b820395f65832cab2a5082eaa207b4ffa42a29612758caa8",
+    "webui/tokens.css": "9c7f7238205e66b5016ddb934ee89b8b5ace7a52d27d2f9b9af4fa391378e03d"
+  },
+  "captures": [
+    {
+      "file": "cover-subtitle-1920x1080-delta4.png",
+      "capture": "cover-subtitle-1920x1080-delta4.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 0,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030"
+    },
+    {
+      "file": "recheck-decision-1920x1080-delta4.png",
+      "capture": "recheck-decision-1920x1080-delta4.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "bdfc3c9c175cb200248998d25239affaf5d6e6cf2018ace2019ee9da1922c970"
+    },
+    {
+      "file": "recheck-decision-1280x720-delta4.png",
+      "capture": "recheck-decision-1280x720-delta4.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "documentWidth": 1280,
+      "rootWidth": 1280,
+      "rootScrollWidth": 1280,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 720
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "c9693715ff25d30b1fa715b1685a9e7107a6121babec0b09342794d4bb31fdd3"
+    },
+    {
+      "file": "recheck-all-passed-1920x1080-delta4.png",
+      "capture": "recheck-all-passed-1920x1080-delta4.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "2f25b16ef6a99da6b4fd8a7a0570cc38915d5a005c3af5daf910604db7fded3c"
+    },
+    {
+      "file": "report-summary-1920x1080-delta4.png",
+      "capture": "report-summary-1920x1080-delta4.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 1,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "d10cd2eab30f0b7cc060dcce6330ebd9f617f401fb90f028be41ddf972eafc2d"
+    },
+    {
+      "file": "report-1920x1080-delta4.png",
+      "capture": "report-1920x1080-delta4.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 1,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "1efa43b234f4c0968f717097abc16c276e222243d19ec84f6c27539251fb3a16"
+    }
+  ]
+}

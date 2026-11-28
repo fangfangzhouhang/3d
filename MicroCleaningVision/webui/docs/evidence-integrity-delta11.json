@@ -1,0 +1,151 @@
+{
+  "status": "PASS",
+  "baseCommit": "0c7d4e5e9e936dfabde2da4a1e14196dd2988569",
+  "hashScope": "Working file raw bytes at final staging; excludes this integrity manifest itself",
+  "files": {
+    "MicroCleaningVision/.gitignore": {
+      "bytes": 1216,
+      "sha256": "d189a29e4589e775dc624432db25054bca845cd472157cbc7870dfd917e25708"
+    },
+    "MicroCleaningVision/demo/run_package.py": {
+      "bytes": 14639,
+      "sha256": "7e2806333f4c876b59007399965f99ae6392905ebe3a24bc1ec7109c983c06b6"
+    },
+    "MicroCleaningVision/demo/web_bridge.py": {
+      "bytes": 86956,
+      "sha256": "2354e31faa30e240b968952c3049e45ac82b55008a8d9ddeedbc89ff7c0c8911"
+    },
+    "MicroCleaningVision/tools/dataset_pull.py": {
+      "bytes": 13499,
+      "sha256": "79eb96e45119cf81f9ba6ee7bc0a28f77607fbec27844f23f5297c2cd2f9870e"
+    },
+    "MicroCleaningVision/webui/dataset-upload.js": {
+      "bytes": 3860,
+      "sha256": "7049ad1080fc9b472098572aa325e51c37db9c4eb9ccdf40235380ce984ffc27"
+    },
+    "MicroCleaningVision/webui/docs/acceptance-delta11.md": {
+      "bytes": 8180,
+      "sha256": "f9818de448608edf3892a95d53681d980510e09fcccda8d8731df67c72d4a69c"
+    },
+    "MicroCleaningVision/webui/docs/baseline-results-delta11.json": {
+      "bytes": 2215,
+      "sha256": "cd7f2a4271cf258fc088095da2805e8e355761cdb701f350e778c99288d28d8b"
+    },
+    "MicroCleaningVision/webui/docs/baseline-tests-delta11.log": {
+      "bytes": 361149,
+      "sha256": "ae14e54ebb1df231ec740cd02fe1879ca842c4fec1329a9dd88302201d6df0fd"
+    },
+    "MicroCleaningVision/webui/docs/code-size-delta11.json": {
+      "bytes": 8209,
+      "sha256": "4774e69ae09e91544a44b844f406a6b075e4900d8f9f595145cfd3f25ee1670c"
+    },
+    "MicroCleaningVision/webui/docs/dataset-tests-delta11.log": {
+      "bytes": 4193,
+      "sha256": "94b3594835e4ea3dcb44845bc63e093c71e3271a96277eb0b5810f0b03fe0def"
+    },
+    "MicroCleaningVision/webui/docs/dataset-upload-delta11.md": {
+      "bytes": 10208,
+      "sha256": "f500897220d69d9536688b4bea877f2f900aa00fd5fb6f174cc044f7d63c37df"
+    },
+    "MicroCleaningVision/webui/docs/dataset-upload-ui-delta11.json": {
+      "bytes": 11057,
+      "sha256": "31ca02015e5fbedf0632d198ca316cee4bd5d81c6c095217b7095401422f4159"
+    },
+    "MicroCleaningVision/webui/docs/dataset-upload-ui-delta11.log": {
+      "bytes": 359,
+      "sha256": "47058667cc79f38191b8635a20d18b655d15b0780b4b8d4cccc174dd049aea9a"
+    },
+    "MicroCleaningVision/webui/docs/full-tests-delta11.log": {
+      "bytes": 360919,
+      "sha256": "1ba4bfec6965cce412ab1410b4d3c5cf6bc2981eae4be59e8a47726ea467aa80"
+    },
+    "MicroCleaningVision/webui/docs/pinned-values-delta11.json": {
+      "bytes": 107849,
+      "sha256": "5d402b8f991c677cb8d5152fdba07f6bc5d041a48f97395a2b12b8dee5b044c7"
+    },
+    "MicroCleaningVision/webui/docs/pixel-comparison-delta11.json": {
+      "bytes": 261432,
+      "sha256": "a6906cf643d01cca593e80faca40121fa5711a5bc06c5cf1f1e69c687c334086"
+    },
+    "MicroCleaningVision/webui/docs/pixels-delta11.log": {
+      "bytes": 1232,
+      "sha256": "831a8ef8353a96c30e167f256c97737a80124198dd2c5525c688d89c3f780a00"
+    },
+    "MicroCleaningVision/webui/docs/qa-delta11.mjs": {
+      "bytes": 12102,
+      "sha256": "c9a1f6332aafabf5769e642fa7cea53c0d1dc4b10c92ffbf7943fa709d7ada55"
+    },
+    "MicroCleaningVision/webui/docs/related-python-delta11.log": {
+      "bytes": 12355,
+      "sha256": "e480151ff1ccf58fc9813a70e861c9f37721cff7afb800743c0751dcb8b1879a"
+    },
+    "MicroCleaningVision/webui/docs/report-1920x1080-baseline-delta11.png": {
+      "bytes": 153341,
+      "sha256": "1dad7e7ad485403ec251f316b7efa395833fc8d05f1ea1702b36b9cdd74504fb"
+    },
+    "MicroCleaningVision/webui/docs/report-upload-local-1920x1080-delta11.png": {
+      "bytes": 165048,
+      "sha256": "f47de4833208b44257f28855cf52444897b3afac4aebb65cc4bfbb5b9a2b2fe3"
+    },
+    "MicroCleaningVision/webui/docs/report-upload-queued-1920x1080-delta11.png": {
+      "bytes": 165782,
+      "sha256": "d9ddb3f1a9ef9acfab9433020970e8ad6b8584aa88bbba53ad8141b24fc470b3"
+    },
+    "MicroCleaningVision/webui/docs/report-upload-uploaded-1920x1080-delta11.png": {
+      "bytes": 165865,
+      "sha256": "95894bb64564f33635129593fa15661ab5f352a10823004610dbfe1b5225b821"
+    },
+    "MicroCleaningVision/webui/docs/round-trip-delta11.json": {
+      "bytes": 889,
+      "sha256": "6b0405a333426907c6a55bd589f0b34d7eb543a9a93a4f18b90ffd7179a4620f"
+    },
+    "MicroCleaningVision/webui/docs/sample-manifest-delta11.json": {
+      "bytes": 4520,
+      "sha256": "5089b52388395f522c6aad79c5f11dd52d59b46025db49aa7708789c40132c95"
+    },
+    "MicroCleaningVision/webui/docs/test-comparison-delta11.json": {
+      "bytes": 137912,
+      "sha256": "3a3d6bae32538af1de14934f0596fda4cedf49df15d2ec1931ad7112cb295652"
+    },
+    "MicroCleaningVision/webui/docs/test-dataset-upload-delta11.mjs": {
+      "bytes": 7590,
+      "sha256": "648e3362520aa70af8aa7e8eb2e00e571f39755011b5046e62556e2694d211a8"
+    },
+    "MicroCleaningVision/webui/docs/test-touch-scroll-delta11.mjs": {
+      "bytes": 12111,
+      "sha256": "1c3c4987d8fdb44c8e7f042f3c910d28e89b8a67c54f84ec72773c4702ea8bf1"
+    },
+    "MicroCleaningVision/webui/docs/test_dataset_package_delta11.py": {
+      "bytes": 13778,
+      "sha256": "1184580771e67721be1243530a6d46411bddf640cf237efca6d114d81c1a232c"
+    },
+    "MicroCleaningVision/webui/docs/test_dataset_pull_delta11.py": {
+      "bytes": 12317,
+      "sha256": "8f84442cae0b39df898fe5109d8e055f61f1134bdb23d9dfcd9b35d2d67c2c84"
+    },
+    "MicroCleaningVision/webui/docs/touch-delta11.log": {
+      "bytes": 283,
+      "sha256": "4af04e267d638a0b536c644f3c96cd4632cc65ef3838c085898ff873bc4a62c0"
+    },
+    "MicroCleaningVision/webui/docs/touch-scroll-audit-delta11.json": {
+      "bytes": 230751,
+      "sha256": "d43a7f4f7731c5bf6f6b8ff44424f8ccaffee92dd7ac4ef4d41750f47bd50657"
+    },
+    "MicroCleaningVision/webui/docs/verify-invariants-delta11.py": {
+      "bytes": 6299,
+      "sha256": "20481aa79f7585aa6cb47cf1541d735060a18e8b03cb7b3714ac8c4cff8f6adc"
+    },
+    "MicroCleaningVision/webui/docs/verify-pixels-delta11.mjs": {
+      "bytes": 19868,
+      "sha256": "29c0a5d8c090d9c1e7cad8e80dca2b43c8fe5465f1b696c154f010af1bafe9dc"
+    },
+    "MicroCleaningVision/webui/docs/verify-regression-delta11.py": {
+      "bytes": 18786,
+      "sha256": "9b9a9bbf46a6fbb32ee08ca24c3132b6a73c480dd024c48336d09eb385b93513"
+    },
+    "MicroCleaningVision/webui/pages.js": {
+      "bytes": 16805,
+      "sha256": "91f7928a907062a49e6cd57ee5e3037a17510fbd2c0a1241e54f76b65e2f54cf"
+    }
+  }
+}

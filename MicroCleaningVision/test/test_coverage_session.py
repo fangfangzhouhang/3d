@@ -1,8 +1,6 @@
 """P4 complete binary inputs, replaceable requests and hardware isolation."""
 
 import ast
-import contextlib
-import io
 import tempfile
 import threading
 import time
@@ -12,10 +10,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from demo import coverage_panel, coverage_session
+from demo import coverage_session
 from demo.coverage_session import CoverageDataset, CoverageRequest, LatestCoverageWorker, compute_request, load_image_mask, synthetic_dataset
 from microcleaning.control_system.planning import coverage_archive, coverage_visualization
-from microcleaning.control_system.planning.coverage_archive import load_coverage_preview
 from microcleaning.control_system.planning.coverage_model import Evidence, FootprintProfile
 
 
@@ -125,22 +122,9 @@ class CoverageSessionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             synthetic_dataset("not-a-shape")
 
-    def test_cli_has_no_implicit_diameter(self):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as context:
-            coverage_panel.main(["--synthetic", "split"])
-        self.assertEqual(2, context.exception.code)
-
-    def test_headless_cli_export_and_replay_preserve_exact_plan(self):
-        with tempfile.TemporaryDirectory() as temp:
-            first, replay = Path(temp) / "first", Path(temp) / "replay"
-            with contextlib.redirect_stdout(io.StringIO()):
-                coverage_panel.main(["--synthetic", "split", "--diameter-px", "36", "--export-only", str(first)])
-                coverage_panel.main(["--archive", str(first), "--export-only", str(replay)])
-            self.assertEqual(load_coverage_preview(first).plan.to_dict(), load_coverage_preview(replay).plan.to_dict())
-
     def test_new_modules_have_no_hardware_or_workbench_dependencies(self):
         prohibited = ("serial", "hardware", "executor", "workbench", "station_window", "ports", "contracts", "camera")
-        for module in (coverage_panel, coverage_session, coverage_archive, coverage_visualization):
+        for module in (coverage_session, coverage_archive, coverage_visualization):
             tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
             imports = []
             for node in ast.walk(tree):

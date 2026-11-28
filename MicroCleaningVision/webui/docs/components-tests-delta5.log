@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: recent operations show action and clock, IDs are opt-in drawer details
+ok 1 - recent operations show action and clock, IDs are opt-in drawer details
+  ---
+  duration_ms: 35.3343
+  type: 'test'
+  ...
+# Subtest: arm is a single-action button, armed state cannot dispatch disarm
+ok 2 - arm is a single-action button, armed state cannot dispatch disarm
+  ---
+  duration_ms: 0.7179
+  type: 'test'
+  ...
+# Subtest: disabled reason and armed banner are above the direction pad
+ok 3 - disabled reason and armed banner are above the direction pad
+  ---
+  duration_ms: 0.8321
+  type: 'test'
+  ...
+# Subtest: portrait brand summary retains all four named device states
+ok 4 - portrait brand summary retains all four named device states
+  ---
+  duration_ms: 1.7425
+  type: 'test'
+  ...
+# Subtest: log data is escaped in operator and details views
+ok 5 - log data is escaped in operator and details views
+  ---
+  duration_ms: 0.6048
+  type: 'test'
+  ...
+# Subtest: report page is registered in the public navigation after panorama review
+ok 6 - report page is registered in the public navigation after panorama review
+  ---
+  duration_ms: 1.7098
+  type: 'test'
+  ...
+# Subtest: report empty state has work navigation and no report content slots
+ok 7 - report empty state has work navigation and no report content slots
+  ---
+  duration_ms: 0.862
+  type: 'test'
+  ...
+# Subtest: zero residual preserves all zero counts without warning and renders real metric and log components
+ok 8 - zero residual preserves all zero counts without warning and renders real metric and log components
+  ---
+  duration_ms: 2.6607
+  type: 'test'
+  ...
+# Subtest: residual report warns and renders target table with coordinates and approved/cleaned semantics
+ok 9 - residual report warns and renders target table with coordinates and approved/cleaned semantics
+  ---
+  duration_ms: 1.3159
+  type: 'test'
+  ...
+# Subtest: report omits absent frame and empty target list, shows only newest eight log rows without IDs
+ok 10 - report omits absent frame and empty target list, shows only newest eight log rows without IDs
+  ---
+  duration_ms: 3.279
+  type: 'test'
+  ...
+# Subtest: report conclusion and log text are escaped
+ok 11 - report conclusion and log text are escaped
+  ---
+  duration_ms: 1.3816
+  type: 'test'
+  ...
+# Subtest: B navigation inserts panorama review after work and retains a hidden independent jog page
+ok 12 - B navigation inserts panorama review after work and retains a hidden independent jog page
+  ---
+  duration_ms: 3.804
+  type: 'test'
+  ...
+# Subtest: work combines both ledger axes in one position card with an adjustment entry
+ok 13 - work combines both ledger axes in one position card with an adjustment entry
+  ---
+  duration_ms: 2.3945
+  type: 'test'
+  ...
+# Subtest: alignment reads delta in both units, has no navigation and disables next at zero
+ok 14 - alignment reads delta in both units, has no navigation and disables next at zero
+  ---
+  duration_ms: 1.4138
+  type: 'test'
+  ...
+# Subtest: shared jog pad retains the eight direction intents and renders delta only in its center
+ok 15 - shared jog pad retains the eight direction intents and renders delta only in its center
+  ---
+  duration_ms: 1.0382
+  type: 'test'
+  ...
+# Subtest: double rings use bridge target and signed nominal view offsets without clipping or fake targets
+ok 16 - double rings use bridge target and signed nominal view offsets without clipping or fake targets
+  ---
+  duration_ms: 0.3713
+  type: 'test'
+  ...
+# Subtest: confirmation shows ledger-to-corrected values and both explicit exits from bridge delta
+ok 17 - confirmation shows ledger-to-corrected values and both explicit exits from bridge delta
+  ---
+  duration_ms: 0.4291
+  type: 'test'
+  ...
+# Subtest: undo presents each remaining reverse intent and requires fresh explicit arm
+ok 18 - undo presents each remaining reverse intent and requires fresh explicit arm
+  ---
+  duration_ms: 0.3467
+  type: 'test'
+  ...
+# Subtest: invalidated adjustment blocks movement and provides explicit reference recovery in both steps
+ok 19 - invalidated adjustment blocks movement and provides explicit reference recovery in both steps
+  ---
+  duration_ms: 0.8792
+  type: 'test'
+  ...
+# Subtest: shell dispatches fine adjustment through existing jog and bridge steps-per-mm
+ok 20 - shell dispatches fine adjustment through existing jog and bridge steps-per-mm
+  ---
+  duration_ms: 1.4987
+  type: 'test'
+  ...
+# Subtest: shell submits commit/cancel/exit independently and never synthesizes an arm
+ok 21 - shell submits commit/cancel/exit independently and never synthesizes an arm
+  ---
+  duration_ms: 0.8496
+  type: 'test'
+  ...
+# Subtest: gear group is an in-page selection and active adjustment cannot navigate away
+ok 22 - gear group is an in-page selection and active adjustment cannot navigate away
+  ---
+  duration_ms: 0.6835
+  type: 'test'
+  ...
+# Subtest: panorama review reads scan metadata, included state, source and selected coordinates
+ok 23 - panorama review reads scan metadata, included state, source and selected coordinates
+  ---
+  duration_ms: 2.3089
+  type: 'test'
+  ...
+# Subtest: review without panorama provides entry without inventing targets
+ok 24 - review without panorama provides entry without inventing targets
+  ---
+  duration_ms: 0.3222
+  type: 'test'
+  ...
+# Subtest: blank panorama click maps coordinates and dispatches manual target intent
+ok 25 - blank panorama click maps coordinates and dispatches manual target intent
+  ---
+  duration_ms: 0.9712
+  type: 'test'
+  ...
+# Subtest: first recheck renders 75 average and individual 100 97 42 100 35 with checked and warning badges
+ok 26 - first recheck renders 75 average and individual 100 97 42 100 35 with checked and warning badges
+  ---
+  duration_ms: 1.8135
+  type: 'test'
+  ...
+# Subtest: second recheck renders only T3 T6 at 96 100 and average 98 with disabled all-passed rewash
+ok 27 - second recheck renders only T3 T6 at 96 100 and average 98 with disabled all-passed rewash
+  ---
+  duration_ms: 0.5417
+  type: 'test'
+  ...
+# Subtest: display fields and below_ids override conflicting obsolete count and rate fields
+ok 28 - display fields and below_ids override conflicting obsolete count and rate fields
+  ---
+  duration_ms: 0.593
+  type: 'test'
+  ...
+# Subtest: busy and stopped states disable both human decisions
+ok 29 - busy and stopped states disable both human decisions
+  ---
+  duration_ms: 0.6075
+  type: 'test'
+  ...
+# Subtest: phase routing preserves recheck decision after both adjustment exits
+ok 30 - phase routing preserves recheck decision after both adjustment exits
+  ---
+  duration_ms: 0.2158
+  type: 'test'
+  ...
+# Subtest: report reads excluded-free topbar counts and every round and target percentage
+ok 31 - report reads excluded-free topbar counts and every round and target percentage
+  ---
+  duration_ms: 30.1619
+  type: 'test'
+  ...
+# Subtest: report empty, zero residual and residual-warning states retain Delta 2 behavior
+ok 32 - report empty, zero residual and residual-warning states retain Delta 2 behavior
+  ---
+  duration_ms: 1.2101
+  type: 'test'
+  ...
+# Subtest: report IDs and exclusions escape HTML while preserving source data
+ok 33 - report IDs and exclusions escape HTML while preserving source data
+  ---
+  duration_ms: 0.6073
+  type: 'test'
+  ...
+# Subtest: CSS disables overscroll and root gestures while every existing scroller keeps pan-y
+ok 34 - CSS disables overscroll and root gestures while every existing scroller keeps pan-y
+  ---
+  duration_ms: 12.2929
+  type: 'test'
+  ...
+# Subtest: startup adds exactly one same-URL guard and repeated Back retains the active view
+ok 35 - startup adds exactly one same-URL guard and repeated Back retains the active view
+  ---
+  duration_ms: 2.4443
+  type: 'test'
+  ...
+# Subtest: all normal navigation stays usable without growing browser history
+ok 36 - all normal navigation stays usable without growing browser history
+  ---
+  duration_ms: 0.4494
+  type: 'test'
+  ...
+# Subtest: automatic loop routing replaces the URL and Back cannot undo it
+ok 37 - automatic loop routing replaces the URL and Back cannot undo it
+  ---
+  duration_ms: 0.5444
+  type: 'test'
+  ...
+# Subtest: root contextmenu is canceled and disconnect removes the window history trap
+ok 38 - root contextmenu is canceled and disconnect removes the window history trap
+  ---
+  duration_ms: 0.321
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243.133

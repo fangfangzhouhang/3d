@@ -1,0 +1,36 @@
+﻿✔ CSS disables overscroll and root gestures while every existing scroller keeps pan-y (9.8511ms)
+✔ startup adds exactly one same-URL guard and repeated Back retains the active view (2.7591ms)
+✔ all normal navigation stays usable without growing browser history (0.4553ms)
+✔ automatic loop routing replaces the URL and Back cannot undo it (0.5479ms)
+✔ root contextmenu is canceled and disconnect removes the window history trap (0.3345ms)
+✔ motion tokens exist, transitions reference tokens and no transition-all is introduced (11.9774ms)
+✔ all shared click targets get 1px press and disabled elements are opacity-only with no hit testing (1.4685ms)
+✔ hold SVG is a hidden absolute overlay and shell wires visual start and cancellation to existing hold (2.9856ms)
+✔ rollNumber uses ease-out frames and preserves exact authoritative final formatting (0.8262ms)
+✔ rollNumber cancellation and overlapping updates never restore an obsolete value (0.4722ms)
+✔ reduced motion exposes final number immediately and uses a 150ms opacity fade (1.2924ms)
+✔ numeric snapshot and rerender use displayed values without mutating the authoritative dataset (0.5635ms)
+✔ replacing a view cancels every old numeric frame and leaves its displayed snapshot stable (0.3502ms)
+✔ recheck stagger is 30ms per index, 220ms per row, with status fade after landing (6.6051ms)
+✔ modal entry/exit recipes share keyframes and the existing report structure gets entry motion (2.7405ms)
+✔ step repeater performs one step for tap and consumes the following native click (0.6665ms)
+✔ step repeater reuses the same handler and args at 400ms then 90ms and stops on release (0.3323ms)
+✔ step repeater never queues pending calls or continues after the original gate rejects (0.4077ms)
+✔ step cancel, leave, blur and document hiding are wired to stop with no new motion transport (1.5356ms)
+✔ pending button restores its prior disabled state and removes the spinner after receipt (0.5117ms)
+✔ pending updates are idempotent and never enable an unrelated disabled button (0.2136ms)
+✔ snapshot ignores numeric count suffixes instead of merging included and total values (0.1891ms)
+✔ rendered recheck metadata preserves source order, rates, verdicts and 700ms durations (1.512ms)
+✔ shell pending guard rejects duplicate dispatch and cleans up on success or failure (3.3656ms)
+✔ each repeated jog invokes the original send path and all state gates without auto-arm (1.4686ms)
+✔ pointer leaving the original direction tile stops repeat even while still inside the shell (0.8034ms)
+✔ keyboard activation remains one step and is not swallowed by pointer click suppression (0.529ms)
+✔ completion cleanup releases only the finished recipe and keeps row entry until its status fade finishes (0.6109ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 239.7629

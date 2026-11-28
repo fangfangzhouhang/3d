@@ -1,0 +1,192 @@
+{
+  "protocol": "mcv-web-v1",
+  "revision": 19,
+  "mode": "mock",
+  "phase": "review",
+  "step": 2,
+  "camera": true,
+  "pump": false,
+  "stopped": false,
+  "selected": "T2",
+  "targets": [
+    {
+      "id": "T1",
+      "source": "detected",
+      "included": true,
+      "gx": 9,
+      "gy": 6,
+      "x": 30,
+      "y": 30,
+      "verdicts": [],
+      "approved": true,
+      "cleaned": false,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T2",
+      "source": "detected",
+      "included": true,
+      "gx": 19.8,
+      "gy": 5.2,
+      "x": 66,
+      "y": 26,
+      "verdicts": [],
+      "approved": true,
+      "cleaned": false,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T3",
+      "source": "detected",
+      "included": true,
+      "gx": 18.24,
+      "gy": 9.6,
+      "x": 60.8,
+      "y": 48,
+      "verdicts": [],
+      "approved": true,
+      "cleaned": false,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T4",
+      "source": "detected",
+      "included": true,
+      "gx": 22.2,
+      "gy": 12.4,
+      "x": 74,
+      "y": 62,
+      "verdicts": [],
+      "approved": true,
+      "cleaned": false,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    },
+    {
+      "id": "T5",
+      "source": "detected",
+      "included": true,
+      "gx": 10.2,
+      "gy": 14,
+      "x": 34,
+      "y": 70,
+      "verdicts": [],
+      "approved": true,
+      "cleaned": false,
+      "area": null,
+      "name": "Mock 脚本检出目标"
+    }
+  ],
+  "report": null,
+  "confirmation": null,
+  "focus": null,
+  "light": true,
+  "logs": [
+    {
+      "id": "a4c6ecaa",
+      "time": 1794236145.0797324,
+      "message": "Web Kiosk 已启动 · Mock · 未连接真实设备"
+    },
+    {
+      "id": "1ae4b93e",
+      "time": 1794236145.0797324,
+      "message": "警告：未配置有效的本机维护 PIN，维护解锁已禁用"
+    },
+    {
+      "id": "0fbf5298",
+      "time": 1794236147.3919983,
+      "message": "Mock 合成画面已打开"
+    },
+    {
+      "id": "687db547",
+      "time": 1794236148.310436,
+      "message": "Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集"
+    },
+    {
+      "id": "83e70227",
+      "time": 1794236148.5534308,
+      "message": "人工参考点已记为零点 · 不执行自动回零"
+    },
+    {
+      "id": "ea726847",
+      "time": 1794236148.572472,
+      "message": "已武装：只放行下一次点动尝试"
+    },
+    {
+      "id": "c651917e",
+      "time": 1794236148.716876,
+      "message": "点动完成；位置为脉冲账本估算",
+      "operator_message": "向 +X 点动 320 步 · 已完成"
+    }
+  ],
+  "error": null,
+  "adjustment": null,
+  "adjustment_history": [],
+  "panorama": {
+    "range_mm": {
+      "width": 30,
+      "height": 20
+    },
+    "frame_count": 255,
+    "duration_seconds": 240,
+    "duration_evidence": "synthetic_ui_scenario",
+    "generated_elapsed_seconds": 0.906,
+    "coordinate_system": "全图坐标 mm · 原点 = 左上标定点 · X 向右 / Y 向下",
+    "width_px": 1200,
+    "height_px": 800,
+    "seams_are_illustrative": true,
+    "evidence": "synthetic_ui_scenario",
+    "physical_effect_verified": false
+  },
+  "current_round": 0,
+  "rounds": [],
+  "recheck": null,
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "position": {
+    "format": "stage2-position-v0",
+    "known": true,
+    "x_steps": 320,
+    "y_steps": 0,
+    "zero_set_at": "2026-11-09T14:55:48.537364+00:00",
+    "updated_at": "2026-11-09T14:55:48.701340+00:00",
+    "last_run_id": "jog_68463d9bf4574815835181a815b961cb",
+    "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+    "status": "READY",
+    "pending_motion": null,
+    "reference_epoch": "e9255f4ae99a4d83afc1b2ef7452de66",
+    "coordinate_frame": "stage2_steps_from_human_zero"
+  },
+  "armed": false,
+  "busy": false,
+  "steps_per_mm": 320,
+  "max_steps": 20000,
+  "maintenance": false,
+  "kiosk_managed": false,
+  "target_count": 5,
+  "detected_count": 5,
+  "manual_count": 0,
+  "included_count": 5,
+  "excluded_count": 0,
+  "rounds_count": 0
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('button[data-action="adjust.enter"]').visible().first()[22m
+
+    at click (D:\大创\repo-3d\MicroCleaningVision\webui\docs\qa-delta3.mjs:59:131)
+    at async file:///D:/%E5%A4%A7%E5%88%9B/repo-3d/MicroCleaningVision/webui/docs/verify-adjust-delta3.mjs:16:2 {
+  log: [
+    `  - waiting for locator('button[data-action="adjust.enter"]').visible().first()`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.15.0

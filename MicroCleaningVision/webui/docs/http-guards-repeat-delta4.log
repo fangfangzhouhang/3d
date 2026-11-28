@@ -1,0 +1,25 @@
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 12.175s
+
+OK

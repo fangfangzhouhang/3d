@@ -1,0 +1,223 @@
+{"scrollProbe":"work left rail","scrollTop":0,"clientHeight":524,"scrollHeight":1534,"touchAction":"pan-y","overscroll":"none"}
+{"scrollProbe":"panorama left rail","scrollTop":0,"clientHeight":286,"scrollHeight":443,"touchAction":"pan-y","overscroll":"none"}
+{"scrollProbe":"log drawer","scrollTop":0,"clientHeight":424,"scrollHeight":982,"touchAction":"pan-y","overscroll":"none"}
+{"scrollProbe":"completed report","scrollTop":0,"clientHeight":424,"scrollHeight":1746,"touchAction":"pan-y","overscroll":"none"}
+{
+  "result": "PASS",
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "headless": true,
+  "browser": "157.0.4341.42",
+  "checks": {
+    "history": [
+      {
+        "label": "work",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "work",
+          "hash": "#work",
+          "url": "http://127.0.0.1:52590/#work",
+          "length": 3
+        },
+        "after": {
+          "route": "work",
+          "hash": "#work",
+          "url": "http://127.0.0.1:52590/#work",
+          "length": 3
+        }
+      },
+      {
+        "label": "empty report",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:52590/#report",
+          "length": 3
+        },
+        "after": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:52590/#report",
+          "length": 3
+        }
+      },
+      {
+        "label": "home",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "home",
+          "hash": "#home",
+          "url": "http://127.0.0.1:52590/#home",
+          "length": 3
+        },
+        "after": {
+          "route": "home",
+          "hash": "#home",
+          "url": "http://127.0.0.1:52590/#home",
+          "length": 3
+        }
+      },
+      {
+        "label": "automatic panorama review",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:52590/#review",
+          "length": 3
+        },
+        "after": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:52590/#review",
+          "length": 3
+        }
+      },
+      {
+        "label": "automatic recheck decision",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:52590/#review",
+          "length": 3
+        },
+        "after": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:52590/#review",
+          "length": 3
+        }
+      },
+      {
+        "label": "completed report",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:52590/#report",
+          "length": 3
+        },
+        "after": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:52590/#report",
+          "length": 3
+        }
+      }
+    ],
+    "scrolling": [
+      {
+        "label": "work left rail",
+        "selector": ".rail",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 524,
+          "scrollHeight": 1534,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 205,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "panorama left rail",
+        "selector": ".panorama-rail",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 286,
+          "scrollHeight": 443,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 157,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "log drawer",
+        "selector": ".drawer",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 424,
+          "scrollHeight": 982,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 205,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "completed report",
+        "selector": ".report-page",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 424,
+          "scrollHeight": 1746,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 269,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      }
+    ],
+    "internalNavigation": {
+      "routes": [
+        "work",
+        "report",
+        "home",
+        "work"
+      ],
+      "historyDepth": 3,
+      "unchanged": true
+    },
+    "css": {
+      "html": "none",
+      "body": "none",
+      "root": "none"
+    },
+    "contextMenu": {
+      "defaultPrevented": true
+    },
+    "longPress": {
+      "at3999ms": "no keypad",
+      "at4000ms": "PIN keypad visible",
+      "buttons": 12,
+      "pinSubmitted": false,
+      "maintenanceMenuOpened": false
+    }
+  },
+  "captures": [
+    {
+      "file": "gesture-work-1920x1080-delta7.png",
+      "capture": "gesture-work-1920x1080-delta7.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 1,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "a7e520d45a56eba87306cafd9a44aa1f9e6a40c45377ec16cfb3b7199fe09614"
+    }
+  ],
+  "pageErrors": []
+}

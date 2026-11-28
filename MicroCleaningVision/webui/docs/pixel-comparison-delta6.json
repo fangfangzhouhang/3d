@@ -1,0 +1,669 @@
+{
+  "baseCommit": "ca67322",
+  "comparison": "same Mock state, exact baseline Git assets vs final UI",
+  "screens": [
+    {
+      "screen": "cover-1920x1080",
+      "files": {
+        "before": "cover-1920x1080-baseline-delta6.png",
+        "after": "cover-1920x1080-delta6.png",
+        "opacityControl": "cover-1920x1080-delta6.png"
+      },
+      "layout_styles_copy_equal": true,
+      "changed_pixels": 0,
+      "unexpected_pixels": 0,
+      "approved_opacity_pixels": 0,
+      "maximum_remaining_channel_delta": 0,
+      "control_difference_pixels": 0,
+      "allowed_regions": []
+    },
+    {
+      "screen": "work-rest-1920x1080",
+      "files": {
+        "before": "work-rest-1920x1080-baseline-delta6.png",
+        "after": "work-rest-1920x1080-delta6.png",
+        "opacityControl": "work-rest-1920x1080-opacity-control-delta6.png"
+      },
+      "layout_styles_copy_equal": true,
+      "changed_pixels": 49320,
+      "unexpected_pixels": 0,
+      "approved_opacity_pixels": 49387,
+      "maximum_remaining_channel_delta": 0,
+      "control_difference_pixels": 23323,
+      "allowed_regions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1504.46875,
+            901.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1105.953125,
+            975.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1504.46875,
+            901.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1105.953125,
+            975.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1504.46875,
+            901.578125,
+            388.515625,
+            64
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            1105.953125,
+            975.578125,
+            388.515625,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "panorama-review-1920x1080",
+      "files": {
+        "before": "panorama-review-1920x1080-baseline-delta6.png",
+        "after": "panorama-review-1920x1080-delta6.png",
+        "opacityControl": "panorama-review-1920x1080-delta6.png"
+      },
+      "layout_styles_copy_equal": true,
+      "changed_pixels": 0,
+      "unexpected_pixels": 0,
+      "approved_opacity_pixels": 0,
+      "maximum_remaining_channel_delta": 0,
+      "control_difference_pixels": 0,
+      "allowed_regions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "adjust-align-1920x1080",
+      "files": {
+        "before": "adjust-align-1920x1080-baseline-delta6.png",
+        "after": "adjust-align-1920x1080-delta6.png",
+        "opacityControl": "adjust-align-1920x1080-opacity-control-delta6.png"
+      },
+      "layout_styles_copy_equal": true,
+      "changed_pixels": 71535,
+      "unexpected_pixels": 34,
+      "approved_opacity_pixels": 71649,
+      "maximum_remaining_channel_delta": 1,
+      "control_difference_pixels": 214,
+      "allowed_regions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            539.359375,
+            374,
+            48
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            757.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            823.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            823.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            889.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            539.359375,
+            374,
+            48
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            757.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            823.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            823.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            889.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            539.359375,
+            374,
+            48
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            757.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            757.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            823.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            823.046875,
+            119.34375,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            23,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            150.328125,
+            889.046875,
+            119.328125,
+            58
+          ]
+        },
+        {
+          "kind": "disabled-opacity-42-to-55",
+          "rect": [
+            277.65625,
+            889.046875,
+            119.34375,
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "adjust-confirm-1920x1080",
+      "files": {
+        "before": "adjust-confirm-1920x1080-baseline-delta6.png",
+        "after": "adjust-confirm-1920x1080-delta6.png",
+        "opacityControl": "adjust-confirm-1920x1080-delta6.png"
+      },
+      "layout_styles_copy_equal": true,
+      "changed_pixels": 54,
+      "unexpected_pixels": 54,
+      "approved_opacity_pixels": 0,
+      "maximum_remaining_channel_delta": 2,
+      "control_difference_pixels": 54,
+      "allowed_regions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "recheck-1920x1080",
+      "files": {
+        "before": "recheck-1920x1080-baseline-delta6.png",
+        "after": "recheck-1920x1080-delta6.png",
+        "opacityControl": "recheck-1920x1080-delta6.png"
+      },
+      "layout_styles_copy_equal": true,
+      "changed_pixels": 93,
+      "unexpected_pixels": 0,
+      "approved_opacity_pixels": 0,
+      "maximum_remaining_channel_delta": 0,
+      "control_difference_pixels": 0,
+      "allowed_regions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "report-1920x1080",
+      "files": {
+        "before": "report-1920x1080-baseline-delta6.png",
+        "after": "report-1920x1080-delta6.png",
+        "opacityControl": "report-1920x1080-delta6.png"
+      },
+      "layout_styles_copy_equal": true,
+      "changed_pixels": 112,
+      "unexpected_pixels": 112,
+      "approved_opacity_pixels": 0,
+      "maximum_remaining_channel_delta": 2,
+      "control_difference_pixels": 112,
+      "allowed_regions": [
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1579.40625,
+            18,
+            56,
+            20
+          ]
+        },
+        {
+          "kind": "live-clock-and-adjacent-auto-margin",
+          "rect": [
+            1651.40625,
+            18,
+            60.59375,
+            20
+          ]
+        }
+      ]
+    }
+  ],
+  "unexpected_pixels": 200,
+  "layout_styles_copy_equal": true,
+  "strictAcceptance": "REVIEW_REQUIRED"
+}

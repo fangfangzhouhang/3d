@@ -1,0 +1,52 @@
+warning: in the working copy of 'MicroCleaningVision/webui/docs/acceptance.md', LF will be replaced by CRLF the next time Git touches it
+{
+  "mode": "final",
+  "tests": 886,
+  "summary": "FAILED (failures=6, errors=1)",
+  "final": {
+    "tests": 886,
+    "summary": "FAILED (failures=6, errors=1)",
+    "addedFailures": [],
+    "missingTests": [],
+    "addedTests": 0,
+    "protectedTrackedFilesChecked": 392,
+    "qa": {
+      "available": true,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    }
+  },
+  "failures": 7,
+  "IDs": 886,
+  "changedPaths": [
+    "MicroCleaningVision/test/test_web_kiosk_launcher.py",
+    "MicroCleaningVision/tools/kiosk/launcher.py",
+    "MicroCleaningVision/webui/README.md",
+    "MicroCleaningVision/webui/app.js",
+    "MicroCleaningVision/webui/docs/acceptance.md",
+    "MicroCleaningVision/webui/docs/baseline-gaming-delta5.log",
+    "MicroCleaningVision/webui/docs/baseline-inventory-delta5.json",
+    "MicroCleaningVision/webui/docs/baseline-source-delta5.json",
+    "MicroCleaningVision/webui/docs/browser-tests-delta5-attempt1.log",
+    "MicroCleaningVision/webui/docs/browser-tests-delta5-attempt2.log",
+    "MicroCleaningVision/webui/docs/browser-tests-delta5-attempt3.log",
+    "MicroCleaningVision/webui/docs/browser-tests-delta5-attempt4.log",
+    "MicroCleaningVision/webui/docs/browser-tests-delta5.log",
+    "MicroCleaningVision/webui/docs/compare-tests-delta5.mjs",
+    "MicroCleaningVision/webui/docs/comparison-tests-delta5.log",
+    "MicroCleaningVision/webui/docs/components-tests-delta5-attempt1.log",
+    "MicroCleaningVision/webui/docs/components-tests-delta5.log",
+    "MicroCleaningVision/webui/docs/full-tests-gaming-delta5.log",
+    "MicroCleaningVision/webui/docs/launcher-tests-delta5-attempt1.log",
+    "MicroCleaningVision/webui/docs/launcher-tests-delta5.log",
+    "MicroCleaningVision/webui/docs/lifecycle-delta5.json",
+    "MicroCleaningVision/webui/docs/qa-delta5.mjs",
+    "MicroCleaningVision/webui/docs/test-comparison-delta5.json",
+    "MicroCleaningVision/webui/docs/test-components-delta4.mjs",
+    "MicroCleaningVision/webui/docs/test-components-delta5.mjs",
+    "MicroCleaningVision/webui/docs/verify-gestures-delta5.mjs",
+    "MicroCleaningVision/webui/docs/work-1920x1080-delta5.png",
+    "MicroCleaningVision/webui/styles.css"
+  ],
+  "output": "test-comparison-delta5.json"
+}

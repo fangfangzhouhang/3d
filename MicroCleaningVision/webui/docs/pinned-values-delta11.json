@@ -1,0 +1,1787 @@
+{
+  "status": "PASS",
+  "baseCommit": "0c7d4e5e9e936dfabde2da4a1e14196dd2988569",
+  "branch": "feat/web-kiosk-ui-delta11",
+  "pinnedValues": [
+    {
+      "item": "PASS_RATE",
+      "old": 90,
+      "new": 90,
+      "equal": true
+    },
+    {
+      "item": "SPRAY_COVERAGE_RADIUS_MM",
+      "old": 1.2,
+      "new": 1.2,
+      "equal": true
+    },
+    {
+      "item": "MOCK_AREA_BEFORE",
+      "old": {
+        "T1": 120,
+        "T2": 86,
+        "T3": 210,
+        "T5": 64,
+        "T6": 150
+      },
+      "new": {
+        "T1": 120,
+        "T2": 86,
+        "T3": 210,
+        "T5": 64,
+        "T6": 150
+      },
+      "equal": true
+    },
+    {
+      "item": "MOCK_AREA_AFTER",
+      "old": [
+        {
+          "T2": 3,
+          "T3": 122,
+          "T6": 98
+        },
+        {
+          "T3": 8
+        }
+      ],
+      "new": [
+        {
+          "T2": 3,
+          "T3": 122,
+          "T6": 98
+        },
+        {
+          "T3": 8
+        }
+      ],
+      "equal": true
+    },
+    {
+      "item": "MOCK_TARGET_INITIAL_OFFSETS_MM",
+      "old": {
+        "T3": [
+          0.45,
+          -0.3
+        ],
+        "T6": [
+          -0.38,
+          0.22
+        ]
+      },
+      "new": {
+        "T3": [
+          0.45,
+          -0.3
+        ],
+        "T6": [
+          -0.38,
+          0.22
+        ]
+      },
+      "equal": true
+    },
+    {
+      "item": "point spray distance thresholds",
+      "old": [
+        0.1,
+        0.3
+      ],
+      "new": [
+        0.1,
+        0.3
+      ],
+      "equal": true
+    },
+    {
+      "item": "point spray residual multipliers",
+      "old": [
+        0.30000000000000004,
+        0.6,
+        0.9
+      ],
+      "new": [
+        0.30000000000000004,
+        0.6,
+        0.9
+      ],
+      "equal": true
+    },
+    {
+      "item": "two-round cleaning rates (T4 excluded, T6 included)",
+      "old": {
+        "raw": [
+          74.61661129568105,
+          98.0952380952381
+        ],
+        "display": [
+          75,
+          98
+        ]
+      },
+      "new": {
+        "raw": [
+          74.61661129568105,
+          98.0952380952381
+        ],
+        "display": [
+          75,
+          98
+        ]
+      },
+      "equal": true
+    },
+    {
+      "item": "T6 polygon mm2",
+      "old": 0.84375,
+      "new": 0.84375,
+      "equal": true
+    },
+    {
+      "item": "T6 round-1 residual mm2",
+      "old": 0.55125,
+      "new": 0.55125,
+      "equal": true
+    },
+    {
+      "item": "T6 round-2 residual mm2",
+      "old": 0,
+      "new": 0,
+      "equal": true
+    }
+  ],
+  "delta10Functions": {
+    "identical": true,
+    "names": [
+      "normalize_target_history",
+      "_area_verdict",
+      "_target_history_entry",
+      "_treatment_action",
+      "_manual_enter",
+      "_manual_state",
+      "treatment_action",
+      "_treatment_target",
+      "_refresh_treatment",
+      "_sync_current_target",
+      "_append_history"
+    ]
+  },
+  "rawByteComparison": {
+    "method": "Current working bytes vs clean detached baseline checkout, no newline normalization",
+    "protectedCount": 391,
+    "historicalEvidenceCount": 440,
+    "gitlinks": [
+      "160000 commit 0baccbe7053bc401a30d98e97d7bff63b10d05f2\tpersonal_agent"
+    ],
+    "files": {
+      ".cursor/rules/read-progress-and-update-docs.mdc": {
+        "baseline": "3ea915b77c7a931fea3402bf710f8ef23c7c04b1d10ca995e29977bf194086e8",
+        "current": "3ea915b77c7a931fea3402bf710f8ef23c7c04b1d10ca995e29977bf194086e8"
+      },
+      ".gitignore": {
+        "baseline": "48e8b3f2627cd874e3d03a4b6f62754b23903a847346a3712f1d7aec65a346b7",
+        "current": "48e8b3f2627cd874e3d03a4b6f62754b23903a847346a3712f1d7aec65a346b7"
+      },
+      ".vscode/settings.json": {
+        "baseline": "18ac85f22746cae28e7d52fe92f7a29a3d7c0729a50e364c7a4c3ab95d8b0b40",
+        "current": "18ac85f22746cae28e7d52fe92f7a29a3d7c0729a50e364c7a4c3ab95d8b0b40"
+      },
+      "AGENTS.md": {
+        "baseline": "18e62ac013c2382cc01b639b5ab6855f347b887e163ca54a6582d369ffce32d9",
+        "current": "18e62ac013c2382cc01b639b5ab6855f347b887e163ca54a6582d369ffce32d9"
+      },
+      "MicroCleaningVision/AGENTS.md": {
+        "baseline": "d1b56667b0342f8e8c85f80ff16221956ded2e31029057ff8bb09395ca1df2b7",
+        "current": "d1b56667b0342f8e8c85f80ff16221956ded2e31029057ff8bb09395ca1df2b7"
+      },
+      "MicroCleaningVision/README.md": {
+        "baseline": "94fd8a38a504770a50614322106bb0705e938967161cf7408a0306e61b04c299",
+        "current": "94fd8a38a504770a50614322106bb0705e938967161cf7408a0306e61b04c299"
+      },
+      "MicroCleaningVision/data/annotations/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/annotations/README.md": {
+        "baseline": "a1a68862f8e50b23e9dcb50195940b12c05bd368768d482f346024a4331499be",
+        "current": "a1a68862f8e50b23e9dcb50195940b12c05bd368768d482f346024a4331499be"
+      },
+      "MicroCleaningVision/data/annotations/labelme/M12.json": {
+        "baseline": "ff29d58d52b17b3826d046fe51c47738299d68c6d9fac6fd481529ce15f278a1",
+        "current": "ff29d58d52b17b3826d046fe51c47738299d68c6d9fac6fd481529ce15f278a1"
+      },
+      "MicroCleaningVision/data/annotations/labelme/M9.json": {
+        "baseline": "93dd405dc0884e6d25eb89396452ee7ca8f583170bf58bef7eadb556c9bf320f",
+        "current": "93dd405dc0884e6d25eb89396452ee7ca8f583170bf58bef7eadb556c9bf320f"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_001.json": {
+        "baseline": "326716795ea85cecb1b07014552f6b8d6a97cbf4b05a00a4375dcdf009f849ae",
+        "current": "326716795ea85cecb1b07014552f6b8d6a97cbf4b05a00a4375dcdf009f849ae"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_002.json": {
+        "baseline": "0f6f4d9c13f39dc4f75f6e32f3f3f864a4de2d8ac23661702ddc6fad74958a62",
+        "current": "0f6f4d9c13f39dc4f75f6e32f3f3f864a4de2d8ac23661702ddc6fad74958a62"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_003.json": {
+        "baseline": "5267f68434b1810433c3e27ee1af12bb40113d6a48611a642184e426cdfd76ed",
+        "current": "5267f68434b1810433c3e27ee1af12bb40113d6a48611a642184e426cdfd76ed"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_004.json": {
+        "baseline": "2fb476dce455cfbfd384d5625e7bc712aefb60c50933d6e4f30b675c178a5f10",
+        "current": "2fb476dce455cfbfd384d5625e7bc712aefb60c50933d6e4f30b675c178a5f10"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_005.json": {
+        "baseline": "7ba16e7bea9a00d7a06964cc476abe7dabba0723c15e4a26d99d84d0b0cb74cd",
+        "current": "7ba16e7bea9a00d7a06964cc476abe7dabba0723c15e4a26d99d84d0b0cb74cd"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_006.json": {
+        "baseline": "4bf87b6a57bb4acf454e273b36b5e41d90fd7781989ff294b06e1c1151adddd7",
+        "current": "4bf87b6a57bb4acf454e273b36b5e41d90fd7781989ff294b06e1c1151adddd7"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_007.json": {
+        "baseline": "8a5c493c1ffbf2545f61e4111068f5f7f534a198acc4c186ef7004144e898e29",
+        "current": "8a5c493c1ffbf2545f61e4111068f5f7f534a198acc4c186ef7004144e898e29"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_008.json": {
+        "baseline": "8ae110b136a0a468d22565de239b630c27424e1c97188fb9a3331f7302b56570",
+        "current": "8ae110b136a0a468d22565de239b630c27424e1c97188fb9a3331f7302b56570"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_009.json": {
+        "baseline": "21b529450160733ae473e91aa7e9bc4ac8db20ccc38d3e5522dd3f2c4cdf1ee8",
+        "current": "21b529450160733ae473e91aa7e9bc4ac8db20ccc38d3e5522dd3f2c4cdf1ee8"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_010.json": {
+        "baseline": "d7925681dc5b4e3dee161cef2c1369d4717bda91cf660fe00ab7cfdb599bc28f",
+        "current": "d7925681dc5b4e3dee161cef2c1369d4717bda91cf660fe00ab7cfdb599bc28f"
+      },
+      "MicroCleaningVision/data/annotations/labelme/public_011.json": {
+        "baseline": "b9348823417982f355afd31feba514ef34f9c1a211290c6ed96ee0b58a1b5fcc",
+        "current": "b9348823417982f355afd31feba514ef34f9c1a211290c6ed96ee0b58a1b5fcc"
+      },
+      "MicroCleaningVision/data/annotations/masks/M12.png": {
+        "baseline": "7cb3b3c6832b7f1593c42f653f0103b06670cbfe3669e807f2dd30c88f47b4c9",
+        "current": "7cb3b3c6832b7f1593c42f653f0103b06670cbfe3669e807f2dd30c88f47b4c9"
+      },
+      "MicroCleaningVision/data/annotations/masks/M9.png": {
+        "baseline": "1df0922466de8c35a8e58ac731fe91b613cd3448993c23e33a236cde02cbc9f5",
+        "current": "1df0922466de8c35a8e58ac731fe91b613cd3448993c23e33a236cde02cbc9f5"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_001.png": {
+        "baseline": "26f397b7d3a1f1ea8742af704bb532be6fe7942b3ef061ff7e9463416ce7b39b",
+        "current": "26f397b7d3a1f1ea8742af704bb532be6fe7942b3ef061ff7e9463416ce7b39b"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_002.png": {
+        "baseline": "a19b09ede0d16e1f874fb15e343b11c433d73d64a3d2b82edf5ab38db828401e",
+        "current": "a19b09ede0d16e1f874fb15e343b11c433d73d64a3d2b82edf5ab38db828401e"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_003.png": {
+        "baseline": "c2dd697a36a7619713b458fb2a8db31173e16bc730e22f23628dc33cab3bfe3a",
+        "current": "c2dd697a36a7619713b458fb2a8db31173e16bc730e22f23628dc33cab3bfe3a"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_004.png": {
+        "baseline": "e9fba0482d36ba5c05f937c5e0939f8095d0f5c2ddf26eae3e97974752375925",
+        "current": "e9fba0482d36ba5c05f937c5e0939f8095d0f5c2ddf26eae3e97974752375925"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_005.png": {
+        "baseline": "13dbab4a5e32d52d9ec433c3e1c2d45e08a12ac7ad590e3044d638d5d302766e",
+        "current": "13dbab4a5e32d52d9ec433c3e1c2d45e08a12ac7ad590e3044d638d5d302766e"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_006.png": {
+        "baseline": "1f2fb3814b26c414a289e95260d804f1d500170ac6e8c7a404770ceea57a4a74",
+        "current": "1f2fb3814b26c414a289e95260d804f1d500170ac6e8c7a404770ceea57a4a74"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_007.png": {
+        "baseline": "90e38256448f2cf917c3bc9c712766b2c00007bdc236f5c91c0679a1e5ba1e37",
+        "current": "90e38256448f2cf917c3bc9c712766b2c00007bdc236f5c91c0679a1e5ba1e37"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_008.png": {
+        "baseline": "82d0baf13a42e276d42c3f7a29dade45a75e8fd8b37d59d58d202f467681f4f4",
+        "current": "82d0baf13a42e276d42c3f7a29dade45a75e8fd8b37d59d58d202f467681f4f4"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_009.png": {
+        "baseline": "0977a16d9c571427ab27c31436836728eea3fdd9cc79be4cb113b482bf1b27da",
+        "current": "0977a16d9c571427ab27c31436836728eea3fdd9cc79be4cb113b482bf1b27da"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_010.png": {
+        "baseline": "425e4021cc784e51eb7e462080fcf7d2cc17f5a64c89052fb41a313147ee1449",
+        "current": "425e4021cc784e51eb7e462080fcf7d2cc17f5a64c89052fb41a313147ee1449"
+      },
+      "MicroCleaningVision/data/annotations/masks/public_011.png": {
+        "baseline": "8279b46657c10f1995ae4aba124085e4d354d6c22b45a1055675b8372b73e152",
+        "current": "8279b46657c10f1995ae4aba124085e4d354d6c22b45a1055675b8372b73e152"
+      },
+      "MicroCleaningVision/data/dataset/film-like/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/dataset/normal/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/dataset/particle-like/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/dataset/scratch-like/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/dataset/spot-like/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/dataset/unknown/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/dataset_management.md": {
+        "baseline": "61af1845850e66c588132778d9e0263a6e29a60b29ce4cc6695a953edab3cfed",
+        "current": "61af1845850e66c588132778d9e0263a6e29a60b29ce4cc6695a953edab3cfed"
+      },
+      "MicroCleaningVision/data/metadata.csv": {
+        "baseline": "c15b40b4fc0ee689918ddf6a276a630a2944914e689d330eb9d1d5fa208bcf5c",
+        "current": "c15b40b4fc0ee689918ddf6a276a630a2944914e689d330eb9d1d5fa208bcf5c"
+      },
+      "MicroCleaningVision/data/raw_images/.gitkeep": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/data/raw_images/public/M12.jpg": {
+        "baseline": "a1cb59c04f89563349735adf1e320dc44671998952dd4be62b9da5f1cbb852a0",
+        "current": "a1cb59c04f89563349735adf1e320dc44671998952dd4be62b9da5f1cbb852a0"
+      },
+      "MicroCleaningVision/data/raw_images/public/M9.jpg": {
+        "baseline": "8747f7a62db8fec3cfc217f9cd995854d3932761509521593a2e481e6bf8d210",
+        "current": "8747f7a62db8fec3cfc217f9cd995854d3932761509521593a2e481e6bf8d210"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_001.jpg": {
+        "baseline": "5bd85cddd80895e4644d019153e5189dc09b5abeeea5a0a346c24a4c090f2fba",
+        "current": "5bd85cddd80895e4644d019153e5189dc09b5abeeea5a0a346c24a4c090f2fba"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_002.jpg": {
+        "baseline": "1ff0fbdb240f3f3ceeef0e6ab5c77bccfc5abd09d7434014d5fef9b6ef9b4549",
+        "current": "1ff0fbdb240f3f3ceeef0e6ab5c77bccfc5abd09d7434014d5fef9b6ef9b4549"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_003.jpg": {
+        "baseline": "f16dd0a6f0a7651e1c535fe9dd4dd1594e0af05d0c56800403f43f857000decb",
+        "current": "f16dd0a6f0a7651e1c535fe9dd4dd1594e0af05d0c56800403f43f857000decb"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_004.jpg": {
+        "baseline": "3bfaa8070a4e9adb8501aa1be47129e3f51a61380575649ec9275381b2b196dd",
+        "current": "3bfaa8070a4e9adb8501aa1be47129e3f51a61380575649ec9275381b2b196dd"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_005.jpg": {
+        "baseline": "47b753209ac3a1c235d1a864983a3589881e4b1f83cbafae30b20b8fdeeb617c",
+        "current": "47b753209ac3a1c235d1a864983a3589881e4b1f83cbafae30b20b8fdeeb617c"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_006.jpg": {
+        "baseline": "d59f516d31f5d87833e35aa903fc926b358f9730313429a70088570eac9db6be",
+        "current": "d59f516d31f5d87833e35aa903fc926b358f9730313429a70088570eac9db6be"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_007.jpg": {
+        "baseline": "0772f50a5807a2467e78487924c0b49b5fdc28e4803aa6cd9b0cf02b0fbf0d32",
+        "current": "0772f50a5807a2467e78487924c0b49b5fdc28e4803aa6cd9b0cf02b0fbf0d32"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_008.jpg": {
+        "baseline": "b32ef37867401476a21a6f4217ca0cf712fbd8d6903f0a8ca862ef96c4f72845",
+        "current": "b32ef37867401476a21a6f4217ca0cf712fbd8d6903f0a8ca862ef96c4f72845"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_009.jpg": {
+        "baseline": "5ee8fba08c9a51efe669237c2c713e6211fe2a31d8555931c09e700fc9fa15da",
+        "current": "5ee8fba08c9a51efe669237c2c713e6211fe2a31d8555931c09e700fc9fa15da"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_010.jpg": {
+        "baseline": "9a0a0c564e7e688456ee45056249bc0392bfc6c17c4e28c3992deca5c44cd839",
+        "current": "9a0a0c564e7e688456ee45056249bc0392bfc6c17c4e28c3992deca5c44cd839"
+      },
+      "MicroCleaningVision/data/raw_images/public/public_011.jpg": {
+        "baseline": "0b9fb38efb75c052fb6d37f4ddfa970f11ea18a59c21b928d95a424507f6de58",
+        "current": "0b9fb38efb75c052fb6d37f4ddfa970f11ea18a59c21b928d95a424507f6de58"
+      },
+      "MicroCleaningVision/data/raw_images/usb_probe/usb-camera-probe/pre_20260917T032956050812Z_b7687363.png": {
+        "baseline": "18cb3c06e5abb0a6803668f8646cada3962a3399d9fd5308e0e76a21038d2ecc",
+        "current": "18cb3c06e5abb0a6803668f8646cada3962a3399d9fd5308e0e76a21038d2ecc"
+      },
+      "MicroCleaningVision/data/raw_images/usb_probe/usb-camera-probe/pre_20261006T041054743446Z_f0cef062.png": {
+        "baseline": "555ced28f5b65b42a6a8c7918c26236f1de16a5619605415b09256b081282d36",
+        "current": "555ced28f5b65b42a6a8c7918c26236f1de16a5619605415b09256b081282d36"
+      },
+      "MicroCleaningVision/data/raw_images/usb_probe/usb-camera-probe/pre_20261006T041436511267Z_0fa4303f.png": {
+        "baseline": "bce8655a06ecbed58805b32396dc3623ae974a3383b46b736bd11845c60fbf49",
+        "current": "bce8655a06ecbed58805b32396dc3623ae974a3383b46b736bd11845c60fbf49"
+      },
+      "MicroCleaningVision/demo/__init__.py": {
+        "baseline": "25b044da1bd865afed110dbc2c937b8bdc1fc806468c61811195327e42947be0",
+        "current": "25b044da1bd865afed110dbc2c937b8bdc1fc806468c61811195327e42947be0"
+      },
+      "MicroCleaningVision/demo/camera_preview.py": {
+        "baseline": "f9cfa6af7d73cc56339ecb9a59afcd6a259caabb6a48f945f5417b9d604a08c4",
+        "current": "f9cfa6af7d73cc56339ecb9a59afcd6a259caabb6a48f945f5417b9d604a08c4"
+      },
+      "MicroCleaningVision/demo/cli.py": {
+        "baseline": "0024ba44a3fe7ddf38f805561a9f21b1c4b086099e96bb44d90218d3f51ececc",
+        "current": "0024ba44a3fe7ddf38f805561a9f21b1c4b086099e96bb44d90218d3f51ececc"
+      },
+      "MicroCleaningVision/demo/closed_loop_fixture.py": {
+        "baseline": "6499978194f133a17967b2d396ed8f8d7a41f331971d71266e51993decbefe72",
+        "current": "6499978194f133a17967b2d396ed8f8d7a41f331971d71266e51993decbefe72"
+      },
+      "MicroCleaningVision/demo/closed_loop_station.py": {
+        "baseline": "a122d4218720add49151fa8a18463f64c9e9a4246a36e352bf2ad7edd84c5748",
+        "current": "a122d4218720add49151fa8a18463f64c9e9a4246a36e352bf2ad7edd84c5748"
+      },
+      "MicroCleaningVision/demo/coverage_panel.py": {
+        "baseline": "1c8989c0ffb7d22a8e6afed59da797c451ef56b8472aa1ff2861c349375af196",
+        "current": "1c8989c0ffb7d22a8e6afed59da797c451ef56b8472aa1ff2861c349375af196"
+      },
+      "MicroCleaningVision/demo/coverage_session.py": {
+        "baseline": "e11b53e19d8a296e850220c67928866f77f3941aeee3957b21647273bceea930",
+        "current": "e11b53e19d8a296e850220c67928866f77f3941aeee3957b21647273bceea930"
+      },
+      "MicroCleaningVision/demo/demo_pipeline.py": {
+        "baseline": "2d7f57febc3e3a17c75b076721b4a82fcc73a02fde46be227d777a6f02db0f21",
+        "current": "2d7f57febc3e3a17c75b076721b4a82fcc73a02fde46be227d777a6f02db0f21"
+      },
+      "MicroCleaningVision/demo/device_connection.py": {
+        "baseline": "4766daea0a4cacc55f7e6297bc2bb8611d2c79e73553d15e3ab8f23795afe888",
+        "current": "4766daea0a4cacc55f7e6297bc2bb8611d2c79e73553d15e3ab8f23795afe888"
+      },
+      "MicroCleaningVision/demo/image_ops.py": {
+        "baseline": "276e6db03e968b39b98f4fe2ca2e0d38bf63bca9f67f4209584ed6aaa04d2367",
+        "current": "276e6db03e968b39b98f4fe2ca2e0d38bf63bca9f67f4209584ed6aaa04d2367"
+      },
+      "MicroCleaningVision/demo/jog_panel.py": {
+        "baseline": "5b703116d6b6c06b4e2975f4401536a9b405482dafd70a7fed7c638fa2ec76a4",
+        "current": "5b703116d6b6c06b4e2975f4401536a9b405482dafd70a7fed7c638fa2ec76a4"
+      },
+      "MicroCleaningVision/demo/live_station.py": {
+        "baseline": "38cd2de094dbb332e046f3dcc31d170a687a3ed5942341e76dfb25d2cb8694ce",
+        "current": "38cd2de094dbb332e046f3dcc31d170a687a3ed5942341e76dfb25d2cb8694ce"
+      },
+      "MicroCleaningVision/demo/manual_jog.py": {
+        "baseline": "adb8c452a8627201e177a48f866618fbf86c3810e69f438a0b191af0dc438457",
+        "current": "adb8c452a8627201e177a48f866618fbf86c3810e69f438a0b191af0dc438457"
+      },
+      "MicroCleaningVision/demo/motion_mode.py": {
+        "baseline": "57e7b0698aae1087d283d4c706b14f88002a1d240677fe7904a0d6a2fefea655",
+        "current": "57e7b0698aae1087d283d4c706b14f88002a1d240677fe7904a0d6a2fefea655"
+      },
+      "MicroCleaningVision/demo/pump_mode.py": {
+        "baseline": "2b5a7a5aa8350d11efe22b783beed7d40cda15b169d000760258061c54b456fe",
+        "current": "2b5a7a5aa8350d11efe22b783beed7d40cda15b169d000760258061c54b456fe"
+      },
+      "MicroCleaningVision/demo/reporting.py": {
+        "baseline": "004bf8ab8e1b0df44294737e37f327bef004253b464cadc86426ad18f26e78c0",
+        "current": "004bf8ab8e1b0df44294737e37f327bef004253b464cadc86426ad18f26e78c0"
+      },
+      "MicroCleaningVision/demo/run_archive_worker.py": {
+        "baseline": "0701914b079273bcb71c1a270bc2e90053ebe50c28bb6b09a47885e5a46aa0b0",
+        "current": "0701914b079273bcb71c1a270bc2e90053ebe50c28bb6b09a47885e5a46aa0b0"
+      },
+      "MicroCleaningVision/demo/single_frame.py": {
+        "baseline": "f42a79f87b7ab861b7ab3be720ba64c84d0ec08a09853e7dbe76c07681654679",
+        "current": "f42a79f87b7ab861b7ab3be720ba64c84d0ec08a09853e7dbe76c07681654679"
+      },
+      "MicroCleaningVision/demo/station_window.py": {
+        "baseline": "e6f4010a2546ec73f520e94fe4736990ace526db0df6ec0c8e5031a59b2c6878",
+        "current": "e6f4010a2546ec73f520e94fe4736990ace526db0df6ec0c8e5031a59b2c6878"
+      },
+      "MicroCleaningVision/demo/stepper_jog.py": {
+        "baseline": "18e2655c659ff74f039d7fa38ca82f4614808021d7804c7bc590d89a1f8a1eed",
+        "current": "18e2655c659ff74f039d7fa38ca82f4614808021d7804c7bc590d89a1f8a1eed"
+      },
+      "MicroCleaningVision/demo/workbench_coverage.py": {
+        "baseline": "8cc131fecdb7d03a7540f1783e378a5ff61950715b46b219fe0010b4ab9c855e",
+        "current": "8cc131fecdb7d03a7540f1783e378a5ff61950715b46b219fe0010b4ab9c855e"
+      },
+      "MicroCleaningVision/demo/workbench_runtime.py": {
+        "baseline": "2467e075f4aa9edab6246b18ba6d09e13492f110088276bcb7104bacc156c060",
+        "current": "2467e075f4aa9edab6246b18ba6d09e13492f110088276bcb7104bacc156c060"
+      },
+      "MicroCleaningVision/demo/workbench_views.py": {
+        "baseline": "c5f105a147cd133e87336b50aeddb7be3364f698c405a2ba7db3da2fff37a010",
+        "current": "c5f105a147cd133e87336b50aeddb7be3364f698c405a2ba7db3da2fff37a010"
+      },
+      "MicroCleaningVision/firmware/Gate0-8_实物联调进度记录.md": {
+        "baseline": "a514dfa8397e95f35a7602c339b3dee0140c2ddf6a10d30bb477bb31c110325e",
+        "current": "a514dfa8397e95f35a7602c339b3dee0140c2ddf6a10d30bb477bb31c110325e"
+      },
+      "MicroCleaningVision/firmware/README.md": {
+        "baseline": "80f728483e14c648668b19404c94f9c2b4697f457fe9c805ade979c9b2d894b2",
+        "current": "80f728483e14c648668b19404c94f9c2b4697f457fe9c805ade979c9b2d894b2"
+      },
+      "MicroCleaningVision/firmware/common/README.md": {
+        "baseline": "3e3249ed3c8bb4781c1b0a8e803dddadbaea1df179178397a02dd8b1abff8121",
+        "current": "3e3249ed3c8bb4781c1b0a8e803dddadbaea1df179178397a02dd8b1abff8121"
+      },
+      "MicroCleaningVision/firmware/common/board/stm32f103_hal.c": {
+        "baseline": "d7aae3dfe55f2df5952957fec604d229b1a3cac6faba7d3c1b3bde0df1584648",
+        "current": "d7aae3dfe55f2df5952957fec604d229b1a3cac6faba7d3c1b3bde0df1584648"
+      },
+      "MicroCleaningVision/firmware/common/board/stm32f103_hal.h": {
+        "baseline": "5b9b59c8e135fb3c47826a9584cad68d3dd93f0a52db1b713217ecc96f4ad3a8",
+        "current": "5b9b59c8e135fb3c47826a9584cad68d3dd93f0a52db1b713217ecc96f4ad3a8"
+      },
+      "MicroCleaningVision/firmware/common/board/stm32f10x_conf.h": {
+        "baseline": "8b54e257eee95274aefb510e3a26e8180e04b10ef85ec445821c78a032e13e48",
+        "current": "8b54e257eee95274aefb510e3a26e8180e04b10ef85ec445821c78a032e13e48"
+      },
+      "MicroCleaningVision/firmware/common/board/stm32f10x_it.c": {
+        "baseline": "3c12058348ebe76d2cf8a8cdbb05a7bdfd363d516c7d1a196a0d2832aec9f085",
+        "current": "3c12058348ebe76d2cf8a8cdbb05a7bdfd363d516c7d1a196a0d2832aec9f085"
+      },
+      "MicroCleaningVision/firmware/common/compat/README.md": {
+        "baseline": "2dbc08be9d2ab2f3c50b251b0f8a26b5b6116f0dec6c172283d78dece6a1e03f",
+        "current": "2dbc08be9d2ab2f3c50b251b0f8a26b5b6116f0dec6c172283d78dece6a1e03f"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/README.md": {
+        "baseline": "1617949ad5ff51efde48fe96d0dadd8345b928abf8dba95a5d35ba404fac57e3",
+        "current": "1617949ad5ff51efde48fe96d0dadd8345b928abf8dba95a5d35ba404fac57e3"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/common/main.c": {
+        "baseline": "963c1b261d1987371fe1ddea481e188e1f0ef8ed9c5f5706f5f78f7db1e83ee5",
+        "current": "963c1b261d1987371fe1ddea481e188e1f0ef8ed9c5f5706f5f78f7db1e83ee5"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/main.h": {
+        "baseline": "b486ef930c8eb76dccf4a02fd1cfc741b13d5d55636b303e20261f5b1cffc3c6",
+        "current": "b486ef930c8eb76dccf4a02fd1cfc741b13d5d55636b303e20261f5b1cffc3c6"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f103_hal.c": {
+        "baseline": "6929719dc30d0fbec5c96d52a15fb03f76e91b52e65cb30c4d99b7a02921a5df",
+        "current": "6929719dc30d0fbec5c96d52a15fb03f76e91b52e65cb30c4d99b7a02921a5df"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f103_hal.h": {
+        "baseline": "3d791d83fb5e2e8b8876028c9d88647b5756e8f4c2df39f3d0be5870d20288bd",
+        "current": "3d791d83fb5e2e8b8876028c9d88647b5756e8f4c2df39f3d0be5870d20288bd"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f10x_conf.h": {
+        "baseline": "0c87a601cc8f2af57176e55463a88dce0f8a197e8e5fd47c27bef6efe7532103",
+        "current": "0c87a601cc8f2af57176e55463a88dce0f8a197e8e5fd47c27bef6efe7532103"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f10x_it.c": {
+        "baseline": "6dcd73f8533a8829be504fd39ca60bc9e7c7d365c52b25069f7066ce989dd680",
+        "current": "6dcd73f8533a8829be504fd39ca60bc9e7c7d365c52b25069f7066ce989dd680"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f10x_it.h": {
+        "baseline": "c4c81fbc052aa43cffc029f47249f2af18b0cdd7c910e84e7861d717dee3e6d2",
+        "current": "c4c81fbc052aa43cffc029f47249f2af18b0cdd7c910e84e7861d717dee3e6d2"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/uart_rx_guard.c": {
+        "baseline": "a46fee61aafe36c358bff2a92627235c4de2ebfcdfec89eddcd313344c55aec9",
+        "current": "a46fee61aafe36c358bff2a92627235c4de2ebfcdfec89eddcd313344c55aec9"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/driver_a/uart_rx_guard.h": {
+        "baseline": "bbbfd702d9c392a8c94a6bd1e8bc4f70967ce470df5447bebb914826afa9beb3",
+        "current": "bbbfd702d9c392a8c94a6bd1e8bc4f70967ce470df5447bebb914826afa9beb3"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/scripts/bootstrap-zig.ps1": {
+        "baseline": "295bef330156ca296b998a2242e449993fa20e8ef20bc11e6bf8c47313d80584",
+        "current": "295bef330156ca296b998a2242e449993fa20e8ef20bc11e6bf8c47313d80584"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/scripts/run-host-tests.ps1": {
+        "baseline": "648b9d7a9176fc0d42bd99a7ca98be4adfbd700ec189da4e6f2051401ecd4e24",
+        "current": "648b9d7a9176fc0d42bd99a7ca98be4adfbd700ec189da4e6f2051401ecd4e24"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/system_b/command_parser.c": {
+        "baseline": "820140d0921a3c4daa7120613201962be766a978483d4a435e95de2900c66633",
+        "current": "820140d0921a3c4daa7120613201962be766a978483d4a435e95de2900c66633"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/system_b/command_parser.h": {
+        "baseline": "2d8aee23efe84f8d24595c56ffa1aef79057eb02b32cda2a77e83daf8f265bc0",
+        "current": "2d8aee23efe84f8d24595c56ffa1aef79057eb02b32cda2a77e83daf8f265bc0"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/system_b/line_receiver.c": {
+        "baseline": "1b2eb379f933de60cf21a04ea711ee3af1874fce4091a97f26f98afc18cd364c",
+        "current": "1b2eb379f933de60cf21a04ea711ee3af1874fce4091a97f26f98afc18cd364c"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/system_b/line_receiver.h": {
+        "baseline": "a3737c359b8d03429675571d1005d66540da4e98fce9875ff6d026b147d63d87",
+        "current": "a3737c359b8d03429675571d1005d66540da4e98fce9875ff6d026b147d63d87"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/system_b/protocol.c": {
+        "baseline": "6e80cf10c10bd5088eb8e35053d726f2eb0ae6400853934846e4de6df043aeec",
+        "current": "6e80cf10c10bd5088eb8e35053d726f2eb0ae6400853934846e4de6df043aeec"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/system_b/protocol.h": {
+        "baseline": "385e857293ee8b0f03ddd784caad860ac52b5f3c98b284ae27fbd6a37fc792dc",
+        "current": "385e857293ee8b0f03ddd784caad860ac52b5f3c98b284ae27fbd6a37fc792dc"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_arm_and_outputs.c": {
+        "baseline": "ff8a169585a1857a891ea4a25cd3cc3e95dcd2f889b4013d5e0d7b48fc15ef30",
+        "current": "ff8a169585a1857a891ea4a25cd3cc3e95dcd2f889b4013d5e0d7b48fc15ef30"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_control_core.c": {
+        "baseline": "3ecf83756967a7a6f6efcf4750d08ac5d8764836da219d43e17cd6fcd59e7264",
+        "current": "3ecf83756967a7a6f6efcf4750d08ac5d8764836da219d43e17cd6fcd59e7264"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_mcv1_protocol.c": {
+        "baseline": "1fcd233d3d78caa7d5c0b58f126212f47d325ff740c93cc29bec9ff35e350246",
+        "current": "1fcd233d3d78caa7d5c0b58f126212f47d325ff740c93cc29bec9ff35e350246"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_parser.c": {
+        "baseline": "d6f39f8c0e2ae89d7c7077036a66751d411fd0ea54a81287119a1f14d3a1fd69",
+        "current": "d6f39f8c0e2ae89d7c7077036a66751d411fd0ea54a81287119a1f14d3a1fd69"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_protocol_flow.c": {
+        "baseline": "b31f96f94b80d458147fe3cd223de45a342d7310f29ef95d926d2e484676e49f",
+        "current": "b31f96f94b80d458147fe3cd223de45a342d7310f29ef95d926d2e484676e49f"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_repository_layout.mjs": {
+        "baseline": "d361fa119cf07f46ac4e98c9e8b5b2fa35af1da74907d0ede96f6d12c80009d3",
+        "current": "d361fa119cf07f46ac4e98c9e8b5b2fa35af1da74907d0ede96f6d12c80009d3"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_smoke.c": {
+        "baseline": "2022a99db1dbcc68128591bda175ea4bfccd62662d46447b3e9c8bfff72869c6",
+        "current": "2022a99db1dbcc68128591bda175ea4bfccd62662d46447b3e9c8bfff72869c6"
+      },
+      "MicroCleaningVision/firmware/common/compat/stage1/tests/test_uart_rx_guard.c": {
+        "baseline": "e9c89947d651ba677f51bd240f4c1b9102390fde4d375d2dccc191d61ec36bba",
+        "current": "e9c89947d651ba677f51bd240f4c1b9102390fde4d375d2dccc191d61ec36bba"
+      },
+      "MicroCleaningVision/firmware/common/compat/编译与链路指南.md": {
+        "baseline": "1eb4b0adbcd375aa3bc0232594821e698b3e377b6b3e2b64a7199bf294dff44e",
+        "current": "1eb4b0adbcd375aa3bc0232594821e698b3e377b6b3e2b64a7199bf294dff44e"
+      },
+      "MicroCleaningVision/firmware/common/keil/DebugConfig/f103-stage1_STM32F103C8_1.0.0.dbgconf": {
+        "baseline": "e8e0a727328839728e29631f7bc97913f0dc214e1415960551216e89cb9d77b6",
+        "current": "e8e0a727328839728e29631f7bc97913f0dc214e1415960551216e89cb9d77b6"
+      },
+      "MicroCleaningVision/firmware/common/keil/DebugConfig/stage2-stepmotor_STM32F103C8_1.0.0.dbgconf": {
+        "baseline": "e8e0a727328839728e29631f7bc97913f0dc214e1415960551216e89cb9d77b6",
+        "current": "e8e0a727328839728e29631f7bc97913f0dc214e1415960551216e89cb9d77b6"
+      },
+      "MicroCleaningVision/firmware/common/keil/compile.log": {
+        "baseline": "436c7d5c8ed3d04665f65b7f81356f41bae94b2b8192df9c260f853c8d3a2321",
+        "current": "436c7d5c8ed3d04665f65b7f81356f41bae94b2b8192df9c260f853c8d3a2321"
+      },
+      "MicroCleaningVision/firmware/common/keil/compile2.log": {
+        "baseline": "dc91f236a59d6551e254f7aab850106ac75610d5cfb73ba0c6258531412fc089",
+        "current": "dc91f236a59d6551e254f7aab850106ac75610d5cfb73ba0c6258531412fc089"
+      },
+      "MicroCleaningVision/firmware/common/keil/compile3.log": {
+        "baseline": "c243b8089a6736799339c7649e215460548a90d3ef51c19b8769d6d446af4056",
+        "current": "c243b8089a6736799339c7649e215460548a90d3ef51c19b8769d6d446af4056"
+      },
+      "MicroCleaningVision/firmware/common/keil/f103-stage1.uvoptx": {
+        "baseline": "c0405f557c0ddbbc64cc49691b7be65d122785e801424343e8e0bd37e30ff3b5",
+        "current": "c0405f557c0ddbbc64cc49691b7be65d122785e801424343e8e0bd37e30ff3b5"
+      },
+      "MicroCleaningVision/firmware/common/keil/f103-stage1.uvprojx": {
+        "baseline": "f4734cdfceda5dcd644292cec21a9bd13d2da864b5fa608efef06f7df1961282",
+        "current": "f4734cdfceda5dcd644292cec21a9bd13d2da864b5fa608efef06f7df1961282"
+      },
+      "MicroCleaningVision/firmware/common/keil/stage2-stepmotor.uvoptx": {
+        "baseline": "e14108cf71ed74e4a8b4100a056d049b01e8e9535281bfcc8e12a7617de153db",
+        "current": "e14108cf71ed74e4a8b4100a056d049b01e8e9535281bfcc8e12a7617de153db"
+      },
+      "MicroCleaningVision/firmware/common/keil/stage2-stepmotor.uvprojx": {
+        "baseline": "a61e7ac73b0c1db80752da0b075a3dae0bbf0770391679bdbf7a332ae7a3894d",
+        "current": "a61e7ac73b0c1db80752da0b075a3dae0bbf0770391679bdbf7a332ae7a3894d"
+      },
+      "MicroCleaningVision/firmware/common/main.c": {
+        "baseline": "744ad911842ffa63569c812f763e00ed8cf2ec37c6cc4ecdb84c994aa9adca80",
+        "current": "744ad911842ffa63569c812f763e00ed8cf2ec37c6cc4ecdb84c994aa9adca80"
+      },
+      "MicroCleaningVision/firmware/common/safety/control_core.c": {
+        "baseline": "fade0b252f814bfd3aa24fc794e49956385a93bc552799634b471093abd18288",
+        "current": "fade0b252f814bfd3aa24fc794e49956385a93bc552799634b471093abd18288"
+      },
+      "MicroCleaningVision/firmware/common/safety/control_core.h": {
+        "baseline": "9b9070962896268e49d216b79b28ed22e378cf6b98ceb1c811303a99971bb564",
+        "current": "9b9070962896268e49d216b79b28ed22e378cf6b98ceb1c811303a99971bb564"
+      },
+      "MicroCleaningVision/firmware/common/safety/fw_types.h": {
+        "baseline": "b53609feb1eab6488ad79b8abd26df7cb52df4e0c4d25885a10fa770d30b5a5f",
+        "current": "b53609feb1eab6488ad79b8abd26df7cb52df4e0c4d25885a10fa770d30b5a5f"
+      },
+      "MicroCleaningVision/firmware/common/scripts/build-local.ps1": {
+        "baseline": "4491c168ffc2e0c0cf0b65330f504b679b9cfaa49c7e6b484247046ba74097f0",
+        "current": "4491c168ffc2e0c0cf0b65330f504b679b9cfaa49c7e6b484247046ba74097f0"
+      },
+      "MicroCleaningVision/firmware/common/scripts/check-host-contract.py": {
+        "baseline": "bb3ee27ac9aba84d0caa229f7bb01b434a0ac0703319d6fb5045dada5018745a",
+        "current": "bb3ee27ac9aba84d0caa229f7bb01b434a0ac0703319d6fb5045dada5018745a"
+      },
+      "MicroCleaningVision/firmware/common/scripts/run-host-tests.ps1": {
+        "baseline": "3fda83e2dda9b90b7d7a97a7230d6a098eea08f5e85486c317e65d39b6fa3d9c",
+        "current": "3fda83e2dda9b90b7d7a97a7230d6a098eea08f5e85486c317e65d39b6fa3d9c"
+      },
+      "MicroCleaningVision/firmware/common/serial/mcv1_protocol.c": {
+        "baseline": "f13a2c153b9fe34831ffb7f7c8955b655df45240d3afa7504348723694d59167",
+        "current": "f13a2c153b9fe34831ffb7f7c8955b655df45240d3afa7504348723694d59167"
+      },
+      "MicroCleaningVision/firmware/common/serial/mcv1_protocol.h": {
+        "baseline": "03aff6bf1747eebb0bfefb5e8d6c9442a32ba2659e4bd87e9e6c5bc0b110b46e",
+        "current": "03aff6bf1747eebb0bfefb5e8d6c9442a32ba2659e4bd87e9e6c5bc0b110b46e"
+      },
+      "MicroCleaningVision/firmware/common/tests/protocol_peer.c": {
+        "baseline": "ed74c1ba5d54a8eb694fc7b1b83792164359bd71d7e891344cf36e160a9f4596",
+        "current": "ed74c1ba5d54a8eb694fc7b1b83792164359bd71d7e891344cf36e160a9f4596"
+      },
+      "MicroCleaningVision/firmware/common/tests/support/fake_board.c": {
+        "baseline": "ba5b00006f441b86640c4fb3c1676a0436dbf5280dfe028fe0ca6fb7d0f24af9",
+        "current": "ba5b00006f441b86640c4fb3c1676a0436dbf5280dfe028fe0ca6fb7d0f24af9"
+      },
+      "MicroCleaningVision/firmware/common/tests/support/fake_stm32.h": {
+        "baseline": "ea885431c7a161143b3b9ad8ccc235e454e9d60bdf5f7cd8b1037369ba036ed9",
+        "current": "ea885431c7a161143b3b9ad8ccc235e454e9d60bdf5f7cd8b1037369ba036ed9"
+      },
+      "MicroCleaningVision/firmware/common/tests/support/misc.h": {
+        "baseline": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856",
+        "current": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+      },
+      "MicroCleaningVision/firmware/common/tests/support/stm32f10x.h": {
+        "baseline": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856",
+        "current": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+      },
+      "MicroCleaningVision/firmware/common/tests/support/stm32f10x_gpio.h": {
+        "baseline": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856",
+        "current": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+      },
+      "MicroCleaningVision/firmware/common/tests/support/stm32f10x_rcc.h": {
+        "baseline": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856",
+        "current": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+      },
+      "MicroCleaningVision/firmware/common/tests/support/stm32f10x_tim.h": {
+        "baseline": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856",
+        "current": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+      },
+      "MicroCleaningVision/firmware/common/tests/test_arm_required.c": {
+        "baseline": "c70d1e0f601b720cb753d3e8d5a9e9040718b9fa259ca25102bad8a3a597cd13",
+        "current": "c70d1e0f601b720cb753d3e8d5a9e9040718b9fa259ca25102bad8a3a597cd13"
+      },
+      "MicroCleaningVision/firmware/common/tests/test_command_flow.c": {
+        "baseline": "ebd68c643f25cec4578b4ca4679c7b94ac7f61cf5797452be7edacadb42c6fff",
+        "current": "ebd68c643f25cec4578b4ca4679c7b94ac7f61cf5797452be7edacadb42c6fff"
+      },
+      "MicroCleaningVision/firmware/common/tests/test_interlocks.c": {
+        "baseline": "70b82ff112d6dc20cc813aa7f77d2a97c9f0285113b21873ab017c106371f6e9",
+        "current": "70b82ff112d6dc20cc813aa7f77d2a97c9f0285113b21873ab017c106371f6e9"
+      },
+      "MicroCleaningVision/firmware/gate5_scope_nozzle_offset.json": {
+        "baseline": "69196f20a2a35af313e7644937f9d4e7b9b4dd3242aab135c0ec990ac580be53",
+        "current": "69196f20a2a35af313e7644937f9d4e7b9b4dd3242aab135c0ec990ac580be53"
+      },
+      "MicroCleaningVision/firmware/mm_per_px.json": {
+        "baseline": "c32ff76e09d48c77e932c1c724d4d6df2ab179bb3bfff8bb3d79a4c7d44ef172",
+        "current": "c32ff76e09d48c77e932c1c724d4d6df2ab179bb3bfff8bb3d79a4c7d44ef172"
+      },
+      "MicroCleaningVision/firmware/motion/stepmotor.c": {
+        "baseline": "38eed977f9074489f317193e46ec78f9221180424e890d991bff6e3b68efe45d",
+        "current": "38eed977f9074489f317193e46ec78f9221180424e890d991bff6e3b68efe45d"
+      },
+      "MicroCleaningVision/firmware/motion/stepmotor.h": {
+        "baseline": "0bb260244d115ae890a5c21d402542a3bf663ca718a61a7ad3e0c67b69dcba45",
+        "current": "0bb260244d115ae890a5c21d402542a3bf663ca718a61a7ad3e0c67b69dcba45"
+      },
+      "MicroCleaningVision/firmware/motion/tests/test_stepmotor.c": {
+        "baseline": "48525d062ea7121a2e90bc053c7641d5615014e95a5ff28d69d580ed82c467b0",
+        "current": "48525d062ea7121a2e90bc053c7641d5615014e95a5ff28d69d580ed82c467b0"
+      },
+      "MicroCleaningVision/firmware/path_placeholders.json": {
+        "baseline": "d7987d19cb4737b372d7860b8fd594d240134f41ba711b389c58431d62be04fc",
+        "current": "d7987d19cb4737b372d7860b8fd594d240134f41ba711b389c58431d62be04fc"
+      },
+      "MicroCleaningVision/firmware/pump/pump.c": {
+        "baseline": "b38418f71af4baefa741bea8c1872a2e1659aee258c2148bc595e751fea25071",
+        "current": "b38418f71af4baefa741bea8c1872a2e1659aee258c2148bc595e751fea25071"
+      },
+      "MicroCleaningVision/firmware/pump/pump.h": {
+        "baseline": "fda269e1db6f04b687e4d56cd499f97d099cd8a09169813403e1544fb464f33a",
+        "current": "fda269e1db6f04b687e4d56cd499f97d099cd8a09169813403e1544fb464f33a"
+      },
+      "MicroCleaningVision/firmware/pump/tests/test_pump.c": {
+        "baseline": "5b92db1d62ec7cded65376700914a6c6c535ef728424332ba9180b3d321b1369",
+        "current": "5b92db1d62ec7cded65376700914a6c6c535ef728424332ba9180b3d321b1369"
+      },
+      "MicroCleaningVision/main.py": {
+        "baseline": "dc029d5eee14945dc7605985d291eb890889d6cd6d04162eca461c153b59f47d",
+        "current": "dc029d5eee14945dc7605985d291eb890889d6cd6d04162eca461c153b59f47d"
+      },
+      "MicroCleaningVision/microcleaning/__init__.py": {
+        "baseline": "002b48c46cad016cfcd451a71a6f2400b6ba5417b92893b7f3c80af63b61784e",
+        "current": "002b48c46cad016cfcd451a71a6f2400b6ba5417b92893b7f3c80af63b61784e"
+      },
+      "MicroCleaningVision/microcleaning/contracts.py": {
+        "baseline": "45f7b63ea7d7d9c81ac9ead552b651dc4dfe79361c41c9eba002c64a79d0d905",
+        "current": "45f7b63ea7d7d9c81ac9ead552b651dc4dfe79361c41c9eba002c64a79d0d905"
+      },
+      "MicroCleaningVision/microcleaning/control_system/__init__.py": {
+        "baseline": "87aa7333ffa60653e7fd0d6ba030fbd93fea3426fc0efb4518c2b746e415187b",
+        "current": "87aa7333ffa60653e7fd0d6ba030fbd93fea3426fc0efb4518c2b746e415187b"
+      },
+      "MicroCleaningVision/microcleaning/control_system/orchestration/__init__.py": {
+        "baseline": "67d225e62561a0c72c67212e990721b43557f996321087713d3eba2f9e7c5e75",
+        "current": "67d225e62561a0c72c67212e990721b43557f996321087713d3eba2f9e7c5e75"
+      },
+      "MicroCleaningVision/microcleaning/control_system/orchestration/cleaning_loop.py": {
+        "baseline": "f99293f4a1dcf47a6fd3ee5ba38a775cd536dc33a78180ed4948ffcaae6d53b5",
+        "current": "f99293f4a1dcf47a6fd3ee5ba38a775cd536dc33a78180ed4948ffcaae6d53b5"
+      },
+      "MicroCleaningVision/microcleaning/control_system/orchestration/hardware_executor.py": {
+        "baseline": "90b290dc753dbfebfa89ec7968537a305b3250664e40e3c97a6aec81e735c690",
+        "current": "90b290dc753dbfebfa89ec7968537a305b3250664e40e3c97a6aec81e735c690"
+      },
+      "MicroCleaningVision/microcleaning/control_system/orchestration/result_evidence.py": {
+        "baseline": "62e77242b41104d84eb04651f8371b9c41111e5911886df151a318482a9b2e7b",
+        "current": "62e77242b41104d84eb04651f8371b9c41111e5911886df151a318482a9b2e7b"
+      },
+      "MicroCleaningVision/microcleaning/control_system/orchestration/target_adapter.py": {
+        "baseline": "0fdb7885f3b4e290fde34e82e7b1afc31c0ec8d7a5eebcf962b0722cdf965df1",
+        "current": "0fdb7885f3b4e290fde34e82e7b1afc31c0ec8d7a5eebcf962b0722cdf965df1"
+      },
+      "MicroCleaningVision/microcleaning/control_system/orchestration/task_model.py": {
+        "baseline": "86f90bc63e17f34d2b9aa782d5d54f0f08dd9601f68dba6abd7ed96691617b42",
+        "current": "86f90bc63e17f34d2b9aa782d5d54f0f08dd9601f68dba6abd7ed96691617b42"
+      },
+      "MicroCleaningVision/microcleaning/control_system/orchestration/workbench_events.py": {
+        "baseline": "089054db9baf4d79a3ef359ca3192d91df1ff981943b8b1f2625fbfb950614ad",
+        "current": "089054db9baf4d79a3ef359ca3192d91df1ff981943b8b1f2625fbfb950614ad"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/__init__.py": {
+        "baseline": "b088e4ca52b084bcb24ccbd03cb7eb9c3089b2eed96e46b4da4ad4030fc98880",
+        "current": "b088e4ca52b084bcb24ccbd03cb7eb9c3089b2eed96e46b4da4ad4030fc98880"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/cleaning_plan.py": {
+        "baseline": "250a06e6be80b187b3f565eaf7de0cd495469113dd4626d97cd99d4256d840df",
+        "current": "250a06e6be80b187b3f565eaf7de0cd495469113dd4626d97cd99d4256d840df"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/coverage_analysis.py": {
+        "baseline": "70ef1ed36d78086ebe9e0eb07dd181a0ee9d6f4a84c777b689bf86be7bb628a0",
+        "current": "70ef1ed36d78086ebe9e0eb07dd181a0ee9d6f4a84c777b689bf86be7bb628a0"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/coverage_analysis_report.py": {
+        "baseline": "152dfca77a5f71005bf24c1902a7f91672a8e5507f0e838f6e78191e7081f879",
+        "current": "152dfca77a5f71005bf24c1902a7f91672a8e5507f0e838f6e78191e7081f879"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/coverage_archive.py": {
+        "baseline": "00abf489507092aa2c24acceacc9d05f26960bf0ac160892ba254eda3818d41c",
+        "current": "00abf489507092aa2c24acceacc9d05f26960bf0ac160892ba254eda3818d41c"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/coverage_metrics.py": {
+        "baseline": "d2335bf4b5626a83fdb38a335f99e1d90f8d74f2d5e7420fd6111f457c2c63c7",
+        "current": "d2335bf4b5626a83fdb38a335f99e1d90f8d74f2d5e7420fd6111f457c2c63c7"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/coverage_model.py": {
+        "baseline": "4a2f4dfaab9ffc6b98671108319349d5fd7835518e673942d04d5551687dbd30",
+        "current": "4a2f4dfaab9ffc6b98671108319349d5fd7835518e673942d04d5551687dbd30"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/coverage_planner.py": {
+        "baseline": "1edba028ec595c25e492a49c8b2494bd8b457af973545dbed4b2fe2d9e3835b3",
+        "current": "1edba028ec595c25e492a49c8b2494bd8b457af973545dbed4b2fe2d9e3835b3"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/coverage_visualization.py": {
+        "baseline": "c417d6038764b3750de223ad4325fae6e7b6bae907e778415c87a6e643a15de9",
+        "current": "c417d6038764b3750de223ad4325fae6e7b6bae907e778415c87a6e643a15de9"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/path_preview.py": {
+        "baseline": "f1286185b70cb2aefb5daf9e4c612ca3892eece66aa2caf3e7aca49dab8b57b8",
+        "current": "f1286185b70cb2aefb5daf9e4c612ca3892eece66aa2caf3e7aca49dab8b57b8"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/sequence_planner.py": {
+        "baseline": "c4b2b79158d461d23276cc00ff325057e1e516ea8816f69352f2fb91357d5260",
+        "current": "c4b2b79158d461d23276cc00ff325057e1e516ea8816f69352f2fb91357d5260"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/stage2_axes.py": {
+        "baseline": "7d76305679437163fa3dec2da976ca58f20194ec9467fb0daa6f62c4a3924919",
+        "current": "7d76305679437163fa3dec2da976ca58f20194ec9467fb0daa6f62c4a3924919"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/stage2_geometry.py": {
+        "baseline": "9f65346059c16749b084d9bdae3fbfb4f0f1e9ed2a5c49995f20137e6b1320f0",
+        "current": "9f65346059c16749b084d9bdae3fbfb4f0f1e9ed2a5c49995f20137e6b1320f0"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/stage2_position.py": {
+        "baseline": "593018c0450eee90b5d03f85b5c1a13ef0521da897277c7d4c30dd9f07d641c0",
+        "current": "593018c0450eee90b5d03f85b5c1a13ef0521da897277c7d4c30dd9f07d641c0"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/stepper_preview.py": {
+        "baseline": "cf83861da29b64cec8ba76bdd6640c5bb07e7d7e2badc7d895766f50a4fd9846",
+        "current": "cf83861da29b64cec8ba76bdd6640c5bb07e7d7e2badc7d895766f50a4fd9846"
+      },
+      "MicroCleaningVision/microcleaning/control_system/planning/work_frame.py": {
+        "baseline": "2232bd4d06b3e88f507c6ecf03e08e48d9879977e5ca70c9bba28fdfd1d3685b",
+        "current": "2232bd4d06b3e88f507c6ecf03e08e48d9879977e5ca70c9bba28fdfd1d3685b"
+      },
+      "MicroCleaningVision/microcleaning/control_system/replay/__init__.py": {
+        "baseline": "063147a7579fcaa2ab25eb7af37395f5449e10e67b1765f61cced967aa8e4515",
+        "current": "063147a7579fcaa2ab25eb7af37395f5449e10e67b1765f61cced967aa8e4515"
+      },
+      "MicroCleaningVision/microcleaning/control_system/replay/episode_store.py": {
+        "baseline": "988ee0d3e45cda44a3f7d5791ffed621e77eae04b7a4a8db08ca51412bdb262c",
+        "current": "988ee0d3e45cda44a3f7d5791ffed621e77eae04b7a4a8db08ca51412bdb262c"
+      },
+      "MicroCleaningVision/microcleaning/control_system/replay/mock_mcl.py": {
+        "baseline": "ac0d6d59a2b62477a314dd9752e37b0ae4e8e64ec8824fa5b17319e6fdd9b6b6",
+        "current": "ac0d6d59a2b62477a314dd9752e37b0ae4e8e64ec8824fa5b17319e6fdd9b6b6"
+      },
+      "MicroCleaningVision/microcleaning/control_system/replay/replay_mcl.py": {
+        "baseline": "16df9c62f29e7c082b20d23b9c36ec73942e4d64f28063a21872b61390abbff8",
+        "current": "16df9c62f29e7c082b20d23b9c36ec73942e4d64f28063a21872b61390abbff8"
+      },
+      "MicroCleaningVision/microcleaning/control_system/reporting/__init__.py": {
+        "baseline": "f47967d6aaa4a14d6af7466d42db20983562613e79fc12621bbbee74e6ef7e0a",
+        "current": "f47967d6aaa4a14d6af7466d42db20983562613e79fc12621bbbee74e6ef7e0a"
+      },
+      "MicroCleaningVision/microcleaning/control_system/reporting/coverage_evidence.py": {
+        "baseline": "f5c1035e65315a6863ab5af08bc427aff40a1942dec7622643f3a6aff8781eaa",
+        "current": "f5c1035e65315a6863ab5af08bc427aff40a1942dec7622643f3a6aff8781eaa"
+      },
+      "MicroCleaningVision/microcleaning/control_system/reporting/evidence_reader.py": {
+        "baseline": "da5d1c45442017dafe8323bb7b1b1bb5f89a4067150ec64fa7272297f258203e",
+        "current": "da5d1c45442017dafe8323bb7b1b1bb5f89a4067150ec64fa7272297f258203e"
+      },
+      "MicroCleaningVision/microcleaning/control_system/reporting/quality_report.py": {
+        "baseline": "b8004c6e177d1ea0de8b7e2176db32a6c8f0a43f17882104fd5c392e22b5bbbe",
+        "current": "b8004c6e177d1ea0de8b7e2176db32a6c8f0a43f17882104fd5c392e22b5bbbe"
+      },
+      "MicroCleaningVision/microcleaning/control_system/safety/__init__.py": {
+        "baseline": "317d864110746a0812ae9d6df32b870a465bdba9d8836c4b1528702380d45fc5",
+        "current": "317d864110746a0812ae9d6df32b870a465bdba9d8836c4b1528702380d45fc5"
+      },
+      "MicroCleaningVision/microcleaning/control_system/safety/fixed_rule.py": {
+        "baseline": "80814aec873fb7b844d5ce814db92c3c195e4ade1820e607b8a41af164ca801d",
+        "current": "80814aec873fb7b844d5ce814db92c3c195e4ade1820e607b8a41af164ca801d"
+      },
+      "MicroCleaningVision/microcleaning/control_system/safety/governor.py": {
+        "baseline": "aae3d482b3e248e69d4bff25df9fc76bab54498fe5e7a602fd38694159c83876",
+        "current": "aae3d482b3e248e69d4bff25df9fc76bab54498fe5e7a602fd38694159c83876"
+      },
+      "MicroCleaningVision/microcleaning/control_system/safety/maintenance.py": {
+        "baseline": "10df53fac8c16c4434506641bb5b300efa83bff5ca26968029680f1ea8b43532",
+        "current": "10df53fac8c16c4434506641bb5b300efa83bff5ca26968029680f1ea8b43532"
+      },
+      "MicroCleaningVision/microcleaning/control_system/safety/motion_gate.py": {
+        "baseline": "02d7a2ab53ca16abb638f61df72fb20345e58b8817d4def4a0ec7f6fe97ca63c",
+        "current": "02d7a2ab53ca16abb638f61df72fb20345e58b8817d4def4a0ec7f6fe97ca63c"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/__init__.py": {
+        "baseline": "9d9767c5fbd585f88346af6635bda705c138e03179f6c6335c00f9541b829594",
+        "current": "9d9767c5fbd585f88346af6635bda705c138e03179f6c6335c00f9541b829594"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/f103_session.py": {
+        "baseline": "c6e25b70d39fba420557928eda8c1f4e373fac9145cbbc9dab6f28fc616052bc",
+        "current": "c6e25b70d39fba420557928eda8c1f4e373fac9145cbbc9dab6f28fc616052bc"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/fake_serial.py": {
+        "baseline": "bb81d93334cba397e4f2ec9399dd9f64e42072a60a1e6bb247e71e4113fc540b",
+        "current": "bb81d93334cba397e4f2ec9399dd9f64e42072a60a1e6bb247e71e4113fc540b"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/resource_lease.py": {
+        "baseline": "309db2c29bd0bc3fa2d05e3f795540a3e21455f0a833b9e3fcfb3035076711e0",
+        "current": "309db2c29bd0bc3fa2d05e3f795540a3e21455f0a833b9e3fcfb3035076711e0"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py": {
+        "baseline": "030029af1971f57cdcf5e2dd3d9705a51390ec900bebaff69725f493cb80e0a1",
+        "current": "030029af1971f57cdcf5e2dd3d9705a51390ec900bebaff69725f493cb80e0a1"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/stage2_protocol.py": {
+        "baseline": "e6046501dfe259c64344f1a88a3c7b404c9d9e34a932a02b3a25c4de781ab009",
+        "current": "e6046501dfe259c64344f1a88a3c7b404c9d9e34a932a02b3a25c4de781ab009"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/stm32_protocol.py": {
+        "baseline": "36564a6c2fa54cd10340ec141e2d69c3da053b3ff151d676f54e753cb88d1b63",
+        "current": "36564a6c2fa54cd10340ec141e2d69c3da053b3ff151d676f54e753cb88d1b63"
+      },
+      "MicroCleaningVision/microcleaning/control_system/serial/stm32_serial.py": {
+        "baseline": "3757f2b0e7093eb8c0a6ad38e7872c3642663ca14b2a3f6bd70e2b29dc0d332e",
+        "current": "3757f2b0e7093eb8c0a6ad38e7872c3642663ca14b2a3f6bd70e2b29dc0d332e"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/__init__.py": {
+        "baseline": "983fb6ed19420fc360a73bc9c3819ef633ee07c6d284cf32c1a9435fe710a110",
+        "current": "983fb6ed19420fc360a73bc9c3819ef633ee07c6d284cf32c1a9435fe710a110"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/annotation_tools.py": {
+        "baseline": "c8bcb3d33983e7acd6f651e27b737e6d4ba9192b021d77270880ab40ae08cc27",
+        "current": "c8bcb3d33983e7acd6f651e27b737e6d4ba9192b021d77270880ab40ae08cc27"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/data_audit.py": {
+        "baseline": "9fc50f5670bce3f7b1446c498eb3ea06637dd528694db745bf2e91086759351e",
+        "current": "9fc50f5670bce3f7b1446c498eb3ea06637dd528694db745bf2e91086759351e"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/dataset_manifest.py": {
+        "baseline": "a276382f9589e799b640be6153444072b4ccc0e07da9c54c02b21ad095f546c6",
+        "current": "a276382f9589e799b640be6153444072b4ccc0e07da9c54c02b21ad095f546c6"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/eval_split.py": {
+        "baseline": "f8795a914e10a5356c8ca6518405b7ee979a18baefce2d51a6db1ba3cdfb2cb6",
+        "current": "f8795a914e10a5356c8ca6518405b7ee979a18baefce2d51a6db1ba3cdfb2cb6"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/focus_calibration.py": {
+        "baseline": "9c1ec1a1b46249ece56564528b9a36f6437843352cc7e5b807335da8b999516d",
+        "current": "9c1ec1a1b46249ece56564528b9a36f6437843352cc7e5b807335da8b999516d"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/image_quality.py": {
+        "baseline": "dbbc547ea3d810fe493ec0ccfd0f3234371df940755f6be795a2f2b8ea374d35",
+        "current": "dbbc547ea3d810fe493ec0ccfd0f3234371df940755f6be795a2f2b8ea374d35"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/inspect_images.py": {
+        "baseline": "0d34196aa6a5a4277dced2d38b2355247d363a4e950570a940c430fa31186d65",
+        "current": "0d34196aa6a5a4277dced2d38b2355247d363a4e950570a940c430fa31186d65"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/mask_evaluation.py": {
+        "baseline": "f6caf8d38f58e86e590394aea355508dda851f60912ce83d0d4a5e122c2bebd2",
+        "current": "f6caf8d38f58e86e590394aea355508dda851f60912ce83d0d4a5e122c2bebd2"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/metadata_builder.py": {
+        "baseline": "42a3778d7ec9c02d0bae37536c3c1bd0b95fb669393307b37e06afa6ff20ce62",
+        "current": "42a3778d7ec9c02d0bae37536c3c1bd0b95fb669393307b37e06afa6ff20ce62"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/replay_camera.py": {
+        "baseline": "938666b4ba75b16c6bdc44ee97a66a31f12b34e0e1e4f4ced4bb28cb5d22bdda",
+        "current": "938666b4ba75b16c6bdc44ee97a66a31f12b34e0e1e4f4ced4bb28cb5d22bdda"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/review_round.py": {
+        "baseline": "c9c5c504574f7b8081009034ee0e99b9594843b9badea6bab03e7fa20d4daf47",
+        "current": "c9c5c504574f7b8081009034ee0e99b9594843b9badea6bab03e7fa20d4daf47"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/run_archive.py": {
+        "baseline": "627a887c7cd7f9fe99692b3ec529264844a2c5185516de7f86ed48624ec2a04e",
+        "current": "627a887c7cd7f9fe99692b3ec529264844a2c5185516de7f86ed48624ec2a04e"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/train_entry.py": {
+        "baseline": "e8712b186be246ecf352a883fe61968ae6074ebfc3e54e6514827a7222964bb7",
+        "current": "e8712b186be246ecf352a883fe61968ae6074ebfc3e54e6514827a7222964bb7"
+      },
+      "MicroCleaningVision/microcleaning/data_learning/usb_camera.py": {
+        "baseline": "af613b948933d516b876439187b610ee6d955d9c277986b80d28ff9c547bc6c4",
+        "current": "af613b948933d516b876439187b610ee6d955d9c277986b80d28ff9c547bc6c4"
+      },
+      "MicroCleaningVision/microcleaning/ports.py": {
+        "baseline": "5ec25ed009f311763012085a013490c9f656c849fdc5337fd62bb4eaba5d9288",
+        "current": "5ec25ed009f311763012085a013490c9f656c849fdc5337fd62bb4eaba5d9288"
+      },
+      "MicroCleaningVision/microcleaning/vision/__init__.py": {
+        "baseline": "3539fa141f939f6f5f4b5ef362c07128c78a422853a1e54df8c053f6ad4b19b9",
+        "current": "3539fa141f939f6f5f4b5ef362c07128c78a422853a1e54df8c053f6ad4b19b9"
+      },
+      "MicroCleaningVision/microcleaning/vision/contamination.py": {
+        "baseline": "15a8a18a6ddb0e510c11201cc4536c7c0aeffdb9e77d8e88a7b89bfc0a668e7d",
+        "current": "15a8a18a6ddb0e510c11201cc4536c7c0aeffdb9e77d8e88a7b89bfc0a668e7d"
+      },
+      "MicroCleaningVision/microcleaning/vision/exg_baseline.py": {
+        "baseline": "f4aac5049a5589a46f2e99108cbdeb34beacf1c8f258172be97c9e9fc9f71456",
+        "current": "f4aac5049a5589a46f2e99108cbdeb34beacf1c8f258172be97c9e9fc9f71456"
+      },
+      "MicroCleaningVision/microcleaning/vision/hsv_baseline.py": {
+        "baseline": "ccd711ecc74508099e82fd977ca5be4d406b5e5288233307623d1f20e907cc55",
+        "current": "ccd711ecc74508099e82fd977ca5be4d406b5e5288233307623d1f20e907cc55"
+      },
+      "MicroCleaningVision/microcleaning/vision/local_contrast_baseline.py": {
+        "baseline": "b3f98dccd687ba0908d583acd8fed07d99ae8670ef3f0c5d4c26a11f21c26f0b",
+        "current": "b3f98dccd687ba0908d583acd8fed07d99ae8670ef3f0c5d4c26a11f21c26f0b"
+      },
+      "MicroCleaningVision/microcleaning/vision/otsu_baseline.py": {
+        "baseline": "e22f9686d9541d2921513a5ea6e1ece6c7dc33948a82caf8960531fcccd399af",
+        "current": "e22f9686d9541d2921513a5ea6e1ece6c7dc33948a82caf8960531fcccd399af"
+      },
+      "MicroCleaningVision/microcleaning/vision/roi_segmentation.py": {
+        "baseline": "2c977a567afc187fd1fcdb25fee0d5fbbeb1677603a75a5c8e0175f1387a1892",
+        "current": "2c977a567afc187fd1fcdb25fee0d5fbbeb1677603a75a5c8e0175f1387a1892"
+      },
+      "MicroCleaningVision/microcleaning/vision/roi_verification.py": {
+        "baseline": "2edd894c6d9bf30be18f4d9c9ebe74d35ca601edeb6ffb8eef7011164dcaf6d4",
+        "current": "2edd894c6d9bf30be18f4d9c9ebe74d35ca601edeb6ffb8eef7011164dcaf6d4"
+      },
+      "MicroCleaningVision/microcleaning/vision/run_baseline.py": {
+        "baseline": "c689a59e00ca474e27c8ff09d010322f0c584916489b57b9282a030a183e09f2",
+        "current": "c689a59e00ca474e27c8ff09d010322f0c584916489b57b9282a030a183e09f2"
+      },
+      "MicroCleaningVision/microcleaning/vision/scale_measure.py": {
+        "baseline": "91662cd1a3d74a4024571e923ba1f97fa6745ac15ca18f6046340fc425b94c53",
+        "current": "91662cd1a3d74a4024571e923ba1f97fa6745ac15ca18f6046340fc425b94c53"
+      },
+      "MicroCleaningVision/microcleaning/vision/state_estimator.py": {
+        "baseline": "f409a72585eecc04c65e4aa8591fc5dfe66d0dc211839253e888f0cc525eef41",
+        "current": "f409a72585eecc04c65e4aa8591fc5dfe66d0dc211839253e888f0cc525eef41"
+      },
+      "MicroCleaningVision/microcleaning/vision/target_instance.py": {
+        "baseline": "9a762c8101707a5e522236a0f0f6bdebc8eb380650d93e4a181eeb36ee797c0a",
+        "current": "9a762c8101707a5e522236a0f0f6bdebc8eb380650d93e4a181eeb36ee797c0a"
+      },
+      "MicroCleaningVision/microcleaning/vision/tune_local_contrast.py": {
+        "baseline": "9aa7a85c9b839783342ea767b402664d2896407b7080ed09eea14dfa54a8afa7",
+        "current": "9aa7a85c9b839783342ea767b402664d2896407b7080ed09eea14dfa54a8afa7"
+      },
+      "MicroCleaningVision/microcleaning/vision/verification.py": {
+        "baseline": "daf51327fb3b72da100128142142e3cbf9c41a8e43aeb5f732e8c4888b4db868",
+        "current": "daf51327fb3b72da100128142142e3cbf9c41a8e43aeb5f732e8c4888b4db868"
+      },
+      "MicroCleaningVision/project_state.yaml": {
+        "baseline": "72d23a1fd2e1a4fd2e51c05c117a7f7d5f61387d7cda60f8d14036cba53f27d4",
+        "current": "72d23a1fd2e1a4fd2e51c05c117a7f7d5f61387d7cda60f8d14036cba53f27d4"
+      },
+      "MicroCleaningVision/requirements.txt": {
+        "baseline": "7845ebc5a078e72330e0231dcb4cbb69ad6a27f66bda85eb9bcaa6b48741f02f",
+        "current": "7845ebc5a078e72330e0231dcb4cbb69ad6a27f66bda85eb9bcaa6b48741f02f"
+      },
+      "MicroCleaningVision/requirements/control-serial.txt": {
+        "baseline": "dd77b9bab869c4113ca883ef8f4b2f2848664b474f78589adbc84d26eb5676af",
+        "current": "dd77b9bab869c4113ca883ef8f4b2f2848664b474f78589adbc84d26eb5676af"
+      },
+      "MicroCleaningVision/requirements/coverage-analysis.txt": {
+        "baseline": "794a647fb041806b7b4b7e170e62c7cdfb1f249d6b14404bc4e220f9a17a38c5",
+        "current": "794a647fb041806b7b4b7e170e62c7cdfb1f249d6b14404bc4e220f9a17a38c5"
+      },
+      "MicroCleaningVision/requirements/perception-opencv.txt": {
+        "baseline": "7c48bfd633c18224bf1974ad91f7a51a1a34ea2b87bf73817b4d2dda225cb4a0",
+        "current": "7c48bfd633c18224bf1974ad91f7a51a1a34ea2b87bf73817b4d2dda225cb4a0"
+      },
+      "MicroCleaningVision/scripts/calibrate_motor_mm_per_px.py": {
+        "baseline": "344fc289bb4928d8b39fb8e6567674fb97238dce901c3c18b34c84a2ec621365",
+        "current": "344fc289bb4928d8b39fb8e6567674fb97238dce901c3c18b34c84a2ec621365"
+      },
+      "MicroCleaningVision/scripts/center_object.py": {
+        "baseline": "cf1b1da00e3512978fdd7bb04c35e96783457146c15f74918abb6074ec1c4bb9",
+        "current": "cf1b1da00e3512978fdd7bb04c35e96783457146c15f74918abb6074ec1c4bb9"
+      },
+      "MicroCleaningVision/scripts/check_environment.py": {
+        "baseline": "10567cfeafde75465ea2121e2fb0712f7714b2048dc8ae3b00bf39c09f0785a2",
+        "current": "10567cfeafde75465ea2121e2fb0712f7714b2048dc8ae3b00bf39c09f0785a2"
+      },
+      "MicroCleaningVision/scripts/evaluate_vision_baselines.py": {
+        "baseline": "0ed8db2fccc234b66638f33c3ae16d378cc80bc514e15ed4049038f6bda75f8f",
+        "current": "0ed8db2fccc234b66638f33c3ae16d378cc80bc514e15ed4049038f6bda75f8f"
+      },
+      "MicroCleaningVision/scripts/keyboard_stepper.py": {
+        "baseline": "6b0a285c47fa1ebc8eec913bfdf0e3ed4dc855acd06aff678ad0642a09172747",
+        "current": "6b0a285c47fa1ebc8eec913bfdf0e3ed4dc855acd06aff678ad0642a09172747"
+      },
+      "MicroCleaningVision/scripts/measure_scale_mm_per_px.py": {
+        "baseline": "ac7064ec49808a953cb5c34d46d866651dbdbf3a5617a8bd4908f7337ddcccb5",
+        "current": "ac7064ec49808a953cb5c34d46d866651dbdbf3a5617a8bd4908f7337ddcccb5"
+      },
+      "MicroCleaningVision/scripts/open_camera.py": {
+        "baseline": "a78c43903b8a97bf3a52015f605da7bdbd70f6faeff75e9fc6a4633d35704ecb",
+        "current": "a78c43903b8a97bf3a52015f605da7bdbd70f6faeff75e9fc6a4633d35704ecb"
+      },
+      "MicroCleaningVision/scripts/open_microscope.bat": {
+        "baseline": "7c07f852fd796c870d8d61afdf7efe631312edab7df46d0f3c74428cee193692",
+        "current": "7c07f852fd796c870d8d61afdf7efe631312edab7df46d0f3c74428cee193692"
+      },
+      "MicroCleaningVision/scripts/probe_stm32_link.py": {
+        "baseline": "d077c7ca079e13ecc3a48a39e21030f8f499178e698cff115e3e0f4f50b8a9a9",
+        "current": "d077c7ca079e13ecc3a48a39e21030f8f499178e698cff115e3e0f4f50b8a9a9"
+      },
+      "MicroCleaningVision/scripts/probe_usb_camera.py": {
+        "baseline": "3447ac8468a14f64f51f4f4adb39f1bbb5c4e7cf0d79f469484c0e89faf2cf97",
+        "current": "3447ac8468a14f64f51f4f4adb39f1bbb5c4e7cf0d79f469484c0e89faf2cf97"
+      },
+      "MicroCleaningVision/scripts/send_stage2_cmd.py": {
+        "baseline": "91d7c7ec45ccf24157342a4580164b9c1729b3417323a5df54f1f3c67d4230ea",
+        "current": "91d7c7ec45ccf24157342a4580164b9c1729b3417323a5df54f1f3c67d4230ea"
+      },
+      "MicroCleaningVision/scripts/start_armed_camera.ps1": {
+        "baseline": "53b99347265c5f368b5235ab2a46fb4e00f0cf099459cc2452cb5305aad742f2",
+        "current": "53b99347265c5f368b5235ab2a46fb4e00f0cf099459cc2452cb5305aad742f2"
+      },
+      "MicroCleaningVision/scripts/train_vision.py": {
+        "baseline": "c3b5e93f1123c75caaaa5eb4fda95811b5ccf7a975ec3110d59e859280e5c242",
+        "current": "c3b5e93f1123c75caaaa5eb4fda95811b5ccf7a975ec3110d59e859280e5c242"
+      },
+      "MicroCleaningVision/test/archive_worker_scenarios.py": {
+        "baseline": "feb4aa2a39627bc6deafc0573b7fc728e3260fbf14912fd94ef9dc1ab4cb955e",
+        "current": "feb4aa2a39627bc6deafc0573b7fc728e3260fbf14912fd94ef9dc1ab4cb955e"
+      },
+      "MicroCleaningVision/test/control_system/__init__.py": {
+        "baseline": "ce0234d10865b10c053da9b74a3e29586a0df328f5ba41b9c97a75334c1fce12",
+        "current": "ce0234d10865b10c053da9b74a3e29586a0df328f5ba41b9c97a75334c1fce12"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/__init__.py": {
+        "baseline": "ee9d17f52c5eb1d1c9a861aa32c04af2cb34bcf5a21cac41f530b53835380de7",
+        "current": "ee9d17f52c5eb1d1c9a861aa32c04af2cb34bcf5a21cac41f530b53835380de7"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_cleaning_loop.py": {
+        "baseline": "7cb76dda31a5d6b58a308be94933f9375e4d3ebd4b719ac62424678fa1c444e9",
+        "current": "7cb76dda31a5d6b58a308be94933f9375e4d3ebd4b719ac62424678fa1c444e9"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_maintenance_isolation.py": {
+        "baseline": "d1a790b51220202563d60bf5345e79a08233cd4165c053a30ad13e5fde989944",
+        "current": "d1a790b51220202563d60bf5345e79a08233cd4165c053a30ad13e5fde989944"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_position_lifecycle.py": {
+        "baseline": "366550e092e7ad6f1a2023c035701634911cdaf38a054ab490a35c272e01553a",
+        "current": "366550e092e7ad6f1a2023c035701634911cdaf38a054ab490a35c272e01553a"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_recheck_choice_broker.py": {
+        "baseline": "d92d6ac5d01e5d406a021a4ba670e5ac67e330f9a1e66d40e58545e0c79915c0",
+        "current": "d92d6ac5d01e5d406a021a4ba670e5ac67e330f9a1e66d40e58545e0c79915c0"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_result_evidence.py": {
+        "baseline": "807e59cb035e8f3b1b706ccfc15865b8e39b030f01ce5df10957182c3f4c9faa",
+        "current": "807e59cb035e8f3b1b706ccfc15865b8e39b030f01ce5df10957182c3f4c9faa"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_target_adapter.py": {
+        "baseline": "a0984c92265c67ccce9d96624192f6c4c4c3ff8659e49087bf06e760c9cdabdd",
+        "current": "a0984c92265c67ccce9d96624192f6c4c4c3ff8659e49087bf06e760c9cdabdd"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_task_model.py": {
+        "baseline": "9b458a1577d8514c016d08ab8d22a8c78191a8588786a6d1f4d79f8f8e808f2e",
+        "current": "9b458a1577d8514c016d08ab8d22a8c78191a8588786a6d1f4d79f8f8e808f2e"
+      },
+      "MicroCleaningVision/test/control_system/orchestration/test_workbench_events.py": {
+        "baseline": "84ddfc3341619daad3df8b2892340368d044abab406ce41c472df34c52f96d5d",
+        "current": "84ddfc3341619daad3df8b2892340368d044abab406ce41c472df34c52f96d5d"
+      },
+      "MicroCleaningVision/test/control_system/planning/__init__.py": {
+        "baseline": "be1a1105ab45dce97610d7b0355820ce90d3fdd640dcc4a9fda3987135b7035d",
+        "current": "be1a1105ab45dce97610d7b0355820ce90d3fdd640dcc4a9fda3987135b7035d"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_cleaning_plan.py": {
+        "baseline": "e8db7682f1b29eed48a416e89fdb3d3200dd6392ee646a043e71731ee0234f86",
+        "current": "e8db7682f1b29eed48a416e89fdb3d3200dd6392ee646a043e71731ee0234f86"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_coverage_analysis.py": {
+        "baseline": "ac37078e598eab00c30002c6ec59ee00d1317f204f6405cc9cbb9a39cdcdbf53",
+        "current": "ac37078e598eab00c30002c6ec59ee00d1317f204f6405cc9cbb9a39cdcdbf53"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_coverage_analysis_report.py": {
+        "baseline": "0c92881a67d09df185ca6058018359c73655f4073b64370b8441641e99254d87",
+        "current": "0c92881a67d09df185ca6058018359c73655f4073b64370b8441641e99254d87"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_coverage_archive.py": {
+        "baseline": "da678c4dae2dfda122de0352fd5c1310cb93d317ab1e5ba1441e47ca71dd1bbe",
+        "current": "da678c4dae2dfda122de0352fd5c1310cb93d317ab1e5ba1441e47ca71dd1bbe"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_coverage_metrics.py": {
+        "baseline": "c99a83c05864bcc9c2a4cef99f9261ebfa9ac0b927c36f2747aa1510334008f8",
+        "current": "c99a83c05864bcc9c2a4cef99f9261ebfa9ac0b927c36f2747aa1510334008f8"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_coverage_model.py": {
+        "baseline": "b84fbcd7016f30c40c0faf032d485252adb2f6d8bd3eb04b51f2c95e466b0d00",
+        "current": "b84fbcd7016f30c40c0faf032d485252adb2f6d8bd3eb04b51f2c95e466b0d00"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_coverage_planner.py": {
+        "baseline": "cea6d7836b235dcbb1c45d76c407e95d2a28a7693ff9d4ae59ded3bf4b7993ef",
+        "current": "cea6d7836b235dcbb1c45d76c407e95d2a28a7693ff9d4ae59ded3bf4b7993ef"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_coverage_visualization.py": {
+        "baseline": "a585fffcfe6be45180bcb80de1be161aeee04a5b6b45d9b35d9907e3939d015f",
+        "current": "a585fffcfe6be45180bcb80de1be161aeee04a5b6b45d9b35d9907e3939d015f"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_path_preview.py": {
+        "baseline": "40146aae7a24b04b3377d6e34f7de0c54c86554ba79fa17e9598553a48ea008b",
+        "current": "40146aae7a24b04b3377d6e34f7de0c54c86554ba79fa17e9598553a48ea008b"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_sequence_planner.py": {
+        "baseline": "6ec6c9bc1bf460f4aada5c066f103e4bc270e7c578588f8f7aeff22fcd68b60f",
+        "current": "6ec6c9bc1bf460f4aada5c066f103e4bc270e7c578588f8f7aeff22fcd68b60f"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_stage2_geometry.py": {
+        "baseline": "f53336531655392b6441b5c2cf958a1a537e98ccfcc9782def88292d7fb113b5",
+        "current": "f53336531655392b6441b5c2cf958a1a537e98ccfcc9782def88292d7fb113b5"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_stage2_position.py": {
+        "baseline": "db7e3e15b8e3f9e736bcd5775ad08863b125ee078ced46aefecfc07950daf5da",
+        "current": "db7e3e15b8e3f9e736bcd5775ad08863b125ee078ced46aefecfc07950daf5da"
+      },
+      "MicroCleaningVision/test/control_system/planning/test_stage2_x_axis.py": {
+        "baseline": "9333b94ac0ef5824fd2c5857bdfea865382a16ec0fb475b054e9cbbb480b2c14",
+        "current": "9333b94ac0ef5824fd2c5857bdfea865382a16ec0fb475b054e9cbbb480b2c14"
+      },
+      "MicroCleaningVision/test/control_system/replay/__init__.py": {
+        "baseline": "c180c72919205a034efef771865dd69a2095f38159185de83bfbd316dcc30b9a",
+        "current": "c180c72919205a034efef771865dd69a2095f38159185de83bfbd316dcc30b9a"
+      },
+      "MicroCleaningVision/test/control_system/replay/test_mock_mcl.py": {
+        "baseline": "9e85ec56d0d1f6cb06f79d1f9d9c15ec33eecec3c34962935edff3d029d98e89",
+        "current": "9e85ec56d0d1f6cb06f79d1f9d9c15ec33eecec3c34962935edff3d029d98e89"
+      },
+      "MicroCleaningVision/test/control_system/replay/test_replay.py": {
+        "baseline": "29bb65d647b6c609d8027af30525c420702a936474cb98e0edd8e71e17346d86",
+        "current": "29bb65d647b6c609d8027af30525c420702a936474cb98e0edd8e71e17346d86"
+      },
+      "MicroCleaningVision/test/control_system/reporting/__init__.py": {
+        "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "MicroCleaningVision/test/control_system/reporting/test_coverage_evidence.py": {
+        "baseline": "b7486fbf26b858ddcd98bb436cea71c2c1b8b0363560422fb26812025569e256",
+        "current": "b7486fbf26b858ddcd98bb436cea71c2c1b8b0363560422fb26812025569e256"
+      },
+      "MicroCleaningVision/test/control_system/reporting/test_quality_report.py": {
+        "baseline": "7df1d8fb7e3839daa862a15a027dc9a9ebc9f2e52b5456c98e3a12424eb73ed8",
+        "current": "7df1d8fb7e3839daa862a15a027dc9a9ebc9f2e52b5456c98e3a12424eb73ed8"
+      },
+      "MicroCleaningVision/test/control_system/reporting/test_report_history.py": {
+        "baseline": "9b861da54ee7755c7c56f2b25b473cf7aec1b48d3f86fea07be0f88413c88ad8",
+        "current": "9b861da54ee7755c7c56f2b25b473cf7aec1b48d3f86fea07be0f88413c88ad8"
+      },
+      "MicroCleaningVision/test/control_system/safety/__init__.py": {
+        "baseline": "e18569ad21a6e62daa6971061b1ade602ec6c1cfcd4b125ab16b2472fb2c33bd",
+        "current": "e18569ad21a6e62daa6971061b1ade602ec6c1cfcd4b125ab16b2472fb2c33bd"
+      },
+      "MicroCleaningVision/test/control_system/safety/test_motion_gate.py": {
+        "baseline": "4bbdadf9943738515d6aee7a2981ff2137d73f4f2bd3e99312b94c4381758084",
+        "current": "4bbdadf9943738515d6aee7a2981ff2137d73f4f2bd3e99312b94c4381758084"
+      },
+      "MicroCleaningVision/test/control_system/safety/test_pump_in_place.py": {
+        "baseline": "17eed2cf0496495b69ee262444091513d660f644c4a4db590d23f9cbf4468c52",
+        "current": "17eed2cf0496495b69ee262444091513d660f644c4a4db590d23f9cbf4468c52"
+      },
+      "MicroCleaningVision/test/control_system/serial/__init__.py": {
+        "baseline": "45f15a33a6ae2fd1057ee97465e34c7015ab63e684ebc0edc32d05fa6fa96774",
+        "current": "45f15a33a6ae2fd1057ee97465e34c7015ab63e684ebc0edc32d05fa6fa96774"
+      },
+      "MicroCleaningVision/test/control_system/serial/test_f103_session.py": {
+        "baseline": "0b0c1827b105e6516beda736a11b22465e7ebbd04d9c72d46869d60d0ddb0193",
+        "current": "0b0c1827b105e6516beda736a11b22465e7ebbd04d9c72d46869d60d0ddb0193"
+      },
+      "MicroCleaningVision/test/control_system/serial/test_stage2_link.py": {
+        "baseline": "96898e47dc3c407ba9d1667456a3bbd5752cef61dad4caba4e052cb58216736b",
+        "current": "96898e47dc3c407ba9d1667456a3bbd5752cef61dad4caba4e052cb58216736b"
+      },
+      "MicroCleaningVision/test/control_system/serial/test_stm32_protocol.py": {
+        "baseline": "02f1fcb6b63aa9bd15e8c46453008532ba8b53deff284166a575c6401165cfc3",
+        "current": "02f1fcb6b63aa9bd15e8c46453008532ba8b53deff284166a575c6401165cfc3"
+      },
+      "MicroCleaningVision/test/control_system/serial/test_stm32_serial.py": {
+        "baseline": "94a562e23f51e820b8b273a7f4494faccb93e495db006f52549334c02fcfa1c9",
+        "current": "94a562e23f51e820b8b273a7f4494faccb93e495db006f52549334c02fcfa1c9"
+      },
+      "MicroCleaningVision/test/data_learning/__init__.py": {
+        "baseline": "2c03ecf246dae484ca987400394d82303480e34100db31c7c91ff394fbe69516",
+        "current": "2c03ecf246dae484ca987400394d82303480e34100db31c7c91ff394fbe69516"
+      },
+      "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/defocus.png": {
+        "baseline": "25d6088c2f2f591d35a0938614cd7033755ea8dd10d602b03a556c511e937c69",
+        "current": "25d6088c2f2f591d35a0938614cd7033755ea8dd10d602b03a556c511e937c69"
+      },
+      "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/manifest.json": {
+        "baseline": "b406ca80bd6271868b2cb9338d98bc7c32f7de8ae5cdd465de7d73375d958d10",
+        "current": "b406ca80bd6271868b2cb9338d98bc7c32f7de8ae5cdd465de7d73375d958d10"
+      },
+      "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/normal.png": {
+        "baseline": "1a1b376a34b2481a039bf38081d26b487a6a45edc24b5115aba05a35c713ffbe",
+        "current": "1a1b376a34b2481a039bf38081d26b487a6a45edc24b5115aba05a35c713ffbe"
+      },
+      "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/restored.png": {
+        "baseline": "b9b879c095a6207d2332b1071a8f45bb75a5442873e868def202036efd34ed87",
+        "current": "b9b879c095a6207d2332b1071a8f45bb75a5442873e868def202036efd34ed87"
+      },
+      "MicroCleaningVision/test/data_learning/test_annotation_evaluation.py": {
+        "baseline": "ea8b83f5d77d51ee6a950ed3de3720878c8e5e0375ed467124311ca70f008e4e",
+        "current": "ea8b83f5d77d51ee6a950ed3de3720878c8e5e0375ed467124311ca70f008e4e"
+      },
+      "MicroCleaningVision/test/data_learning/test_data_audit.py": {
+        "baseline": "0490238a805d396dfcd4ca52a44ec6cecb825a48aee6f9b2601d28be2b8e73b7",
+        "current": "0490238a805d396dfcd4ca52a44ec6cecb825a48aee6f9b2601d28be2b8e73b7"
+      },
+      "MicroCleaningVision/test/data_learning/test_data_learning.py": {
+        "baseline": "9fa9134ce0ed7a2fceeaff24ce679b856e964d2f55d581d26958563edbde4aa5",
+        "current": "9fa9134ce0ed7a2fceeaff24ce679b856e964d2f55d581d26958563edbde4aa5"
+      },
+      "MicroCleaningVision/test/data_learning/test_dataset_manifest.py": {
+        "baseline": "1908ac33a4a73dbb80f4c49af8ed5f8e2999fd02fb94161f1098b1d6e2954caf",
+        "current": "1908ac33a4a73dbb80f4c49af8ed5f8e2999fd02fb94161f1098b1d6e2954caf"
+      },
+      "MicroCleaningVision/test/data_learning/test_eval_split.py": {
+        "baseline": "845af0df42189cad0ead2c6b33e67282f732746589373292acd2acd87c066dcf",
+        "current": "845af0df42189cad0ead2c6b33e67282f732746589373292acd2acd87c066dcf"
+      },
+      "MicroCleaningVision/test/data_learning/test_focus_calibration.py": {
+        "baseline": "f4496dd0d94872259cc959bb73176e127520897f774cf8a9fe7e51733b1a59de",
+        "current": "f4496dd0d94872259cc959bb73176e127520897f774cf8a9fe7e51733b1a59de"
+      },
+      "MicroCleaningVision/test/data_learning/test_metadata_builder.py": {
+        "baseline": "9010e00261fb2a1ec6da340eeeb2e2b08247b090119fd689b16e1cad0301ca62",
+        "current": "9010e00261fb2a1ec6da340eeeb2e2b08247b090119fd689b16e1cad0301ca62"
+      },
+      "MicroCleaningVision/test/data_learning/test_probe_usb_camera.py": {
+        "baseline": "d3bcb3e468b7cadfadbacc577b7073a6a438c28def1c751aa9c32643efb72f67",
+        "current": "d3bcb3e468b7cadfadbacc577b7073a6a438c28def1c751aa9c32643efb72f67"
+      },
+      "MicroCleaningVision/test/data_learning/test_review_round.py": {
+        "baseline": "23d2ccfe451fc057fe9545aa3eb1ab9976c7a046c8c5c3d271446447e3a9f137",
+        "current": "23d2ccfe451fc057fe9545aa3eb1ab9976c7a046c8c5c3d271446447e3a9f137"
+      },
+      "MicroCleaningVision/test/data_learning/test_run_archive.py": {
+        "baseline": "7dd210f98daf086c6d3aa1d942a16a17ee9d53099d74847dfe6284827d97e893",
+        "current": "7dd210f98daf086c6d3aa1d942a16a17ee9d53099d74847dfe6284827d97e893"
+      },
+      "MicroCleaningVision/test/data_learning/test_train_entry.py": {
+        "baseline": "55ee73d4e67b4f3bc1cb94609ab5f64f99df74959ab87f8f49534ca69bdf677f",
+        "current": "55ee73d4e67b4f3bc1cb94609ab5f64f99df74959ab87f8f49534ca69bdf677f"
+      },
+      "MicroCleaningVision/test/data_learning/test_usb_camera.py": {
+        "baseline": "c2abc6db2e629f5dbd6426a218d7a64cd15d26eb78d34688daebd41b56a47c02",
+        "current": "c2abc6db2e629f5dbd6426a218d7a64cd15d26eb78d34688daebd41b56a47c02"
+      },
+      "MicroCleaningVision/test/integration/__init__.py": {
+        "baseline": "bbe839350de4a3843cc425fda6e629d7330b354a8da45cfd665e4ef6a7468f83",
+        "current": "bbe839350de4a3843cc425fda6e629d7330b354a8da45cfd665e4ef6a7468f83"
+      },
+      "MicroCleaningVision/test/integration/test_closed_loop_dry_run.py": {
+        "baseline": "e27c4169fc597d2aa742fd1f5cffb2baf78b458dd9019aa3df47bbd914b49eb2",
+        "current": "e27c4169fc597d2aa742fd1f5cffb2baf78b458dd9019aa3df47bbd914b49eb2"
+      },
+      "MicroCleaningVision/test/integration/test_closed_loop_station.py": {
+        "baseline": "932a93ee750eae61dd4a7b43a3f0eae8e6380dd9f1666d4d65a5da87a53152cf",
+        "current": "932a93ee750eae61dd4a7b43a3f0eae8e6380dd9f1666d4d65a5da87a53152cf"
+      },
+      "MicroCleaningVision/test/integration/test_interactive_rewash.py": {
+        "baseline": "9c117239866aee084099aa3438b7acff0466327fd4f36c8b9474edba4599408e",
+        "current": "9c117239866aee084099aa3438b7acff0466327fd4f36c8b9474edba4599408e"
+      },
+      "MicroCleaningVision/test/integration/test_workbench_coverage_flow.py": {
+        "baseline": "1bd986350cb65b495a0aa6e36978ee3e909e07a326b7c6d0bcbc5622ae4b3d92",
+        "current": "1bd986350cb65b495a0aa6e36978ee3e909e07a326b7c6d0bcbc5622ae4b3d92"
+      },
+      "MicroCleaningVision/test/integration/test_workbench_flow.py": {
+        "baseline": "93bd206de10a8331d82eec6cc3ad5abeefb3aca239c54b7b1a31add80bdaef3d",
+        "current": "93bd206de10a8331d82eec6cc3ad5abeefb3aca239c54b7b1a31add80bdaef3d"
+      },
+      "MicroCleaningVision/test/test_archive_lifecycle.py": {
+        "baseline": "83046f8a6c70be9bbb3a507c5df9b4b80cee4d4bac336fbdba40a3fbdae71933",
+        "current": "83046f8a6c70be9bbb3a507c5df9b4b80cee4d4bac336fbdba40a3fbdae71933"
+      },
+      "MicroCleaningVision/test/test_coverage_panel.py": {
+        "baseline": "19b330fafff1af442266c4634fffc0b4a402554781d4a4d00749f38c64a0d3b5",
+        "current": "19b330fafff1af442266c4634fffc0b4a402554781d4a4d00749f38c64a0d3b5"
+      },
+      "MicroCleaningVision/test/test_coverage_session.py": {
+        "baseline": "915fc6933010b81e6013d2314c2affad0558d5e4542b8665505de97ca47bba88",
+        "current": "915fc6933010b81e6013d2314c2affad0558d5e4542b8665505de97ca47bba88"
+      },
+      "MicroCleaningVision/test/test_data_retention.py": {
+        "baseline": "8c1c73778ea84e82652913a47b19cc790c60aeb4fe3006b2e4354d1b2d8c09f6",
+        "current": "8c1c73778ea84e82652913a47b19cc790c60aeb4fe3006b2e4354d1b2d8c09f6"
+      },
+      "MicroCleaningVision/test/test_demo_pipeline.py": {
+        "baseline": "35720ce8721b7765cc455c74de87e35ac6832034fd9c7afa4c7b91c1cc3ac9cd",
+        "current": "35720ce8721b7765cc455c74de87e35ac6832034fd9c7afa4c7b91c1cc3ac9cd"
+      },
+      "MicroCleaningVision/test/test_device_connection.py": {
+        "baseline": "8298f1eaf2bdbe10c794b3fd836b75a9113a570289e6fe8f41fd1461cf785458",
+        "current": "8298f1eaf2bdbe10c794b3fd836b75a9113a570289e6fe8f41fd1461cf785458"
+      },
+      "MicroCleaningVision/test/test_jog_panel.py": {
+        "baseline": "2a9f0b38f766ba1bf6fc43be4df5da6571ce2901321f618cd5ccd642f9ac7631",
+        "current": "2a9f0b38f766ba1bf6fc43be4df5da6571ce2901321f618cd5ccd642f9ac7631"
+      },
+      "MicroCleaningVision/test/test_jog_stop.py": {
+        "baseline": "d653d84915a62fc5278b35b1093d3c4a412b39f4fc281e47318c32f14debc93b",
+        "current": "d653d84915a62fc5278b35b1093d3c4a412b39f4fc281e47318c32f14debc93b"
+      },
+      "MicroCleaningVision/test/test_live_station.py": {
+        "baseline": "d6d6deefb009ab2f42b9589f3ddf537cc2c16af7b6357f757a3e99c5e76d9072",
+        "current": "d6d6deefb009ab2f42b9589f3ddf537cc2c16af7b6357f757a3e99c5e76d9072"
+      },
+      "MicroCleaningVision/test/test_manual_jog.py": {
+        "baseline": "0f5469898c623db2c22b3624a4d0a58b154939a6155e3eea41d3ec33ace85ac6",
+        "current": "0f5469898c623db2c22b3624a4d0a58b154939a6155e3eea41d3ec33ace85ac6"
+      },
+      "MicroCleaningVision/test/test_station_workbench.py": {
+        "baseline": "8b0a51235772a57fe1052d76c3d056cd4b1a9111a1fe53f7dcba38a959744a72",
+        "current": "8b0a51235772a57fe1052d76c3d056cd4b1a9111a1fe53f7dcba38a959744a72"
+      },
+      "MicroCleaningVision/test/test_stepper_jog.py": {
+        "baseline": "43c1516e961854ef72dd692afd29dca24c992cfdba94eb9777f7119fb45154df",
+        "current": "43c1516e961854ef72dd692afd29dca24c992cfdba94eb9777f7119fb45154df"
+      },
+      "MicroCleaningVision/test/test_web_bridge.py": {
+        "baseline": "3571d66ddb5c6014c52439901b3dbbfc93c1d55ffb793c56127ef8e62f5f1225",
+        "current": "3571d66ddb5c6014c52439901b3dbbfc93c1d55ffb793c56127ef8e62f5f1225"
+      },
+      "MicroCleaningVision/test/test_web_kiosk_config.py": {
+        "baseline": "6487cfa53121ae53610ad50c8607766fe36114a71ddce730c7829071b7bb0cfa",
+        "current": "6487cfa53121ae53610ad50c8607766fe36114a71ddce730c7829071b7bb0cfa"
+      },
+      "MicroCleaningVision/test/test_web_kiosk_launcher.py": {
+        "baseline": "e1986110349fc8e605415f6747ad115251ccb9f19b566d0e6b25d142c1a2af8a",
+        "current": "e1986110349fc8e605415f6747ad115251ccb9f19b566d0e6b25d142c1a2af8a"
+      },
+      "MicroCleaningVision/test/test_workbench_archive.py": {
+        "baseline": "f228411cecfb2e9822d2939b09cd291a8aae9dd42f800aeea3863cf5c4c447f2",
+        "current": "f228411cecfb2e9822d2939b09cd291a8aae9dd42f800aeea3863cf5c4c447f2"
+      },
+      "MicroCleaningVision/test/test_workbench_coverage.py": {
+        "baseline": "2260ba28914dd44f84d2a3e0f6914870967c0d1313446bdcfe977160a4f63a2d",
+        "current": "2260ba28914dd44f84d2a3e0f6914870967c0d1313446bdcfe977160a4f63a2d"
+      },
+      "MicroCleaningVision/test/test_workbench_coverage_tk.py": {
+        "baseline": "f463505ba880be10b5b62a2a21b88c2114bb3f4e6e619970278af687f8b7f02e",
+        "current": "f463505ba880be10b5b62a2a21b88c2114bb3f4e6e619970278af687f8b7f02e"
+      },
+      "MicroCleaningVision/test/vision/__init__.py": {
+        "baseline": "4ca089747615006aa49c00e6535102b5094f2f3c6b9af07f4d51155f83305793",
+        "current": "4ca089747615006aa49c00e6535102b5094f2f3c6b9af07f4d51155f83305793"
+      },
+      "MicroCleaningVision/test/vision/test_package_exports.py": {
+        "baseline": "42cee3d3be115a03b3da1a1f510ba90870e9ebbd252124c309c46ccf2a1acb78",
+        "current": "42cee3d3be115a03b3da1a1f510ba90870e9ebbd252124c309c46ccf2a1acb78"
+      },
+      "MicroCleaningVision/test/vision/test_roi_segmentation.py": {
+        "baseline": "43baa38e6d530355600b9984c75c6321d24e72796a08536725da5a7bae90446d",
+        "current": "43baa38e6d530355600b9984c75c6321d24e72796a08536725da5a7bae90446d"
+      },
+      "MicroCleaningVision/test/vision/test_roi_verification.py": {
+        "baseline": "1831e670f8b433c41e6d4ec4bec1c9e80aa9630898969e40852ef98bf182f906",
+        "current": "1831e670f8b433c41e6d4ec4bec1c9e80aa9630898969e40852ef98bf182f906"
+      },
+      "MicroCleaningVision/test/vision/test_scale_measure.py": {
+        "baseline": "c0e4ebc10f1277ad3d8d7bc552737632f7a0c9bfe679080c359f1a9a35acc915",
+        "current": "c0e4ebc10f1277ad3d8d7bc552737632f7a0c9bfe679080c359f1a9a35acc915"
+      },
+      "MicroCleaningVision/test/vision/test_target_verification.py": {
+        "baseline": "40d8c1f8b342d98384ca355fd6fe5402402747b173e182c9c4e07372c8312206",
+        "current": "40d8c1f8b342d98384ca355fd6fe5402402747b173e182c9c4e07372c8312206"
+      },
+      "MicroCleaningVision/test/vision/test_tune_local_contrast.py": {
+        "baseline": "2195c18f81076915f33434babedb7374ad86748f1dae57d927a870e8eab280ca",
+        "current": "2195c18f81076915f33434babedb7374ad86748f1dae57d927a870e8eab280ca"
+      },
+      "MicroCleaningVision/test/vision/test_vision.py": {
+        "baseline": "658a2b3ae37925a04b984b50957dc7ab4c13815417392ec67cd0b83fb2cff0ca",
+        "current": "658a2b3ae37925a04b984b50957dc7ab4c13815417392ec67cd0b83fb2cff0ca"
+      },
+      "MicroCleaningVision/test_cam1.jpg": {
+        "baseline": "b7e06e734b662ad9ef104705cdedd4c2936df1714442eff2de5c2369decf68d6",
+        "current": "b7e06e734b662ad9ef104705cdedd4c2936df1714442eff2de5c2369decf68d6"
+      },
+      "MicroCleaningVision/tools/kiosk/config.py": {
+        "baseline": "bb5fa9dd059b77763a416eec3b85e2fb2fae32040570daf8978762255371c471",
+        "current": "bb5fa9dd059b77763a416eec3b85e2fb2fae32040570daf8978762255371c471"
+      },
+      "MicroCleaningVision/tools/kiosk/install_kiosk_task.ps1": {
+        "baseline": "438ebda8a6959f334cc4e756954bdeac967ec38bee12ae895ea672b6cc0b244c",
+        "current": "438ebda8a6959f334cc4e756954bdeac967ec38bee12ae895ea672b6cc0b244c"
+      },
+      "MicroCleaningVision/tools/kiosk/kiosk.json": {
+        "baseline": "5c6a1876dfc6ccde002a80a372ae87a89cc03296d607fbeb55f39f00db3806ba",
+        "current": "5c6a1876dfc6ccde002a80a372ae87a89cc03296d607fbeb55f39f00db3806ba"
+      },
+      "MicroCleaningVision/tools/kiosk/launcher.py": {
+        "baseline": "15a9da12057b7d8e1473d2401e5e1d5ded80d542ca8b6f914fc126a874dfc0d0",
+        "current": "15a9da12057b7d8e1473d2401e5e1d5ded80d542ca8b6f914fc126a874dfc0d0"
+      },
+      "MicroCleaningVision/说明文档 - 快捷方式.lnk": {
+        "baseline": "6c3cbafbc669802b6dd94453f979b3dbd3876f7600adc8b356f620da33baf3f1",
+        "current": "6c3cbafbc669802b6dd94453f979b3dbd3876f7600adc8b356f620da33baf3f1"
+      },
+      "MicroCleaningVision/说明文档/总流程说明/Git与GitHub协作教程.md": {
+        "baseline": "1bbe3efab57f78097b20a54ebf43cccdf0ea4f5576c2166e7a53c24d7d0f7ec9",
+        "current": "1bbe3efab57f78097b20a54ebf43cccdf0ea4f5576c2166e7a53c24d7d0f7ec9"
+      },
+      "MicroCleaningVision/说明文档/总流程说明/一条启动命令的实物联调差距.md": {
+        "baseline": "82ca5625c2763536819468e271c9ef41ab633a3422504dec96c80335e8cc998f",
+        "current": "82ca5625c2763536819468e271c9ef41ab633a3422504dec96c80335e8cc998f"
+      },
+      "MicroCleaningVision/说明文档/总流程说明/团队分工与文件所有权.md": {
+        "baseline": "6fd3024cddda1471e3f79630f90644b7c23c6ef059af7197507320494241391f",
+        "current": "6fd3024cddda1471e3f79630f90644b7c23c6ef059af7197507320494241391f"
+      },
+      "MicroCleaningVision/说明文档/总流程说明/团队总流程与输入输出.md": {
+        "baseline": "cbfe850d248e870fe4edf36b35dbd12a82adca24a52dd8a4d87eff14a0904a25",
+        "current": "cbfe850d248e870fe4edf36b35dbd12a82adca24a52dd8a4d87eff14a0904a25"
+      },
+      "MicroCleaningVision/说明文档/总流程说明/接口契约说明.md": {
+        "baseline": "72e5413a0e237ab7f670fd36b40f909bf75dc4264f543db07a8f9465431b21d7",
+        "current": "72e5413a0e237ab7f670fd36b40f909bf75dc4264f543db07a8f9465431b21d7"
+      },
+      "MicroCleaningVision/说明文档/总流程说明/项目术语与概念词典.md": {
+        "baseline": "821d40eebee42f8551a3b8c7b2f5a304b8897b6982541c6e03e836aa3362da34",
+        "current": "821d40eebee42f8551a3b8c7b2f5a304b8897b6982541c6e03e836aa3362da34"
+      },
+      "MicroCleaningVision/说明文档/未来计划/长期分阶段研发规划.md": {
+        "baseline": "749ea462c857e8085c6a5c6373b36041955d341b9e8bbe23c3a4a8ac9723fe55",
+        "current": "749ea462c857e8085c6a5c6373b36041955d341b9e8bbe23c3a4a8ac9723fe55"
+      },
+      "MicroCleaningVision/说明文档/硬件组/H1_喷洗模块工作手册.md": {
+        "baseline": "55c3cc5799e328774391f20d024443d6e1b1b6cbda5ad386771724b43719e4ce",
+        "current": "55c3cc5799e328774391f20d024443d6e1b1b6cbda5ad386771724b43719e4ce"
+      },
+      "MicroCleaningVision/说明文档/硬件组/H2_托盘运动模块工作手册.md": {
+        "baseline": "dcdf5da0039671f1a1c6a710b5ce836dfa181cde1ac1570d08bd1183988bbf4c",
+        "current": "dcdf5da0039671f1a1c6a710b5ce836dfa181cde1ac1570d08bd1183988bbf4c"
+      },
+      "MicroCleaningVision/说明文档/硬件组/README.md": {
+        "baseline": "0cbfd7f780b5f8d0cf4b4a4b9f2ba7fbb08adf5929af51ce57deb2f75db3fb79",
+        "current": "0cbfd7f780b5f8d0cf4b4a4b9f2ba7fbb08adf5929af51ce57deb2f75db3fb79"
+      },
+      "MicroCleaningVision/说明文档/硬件组/串口协议与参数.md": {
+        "baseline": "2392df300eb74fc758f036a384a3557ceee1798cbf5225e90d71d0dd64501fb7",
+        "current": "2392df300eb74fc758f036a384a3557ceee1798cbf5225e90d71d0dd64501fb7"
+      },
+      "MicroCleaningVision/说明文档/硬件组/现场可测入口.md": {
+        "baseline": "359df42c7438412ab0802c4bf9131f6973444aa9562858358d7bd20571342fce",
+        "current": "359df42c7438412ab0802c4bf9131f6973444aa9562858358d7bd20571342fce"
+      },
+      "MicroCleaningVision/说明文档/硬件组/结构整理与验收记录_2026-10-05.md": {
+        "baseline": "716dce516b72dd056b7fb653288ed2cf3e345d9b7a2bf8eb1c947721b01c293d",
+        "current": "716dce516b72dd056b7fb653288ed2cf3e345d9b7a2bf8eb1c947721b01c293d"
+      },
+      "MicroCleaningVision/说明文档/硬件组/采购示意图_备选_样品XYZ_镜先固定.png": {
+        "baseline": "559901a20619c0ef747089a6d9af08f69789c9d631ec59a7a2bda8cc84fdc6f6",
+        "current": "559901a20619c0ef747089a6d9af08f69789c9d631ec59a7a2bda8cc84fdc6f6"
+      },
+      "MicroCleaningVision/说明文档/硬件组/采购示意图_镜头XY_样品Z.png": {
+        "baseline": "c25a0f9f420a64eb5ea0c6b724d28dcd03dc5d0d2d05c951bdf069aa1f9b16bf",
+        "current": "c25a0f9f420a64eb5ea0c6b724d28dcd03dc5d0d2d05c951bdf069aa1f9b16bf"
+      },
+      "MicroCleaningVision/说明文档/软件组/WASD维护点动.md": {
+        "baseline": "4aa4c828b8341324de7710b3ebde34b4bb78c1ae28714ed20c75054dbae5b338",
+        "current": "4aa4c828b8341324de7710b3ebde34b4bb78c1ae28714ed20c75054dbae5b338"
+      },
+      "MicroCleaningVision/说明文档/软件组/可视化工作台操作手册.md": {
+        "baseline": "c2e5cd7d799843c24bf753556954b6cf9162ae7b339b535d824383b02d6e930d",
+        "current": "c2e5cd7d799843c24bf753556954b6cf9162ae7b339b535d824383b02d6e930d"
+      },
+      "MicroCleaningVision/说明文档/软件组/工作台复洗与位置管理验收_2026-10-10.md": {
+        "baseline": "e007ae0b418cc48b6f7e3aee60851f000be24f421cb437428a01676c4493ecc7",
+        "current": "e007ae0b418cc48b6f7e3aee60851f000be24f421cb437428a01676c4493ecc7"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员A/G1_对焦质量标定.md": {
+        "baseline": "8909cff0530301d87349f4eecdc118e1860c8c39dad1da6443dbf9f36d1f971d",
+        "current": "8909cff0530301d87349f4eecdc118e1860c8c39dad1da6443dbf9f36d1f971d"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员A/U500_USB数码显微镜接入指南.md": {
+        "baseline": "d66f87315d8e6487d063a5db28c324a6b6468ad17a17acc296a3abeda897d02c",
+        "current": "d66f87315d8e6487d063a5db28c324a6b6468ad17a17acc296a3abeda897d02c"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员A/成员A_工作流程与命令百科.md": {
+        "baseline": "3cafd640757813dffdc452f4c1f1c625b60748d0f03e3cb21f9ad096dcb87d0c",
+        "current": "3cafd640757813dffdc452f4c1f1c625b60748d0f03e3cb21f9ad096dcb87d0c"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员A/成员A_数据与模型任务手册.md": {
+        "baseline": "62bff905c3c68bb538f199fc30fd598cbdf4962c16086ff657c82ac91137a563",
+        "current": "62bff905c3c68bb538f199fc30fd598cbdf4962c16086ff657c82ac91137a563"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员B/成员B_工作流程与命令百科.md": {
+        "baseline": "d5d2407927e1f034d42e0115e2081828f13ae39692fceccb77d26b4b17a0ab0b",
+        "current": "d5d2407927e1f034d42e0115e2081828f13ae39692fceccb77d26b4b17a0ab0b"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员B/成员B_视觉识别与测量任务手册.md": {
+        "baseline": "b9044796fbf6d3297ec626392aba861f7d9ee81ed5980175fa091a9a8beb5acd",
+        "current": "b9044796fbf6d3297ec626392aba861f7d9ee81ed5980175fa091a9a8beb5acd"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员C/成员C_工作流程与命令百科.md": {
+        "baseline": "f94aeae9b6527f0b4a82dd972d3ae91e728a5f5d7b17b998d9593fe0c6d7cb22",
+        "current": "f94aeae9b6527f0b4a82dd972d3ae91e728a5f5d7b17b998d9593fe0c6d7cb22"
+      },
+      "MicroCleaningVision/说明文档/软件组/成员C/成员C_目标规划与控制仿真任务手册.md": {
+        "baseline": "c0bf85a1341f37285968cf23d4fd7548c96ba8f8d93f456be41f3694485fb8c0",
+        "current": "c0bf85a1341f37285968cf23d4fd7548c96ba8f8d93f456be41f3694485fb8c0"
+      },
+      "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P1_P2.md": {
+        "baseline": "c92554be487785207e547adda0c254a4fec4a541a498539322de0d94348b2f6b",
+        "current": "c92554be487785207e547adda0c254a4fec4a541a498539322de0d94348b2f6b"
+      },
+      "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P3_P4.md": {
+        "baseline": "7f41dd2f0eddba0663e282f66be0176657aaa786576082c48bcf8586dca70b55",
+        "current": "7f41dd2f0eddba0663e282f66be0176657aaa786576082c48bcf8586dca70b55"
+      },
+      "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P5.md": {
+        "baseline": "002e0e6251226c61b8044e52e2873100e1e6312fb64dafba0e9dac959aa5eb6e",
+        "current": "002e0e6251226c61b8044e52e2873100e1e6312fb64dafba0e9dac959aa5eb6e"
+      },
+      "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P6.md": {
+        "baseline": "efc046a651e8e5f837862e1835371490c3d719c0ade9e17d142ccec04f9c1643",
+        "current": "efc046a651e8e5f837862e1835371490c3d719c0ade9e17d142ccec04f9c1643"
+      },
+      "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P6_续接记录.md": {
+        "baseline": "ea06534a5f586b172c6bbf09130ea62f6cb26a17b9a57e6f4f8c29cb52fe10e5",
+        "current": "ea06534a5f586b172c6bbf09130ea62f6cb26a17b9a57e6f4f8c29cb52fe10e5"
+      },
+      "MicroCleaningVision/说明文档/软件组/覆盖预览三图同屏与导航验收_2026-10-13.md": {
+        "baseline": "56c16c738e949ecbb8fe8fb73afa259f1b85324ff3f78fa59ae03099a7c91015",
+        "current": "56c16c738e949ecbb8fe8fb73afa259f1b85324ff3f78fa59ae03099a7c91015"
+      },
+      "MicroCleaningVision/说明文档/进度记录/单入口闭环续做记录.md": {
+        "baseline": "01a2666226b3013823966e6442d8be750ef726e03c980a260780bd4b512133f9",
+        "current": "01a2666226b3013823966e6442d8be750ef726e03c980a260780bd4b512133f9"
+      },
+      "MicroCleaningVision/说明文档/进度记录/实时进度记录.md": {
+        "baseline": "fd86b663c1d7db608d5face16cb81dcae8d4ea60f4fb91f803d09c90069f7edf",
+        "current": "fd86b663c1d7db608d5face16cb81dcae8d4ea60f4fb91f803d09c90069f7edf"
+      },
+      "MicroCleaningVision/说明文档/进度记录/提交与拉取日志.md": {
+        "baseline": "5183c77f61ed4edc5cc174f77229bde017c1d3b5095b011c7b39d52a32b65f5a",
+        "current": "5183c77f61ed4edc5cc174f77229bde017c1d3b5095b011c7b39d52a32b65f5a"
+      },
+      "MicroCleaningVision/说明文档/进度记录/进度图片/.gitkeep": {
+        "baseline": "ba37247aca70018e5c1533658b1a6b5e0571f79b361e95493b606358fc7b39b9",
+        "current": "ba37247aca70018e5c1533658b1a6b5e0571f79b361e95493b606358fc7b39b9"
+      },
+      "MicroCleaningVision/说明文档/项目记忆/ARCHITECTURE.md": {
+        "baseline": "938b0bf9a98297be99814f7030b79f734a9d869dadb47ce3f6617633d329a305",
+        "current": "938b0bf9a98297be99814f7030b79f734a9d869dadb47ce3f6617633d329a305"
+      },
+      "MicroCleaningVision/说明文档/项目记忆/DECISIONS.md": {
+        "baseline": "dd22d43db5d91bdfeadef78ec109713a333785eb233e22206b236febebb162eb",
+        "current": "dd22d43db5d91bdfeadef78ec109713a333785eb233e22206b236febebb162eb"
+      },
+      "MicroCleaningVision/说明文档/项目记忆/EXPERIMENTS.md": {
+        "baseline": "49e122f74c9ce6e5d20f31d6777c98aca9c655962be0d965b6f6491abd960d8f",
+        "current": "49e122f74c9ce6e5d20f31d6777c98aca9c655962be0d965b6f6491abd960d8f"
+      },
+      "MicroCleaningVision/说明文档/项目记忆/INTERFACES.md": {
+        "baseline": "8f2c44fd621974314e8c5e1bf2d7082f05c415893578a5fd9c31ae61ceb520e5",
+        "current": "8f2c44fd621974314e8c5e1bf2d7082f05c415893578a5fd9c31ae61ceb520e5"
+      },
+      "MicroCleaningVision/说明文档/项目记忆/PROJECT.md": {
+        "baseline": "d1b3174bb328626b67038aa57f4a0c85f5c8444e7ae395bf6c59c5536256e01f",
+        "current": "d1b3174bb328626b67038aa57f4a0c85f5c8444e7ae395bf6c59c5536256e01f"
+      },
+      "MicroCleaningVision/说明文档/项目记忆/ROADMAP.md": {
+        "baseline": "be1c259eb05cff8ac546168d3e26e93a080be06b87606a6f0b07a5e3126518af",
+        "current": "be1c259eb05cff8ac546168d3e26e93a080be06b87606a6f0b07a5e3126518af"
+      },
+      "README.md": {
+        "baseline": "0b9bf59206378056aad3a4e6fca242d564ef46f3962b2e984275c2ccb11cfc8e",
+        "current": "0b9bf59206378056aad3a4e6fca242d564ef46f3962b2e984275c2ccb11cfc8e"
+      },
+      "_serial_cmd.ps1": {
+        "baseline": "79520f63299afc153da4da3ab1dce78d95812aeb2bf44e66385c38589ec75676",
+        "current": "79520f63299afc153da4da3ab1dce78d95812aeb2bf44e66385c38589ec75676"
+      },
+      "cloudflared.exe": {
+        "baseline": "2837888cc0f5d58f15b6dc478376de90b4d3ba5241c7947455d1e0a0df429712",
+        "current": "2837888cc0f5d58f15b6dc478376de90b4d3ba5241c7947455d1e0a0df429712"
+      }
+    }
+  },
+  "historicalEvidence": {
+    "gitDiffEmpty": true,
+    "contentIdentical": true,
+    "checkoutLineEndingDifferences": [
+      "MicroCleaningVision/webui/docs/adjust-lifecycle-delta3.json",
+      "MicroCleaningVision/webui/docs/adjust-viewport-metrics-delta3.json",
+      "MicroCleaningVision/webui/docs/browser-tests-delta3-a-attempt1.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta3-a.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta3-b-adjust-attempt1.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta3-b-adjust-before-svg-fix.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta3-b-adjust.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta3-b-loop-before-svg-fix.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta3-b-loop.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta5-attempt4.log",
+      "MicroCleaningVision/webui/docs/browser-tests-delta5.log",
+      "MicroCleaningVision/webui/docs/compare-tests-delta3.mjs",
+      "MicroCleaningVision/webui/docs/compare-tests-delta5.mjs",
+      "MicroCleaningVision/webui/docs/comparison-tests-delta5.log",
+      "MicroCleaningVision/webui/docs/components-tests-delta3-a.log",
+      "MicroCleaningVision/webui/docs/components-tests-delta3-b.log",
+      "MicroCleaningVision/webui/docs/components-tests-delta5-attempt1.log",
+      "MicroCleaningVision/webui/docs/components-tests-delta5.log",
+      "MicroCleaningVision/webui/docs/full-tests-gaming-delta5.log",
+      "MicroCleaningVision/webui/docs/lifecycle-delta3.json",
+      "MicroCleaningVision/webui/docs/lifecycle-delta4.json",
+      "MicroCleaningVision/webui/docs/lifecycle-delta5.json",
+      "MicroCleaningVision/webui/docs/qa-delta3.mjs",
+      "MicroCleaningVision/webui/docs/test-comparison-delta3.json",
+      "MicroCleaningVision/webui/docs/test-comparison-delta4.json",
+      "MicroCleaningVision/webui/docs/test-comparison-delta5.json",
+      "MicroCleaningVision/webui/docs/test-components-delta1.mjs",
+      "MicroCleaningVision/webui/docs/test-components-delta3.mjs",
+      "MicroCleaningVision/webui/docs/test-components-delta5.mjs",
+      "MicroCleaningVision/webui/docs/verify-adjust-delta3.mjs",
+      "MicroCleaningVision/webui/docs/verify-gestures-delta5.mjs",
+      "MicroCleaningVision/webui/docs/verify-loop-delta3.mjs",
+      "MicroCleaningVision/webui/docs/verify-loop-delta4.mjs",
+      "MicroCleaningVision/webui/docs/viewport-metrics-delta3.json",
+      "MicroCleaningVision/webui/docs/viewport-metrics-delta4.json"
+    ],
+    "note": "Historical evidence checkout line endings differ in the fresh worktree; protected files above require raw-byte identity."
+  },
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false
+}

@@ -1,0 +1,258 @@
+{
+  "baseCommit": "0c7d4e5e9e936dfabde2da4a1e14196dd2988569",
+  "method": "git diff --cached --numstat vs base; includes blank lines and comments; PNG counted separately; working bytes include checkout line endings",
+  "categories": {
+    "production": {
+      "files": 6,
+      "added_lines": 719,
+      "deleted_lines": 10,
+      "binary_files": 0,
+      "binary_bytes": 0,
+      "working_bytes": 136975,
+      "entries": [
+        {
+          "path": "MicroCleaningVision/.gitignore",
+          "added_lines": 3,
+          "deleted_lines": 0,
+          "working_bytes": 1216
+        },
+        {
+          "path": "MicroCleaningVision/demo/run_package.py",
+          "added_lines": 289,
+          "deleted_lines": 0,
+          "working_bytes": 14639
+        },
+        {
+          "path": "MicroCleaningVision/demo/web_bridge.py",
+          "added_lines": 49,
+          "deleted_lines": 9,
+          "working_bytes": 86956
+        },
+        {
+          "path": "MicroCleaningVision/tools/dataset_pull.py",
+          "added_lines": 301,
+          "deleted_lines": 0,
+          "working_bytes": 13499
+        },
+        {
+          "path": "MicroCleaningVision/webui/dataset-upload.js",
+          "added_lines": 74,
+          "deleted_lines": 0,
+          "working_bytes": 3860
+        },
+        {
+          "path": "MicroCleaningVision/webui/pages.js",
+          "added_lines": 3,
+          "deleted_lines": 1,
+          "working_bytes": 16805
+        }
+      ]
+    },
+    "tests": {
+      "files": 8,
+      "added_lines": 1554,
+      "deleted_lines": 0,
+      "binary_files": 0,
+      "binary_bytes": 0,
+      "working_bytes": 102851,
+      "entries": [
+        {
+          "path": "MicroCleaningVision/webui/docs/qa-delta11.mjs",
+          "added_lines": 107,
+          "deleted_lines": 0,
+          "working_bytes": 12102
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/test-dataset-upload-delta11.mjs",
+          "added_lines": 84,
+          "deleted_lines": 0,
+          "working_bytes": 7590
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/test-touch-scroll-delta11.mjs",
+          "added_lines": 100,
+          "deleted_lines": 0,
+          "working_bytes": 12111
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/test_dataset_package_delta11.py",
+          "added_lines": 244,
+          "deleted_lines": 0,
+          "working_bytes": 13778
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/test_dataset_pull_delta11.py",
+          "added_lines": 257,
+          "deleted_lines": 0,
+          "working_bytes": 12317
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/verify-invariants-delta11.py",
+          "added_lines": 98,
+          "deleted_lines": 0,
+          "working_bytes": 6299
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/verify-pixels-delta11.mjs",
+          "added_lines": 190,
+          "deleted_lines": 0,
+          "working_bytes": 19868
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/verify-regression-delta11.py",
+          "added_lines": 474,
+          "deleted_lines": 0,
+          "working_bytes": 18786
+        }
+      ]
+    },
+    "documentation_evidence": {
+      "files": 23,
+      "added_lines": 27014,
+      "deleted_lines": 0,
+      "binary_files": 4,
+      "binary_bytes": 650036,
+      "working_bytes": 2180472,
+      "entries": [
+        {
+          "path": "MicroCleaningVision/webui/docs/acceptance-delta11.md",
+          "added_lines": 69,
+          "deleted_lines": 0,
+          "working_bytes": 8180
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/baseline-results-delta11.json",
+          "added_lines": 50,
+          "deleted_lines": 0,
+          "working_bytes": 2215
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/baseline-tests-delta11.log",
+          "added_lines": 4757,
+          "deleted_lines": 0,
+          "working_bytes": 361149
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/code-size-delta11.json",
+          "added_lines": 258,
+          "deleted_lines": 0,
+          "working_bytes": 8209
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/dataset-tests-delta11.log",
+          "added_lines": 31,
+          "deleted_lines": 0,
+          "working_bytes": 4193
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/dataset-upload-delta11.md",
+          "added_lines": 110,
+          "deleted_lines": 0,
+          "working_bytes": 10208
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/dataset-upload-ui-delta11.json",
+          "added_lines": 172,
+          "deleted_lines": 0,
+          "working_bytes": 11057
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/dataset-upload-ui-delta11.log",
+          "added_lines": 10,
+          "deleted_lines": 0,
+          "working_bytes": 359
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/evidence-integrity-delta11.json",
+          "added_lines": 151,
+          "deleted_lines": 0,
+          "working_bytes": 6724
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/full-tests-delta11.log",
+          "added_lines": 4757,
+          "deleted_lines": 0,
+          "working_bytes": 360919
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/pinned-values-delta11.json",
+          "added_lines": 1787,
+          "deleted_lines": 0,
+          "working_bytes": 107849
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/pixel-comparison-delta11.json",
+          "added_lines": 6997,
+          "deleted_lines": 0,
+          "working_bytes": 261432
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/pixels-delta11.log",
+          "added_lines": 25,
+          "deleted_lines": 0,
+          "working_bytes": 1232
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/related-python-delta11.log",
+          "added_lines": 86,
+          "deleted_lines": 0,
+          "working_bytes": 12355
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/report-1920x1080-baseline-delta11.png",
+          "added_lines": null,
+          "deleted_lines": null,
+          "working_bytes": 153341
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/report-upload-local-1920x1080-delta11.png",
+          "added_lines": null,
+          "deleted_lines": null,
+          "working_bytes": 165048
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/report-upload-queued-1920x1080-delta11.png",
+          "added_lines": null,
+          "deleted_lines": null,
+          "working_bytes": 165782
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/report-upload-uploaded-1920x1080-delta11.png",
+          "added_lines": null,
+          "deleted_lines": null,
+          "working_bytes": 165865
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/round-trip-delta11.json",
+          "added_lines": 18,
+          "deleted_lines": 0,
+          "working_bytes": 889
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/sample-manifest-delta11.json",
+          "added_lines": 201,
+          "deleted_lines": 0,
+          "working_bytes": 4520
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/test-comparison-delta11.json",
+          "added_lines": 1255,
+          "deleted_lines": 0,
+          "working_bytes": 137912
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/touch-delta11.log",
+          "added_lines": 10,
+          "deleted_lines": 0,
+          "working_bytes": 283
+        },
+        {
+          "path": "MicroCleaningVision/webui/docs/touch-scroll-audit-delta11.json",
+          "added_lines": 6270,
+          "deleted_lines": 0,
+          "working_bytes": 230751
+        }
+      ]
+    }
+  }
+}

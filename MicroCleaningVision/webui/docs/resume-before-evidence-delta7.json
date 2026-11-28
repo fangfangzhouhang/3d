@@ -1,0 +1,37 @@
+[
+  {
+    "source": "editor-lifecycle-delta7.json",
+    "preserved": "editor-lifecycle-delta7-resume-before.json",
+    "sha256": "573cd4ee3156693e197c3ca378c038211bdd01f526f4ad66b854f5e37fd5ae9d"
+  },
+  {
+    "source": "lifecycle-delta7.json",
+    "preserved": "lifecycle-delta7-resume-before.json",
+    "sha256": "e7d6755af2816ecf3214692bf672e76182d5283d61170be7a3b161128b89775d"
+  },
+  {
+    "source": "browser-gestures-delta7.log",
+    "preserved": "browser-gestures-delta7-resume-before.log",
+    "sha256": "9b40b40cd78fc0876e45fe3325f6cc1f1b2c788a4d1497a0e767297b8b53fb94"
+  },
+  {
+    "source": "annotation-empty-1920x1080-delta7.png",
+    "preserved": "annotation-empty-1920x1080-delta7-resume-before.png",
+    "sha256": "3807d1439ffe30729168773c5176088668565422f6b299b1dbff03b58820d7cf"
+  },
+  {
+    "source": "annotation-polygon-drawing-1920x1080-delta7.png",
+    "preserved": "annotation-polygon-drawing-1920x1080-delta7-resume-before.png",
+    "sha256": "74baeab4f8c73212480f6750b0a2e0b71200ef99ee1a092f7661a4e9b6e01232"
+  },
+  {
+    "source": "annotation-edit-1920x1080-delta7.png",
+    "preserved": "annotation-edit-1920x1080-delta7-resume-before.png",
+    "sha256": "cdb726dad0d3272d863029928c33e2fa3ef7e68aafa71a3dfb04f2a9687de1a8"
+  },
+  {
+    "source": "gesture-work-1920x1080-delta7.png",
+    "preserved": "gesture-work-1920x1080-delta7-resume-before.png",
+    "sha256": "1083a0e114363d2f99c92ac8bd3ebb3f17c0199b92181dbd70d3e8e3d62ce1b2"
+  }
+]

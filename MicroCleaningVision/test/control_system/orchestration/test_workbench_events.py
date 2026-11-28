@@ -4,10 +4,44 @@ import time
 import unittest
 from pathlib import Path
 
-from demo.closed_loop_fixture import MockF103Serial
-from integration.test_workbench_flow import run_reviewed
+from demo.closed_loop_fixture import MockF103Serial, MockFrames, mock_offset
+from demo.image_ops import FrozenSegmenter
+from microcleaning.control_system.orchestration.cleaning_loop import CleaningLoop, LoopConfig
+from microcleaning.control_system.orchestration.hardware_executor import HardwareExecutor
 from microcleaning.control_system.orchestration.workbench_events import Cancellation, ConfirmationBroker, EventBus, OperationCancelled
-from microcleaning.control_system.planning.stage2_position import load_position
+from microcleaning.control_system.planning.path_preview import load_path_placeholders
+from microcleaning.control_system.planning.stage2_position import load_position, set_zero
+from microcleaning.control_system.serial.f103_session import F103SerialSession
+from microcleaning.control_system.serial.stage2_link import Stage2SerialLink
+from microcleaning.control_system.serial.stm32_serial import STM32SerialController
+
+
+def run_reviewed(folder: Path, *, scenario="workbench-mixed", cancel_phase=None, decisions=None,
+                 raw_type=MockF103Serial, cancellation=None, frames_type=MockFrames):
+    folder.mkdir(parents=True, exist_ok=True)
+    frames = frames_type(scenario)
+    raw = raw_type(frames, scenario)
+    cancellation = cancellation or Cancellation()
+    path = folder / "mock_position.json"
+    set_zero(path)
+    session = F103SerialSession(serial_factory=raw.factory, cancellation=cancellation, timeout=.08)
+    def confirm(facts):
+        if facts.get("phase") == cancel_phase:
+            cancellation.cancel()
+            cancellation.check()
+        return True
+    executor = HardwareExecutor(session=session, link=Stage2SerialLink(session=session, armed=True),
+        controller=STM32SerialController(session=session, arm_pump=True), position_path=path, confirm=confirm)
+    def review(task, pre, prepare):
+        for stable, decision in (decisions or {"S0001": "APPROVED", "S0002": "APPROVED", "S0003": "EXCLUDED"}).items():
+            task.decide(stable, decision, "合成测试中的人工决策")
+        task.lock()
+        task.begin()
+    loop = CleaningLoop(output_dir=folder, source=frames, segmenter=FrozenSegmenter("local", use_tuned_policy=False),
+        executor=executor, placeholders=load_path_placeholders(None), calibration=None, offset=mock_offset(),
+        config=LoopConfig(), compare=lambda _: True, review=review, metadata={"operator": "Mock reviewer", "sample_id": "DEMO-3-2"})
+    result = loop.run()
+    return result, raw, loop
 
 
 class WorkbenchEventsTests(unittest.TestCase):

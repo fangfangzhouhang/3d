@@ -1,0 +1,140 @@
+﻿MicroCleaningVision - Z 限位双开关修正 全量测试留档
+Date: 2026-11-28 14:21:18 +08:00
+Worktree: D:\大创\wt-z-limits-reserve
+Base HEAD: 0b8936d
+
+========================================================================
+[1/5] 串口子集: python -m pytest test/control_system/serial/ -q
+========================================================================
+............................................................................                               [100%]
+76 passed, 38 subtests passed in 0.39s
+
+[EXIT_CODE=0]
+
+========================================================================
+[2/5] Kiosk 配置子集: python -m pytest test/test_web_kiosk_config.py -q
+========================================================================
+........                                              [100%]
+8 passed, 19 subtests passed in 1.47s
+
+[EXIT_CODE=0]
+
+========================================================================
+[3/5] 桥+控制子集: python -m pytest test/test_web_bridge.py test/control_system/ -q
+========================================================================
+................................................... [ 11%]
+............................................................................................................... [ 35%]
+............................................................................................ [ 55%]
+................................................................. [ 69%]
+............................................................... [ 83%]
+...........................................................................                                [100%]
+457 passed, 232 subtests passed in 136.65s (0:02:16)
+
+[EXIT_CODE=0]
+
+========================================================================
+[4/5] Python 全量: python -m pytest test/ -q --basetemp=<temp> (PYTEST_ADDOPTS=-rs)
+========================================================================
+......................................................................................................... [ 10%]
+..................................................................................................... [ 21%]
+............................................................................................................................ [ 34%]
+.............................................................................................................. [ 45%]
+......................................................................................................s..........................................................................FF.................... [ 66%]
+........................................................................s................................ [ 77%]
+................................................... [ 82%]
+.................................................. [ 88%]
+........................................... [ 92%]
+.................................................................... [ 99%]
+..                                                                       [100%]
+================================== FAILURES ===================================
+_______________ JogPageTkTests.test_connect_only_page_disabled ________________
+
+self = <test_jog_panel.JogPageTkTests testMethod=test_connect_only_page_disabled>
+
+    def test_connect_only_page_disabled(self):
+        from integration.test_workbench_flow import make_runtime
+        with tempfile.TemporaryDirectory() as temp:
+            runtime = make_runtime(Path(temp), scenario="success")
+            runtime.args.connect_only = True
+            runtime.connection_only = True
+            window = self.make_window(runtime)
+            try:
+                window.navigate("jog")
+>               page = window.views["jog"]
+                       ^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'jog'
+
+test\test_jog_panel.py:238: KeyError
+_____________ JogPageTkTests.test_mock_page_arms_and_jogs_to_320 ______________
+
+self = <test_jog_panel.JogPageTkTests testMethod=test_mock_page_arms_and_jogs_to_320>
+
+    def test_mock_page_arms_and_jogs_to_320(self):
+        from integration.test_workbench_flow import make_runtime
+        with tempfile.TemporaryDirectory() as temp:
+            runtime = make_runtime(Path(temp), scenario="success")
+            window = self.make_window(runtime)
+            try:
+>               self.assertIn("jog", window.views)
+E               AssertionError: 'jog' not found in {'cover': <demo.workbench_views.CoverPage object .!frame.!frame3.!coverpage>, 'detection': <demo.workbench_views.DetectionPage object .!frame.!frame3.!detectionpage>, 'review': <demo.workbench_views.ReviewPage object .!frame.!frame3.!reviewpage>, 'monitor': <demo.workbench_views.MonitorPage object .!frame.!frame3.!monitorpage>, 'results': <demo.workbench_views.ResultsPage object .!frame.!frame3.!resultspage>}
+
+test\test_jog_panel.py:205: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] test\test_coverage_panel.py:320: Tk display unavailable: Can't find a usable tk.tcl in the following directories: 
+    C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tcl8.6/tk8.6 C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6 C:/Users/ASUS/AppData/Local/Programs/Python/lib/tk8.6 C:/Users/ASUS/AppData/Local/Programs/Python/lib/tk8.6 C:/Users/ASUS/AppData/Local/Programs/lib/tk8.6 C:/Users/ASUS/AppData/Local/Programs/Python/library
+
+C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6/tk.tcl: couldn't read file "C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6/ttk/notebook.tcl": no such file or directory
+couldn't read file "C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6/ttk/notebook.tcl": no such file or directory
+    while executing
+"source -encoding utf-8 [file join $::ttk::library notebook.tcl]"
+    (file "C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6/ttk/ttk.tcl" line 105)
+    invoked from within
+"source -encoding utf-8 C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6/ttk/ttk.tcl"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel \#0 [list source -encoding utf-8 $::ttk::library/ttk.tcl]"
+    (file "C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6/tk.tcl" line 697)
+    invoked from within
+"source C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tk8.6/tk.tcl"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel #0 [list source $file]"
+
+
+This probably means that tk wasn't installed properly.
+SKIPPED [1] test\test_station_workbench.py:28: Tk display unavailable: Can't find a usable init.tcl in the following directories: 
+    {C:\Users\ASUS\AppData\Local\Programs\Python\Python312\tcl\tcl8.6}
+
+C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tcl8.6/init.tcl: couldn't read file "C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tcl8.6/init.tcl": No error
+couldn't read file "C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tcl8.6/init.tcl": No error
+    while executing
+"source C:/Users/ASUS/AppData/Local/Programs/Python/Python312/tcl/tcl8.6/init.tcl"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel #0 [list source $tclfile]"
+
+
+This probably means that Tcl wasn't installed properly.
+2 failed, 954 passed, 2 skipped, 412 subtests passed in 301.34s (0:05:01)
+
+[EXIT_CODE=1]
+
+========================================================================
+[5/5] 浏览器 E2E: node --test webui/qa/test-real-jog-console.mjs
+========================================================================
+✔ Real console uses the existing confirmation, ledger and same-connection STOP (7365.6967ms)
+✔ Mock console keeps the slide entry, uses an existing arm, and suppresses jog on arm failure (5093.45ms)
+✔ Real console Z panel shares confirmation and reads back both travel boundaries (11429.5889ms)
+✔ Real console Z limit indicators show only fitted axis independently (5907.8787ms)
+✔ Real console Z limit indicators appear and highlight when both switches are true (2940.8091ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33453.753
+
+[EXIT_CODE=0]
+

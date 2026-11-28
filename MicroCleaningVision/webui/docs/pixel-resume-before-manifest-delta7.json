@@ -1,0 +1,150 @@
+{
+    "files":  [
+                  {
+                      "original":  "pixel-home-baseline-delta7.png",
+                      "sha256":  "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030",
+                      "preserved":  "pixel-resume-before-home-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-home-delta7.png",
+                      "sha256":  "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030",
+                      "preserved":  "pixel-resume-before-home-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-home-diff-delta7.png",
+                      "sha256":  "0f52608dd021e7069ef19f9d8f46f6d651aaf5cbac5154465092de3574cf8514",
+                      "preserved":  "pixel-resume-before-home-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-work-empty-baseline-delta7.png",
+                      "sha256":  "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c",
+                      "preserved":  "pixel-resume-before-work-empty-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-work-empty-delta7.png",
+                      "sha256":  "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c",
+                      "preserved":  "pixel-resume-before-work-empty-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-work-empty-diff-delta7.png",
+                      "sha256":  "0f52608dd021e7069ef19f9d8f46f6d651aaf5cbac5154465092de3574cf8514",
+                      "preserved":  "pixel-resume-before-work-empty-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-report-empty-baseline-delta7.png",
+                      "sha256":  "c93a4633fc597c7bc2a5e634db4d33f363b3e75779d90a9c9a94f19e9a530062",
+                      "preserved":  "pixel-resume-before-report-empty-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-report-empty-delta7.png",
+                      "sha256":  "c93a4633fc597c7bc2a5e634db4d33f363b3e75779d90a9c9a94f19e9a530062",
+                      "preserved":  "pixel-resume-before-report-empty-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-report-empty-diff-delta7.png",
+                      "sha256":  "0f52608dd021e7069ef19f9d8f46f6d651aaf5cbac5154465092de3574cf8514",
+                      "preserved":  "pixel-resume-before-report-empty-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-jog-baseline-delta7.png",
+                      "sha256":  "6ceff6bd9821eba0e54c2d44085e3e6428044862c4bbb259bb5573e9e16471f2",
+                      "preserved":  "pixel-resume-before-jog-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-jog-delta7.png",
+                      "sha256":  "6ceff6bd9821eba0e54c2d44085e3e6428044862c4bbb259bb5573e9e16471f2",
+                      "preserved":  "pixel-resume-before-jog-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-jog-diff-delta7.png",
+                      "sha256":  "0f52608dd021e7069ef19f9d8f46f6d651aaf5cbac5154465092de3574cf8514",
+                      "preserved":  "pixel-resume-before-jog-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-review-t1-t5-baseline-delta7.png",
+                      "sha256":  "83b093108eac368daf9c33590d94803950a384e943dda1dbbdb7945450412d66",
+                      "preserved":  "pixel-resume-before-review-t1-t5-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-review-t1-t5-delta7.png",
+                      "sha256":  "b41c731fcf2ce5b47c887d25ceb725172080c463bbc247417801fbd95e1b9740",
+                      "preserved":  "pixel-resume-before-review-t1-t5-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-review-t1-t5-diff-delta7.png",
+                      "sha256":  "abfa35deb809a1427039cdadfd5b6ef8fc8e03837023e54ae92404b56a98a75a",
+                      "preserved":  "pixel-resume-before-review-t1-t5-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-adjust-align-nonzero-baseline-delta7.png",
+                      "sha256":  "c0a6ea43f4fcc67208b3f9f9884f37bbb86e031ce09e2bfe7bab1a87af2e8e9f",
+                      "preserved":  "pixel-resume-before-adjust-align-nonzero-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-adjust-align-nonzero-delta7.png",
+                      "sha256":  "8f3824f7f6dc00ec98c5c5ed26ccaf277c8f95448ac42bf2eb7457a45c36d2af",
+                      "preserved":  "pixel-resume-before-adjust-align-nonzero-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-adjust-align-nonzero-diff-delta7.png",
+                      "sha256":  "02f940179df58b33422306697647cbe4f316317869d89369338c89b9be3019de",
+                      "preserved":  "pixel-resume-before-adjust-align-nonzero-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-adjust-confirm-baseline-delta7.png",
+                      "sha256":  "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5",
+                      "preserved":  "pixel-resume-before-adjust-confirm-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-adjust-confirm-delta7.png",
+                      "sha256":  "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5",
+                      "preserved":  "pixel-resume-before-adjust-confirm-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-adjust-confirm-diff-delta7.png",
+                      "sha256":  "0f52608dd021e7069ef19f9d8f46f6d651aaf5cbac5154465092de3574cf8514",
+                      "preserved":  "pixel-resume-before-adjust-confirm-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-recheck-baseline-delta7.png",
+                      "sha256":  "08f78d4269068c128fa889d0988d915519e09687de9947d0f134f324f7880bc6",
+                      "preserved":  "pixel-resume-before-recheck-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-recheck-delta7.png",
+                      "sha256":  "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59",
+                      "preserved":  "pixel-resume-before-recheck-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-recheck-diff-delta7.png",
+                      "sha256":  "f6d02fc4538b51e78d21c23cf95be551f0473e5aab8d9fc5a6a33783e74e5631",
+                      "preserved":  "pixel-resume-before-recheck-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-report-complete-baseline-delta7.png",
+                      "sha256":  "b2840cf8ea54ac53b8de4e2e3d0880806d6d5c70280e911ac5ecc09470523d44",
+                      "preserved":  "pixel-resume-before-report-complete-baseline-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-report-complete-delta7.png",
+                      "sha256":  "b2840cf8ea54ac53b8de4e2e3d0880806d6d5c70280e911ac5ecc09470523d44",
+                      "preserved":  "pixel-resume-before-report-complete-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-report-complete-diff-delta7.png",
+                      "sha256":  "0f52608dd021e7069ef19f9d8f46f6d651aaf5cbac5154465092de3574cf8514",
+                      "preserved":  "pixel-resume-before-report-complete-diff-delta7.png"
+                  },
+                  {
+                      "original":  "pixel-pairs-delta7.json",
+                      "sha256":  "302dd801411b034d34a89be011b6751500d0da9158fb695bf2964df4ae45a718",
+                      "preserved":  "pixel-pairs-resume-before-delta7.json"
+                  },
+                  {
+                      "original":  "pixel-comparison-delta7.json",
+                      "sha256":  "657312b84172479251c0b9890d4cf1f8dfa317e104095379156029a01b6982bc",
+                      "preserved":  "pixel-comparison-resume-before-delta7.json"
+                  }
+              ],
+    "reason":  "Preserve pre-resume raw evidence bytes; this mapping resolves original filenames inside the unchanged archived JSON"
+}

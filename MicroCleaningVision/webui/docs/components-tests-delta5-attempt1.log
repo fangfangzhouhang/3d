@@ -1,0 +1,79 @@
+✔ recent operations show action and clock, IDs are opt-in drawer details (27.4912ms)
+✔ arm is a single-action button, armed state cannot dispatch disarm (0.3928ms)
+✔ disabled reason and armed banner are above the direction pad (0.7208ms)
+✔ portrait brand summary retains all four named device states (1.5066ms)
+✔ log data is escaped in operator and details views (0.5192ms)
+✔ report page is registered in the public navigation after panorama review (1.1608ms)
+✔ report empty state has work navigation and no report content slots (0.7005ms)
+✔ zero residual preserves all zero counts without warning and renders real metric and log components (1.6438ms)
+✔ residual report warns and renders target table with coordinates and approved/cleaned semantics (0.8627ms)
+✔ report omits absent frame and empty target list, shows only newest eight log rows without IDs (1.9895ms)
+✔ report conclusion and log text are escaped (0.7081ms)
+✔ B navigation inserts panorama review after work and retains a hidden independent jog page (2.9294ms)
+✔ work combines both ledger axes in one position card with an adjustment entry (1.4037ms)
+✔ alignment reads delta in both units, has no navigation and disables next at zero (0.9872ms)
+✔ shared jog pad retains the eight direction intents and renders delta only in its center (0.694ms)
+✔ double rings use bridge target and signed nominal view offsets without clipping or fake targets (0.3344ms)
+✔ confirmation shows ledger-to-corrected values and both explicit exits from bridge delta (0.3357ms)
+✔ undo presents each remaining reverse intent and requires fresh explicit arm (0.318ms)
+✔ invalidated adjustment blocks movement and provides explicit reference recovery in both steps (0.7479ms)
+✔ shell dispatches fine adjustment through existing jog and bridge steps-per-mm (0.9482ms)
+✔ shell submits commit/cancel/exit independently and never synthesizes an arm (0.5941ms)
+✖ gear group is an in-page selection and active adjustment cannot navigate away (1.8812ms)
+✔ panorama review reads scan metadata, included state, source and selected coordinates (1.6947ms)
+✔ review without panorama provides entry without inventing targets (0.2413ms)
+✔ blank panorama click maps coordinates and dispatches manual target intent (0.777ms)
+✔ first recheck renders 75 average and individual 100 97 42 100 35 with checked and warning badges (1.0431ms)
+✔ second recheck renders only T3 T6 at 96 100 and average 98 with disabled all-passed rewash (0.3558ms)
+✔ display fields and below_ids override conflicting obsolete count and rate fields (0.5592ms)
+✔ busy and stopped states disable both human decisions (0.5448ms)
+✔ phase routing preserves recheck decision after both adjustment exits (0.2258ms)
+✔ report reads excluded-free topbar counts and every round and target percentage (27.0239ms)
+✔ report empty, zero residual and residual-warning states retain Delta 2 behavior (1.0266ms)
+✔ report IDs and exclusions escape HTML while preserving source data (0.5864ms)
+✖ CSS disables overscroll and root gestures while every existing scroller keeps pan-y (9.3535ms)
+✔ startup adds exactly one same-URL guard and repeated Back retains the active view (63.6488ms)
+✔ all normal navigation stays usable without growing browser history (0.5346ms)
+✔ automatic loop routing replaces the URL and Back cannot undo it (0.6252ms)
+✔ root contextmenu is canceled and disconnect removes the window history trap (0.4058ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 36
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.4728
+
+✖ failing tests:
+
+test at webui\docs\test-components-delta4.mjs:128:1
+✖ gear group is an in-page selection and active adjustment cannot navigate away (1.8812ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '#work' !== 'work'
+  
+      at TestContext.<anonymous> (file:///D:/%E5%A4%A7%E5%88%9B/repo-3d/MicroCleaningVision/webui/docs/test-components-delta4.mjs:134:67)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '#work',
+    expected: 'work',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at webui\docs\test-components-delta5.mjs:33:1
+✖ CSS disables overscroll and root gestures while every existing scroller keeps pan-y (9.3535ms)
+  AssertionError [ERR_ASSERTION]: .rail
+      at TestContext.<anonymous> (file:///D:/%E5%A4%A7%E5%88%9B/repo-3d/MicroCleaningVision/webui/docs/test-components-delta5.mjs:40:42)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
