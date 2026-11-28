@@ -52,3 +52,26 @@ node --test webui/qa/test-real-jog-console.mjs
 ## 未尽事项
 
 后续验收与部署由 Muse 负责。微型电脑上的真实旋钮手感、方向、连续调焦、超时与急停需要现场复验。固件、串口协议、transmit 武装门、限位逻辑、现行主页面及本机配置在本单范围外。本分支仅本地提交。
+
+## 2026-11-29 续接验收
+
+本次进入工作树时 HEAD 已为 `df5f4eb1321a36874d2a6b1c95fb0ffb2bd5d972`，包含实现 `47add78` 和上述交付记录。保留这两笔提交及原有 11 份未跟踪测试日志；没有回退、rebase 或重新改写实现。基线沿用并核验此前未改源码的原始日志，本次复跑不能冒称在 `0033c6e` 上重新运行的基线。
+
+| 本次复跑（源码 df5f4eb） | 结果 | 对照基线的新增失败 |
+| --- | --- | --- |
+| `python -m pytest test/ -x -q --tb=short --basetemp output/qa/knob-session-audit-20261129/python-temp --junitxml output/qa/knob-session-audit-20261129/python.xml` | 855 通过、390 子测试通过；197.47 秒 | 0 |
+| `node webui/qa/test-touch-knob.mjs` | 14 通过，0 失败 | 0 |
+| `node webui/qa/test-touch-knob-bridge.mjs` | 10 通过，0 失败；67.00 秒 | 0 |
+
+Python 与桥页本轮输出分别在 `MicroCleaningVision/output/qa/knob-session-audit-20261129/python.log`、`js-bridge.log`；组件测试本轮直接输出到终端，既有完工原始日志仍为上一证据目录的 `final-js-unit.log`。这些忽略目录中的原始文件只在本机，未推送。再次按 `classname::name` 对照 JUnit：831 个基线测试全部保留，缺失 0，新增 24；本轮失败、错误、跳过均为 0。未重复运行旧控制台的 5 项相关回归，上表之前的 5→5 属于 11-28 的实测结果。
+
+证据路径补充：旧控制台基线日志实际在工作树根 `DELIVERY-knob-session.baseline-js-console.log`（5 通过），并非上一节的忽略目录。下表 SHA256 为本次直接读取文件所得；历史 `review-python.log/xml`、`review-timeout-routing.log` 是早期诊断，未被当作本次验收结果，也未删除。
+
+| 原始文件 | SHA256 |
+| --- | --- |
+| `knob-session-verified-20261128/baseline-python.xml` | `36175f0dadcb48515f81a8ca65e7353819377a5e524c4a0cab2608ce04793fff` |
+| `knob-session-verified-20261128/final-python.xml` | `c473e68b297ef4b9b679c0b3d6fa378da1d6402c4818debe7ad88b616643e95b` |
+| `knob-session-audit-20261129/python.xml` | `f590ce29329188680fd52b41a7d8538c58f352b1cad9a2d09fb6a354a952782d` |
+| 根目录 `DELIVERY-knob-session.baseline-js-console.log` | `79210ba76e63506f5d85d8e6213282e53c93f0a688fce9b9623fecdd3efbf1e6` |
+
+前三项相对于 `MicroCleaningVision/output/qa/`。生产与测试源码本次无需补修，仅补本验收节、项目实验索引、机器快照和两份进度日志。相对 `0033c6e` 核对：固件、整个串口目录（含 `stage2_link.py`）、`pages.js` / `app.js` / `motion.js`、`tools/kiosk/kiosk.local.json` 均零差异；本次未操作其他工作树、推送或部署。

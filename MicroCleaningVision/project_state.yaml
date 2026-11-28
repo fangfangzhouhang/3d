@@ -1,6 +1,6 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-11-28
+updated_at: 2026-11-29
 knob_session_20261128:
   branch: feat/knob-session-arm
   base_commit: 0033c6e0b3c78dcceabb26f406b562ed69dfc71f
@@ -16,6 +16,14 @@ knob_session_20261128:
   deployed_by_this_task: false
   real_hardware_tested_by_this_task: false
   evidence: ../DELIVERY.md
+  audit_20261129:
+    source_commit: df5f4eb1321a36874d2a6b1c95fb0ffb2bd5d972
+    tests: {python_passed: 855, python_subtests: 390, knob_js_passed: 14, knob_bridge_passed: 10, new_failures: 0}
+    baseline_cases_retained: 831
+    baseline_cases_missing: 0
+    production_or_test_sources_changed: false
+    baseline_rerun_this_audit: false
+    forbidden_paths_changed: false
 current_phase: "仓库已合一：main=f161119（PR #40 树移植合入），唯一界面 Web kiosk、Tk 已退役；全量回归 Python 831/368 子测试、JS 83、E2E 19 零失败。Z 轴已标定 1000 脉冲/mm、软上限 20mm；成像标定 0.2854 µm/像素。G0 急停未过关；相机真机出图未验收（全黑帧待查）；限位仅上限位一只传感器、下限位未装、寻零未启用。算法框架与项目数据库在分支 exp/cured-uncured-framework（未合 main）。完整现行状态见 PROJECT.md 顶部 2026-11-28 总览节。"
 
 refresh_20261128:
