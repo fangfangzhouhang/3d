@@ -1,17 +1,75 @@
 """Bound simulation archives, optional report compatibility and tamper isolation."""
+import hashlib
 import json
 import tempfile
 import unittest
+from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
-from test_workbench_coverage import source_fixture
-from demo.coverage_session import CoverageRequest, compute_request
-from microcleaning.control_system.planning.coverage_model import Evidence, FootprintProfile
-from microcleaning.control_system.planning.coverage_planner import CoverageConstraints, CoveragePolicy
+import numpy as np
+from PIL import Image
+
+from demo.coverage_session import CoverageDataset, CoverageRequest, compute_request
+from microcleaning.control_system.planning.coverage_model import Evidence, FootprintProfile, canonical_json, content_hash
+from microcleaning.control_system.planning.coverage_planner import CoverageConstraints, CoverageInput, CoveragePolicy
 from microcleaning.control_system.planning.coverage_visualization import RenderOptions
 from microcleaning.control_system.reporting.coverage_evidence import export_bound_preview, read_coverage_evidence
 from microcleaning.control_system.reporting import read_run, export_report
+
+
+@dataclass(frozen=True, eq=False)
+class _BoundSource:
+    dataset: CoverageDataset
+    folder: str
+    binding_json: str
+
+    @property
+    def binding(self):
+        return json.loads(self.binding_json)
+
+    @property
+    def identity(self):
+        return content_hash(self.binding)
+
+
+def source_fixture(folder, *, target="S0001", stage="initial", cycle=1, recheck=None,
+                   frame="frame-1", mask=None, manual=False, valid=True):
+    folder = Path(folder)
+    if mask is None:
+        mask = np.zeros((48, 72), bool)
+        mask[10:19, 10:19] = True
+        mask[26:30, 26:30] = True
+    rgb = np.indices((*mask.shape, 3)).sum(axis=0).astype(np.uint8) + 40
+    path = folder / f"cycle_{cycle:03d}"
+    if stage == "post":
+        path /= f"recheck_{recheck:03d}"
+    path.mkdir(parents=True, exist_ok=True)
+    phase = "post" if stage == "post" else "pre"
+    image = path / (phase + ".png")
+    Image.fromarray(rgb).save(image)
+    metadata = {"observation": {"task_id": "test-task", "observation_id": "obs-" + frame,
+        "frame_id": frame, "raw_image_ref": str(image)}, "raw_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+        "segmentation_sha256": "a" * 64, "roi_segmentation": {"sha256": "b" * 64},
+        "captured_at": "2026-10-13T01:00:00+08:00"}
+    (path / (phase + ".json")).write_text(json.dumps(metadata), encoding="utf-8")
+    task = {"task_id": "test-task", "targets": {target: {"source": "manual" if manual else "algorithm"}},
+        "references": {"initial_image": str(image)}}
+    (folder / "task_manifest.json").write_text(json.dumps(task), encoding="utf-8")
+    kind = ("manual_region" if stage == "initial" else "manual_roi_segmented") if manual else "segmented_stain"
+    root = folder.resolve()
+    image_ref = image.resolve().relative_to(root).as_posix()
+    source_ref = "cycle_001/pre.json" if stage == "initial" else (
+        f"cycle_{cycle:03d}/pre.json" if stage == "pre" else f"cycle_{cycle:03d}/recheck_{recheck:03d}/post.json")
+    cov_input = CoverageInput(mask, target, kind, source_ref, frame_id=frame,
+        image_ref=image_ref, image_sha256=metadata["raw_sha256"],
+        segmentation_sha256=metadata["segmentation_sha256"])
+    dataset = CoverageDataset(np.asarray(rgb[..., ::-1])[..., ::-1], cov_input)
+    binding = {**cov_input.to_dict(), "task_id": "test-task", "stage": stage, "cycle": cycle, "recheck": recheck,
+        "observation_id": metadata["observation"]["observation_id"], "captured_at": metadata.get("captured_at"),
+        "roi_segmentation_sha256": (metadata.get("roi_segmentation") or {}).get("sha256"),
+        "input_valid": bool(valid), "input_reasons": [] if valid else ["ROI_POSITION_SHIFTED"]}
+    return _BoundSource(dataset, str(root), canonical_json(binding))
 
 
 class CoverageEvidenceTests(unittest.TestCase):

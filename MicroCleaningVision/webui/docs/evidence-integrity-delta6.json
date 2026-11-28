@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "sourceHashesVerified": 18,
+  "screenshotHashesVerified": 20,
+  "originalStaticCssUnchanged": true,
+  "pageErrors": [],
+  "strictPixelAcceptance": "REVIEW_REQUIRED"
+}

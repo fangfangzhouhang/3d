@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "run_id": "20261114T062109107528Z-000001",
+  "created_at": "2026-11-14T06:21:09.107528+00:00",
+  "data_kind": "mock",
+  "sample_id": null,
+  "resin_batch": null,
+  "totals": {
+    "rounds": 1,
+    "overall_rate": 87.68327796234773
+  },
+  "targets": [
+    {
+      "target_id": "T1",
+      "area_before_mm2": null,
+      "z_focus_mm": null,
+      "clarity_score": null,
+      "rounds": [
+        {
+          "round": 1,
+          "voltage_v": null,
+          "duration_s": null,
+          "shots": null,
+          "offset_mm": {
+            "x": null,
+            "y": null
+          },
+          "area_after_mm2": null,
+          "removal_rate": 100.0
+        }
+      ],
+      "final_removal_rate": 100.0
+    },
+    {
+      "target_id": "T2",
+      "area_before_mm2": null,
+      "z_focus_mm": null,
+      "clarity_score": null,
+      "rounds": [
+        {
+          "round": 1,
+          "voltage_v": null,
+          "duration_s": null,
+          "shots": null,
+          "offset_mm": {
+            "x": null,
+            "y": null
+          },
+          "area_after_mm2": null,
+          "removal_rate": 96.51162790697676
+        }
+      ],
+      "final_removal_rate": 96.51162790697676
+    },
+    {
+      "target_id": "T3",
+      "area_before_mm2": null,
+      "z_focus_mm": null,
+      "clarity_score": null,
+      "rounds": [
+        {
+          "round": 1,
+          "voltage_v": null,
+          "duration_s": null,
+          "shots": null,
+          "offset_mm": {
+            "x": null,
+            "y": null
+          },
+          "area_after_mm2": null,
+          "removal_rate": 41.9047619047619
+        }
+      ],
+      "final_removal_rate": 41.9047619047619
+    },
+    {
+      "target_id": "T4",
+      "area_before_mm2": null,
+      "z_focus_mm": null,
+      "clarity_score": null,
+      "rounds": [
+        {
+          "round": 1,
+          "voltage_v": null,
+          "duration_s": null,
+          "shots": null,
+          "offset_mm": {
+            "x": null,
+            "y": null
+          },
+          "area_after_mm2": null,
+          "removal_rate": 100.0
+        }
+      ],
+      "final_removal_rate": 100.0
+    },
+    {
+      "target_id": "T5",
+      "area_before_mm2": null,
+      "z_focus_mm": null,
+      "clarity_score": null,
+      "rounds": [
+        {
+          "round": 1,
+          "voltage_v": null,
+          "duration_s": null,
+          "shots": null,
+          "offset_mm": {
+            "x": null,
+            "y": null
+          },
+          "area_after_mm2": null,
+          "removal_rate": 100.0
+        }
+      ],
+      "final_removal_rate": 100.0
+    }
+  ],
+  "files": [
+    {
+      "path": "focus/focus_index.json",
+      "sha256": "d07c92b39b0ec5e69c15cb26b6280a28acba7721fe1033cb2f8127cc64d741ae",
+      "bytes": 523
+    },
+    {
+      "path": "images/T1_after.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T1_before.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T2_after.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T2_before.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T3_after.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T3_before.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T4_after.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T4_before.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T5_after.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/T5_before.png",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "images/panorama_after.png",
+      "sha256": "d01c977d70f3b189b859adfde8f966ad58fdc52473a9dbea7aaa495fe6e42c32",
+      "bytes": 123393
+    },
+    {
+      "path": "images/panorama_after.svg",
+      "sha256": "0edd9da728a908c4d3b708f1c9709ee84ffa2b814f7a6c791fb73f41adf3d888",
+      "bytes": 1425
+    },
+    {
+      "path": "images/panorama_before.png",
+      "sha256": "ae20c18ad8584d89ba4fdb84ac51999700eeb85fa672637937d092e6dcd0c0a3",
+      "bytes": 122228
+    },
+    {
+      "path": "images/panorama_before.svg",
+      "sha256": "4ffac7155448b420177dfa3987ce8eb5860a67ae1ca8164a5a7506314431b444",
+      "bytes": 1692
+    },
+    {
+      "path": "report.json",
+      "sha256": "e970ddcae51e1367c580848162ba6b53d691777cce11b06f6ab61c91b8a4186f",
+      "bytes": 13128
+    }
+  ]
+}

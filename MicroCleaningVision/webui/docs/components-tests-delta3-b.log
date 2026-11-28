@@ -1,0 +1,37 @@
+✔ recent operations show action and clock, IDs are opt-in drawer details (27.9655ms)
+✔ arm is a single-action button, armed state cannot dispatch disarm (0.4024ms)
+✔ disabled reason and armed banner are above the direction pad (0.7531ms)
+✔ portrait brand summary retains all four named device states (0.3052ms)
+✔ log data is escaped in operator and details views (0.5296ms)
+✔ report page is registered in the public navigation after panorama review (1.1244ms)
+✔ report empty state has work navigation and no report content slots (0.7148ms)
+✔ zero residual preserves all zero counts without warning and renders real metric and log components (1.6554ms)
+✔ residual report warns and renders target table with coordinates and approved/cleaned semantics (0.9025ms)
+✔ report omits absent frame and empty target list, shows only newest eight log rows without IDs (1.9959ms)
+✔ report conclusion and log text are escaped (0.6249ms)
+✔ B navigation inserts panorama review after work and retains a hidden independent jog page (2.6622ms)
+✔ work combines both ledger axes in one position card with an adjustment entry (1.4716ms)
+✔ alignment reads delta in both units, has no navigation and disables next at zero (1.0154ms)
+✔ shared jog pad retains the eight direction intents and renders delta only in its center (0.7871ms)
+✔ double rings use bridge target and signed nominal view offsets without clipping or fake targets (0.2712ms)
+✔ confirmation shows ledger-to-corrected values and both explicit exits from bridge delta (0.2983ms)
+✔ undo presents each remaining reverse intent and requires fresh explicit arm (0.3436ms)
+✔ invalidated adjustment blocks movement and provides explicit reference recovery in both steps (0.7607ms)
+✔ shell dispatches fine adjustment through existing jog and bridge steps-per-mm (0.8922ms)
+✔ shell submits commit/cancel/exit independently and never synthesizes an arm (0.4715ms)
+✔ gear group is an in-page selection and active adjustment cannot navigate away (0.5093ms)
+✔ panorama review reads scan metadata, included state, source and selected global coordinates (1.8541ms)
+✔ review without panorama provides the scan entry without inventing targets or dimensions (0.2289ms)
+✔ blank panorama click converts the shared image rectangle to bridge millimetres (0.6838ms)
+✔ first recheck displays the bridge rate, fraction, residual-only decision and ID verdicts (0.72ms)
+✔ second round renders only its two included IDs and disables rewash at zero residual (0.3745ms)
+✔ workflow phase routing preserves the recheck decision after both adjustment exits (0.2313ms)
+✔ report appends rounds without replacing legacy remaining counts or classifying excluded targets as cleared (28.4137ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 209.4877

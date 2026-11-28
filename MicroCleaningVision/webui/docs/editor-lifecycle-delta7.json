@@ -1,0 +1,1150 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "browser": "157.0.4341.42",
+  "headless": true,
+  "launchArgs": [
+    "--disable-gpu"
+  ],
+  "deviceScaleFactor": 1,
+  "python": "D:/大创/wt-web-kiosk/MicroCleaningVision/.venv/Scripts/python.exe",
+  "executable": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "startedAt": "2026-11-11T15:41:46.148Z",
+  "sourceFiles": {
+    "demo/web_bridge.py": "30d52e394c4fca1c4523db6b1b93780b5f77abcba5e38702d64786aed21668ca",
+    "webui/index.html": "f276a8869699c8bb6c6fa0845c34bd05b70ec32ad668bb2f95c9754e28f40f69",
+    "webui/app.js": "e7554b620a9cf96672d69cf43785195f09000d7a3bd57e8fdb49e4d55210f3fe",
+    "webui/components.js": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c",
+    "webui/pages.js": "427396223f653ff800cd2e88a1d77d80689f5040025caf1736ef8a3c45ac2b31",
+    "webui/adjust.js": "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402",
+    "webui/loop.js": "9347a1c6a8e057b59efa265744a1221de6fd94cdf6ce0485096831b23ded7fba",
+    "webui/styles.css": "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1",
+    "webui/tokens.css": "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b",
+    "webui/motion.js": "fcace0e1dc513db18c67d7f8484a7356c08397a1a5b5724666849d093e7ccaa6",
+    "webui/shape-geometry.js": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+    "webui/annotation.js": "d313b868c1a96e3751b0c5ee364c9a08548ac7e95183937075fa956caabe516b",
+    "webui/annotation.css": "a5bc9d4a24fd89c24d755bc9bf7b03dfd1c8f83c1c21cc5ec045bef70e8eb95c",
+    "webui/shape_bridge.py": "f27ec3b7cc763f3ac3dcb4f134e5f2e41f7fdf29f4773df8e0b46470aff2c871"
+  },
+  "result": "PASS",
+  "integration": "PASS",
+  "checks": {
+    "controls": {
+      "controls": [
+        {
+          "action": "cancel",
+          "label": "← 全图审核",
+          "width": 73.59375,
+          "height": 56
+        },
+        {
+          "action": "tool",
+          "label": "点选圆",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "tool",
+          "label": "矩形",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "tool",
+          "label": "椭圆",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "tool",
+          "label": "多边形",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "tool",
+          "label": "自由描边",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "tool",
+          "label": "改点",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "undo",
+          "label": "撤销",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "redo",
+          "label": "重做",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "close",
+          "label": "闭合图形",
+          "width": 134,
+          "height": 56
+        },
+        {
+          "action": "zoom-out",
+          "label": "−",
+          "width": 56,
+          "height": 56
+        },
+        {
+          "action": "zoom-in",
+          "label": "＋",
+          "width": 56,
+          "height": 56
+        },
+        {
+          "action": "fit",
+          "label": "全图",
+          "width": 56,
+          "height": 56
+        },
+        {
+          "action": "cancel",
+          "label": "取消",
+          "width": 96,
+          "height": 56
+        },
+        {
+          "action": "save",
+          "label": "完成 → 全图审核",
+          "width": 189.5,
+          "height": 56
+        }
+      ],
+      "samePanoramaImage": true,
+      "touchAction": "none",
+      "overscroll": "none"
+    },
+    "editorHistory": [
+      {
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "route": "annotation",
+        "url": "http://127.0.0.1:55496/#annotation",
+        "length": 3
+      },
+      {
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "route": "annotation",
+        "url": "http://127.0.0.1:55496/#annotation",
+        "length": 3
+      }
+    ],
+    "emptyCancel": true,
+    "circle": {
+      "initial": {
+        "geometry": {
+          "shape": "circle",
+          "cx": 499.99999999999994,
+          "cy": 350,
+          "r": 79.99997576767993
+        },
+        "expectedPx": 20106.180802483927,
+        "expectedMm": 12.566363001552455,
+        "displayed": {
+          "mm": 12.566363001552455,
+          "px": 20106.180802483927,
+          "text": "11.339"
+        }
+      },
+      "changed": {
+        "geometry": {
+          "shape": "circle",
+          "cx": 525,
+          "cy": 370.0000242323201,
+          "r": 100
+        },
+        "expectedPx": 31415.926535897932,
+        "expectedMm": 19.63495408493621,
+        "displayed": {
+          "mm": 19.63495408493621,
+          "px": 31415.926535897932,
+          "text": "19.328"
+        }
+      }
+    },
+    "rect": {
+      "before": {
+        "geometry": {
+          "shape": "rect",
+          "points": [
+            [
+              210.00001211616004,
+              189.99998788383994
+            ],
+            [
+              510.00001211616,
+              189.99998788383994
+            ],
+            [
+              510.00001211616,
+              370.0000242323201
+            ],
+            [
+              210.00001211616004,
+              370.0000242323201
+            ]
+          ]
+        },
+        "expectedPx": 54000.01090454404,
+        "expectedMm": 33.75000681534003,
+        "displayed": {
+          "mm": 33.75000681534003,
+          "px": 54000.01090454404,
+          "text": "30.590"
+        }
+      },
+      "after": {
+        "geometry": {
+          "shape": "rect",
+          "points": [
+            [
+              175,
+              164.99998788383994
+            ],
+            [
+              510.00001211616,
+              164.99998788383994
+            ],
+            [
+              510.00001211616,
+              370.0000242323201
+            ],
+            [
+              175,
+              370.0000242323201
+            ]
+          ]
+        },
+        "expectedPx": 68675.0146605541,
+        "expectedMm": 42.92188416284631,
+        "displayed": {
+          "mm": 42.92188416284631,
+          "px": 68675.0146605541,
+          "text": "42.334"
+        }
+      }
+    },
+    "ellipse": {
+      "before": {
+        "geometry": {
+          "shape": "ellipse",
+          "points": [
+            [
+              210.00001211616004,
+              189.99998788383994
+            ],
+            [
+              510.00001211616,
+              189.99998788383994
+            ],
+            [
+              510.00001211616,
+              370.0000242323201
+            ],
+            [
+              210.00001211616004,
+              370.0000242323201
+            ]
+          ]
+        },
+        "expectedPx": 42411.50938787107,
+        "expectedMm": 26.507193367419422,
+        "displayed": {
+          "mm": 26.507193367419422,
+          "px": 42411.50938787107,
+          "text": "24.079"
+        }
+      },
+      "after": {
+        "geometry": {
+          "shape": "ellipse",
+          "points": [
+            [
+              175,
+              164.99998788383994
+            ],
+            [
+              510.00001211616,
+              164.99998788383994
+            ],
+            [
+              510.00001211616,
+              370.0000242323201
+            ],
+            [
+              175,
+              370.0000242323201
+            ]
+          ]
+        },
+        "expectedPx": 53937.23038569202,
+        "expectedMm": 33.71076899105751,
+        "displayed": {
+          "mm": 33.71076899105751,
+          "px": 53937.23038569202,
+          "text": "33.406"
+        }
+      }
+    },
+    "freehand": {
+      "vertices": 32,
+      "geometry": {
+        "shape": "polygon",
+        "points": [
+          [
+            770.00002423232,
+            370.0000242323201
+          ],
+          [
+            765.8480585065136,
+            395.9889452155707
+          ],
+          [
+            753.5736614066377,
+            420.8420973557692
+          ],
+          [
+            733.7132153380893,
+            443.473145742866
+          ],
+          [
+            711.9850631978908,
+            459.91750106622203
+          ],
+          [
+            686.2467044044664,
+            473.62972287918734
+          ],
+          [
+            651.1752675248139,
+            485.8980013182382
+          ],
+          [
+            612.9931277140198,
+            493.1009978869417
+          ],
+          [
+            579.9999757676799,
+            495.0000242323201
+          ],
+          [
+            547.0068238213399,
+            493.1009978869417
+          ],
+          [
+            508.82474459134613,
+            485.8980013182382
+          ],
+          [
+            473.75336829249375,
+            473.62972287918734
+          ],
+          [
+            448.01488833746896,
+            459.91750106622203
+          ],
+          [
+            422.4828677496898,
+            439.89912085142674
+          ],
+          [
+            406.4263507095223,
+            420.8420973557692
+          ],
+          [
+            394.1519536096464,
+            395.9889452155707
+          ],
+          [
+            389.99998788383994,
+            370.0000242323201
+          ],
+          [
+            394.1519536096464,
+            344.0110426682692
+          ],
+          [
+            406.4263507095223,
+            319.1579208184708
+          ],
+          [
+            422.4828677496898,
+            300.10089732281324
+          ],
+          [
+            448.01488833746896,
+            280.08251710801795
+          ],
+          [
+            479.31535214407563,
+            263.99398311491933
+          ],
+          [
+            508.82474459134613,
+            254.10201685600185
+          ],
+          [
+            547.0068238213399,
+            246.89902028729838
+          ],
+          [
+            579.9999757676799,
+            244.99999394191997
+          ],
+          [
+            612.9931277140198,
+            246.89902028729838
+          ],
+          [
+            651.1752675248139,
+            254.10201685600185
+          ],
+          [
+            686.2467044044664,
+            266.3702952950527
+          ],
+          [
+            711.9850631978908,
+            280.08251710801795
+          ],
+          [
+            733.7132153380893,
+            296.52684214097394
+          ],
+          [
+            753.5736614066377,
+            319.1579208184708
+          ],
+          [
+            765.8480585065136,
+            344.0110426682692
+          ]
+        ]
+      },
+      "expectedPx": 74123.90468058409,
+      "expectedMm": 46.32744042536506,
+      "displayed": {
+        "mm": 46.32744042536506,
+        "px": 74123.90468058409,
+        "text": "46.432"
+      }
+    },
+    "activeStrokeCancel": {
+      "confirmationShownBeforePointerUp": true,
+      "preserved": {
+        "geometry": {
+          "shape": "polygon",
+          "points": [
+            [
+              350,
+              249.99999999999997
+            ],
+            [
+              499.99999999999994,
+              249.99999999999997
+            ],
+            [
+              499.99999999999994,
+              400
+            ],
+            [
+              350,
+              400
+            ]
+          ]
+        },
+        "expectedPx": 22499.999999999985,
+        "expectedMm": 14.062499999999993,
+        "displayed": {
+          "mm": 14.0625,
+          "px": 22500,
+          "text": "14.063"
+        }
+      }
+    },
+    "selfIntersection": {
+      "invalidDraft": {
+        "shape": "polygon",
+        "points": [
+          [
+            300,
+            200
+          ],
+          [
+            379.99997576767987,
+            260.00001211616
+          ],
+          [
+            300,
+            260.00001211616
+          ],
+          [
+            420.0000242323201,
+            200
+          ]
+        ]
+      },
+      "repair": {
+        "geometry": {
+          "shape": "polygon",
+          "points": [
+            [
+              300,
+              200
+            ],
+            [
+              270.0000242323201,
+              230.00000605808
+            ],
+            [
+              300,
+              260.00001211616
+            ],
+            [
+              420.0000242323201,
+              200
+            ]
+          ]
+        },
+        "expectedPx": 4500.000908711998,
+        "expectedMm": 2.812500567944999,
+        "displayed": {
+          "mm": 2.812500567944999,
+          "px": 4500.000908711998,
+          "text": "2.722"
+        }
+      },
+      "rejectedBeforeSave": true
+    },
+    "polygonClosed": {
+      "geometry": {
+        "shape": "polygon",
+        "points": [
+          [
+            210.00001211616004,
+            180.00000605808
+          ],
+          [
+            539.9999878838399,
+            180.00000605808
+          ],
+          [
+            539.9999878838399,
+            429.99997576767987
+          ],
+          [
+            210.00001211616004,
+            429.99997576767987
+          ]
+        ]
+      },
+      "expectedPx": 82499.98394608866,
+      "expectedMm": 51.56248996630542,
+      "displayed": {
+        "mm": 51.56248996630542,
+        "px": 82499.98394608867,
+        "text": "51.562"
+      }
+    },
+    "vertexDrag": {
+      "before": {
+        "shape": "polygon",
+        "points": [
+          [
+            210.00001211616004,
+            180.00000605808
+          ],
+          [
+            539.9999878838399,
+            180.00000605808
+          ],
+          [
+            539.9999878838399,
+            429.99997576767987
+          ],
+          [
+            210.00001211616004,
+            429.99997576767987
+          ]
+        ]
+      },
+      "after": {
+        "geometry": {
+          "shape": "polygon",
+          "points": [
+            [
+              210.00001211616004,
+              180.00000605808
+            ],
+            [
+              584.9999515353597,
+              205.00000605808
+            ],
+            [
+              539.9999878838399,
+              429.99997576767987
+            ],
+            [
+              210.00001211616004,
+              429.99997576767987
+            ]
+          ]
+        },
+        "expectedPx": 83999.97902389918,
+        "expectedMm": 52.499986889937,
+        "displayed": {
+          "mm": 52.499986889937,
+          "px": 83999.97902389918,
+          "text": "52.436"
+        }
+      }
+    },
+    "undoRedoVertex": true,
+    "midpointAndLongPress": {
+      "insertedCount": 5,
+      "afterDeleteCount": 4,
+      "heldMilliseconds": 700,
+      "undoRestored": true
+    },
+    "movementCancelsLongPress": true,
+    "minimumPolygonVertices": 3,
+    "wholeShapeTranslation": true,
+    "zoom": {
+      "before": 1.0075,
+      "afterWheel": 1.835784691393438,
+      "afterPinch": 3.0596411523223965,
+      "geometryUnchanged": true,
+      "input": "mouse wheel and CDP two-point touch"
+    },
+    "finalDraft": {
+      "geometry": {
+        "shape": "polygon",
+        "points": [
+          [
+            608.9999442656638,
+            223.00001575100808
+          ],
+          [
+            563.9999806141439,
+            447.99998546060795
+          ],
+          [
+            234.000004846464,
+            447.99998546060795
+          ]
+        ]
+      },
+      "expectedPx": 37124.99227594833,
+      "expectedMm": 23.20312017246771,
+      "displayed": {
+        "mm": 23.2031201724677,
+        "px": 37124.992275948316,
+        "text": "23.203"
+      }
+    },
+    "savedLedgerAreas": [
+      {
+        "raw": 23.2031201724677,
+        "text": "23.203 mm²"
+      },
+      {
+        "raw": 23.2031201724677,
+        "text": "23.203 mm²"
+      }
+    ],
+    "savedTarget": {
+      "id": "T6",
+      "source": "manual",
+      "included": true,
+      "gx": 11.724999414385598,
+      "gy": 9.324999888935197,
+      "x": 39.08333138128533,
+      "y": 46.62499944467599,
+      "verdicts": [],
+      "approved": true,
+      "cleaned": false,
+      "area": 37124.99227594833,
+      "area_before": 23.20312017246771,
+      "name": "人工补标目标",
+      "shape": "polygon",
+      "points": [
+        [
+          608.9999442656638,
+          223.00001575100808
+        ],
+        [
+          563.9999806141439,
+          447.99998546060795
+        ],
+        [
+          234.000004846464,
+          447.99998546060795
+        ]
+      ],
+      "area_px2": 37124.99227594833,
+      "area_unit": "mm2",
+      "geometry_evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    },
+    "editedTarget": {
+      "id": "T6",
+      "source": "manual",
+      "included": true,
+      "gx": 11.991667009957867,
+      "gy": 9.408333323236535,
+      "x": 39.97222336652622,
+      "y": 47.041666616182674,
+      "verdicts": [],
+      "approved": true,
+      "cleaned": false,
+      "area": 35474.990397943664,
+      "area_before": 22.171868998714793,
+      "name": "人工补标目标",
+      "area_px2": 35474.990397943664,
+      "area_unit": "mm2",
+      "geometry_evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false,
+      "shape": "polygon",
+      "points": [
+        [
+          641.0000557343362,
+          233.00002786716811
+        ],
+        [
+          563.9999806141439,
+          447.99998546060795
+        ],
+        [
+          234.000004846464,
+          447.99998546060795
+        ]
+      ]
+    },
+    "editedLedgerAreas": [
+      {
+        "raw": 22.171868998714785,
+        "text": "22.172 mm²"
+      },
+      {
+        "raw": 22.171868998714785,
+        "text": "22.172 mm²"
+      }
+    ],
+    "firstRound": {
+      "round": 1,
+      "included_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T5",
+        "T6"
+      ],
+      "cleared_ids": [
+        "T1",
+        "T2",
+        "T5"
+      ],
+      "residual_ids": [
+        "T3",
+        "T6"
+      ],
+      "below_ids": [
+        "T3",
+        "T6"
+      ],
+      "per_target": [
+        {
+          "id": "T1",
+          "rate": 100,
+          "rate_display": 100,
+          "area_before": 120,
+          "area_after": 0,
+          "passed": true
+        },
+        {
+          "id": "T2",
+          "rate": 96.51162790697676,
+          "rate_display": 97,
+          "area_before": 86,
+          "area_after": 3,
+          "passed": true
+        },
+        {
+          "id": "T3",
+          "rate": 41.9047619047619,
+          "rate_display": 42,
+          "area_before": 210,
+          "area_after": 122,
+          "passed": false
+        },
+        {
+          "id": "T5",
+          "rate": 100,
+          "rate_display": 100,
+          "area_before": 64,
+          "area_after": 0,
+          "passed": true
+        },
+        {
+          "id": "T6",
+          "rate": 34.66666666666667,
+          "rate_display": 35,
+          "area_before": 22.171868998714793,
+          "area_after": 14.485621079160332,
+          "passed": false
+        }
+      ],
+      "mean_rate": 74.61661129568105,
+      "mean_rate_display": 75,
+      "pass_rate": 90,
+      "included_count": 5,
+      "cleared_count": 3,
+      "residual_count": 2,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    },
+    "t6AreaComparison": [
+      {
+        "round": 1,
+        "legacy": {
+          "area_before": 150,
+          "area_after": 98,
+          "residual_ratio": 0.6533333333333333,
+          "rate": 34.66666666666667,
+          "rate_display": 35
+        },
+        "geometry": {
+          "id": "T6",
+          "rate": 34.66666666666667,
+          "rate_display": 35,
+          "area_before": 22.171868998714793,
+          "area_after": 14.485621079160332,
+          "passed": false,
+          "residual_ratio": 0.6533333333333333
+        },
+        "mean_rate": 74.61661129568105,
+        "mean_rate_display": 75
+      },
+      {
+        "round": 2,
+        "legacy": {
+          "area_before": 150,
+          "area_after": 0,
+          "residual_ratio": 0,
+          "rate": 100,
+          "rate_display": 100
+        },
+        "geometry": {
+          "id": "T6",
+          "rate": 100,
+          "rate_display": 100,
+          "area_before": 22.171868998714793,
+          "area_after": 0,
+          "passed": true,
+          "residual_ratio": 0
+        },
+        "mean_rate": 98.0952380952381,
+        "mean_rate_display": 98
+      }
+    ],
+    "secondRound": {
+      "round": 2,
+      "included_ids": [
+        "T3",
+        "T6"
+      ],
+      "cleared_ids": [
+        "T3",
+        "T6"
+      ],
+      "residual_ids": [],
+      "below_ids": [],
+      "per_target": [
+        {
+          "id": "T3",
+          "rate": 96.19047619047619,
+          "rate_display": 96,
+          "area_before": 210,
+          "area_after": 8,
+          "passed": true
+        },
+        {
+          "id": "T6",
+          "rate": 100,
+          "rate_display": 100,
+          "area_before": 22.171868998714793,
+          "area_after": 0,
+          "passed": true
+        }
+      ],
+      "mean_rate": 98.0952380952381,
+      "mean_rate_display": 98,
+      "pass_rate": 90,
+      "included_count": 2,
+      "cleared_count": 2,
+      "residual_count": 0,
+      "evidence": "synthetic_ui_scenario",
+      "physical_effect_verified": false
+    },
+    "reportArea": {
+      "raw": 22.171868998714785,
+      "text": "22.172 mm²"
+    },
+    "archive": {
+      "file": "annotation-report-delta7.json",
+      "sha256": "fccac9794eff4d30f7cc6d2d14268b5f937847dbb4d40ac8b79b53af81bf26c3",
+      "allFieldsMatch": true,
+      "target": {
+        "id": "T6",
+        "source": "manual",
+        "included": true,
+        "gx": 11.991667009957867,
+        "gy": 9.408333323236535,
+        "x": 39.97222336652622,
+        "y": 47.041666616182674,
+        "verdicts": [
+          {
+            "round": 1,
+            "rate": 34.66666666666667,
+            "rate_display": 35,
+            "area_before": 22.171868998714793,
+            "area_after": 14.485621079160332,
+            "passed": false,
+            "verdict": "residual",
+            "gx": 11.991667009957867,
+            "gy": 9.408333323236535
+          },
+          {
+            "round": 2,
+            "rate": 100,
+            "rate_display": 100,
+            "area_before": 22.171868998714793,
+            "area_after": 0,
+            "passed": true,
+            "verdict": "cleared",
+            "gx": 11.991667009957867,
+            "gy": 9.408333323236535
+          }
+        ],
+        "approved": true,
+        "cleaned": true,
+        "area": 35474.990397943664,
+        "area_before": 22.171868998714793,
+        "name": "人工补标目标",
+        "area_px2": 35474.990397943664,
+        "area_unit": "mm2",
+        "geometry_evidence": "synthetic_ui_scenario",
+        "physical_effect_verified": false,
+        "shape": "polygon",
+        "points": [
+          [
+            641.0000557343362,
+            233.00002786716811
+          ],
+          [
+            563.9999806141439,
+            447.99998546060795
+          ],
+          [
+            234.000004846464,
+            447.99998546060795
+          ]
+        ]
+      }
+    }
+  },
+  "captures": [
+    {
+      "file": "annotation-empty-1920x1080-delta7.png",
+      "capture": "annotation-empty-1920x1080-delta7.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "7a37b37021c155d3a88814f46be97a24a217494720414b6ae07dde1d529422eb"
+    },
+    {
+      "file": "annotation-polygon-drawing-1920x1080-delta7.png",
+      "capture": "annotation-polygon-drawing-1920x1080-delta7.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "18d3d0689cc2cfec6d66517a2f739228ab58d027cbedd88881e9d5d4ff7289fe"
+    },
+    {
+      "file": "annotation-edit-1920x1080-delta7.png",
+      "capture": "annotation-edit-1920x1080-delta7.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "f0a05fba9ad9daf954531ba4d118f6fb83bd023d6404b8902b3fcac1fac93d30"
+    },
+    {
+      "file": "annotation-completed-review-1920x1080-delta7.png",
+      "capture": "annotation-completed-review-1920x1080-delta7.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 0,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "adc50722fe8a21d0ed08aa2e9e94e4d5f2e3115915afa5b6cf96e5b0468f7631"
+    }
+  ],
+  "intents": [
+    {
+      "name": "camera.open",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "detect",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "target.annotate",
+      "args": {
+        "geometry": {
+          "shape": "polygon",
+          "points": [
+            [
+              608.9999442656638,
+              223.00001575100808
+            ],
+            [
+              563.9999806141439,
+              447.99998546060795
+            ],
+            [
+              234.000004846464,
+              447.99998546060795
+            ]
+          ]
+        }
+      },
+      "source": "browser"
+    },
+    {
+      "name": "target.annotate",
+      "args": {
+        "id": "T6",
+        "geometry": {
+          "shape": "polygon",
+          "points": [
+            [
+              641.0000557343362,
+              233.00002786716811
+            ],
+            [
+              563.9999806141439,
+              447.99998546060795
+            ],
+            [
+              234.000004846464,
+              447.99998546060795
+            ]
+          ]
+        }
+      },
+      "source": "browser"
+    },
+    {
+      "name": "target.review",
+      "args": {
+        "id": "T4",
+        "included": false
+      },
+      "source": "browser"
+    },
+    {
+      "name": "clean",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "990fab07e26c44a29e19349073ddae1a",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "recheck.rewash",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "59b328cc2072443290c6d8cbe49715a6",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "recheck.finish",
+      "args": {},
+      "source": "browser"
+    }
+  ],
+  "pageErrors": []
+}

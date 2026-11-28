@@ -7,12 +7,14 @@ SafetyDecision 为 ALLOW、令牌未使用，以及显式 ``arm_pump=True``（CL
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 from typing import Any, Callable
 
 from microcleaning.contracts import ActionRequest, ExecutionReceipt, SafetyDecision, SafetyOutcome
 from microcleaning.control_system.safety.fixed_rule import MAX_IN_PLACE_DURATION_MS, PUMP_IN_PLACE
 from microcleaning.control_system.safety.governor import ReplaySafetyLimits, request_digest
+from microcleaning.control_system.serial.serial_port import open_serial_port
 from microcleaning.control_system.serial.stm32_protocol import (
     STM32ProtocolError,
     STM32Response,
@@ -24,6 +26,8 @@ from microcleaning.control_system.serial.stm32_protocol import (
 )
 from microcleaning.ports import ControllerPort
 
+
+logger = logging.getLogger(__name__)
 
 SerialFactory = Callable[[], Any]
 
@@ -322,6 +326,8 @@ class STM32SerialController(ControllerPort):
                 except Exception:
                     pass
         connection.write(payload)
+        if self._session is None:
+            logger.debug("TX %s", payload.hex())
         flush = getattr(connection, "flush", None)
         if callable(flush):
             flush()
@@ -332,6 +338,8 @@ class STM32SerialController(ControllerPort):
         raw = connection.readline()
         if not raw:
             raise TimeoutError("RESPONSE_TIMEOUT")
+        if self._session is None and isinstance(raw, bytes):
+            logger.debug("RX %s", raw.hex())
         parsed = parse_response(raw)
         if expected_kind is not None and parsed.kind != expected_kind:
             raise STM32ProtocolError(
@@ -359,24 +367,7 @@ class STM32SerialController(ControllerPort):
         if self._serial_factory is not None:
             self._connection = self._serial_factory()
             return self._connection
-        if not self.port:
-            raise PermissionError("未指定串口，拒绝打开 COM")
-        try:
-            import serial
-        except ImportError as exc:
-            raise RuntimeError(
-                "缺少 pyserial。确认需要实机通信后运行：\n"
-                r".\.venv\Scripts\python.exe -m pip install -r requirements\control-serial.txt"
-            ) from exc
-        self._connection = serial.Serial(
-            port=self.port,
-            baudrate=self.baudrate,
-            bytesize=8,
-            parity="N",
-            stopbits=1,
-            timeout=self.timeout,
-            write_timeout=self.timeout,
-        )
+        self._connection = open_serial_port(self.port, self.baudrate, self.timeout)
         return self._connection
 
 

@@ -1,0 +1,13 @@
+test_bridge_crash_restarts_no_replayed_intents (test_web_kiosk_launcher.SupervisorTests.test_bridge_crash_restarts_no_replayed_intents) ... ok
+test_browser_crash_restarts_only_browser (test_web_kiosk_launcher.SupervisorTests.test_browser_crash_restarts_only_browser) ... ok
+test_browser_has_dedicated_profile_and_local_kiosk_url (test_web_kiosk_launcher.SupervisorTests.test_browser_has_dedicated_profile_and_local_kiosk_url) ... ok
+test_maintenance_exit_flag_precedes_teardown_and_no_restart (test_web_kiosk_launcher.SupervisorTests.test_maintenance_exit_flag_precedes_teardown_and_no_restart) ... ok
+test_persisted_exit_flag_prevents_resurrection (test_web_kiosk_launcher.SupervisorTests.test_persisted_exit_flag_prevents_resurrection) ... ok
+test_reboot_is_only_invoked_for_explicit_session_command (test_web_kiosk_launcher.SupervisorTests.test_reboot_is_only_invoked_for_explicit_session_command) ... ok
+test_restart_ui_preserves_bridge (test_web_kiosk_launcher.SupervisorTests.test_restart_ui_preserves_bridge) ... ok
+test_unknown_service_session_not_managed (test_web_kiosk_launcher.SupervisorTests.test_unknown_service_session_not_managed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.034s
+
+OK

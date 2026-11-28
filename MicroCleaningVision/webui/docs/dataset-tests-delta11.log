@@ -1,0 +1,31 @@
+ROUND_TRIP first: {"run_id": "20261114T062109107528Z-000001", "result": "downloaded_verified_acked"} 
+ROUND_TRIP second:  
+ROUND_TRIP lost_ack_retry: {"run_id": "20261114T062109107528Z-000001", "result": "already_present_acked"} 
+ROUND_TRIP PASS: exact file bytes, canonical ZIP SHA256, uploaded receipt, one destination; lost-ACK retry skips download
+test_http_round_trip_real_pull_and_existing_destination_retry (webui.docs.test_dataset_package_delta11.BridgeRoundTripTests.test_http_round_trip_real_pull_and_existing_destination_retry) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_stopped_report_is_packaged_without_resuming_motion (webui.docs.test_dataset_package_delta11.BridgeRoundTripTests.test_stopped_report_is_packaged_without_resuming_motion) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_focus_stack_only_when_actual_frames_supplied (webui.docs.test_dataset_package_delta11.PackageTests.test_focus_stack_only_when_actual_frames_supplied) ... ok
+test_manifest_fields_and_hashes_and_missing_slots (webui.docs.test_dataset_package_delta11.PackageTests.test_manifest_fields_and_hashes_and_missing_slots) ... ok
+test_mode_comes_from_bridge_and_unscaled_areas_stay_unknown (webui.docs.test_dataset_package_delta11.PackageTests.test_mode_comes_from_bridge_and_unscaled_areas_stay_unknown) ... ok
+test_mutation_rejected_and_zero_images_never_published (webui.docs.test_dataset_package_delta11.PackageTests.test_mutation_rejected_and_zero_images_never_published) ... ok
+test_state_machine_bad_ack_and_idempotent_restart (webui.docs.test_dataset_package_delta11.PackageTests.test_state_machine_bad_ack_and_idempotent_restart) ... ok
+test_zip_determinism_including_changed_mtime (webui.docs.test_dataset_package_delta11.PackageTests.test_zip_determinism_including_changed_mtime) ... ok
+test_ack_failure_preserves_published_data_and_retry_skips_download (webui.docs.test_dataset_pull_delta11.PullTests.test_ack_failure_preserves_published_data_and_retry_skips_download) ... ok
+test_canonical_zip_fixed_metadata_unicode_and_directory_order (webui.docs.test_dataset_pull_delta11.PullTests.test_canonical_zip_fixed_metadata_unicode_and_directory_order) ... ok
+test_download_verifies_exact_tree_and_second_pull_has_no_duplicate (webui.docs.test_dataset_pull_delta11.PullTests.test_download_verifies_exact_tree_and_second_pull_has_no_duplicate) ... ok
+test_existing_different_manifest_or_file_is_never_overwritten_or_acked (webui.docs.test_dataset_pull_delta11.PullTests.test_existing_different_manifest_or_file_is_never_overwritten_or_acked) ... ok
+test_existing_identical_package_is_acked_without_download (webui.docs.test_dataset_pull_delta11.PullTests.test_existing_identical_package_is_acked_without_download) ... ok
+test_existing_temporary_directory_is_preserved (webui.docs.test_dataset_pull_delta11.PullTests.test_existing_temporary_directory_is_preserved) ... ok
+test_invalid_run_ids_are_one_failure_line_and_do_not_escape (webui.docs.test_dataset_pull_delta11.PullTests.test_invalid_run_ids_are_one_failure_line_and_do_not_escape) ... ok
+test_manifest_mismatch_missing_extra_wrong_size_and_null_slot_rejected (webui.docs.test_dataset_pull_delta11.PullTests.test_manifest_mismatch_missing_extra_wrong_size_and_null_slot_rejected) ... ok
+test_missing_dest_is_cli_error_and_environment_dest_is_used (webui.docs.test_dataset_pull_delta11.PullTests.test_missing_dest_is_cli_error_and_environment_dest_is_used) ... ok
+test_partial_http_response_does_not_abort_other_packages (webui.docs.test_dataset_pull_delta11.PullTests.test_partial_http_response_does_not_abort_other_packages) ... ok
+test_sha_failure_has_no_ack_and_other_packages_continue (webui.docs.test_dataset_pull_delta11.PullTests.test_sha_failure_has_no_ack_and_other_packages_continue) ... ok
+test_zip_path_attacks_duplicates_symlinks_rejected_without_escape (webui.docs.test_dataset_pull_delta11.PullTests.test_zip_path_attacks_duplicates_symlinks_rejected_without_escape) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 13.310s
+
+OK

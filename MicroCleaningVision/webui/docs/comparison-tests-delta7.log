@@ -1,0 +1,318 @@
+﻿{
+  "mode": "final",
+  "finalAcceptance": "REVIEW_REQUIRED",
+  "pythonComparison": "PASS",
+  "baseline": {
+    "tests": 886,
+    "summary": "FAILED (failures=6, errors=1)",
+    "failureSet": [
+      "ERROR: test_connect_only_page_disabled (test_jog_panel.JogPageTkTests.test_connect_only_page_disabled)",
+      "FAIL: test_explicit_legacy_options_and_three_view_layout_at_minimum_size (test_coverage_panel.CoveragePanelTests.test_explicit_legacy_options_and_three_view_layout_at_minimum_size)",
+      "FAIL: test_mock_page_arms_and_jogs_to_320 (test_jog_panel.JogPageTkTests.test_mock_page_arms_and_jogs_to_320)",
+      "FAIL: test_own_tk_key_events_repeat_stop_and_close (test_stepper_jog.TkTests.test_own_tk_key_events_repeat_stop_and_close)",
+      "FAIL: test_real_tk_archive_success_failure_and_controls_remain_visible (test_archive_lifecycle.ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible) (fail=False)",
+      "FAIL: test_real_tk_archive_success_failure_and_controls_remain_visible (test_archive_lifecycle.ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible) (fail=True)",
+      "FAIL: test_real_tk_user_must_confirm_and_footer_stays_visible (test_data_retention.RetentionTests.test_real_tk_user_must_confirm_and_footer_stays_visible)"
+    ]
+  },
+  "final": {
+    "tests": 886,
+    "summary": "FAILED (failures=6, errors=1)",
+    "addedFailures": [],
+    "missingTests": [],
+    "addedTests": []
+  },
+  "fullSuiteCompleted": true,
+  "addedFailures": [],
+  "protectedTrackedFilesChecked": 393,
+  "pathPolicy": {
+    "allowedRoot": "MicroCleaningVision/webui/",
+    "approvedSingleBridgeException": "MicroCleaningVision/demo/web_bridge.py",
+    "bridgeProtectedBlocks": "byte-identical to 64e0283, including area table/verdict, PASS_RATE, motion/jog/PIN and HTTP guards"
+  },
+  "bridgeInvariants": {
+    "path": "MicroCleaningVision/demo/web_bridge.py",
+    "allowedOnlyAsShapeAdapter": true,
+    "protectedBlocks": [
+      {
+        "name": "Mock area table and verdict",
+        "sha256": "32be5daa1839a8919a9d4f218a9ae11adfc26c81e15eb1d62a282b990f18c939"
+      },
+      {
+        "name": "adjustment entry",
+        "sha256": "ea7836beeac80318433dbe0fd4148cbb5a4a574dccb878174cc2d5adab67973a"
+      },
+      {
+        "name": "adjustment delta ledger",
+        "sha256": "4205ee8ab45caf90d47752cbb2046abecbff095e7a82b038983ba58781c68699"
+      },
+      {
+        "name": "adjustment finalization",
+        "sha256": "516a9ab5d60f2dd16f62cef35c7d7f8c2038bf11ce24cbcc10ffc332f74b2aad"
+      },
+      {
+        "name": "adjustment actions",
+        "sha256": "ffbf79965f5ac3fa65b1105bac23ec14df536610a08f051dac1bc5ed5f042ff8"
+      },
+      {
+        "name": "zero position operation",
+        "sha256": "8578c054d0df5a3df15d8241dbf0c6a1b5aafdbf7406e3f3d4507078774306bd"
+      },
+      {
+        "name": "jog worker",
+        "sha256": "ab68ece994b9ad98196c2ee652a20b0a59e07b002d751176496cb16486dbab01"
+      },
+      {
+        "name": "stop and confirm dispatch",
+        "sha256": "1f18e94882a577cc4d8cd5af83b9cecaa421535205fe1e7a950233df72efe85c"
+      },
+      {
+        "name": "PIN authentication and rate limit",
+        "sha256": "c3892a4b2c9a850df35e4cc94f480615209c46ed517888ea1b0f1228be375008"
+      },
+      {
+        "name": "maintenance command gate",
+        "sha256": "5b298a92c854edd0c96b10f07e3f3619936e06d2d7a761ae15fe9eaaa79e39d4"
+      },
+      {
+        "name": "zero/arm/disarm/jog dispatch",
+        "sha256": "c165add07bfc1944297fca6441ac1f8ff911a877aa4d8f7c06d4bf57b11f616a"
+      },
+      {
+        "name": "legacy coordinate-only manual target dispatch",
+        "sha256": "dd549d27a213f1e6aa336a4d89765589dd9cb2bfeefd4624a2accd0ae5bd66ac"
+      },
+      {
+        "name": "clean dispatch",
+        "sha256": "57aa682a639e81a3448e154a40a89352fd5ade3e915ce8313ef19327f555320b"
+      },
+      {
+        "name": "HTTP origin/token guard",
+        "sha256": "1cb879a174ad73be3034e2581847001ea541185e671b61b66a5926e41ae5944f"
+      },
+      {
+        "name": "HTTP security headers",
+        "sha256": "3442f510ee55cf747b13fd0a2f86aeb73a1d76821a5c13503afa6dc3e067af70"
+      },
+      {
+        "name": "HTTP GET routes",
+        "sha256": "e2d7c4bbffe7e18d1fbc7124bd0e469b3a4da739a4476fb7a7e9e98a8b21e47a"
+      },
+      {
+        "name": "HTTP POST routes",
+        "sha256": "ea6bdbb3e9f92f26b9760b88113afd810972c0f20fb3ffe6392efc89a0209e45"
+      }
+    ]
+  },
+  "changedPaths": [
+    "MicroCleaningVision/demo/web_bridge.py",
+    "MicroCleaningVision/webui/.gitattributes",
+    "MicroCleaningVision/webui/README.md",
+    "MicroCleaningVision/webui/annotation.css",
+    "MicroCleaningVision/webui/annotation.js",
+    "MicroCleaningVision/webui/app.js",
+    "MicroCleaningVision/webui/docs/acceptance.md",
+    "MicroCleaningVision/webui/docs/annotation-bridge-tests-delta7.log",
+    "MicroCleaningVision/webui/docs/annotation-completed-review-1920x1080-delta7.png",
+    "MicroCleaningVision/webui/docs/annotation-edit-1920x1080-delta7-resume-before.png",
+    "MicroCleaningVision/webui/docs/annotation-edit-1920x1080-delta7.png",
+    "MicroCleaningVision/webui/docs/annotation-empty-1920x1080-delta7-resume-before.png",
+    "MicroCleaningVision/webui/docs/annotation-empty-1920x1080-delta7.png",
+    "MicroCleaningVision/webui/docs/annotation-polygon-drawing-1920x1080-delta7-resume-before.png",
+    "MicroCleaningVision/webui/docs/annotation-polygon-drawing-1920x1080-delta7.png",
+    "MicroCleaningVision/webui/docs/annotation-report-delta7.json",
+    "MicroCleaningVision/webui/docs/baseline-components-delta7.log",
+    "MicroCleaningVision/webui/docs/baseline-gaming-delta7-attempt1.log",
+    "MicroCleaningVision/webui/docs/baseline-gaming-delta7-attempt2.log",
+    "MicroCleaningVision/webui/docs/baseline-gaming-delta7.log",
+    "MicroCleaningVision/webui/docs/baseline-inventory-delta7.json",
+    "MicroCleaningVision/webui/docs/baseline-results-delta7.json",
+    "MicroCleaningVision/webui/docs/baseline-source-delta7.json",
+    "MicroCleaningVision/webui/docs/bridge-regression-delta7-resume.log",
+    "MicroCleaningVision/webui/docs/browser-editor-delta7-attempt1.log",
+    "MicroCleaningVision/webui/docs/browser-editor-delta7-attempt2.log",
+    "MicroCleaningVision/webui/docs/browser-editor-delta7-attempt3.log",
+    "MicroCleaningVision/webui/docs/browser-editor-delta7-resume-attempt1.log",
+    "MicroCleaningVision/webui/docs/browser-editor-delta7-resume-attempt2.log",
+    "MicroCleaningVision/webui/docs/browser-editor-delta7.log",
+    "MicroCleaningVision/webui/docs/browser-gestures-delta7-after-stroke-fix-attempt1.log",
+    "MicroCleaningVision/webui/docs/browser-gestures-delta7-after-stroke-fix-attempt2.log",
+    "MicroCleaningVision/webui/docs/browser-gestures-delta7-before-stroke-fix.log",
+    "MicroCleaningVision/webui/docs/browser-gestures-delta7-resume-attempt1.log",
+    "MicroCleaningVision/webui/docs/browser-gestures-delta7-resume-attempt2.log",
+    "MicroCleaningVision/webui/docs/browser-gestures-delta7-resume-before.log",
+    "MicroCleaningVision/webui/docs/browser-gestures-delta7.log",
+    "MicroCleaningVision/webui/docs/browser-pixels-resume-delta7.log",
+    "MicroCleaningVision/webui/docs/capture-baseline-delta7.py",
+    "MicroCleaningVision/webui/docs/compare-pixels-delta7.py",
+    "MicroCleaningVision/webui/docs/compare-tests-delta7.mjs",
+    "MicroCleaningVision/webui/docs/comparison-tests-delta7.log",
+    "MicroCleaningVision/webui/docs/components-tests-delta7-resume-before.log",
+    "MicroCleaningVision/webui/docs/components-tests-delta7.log",
+    "MicroCleaningVision/webui/docs/editor-lifecycle-delta7-resume-before.json",
+    "MicroCleaningVision/webui/docs/editor-lifecycle-delta7.json",
+    "MicroCleaningVision/webui/docs/evidence-integrity-delta7.json",
+    "MicroCleaningVision/webui/docs/evidence-integrity-delta7.log",
+    "MicroCleaningVision/webui/docs/final-inventory-delta7.json",
+    "MicroCleaningVision/webui/docs/full-tests-gaming-delta7-attempt1.log",
+    "MicroCleaningVision/webui/docs/full-tests-gaming-delta7-attempt2.log",
+    "MicroCleaningVision/webui/docs/full-tests-gaming-delta7-attempt4.log",
+    "MicroCleaningVision/webui/docs/full-tests-gaming-delta7-final.log",
+    "MicroCleaningVision/webui/docs/full-tests-gaming-delta7.log",
+    "MicroCleaningVision/webui/docs/full-tests-runs-delta7.json",
+    "MicroCleaningVision/webui/docs/geometry-tests-delta7.log",
+    "MicroCleaningVision/webui/docs/gesture-work-1920x1080-delta7-resume-before.png",
+    "MicroCleaningVision/webui/docs/gesture-work-1920x1080-delta7.png",
+    "MicroCleaningVision/webui/docs/lifecycle-delta7-resume-before.json",
+    "MicroCleaningVision/webui/docs/lifecycle-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-adjust-align-nonzero-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-adjust-align-nonzero-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-adjust-align-nonzero-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-adjust-confirm-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-adjust-confirm-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-adjust-confirm-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-adjust-align-nonzero-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-adjust-align-nonzero-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-adjust-align-nonzero-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-adjust-confirm-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-adjust-confirm-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-adjust-confirm-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-home-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-home-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-home-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-jog-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-jog-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-jog-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-recheck-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-recheck-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-recheck-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-report-complete-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-report-complete-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-report-complete-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-report-empty-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-report-empty-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-report-empty-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-review-t1-t5-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-review-t1-t5-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-review-t1-t5-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-work-empty-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-work-empty-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-attempt1-work-empty-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-comparison-attempt1-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-comparison-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-comparison-resume-before-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-control-recheck-a-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-control-recheck-b-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-home-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-home-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-home-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-jog-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-jog-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-jog-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-manual-review-t6-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-manual-review-t6-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-manual-review-t6-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-manual-review-t6-outside-approved-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-pairs-attempt1-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-pairs-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-pairs-resume-before-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-recheck-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-recheck-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-recheck-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-report-complete-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-report-complete-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-report-complete-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-report-empty-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-report-empty-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-report-empty-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-adjust-align-nonzero-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-adjust-align-nonzero-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-adjust-align-nonzero-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-adjust-confirm-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-adjust-confirm-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-adjust-confirm-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-home-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-home-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-home-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-jog-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-jog-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-jog-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-manifest-delta7.json",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-recheck-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-recheck-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-recheck-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-report-complete-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-report-complete-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-report-complete-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-report-empty-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-report-empty-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-report-empty-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-review-t1-t5-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-review-t1-t5-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-review-t1-t5-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-work-empty-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-work-empty-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-resume-before-work-empty-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-review-delta7.md",
+    "MicroCleaningVision/webui/docs/pixel-review-t1-t5-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-review-t1-t5-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-review-t1-t5-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-tests-resume-delta7.log",
+    "MicroCleaningVision/webui/docs/pixel-work-empty-baseline-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-work-empty-delta7.png",
+    "MicroCleaningVision/webui/docs/pixel-work-empty-diff-delta7.png",
+    "MicroCleaningVision/webui/docs/qa-delta7.mjs",
+    "MicroCleaningVision/webui/docs/resume-before-evidence-delta7.json",
+    "MicroCleaningVision/webui/docs/run-baseline-delta7.py",
+    "MicroCleaningVision/webui/docs/run-full-delta7.py",
+    "MicroCleaningVision/webui/docs/shape-bridge-tests-delta7-resume-before.log",
+    "MicroCleaningVision/webui/docs/shape-bridge-tests-delta7.log",
+    "MicroCleaningVision/webui/docs/t6-area-comparison-delta7.json",
+    "MicroCleaningVision/webui/docs/test-comparison-delta7.json",
+    "MicroCleaningVision/webui/docs/test-components-delta7.mjs",
+    "MicroCleaningVision/webui/docs/test-editor-delta7.mjs",
+    "MicroCleaningVision/webui/docs/test_annotation_bridge_delta7.py",
+    "MicroCleaningVision/webui/docs/test_shape_bridge_delta7.py",
+    "MicroCleaningVision/webui/docs/verify-evidence-delta7.py",
+    "MicroCleaningVision/webui/docs/verify-gestures-delta7.mjs",
+    "MicroCleaningVision/webui/docs/verify-pixels-delta7.mjs",
+    "MicroCleaningVision/webui/index.html",
+    "MicroCleaningVision/webui/loop.js",
+    "MicroCleaningVision/webui/pages.js",
+    "MicroCleaningVision/webui/shape-geometry.js",
+    "MicroCleaningVision/webui/shape_bridge.py"
+  ],
+  "invariants": {
+    "historyTrapByteSliceUnchanged": true,
+    "popstateCleanupPresent": true,
+    "pinOpenLogicByteSliceUnchanged": true,
+    "holdDuration4000ms": true,
+    "movementGuard12px": true,
+    "stylesCssRawBytesAndGitBlobUnchanged": true,
+    "tokensCssRawBytesAndGitBlobUnchanged": true
+  },
+  "integrationEvidence": {
+    "editorLifecycle": {
+      "file": "editor-lifecycle-delta7.json",
+      "available": true,
+      "integration": "PASS"
+    },
+    "lifecycle": {
+      "file": "lifecycle-delta7.json",
+      "available": true,
+      "pageErrors": []
+    },
+    "pixels": {
+      "file": "pixel-comparison-delta7.json",
+      "available": true,
+      "strictAcceptance": "REVIEW_REQUIRED"
+    }
+  },
+  "evidenceIntegrity": {
+    "manifest": "PASS",
+    "sourceBindingsChecked": 42,
+    "capturesChecked": 27,
+    "mismatches": []
+  },
+  "output": "test-comparison-delta7.json"
+}

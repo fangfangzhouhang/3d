@@ -1,0 +1,3662 @@
+{
+  "baseCommit": "e70cb66",
+  "baseCommitFull": "e70cb66a78741e279bb5f7394f64332c4065f840",
+  "sourceSnapshot": "untouched worktree at Delta4 start",
+  "trackedEntries": 521,
+  "interpreter": "D:\\大创\\wt-web-kiosk\\MicroCleaningVision\\.venv\\Scripts\\python.exe",
+  "python": "3.12.4",
+  "packages": {
+    "numpy": "2.5.4",
+    "opencv-python": "4.14.0.94",
+    "Pillow": "12.3.0",
+    "matplotlib": "3.11.2"
+  },
+  "files": [
+    {
+      "path": ".cursor/rules/read-progress-and-update-docs.mdc",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "69ee627edabc692f931cbbfaf561aa7dc74d52fa",
+      "sha256": "3ea915b77c7a931fea3402bf710f8ef23c7c04b1d10ca995e29977bf194086e8"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d4e5ccaab98edb77a5cb8d2fc9d10bc840495944",
+      "sha256": "48e8b3f2627cd874e3d03a4b6f62754b23903a847346a3712f1d7aec65a346b7"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "af021802c2ac9606a3ce9a6d916aaff40d112a81",
+      "sha256": "18ac85f22746cae28e7d52fe92f7a29a3d7c0729a50e364c7a4c3ab95d8b0b40"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bdf13ab48862a96fb4645f50902ce12f0c28924e",
+      "sha256": "18e62ac013c2382cc01b639b5ab6855f347b887e163ca54a6582d369ffce32d9"
+    },
+    {
+      "path": "MicroCleaningVision/.gitignore",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0ca05749e3f440b669a15ea28889a466b873826b",
+      "sha256": "2e55dc04c52fd2570f00c22d5aaf2dfe05bd82f50cbb16b9d37cfd3e984771c4"
+    },
+    {
+      "path": "MicroCleaningVision/AGENTS.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "92beb9fd47f8841a0dee953101cf9214810bc724",
+      "sha256": "d1b56667b0342f8e8c85f80ff16221956ded2e31029057ff8bb09395ca1df2b7"
+    },
+    {
+      "path": "MicroCleaningVision/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1d25b98c8f83ddeaa32a06e0b1725a1c0e025605",
+      "sha256": "94fd8a38a504770a50614322106bb0705e938967161cf7408a0306e61b04c299"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2a15f861cf947f2c2ef33e595b7cbf7f74c538cd",
+      "sha256": "a1a68862f8e50b23e9dcb50195940b12c05bd368768d482f346024a4331499be"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/M12.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2cba8438e087b9e8ccfb08d9de2d66da56fd3d84",
+      "sha256": "ff29d58d52b17b3826d046fe51c47738299d68c6d9fac6fd481529ce15f278a1"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/M9.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "51542c534364fc5f53a13023b264d823f0f29ed2",
+      "sha256": "93dd405dc0884e6d25eb89396452ee7ca8f583170bf58bef7eadb556c9bf320f"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_001.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8091af05bd3fca966b0fbfd22bf1b33a36ab15cb",
+      "sha256": "326716795ea85cecb1b07014552f6b8d6a97cbf4b05a00a4375dcdf009f849ae"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_002.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1f30e1c8b9997a5be405983dbb0f66f7717c8f71",
+      "sha256": "0f6f4d9c13f39dc4f75f6e32f3f3f864a4de2d8ac23661702ddc6fad74958a62"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_003.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8c439bc312004d56c33c0b5ae8a48af17dba2038",
+      "sha256": "5267f68434b1810433c3e27ee1af12bb40113d6a48611a642184e426cdfd76ed"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_004.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8098117cbd7b10b5a8db0bd961759954332f47c7",
+      "sha256": "2fb476dce455cfbfd384d5625e7bc712aefb60c50933d6e4f30b675c178a5f10"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_005.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "12208dcb56816e5ec679268e12c2a67c7a660227",
+      "sha256": "7ba16e7bea9a00d7a06964cc476abe7dabba0723c15e4a26d99d84d0b0cb74cd"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_006.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "21ae0dc8ec67223b47b9363ed5c8852a1c493095",
+      "sha256": "4bf87b6a57bb4acf454e273b36b5e41d90fd7781989ff294b06e1c1151adddd7"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_007.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "24d67eebc3bd2178324498092dd17f19526d8f91",
+      "sha256": "8a5c493c1ffbf2545f61e4111068f5f7f534a198acc4c186ef7004144e898e29"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_008.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7662d9e7421895f3ce6de9cb3530d8fedbf59a05",
+      "sha256": "8ae110b136a0a468d22565de239b630c27424e1c97188fb9a3331f7302b56570"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_009.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "88ecff6914427c6fb4cd70a71974fdda0c49f357",
+      "sha256": "21b529450160733ae473e91aa7e9bc4ac8db20ccc38d3e5522dd3f2c4cdf1ee8"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_010.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "04a234e683c4c1263a47da6da46f82e5a8a73cb8",
+      "sha256": "d7925681dc5b4e3dee161cef2c1369d4717bda91cf660fe00ab7cfdb599bc28f"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/labelme/public_011.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5e9740f8375241cffc65901cd483bb9277541689",
+      "sha256": "b9348823417982f355afd31feba514ef34f9c1a211290c6ed96ee0b58a1b5fcc"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/M12.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5b2f3505e91ca0d7346612b1421f736e7af2dc28",
+      "sha256": "7cb3b3c6832b7f1593c42f653f0103b06670cbfe3669e807f2dd30c88f47b4c9"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/M9.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1ea38eea29732cd002dd007885492a8682c8b479",
+      "sha256": "1df0922466de8c35a8e58ac731fe91b613cd3448993c23e33a236cde02cbc9f5"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_001.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1baedbad40f6a14f21958f5851a0da4add876042",
+      "sha256": "26f397b7d3a1f1ea8742af704bb532be6fe7942b3ef061ff7e9463416ce7b39b"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_002.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f2752c6268cc659f81dc242439b4ab6a9f600356",
+      "sha256": "a19b09ede0d16e1f874fb15e343b11c433d73d64a3d2b82edf5ab38db828401e"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_003.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f18a85b7ac17e1087cca377a115b1dbbde9a11d8",
+      "sha256": "c2dd697a36a7619713b458fb2a8db31173e16bc730e22f23628dc33cab3bfe3a"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_004.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "07c85e45c1a7012075bf9a178ac7c2239e3097d3",
+      "sha256": "e9fba0482d36ba5c05f937c5e0939f8095d0f5c2ddf26eae3e97974752375925"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_005.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e4c9522bec444da31b40eb43b77e92754028bbdb",
+      "sha256": "13dbab4a5e32d52d9ec433c3e1c2d45e08a12ac7ad590e3044d638d5d302766e"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_006.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9a37d0f725e91fae04be5dec829ba6cc46c79790",
+      "sha256": "1f2fb3814b26c414a289e95260d804f1d500170ac6e8c7a404770ceea57a4a74"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_007.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "95ebb8af843d3de903b56632363668d87d7890fc",
+      "sha256": "90e38256448f2cf917c3bc9c712766b2c00007bdc236f5c91c0679a1e5ba1e37"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_008.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9f051e635b0142543dd368224fb7437f83876106",
+      "sha256": "82d0baf13a42e276d42c3f7a29dade45a75e8fd8b37d59d58d202f467681f4f4"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_009.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8d1f9b1b70511cad90cf833c39c1d62a28582986",
+      "sha256": "0977a16d9c571427ab27c31436836728eea3fdd9cc79be4cb113b482bf1b27da"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_010.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e5fb3ce85b80d85d317fe491f4dd4d1dd9d6f480",
+      "sha256": "425e4021cc784e51eb7e462080fcf7d2cc17f5a64c89052fb41a313147ee1449"
+    },
+    {
+      "path": "MicroCleaningVision/data/annotations/masks/public_011.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3b722a78ab955b109f3f9c13ea279dfcd206516e",
+      "sha256": "8279b46657c10f1995ae4aba124085e4d354d6c22b45a1055675b8372b73e152"
+    },
+    {
+      "path": "MicroCleaningVision/data/dataset/film-like/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/dataset/normal/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/dataset/particle-like/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/dataset/scratch-like/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/dataset/spot-like/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/dataset/unknown/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/dataset_management.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "09a0121042fb9d38671e7ab37b49f3223da87954",
+      "sha256": "61af1845850e66c588132778d9e0263a6e29a60b29ce4cc6695a953edab3cfed"
+    },
+    {
+      "path": "MicroCleaningVision/data/metadata.csv",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c130758b577a955f61c4ae124b895189e2284386",
+      "sha256": "c15b40b4fc0ee689918ddf6a276a630a2944914e689d330eb9d1d5fa208bcf5c"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/M12.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b69684436baa1cae3ddf5493ef4bc18e7800ae59",
+      "sha256": "a1cb59c04f89563349735adf1e320dc44671998952dd4be62b9da5f1cbb852a0"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/M9.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "69be963f1fac854ba1b1f1a8a0047b085d41de8b",
+      "sha256": "8747f7a62db8fec3cfc217f9cd995854d3932761509521593a2e481e6bf8d210"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_001.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6b95fc1ed9863b03c4d1d6938b3fab0120684aea",
+      "sha256": "5bd85cddd80895e4644d019153e5189dc09b5abeeea5a0a346c24a4c090f2fba"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_002.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "aec0e04ecb01cd7588e47e93deb06334169bab6c",
+      "sha256": "1ff0fbdb240f3f3ceeef0e6ab5c77bccfc5abd09d7434014d5fef9b6ef9b4549"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_003.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f69f2dc540b14b2e00717ac32bf3f4a30b6e2b70",
+      "sha256": "f16dd0a6f0a7651e1c535fe9dd4dd1594e0af05d0c56800403f43f857000decb"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_004.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "dc4a782ef6f7c073e285a55d1dd0e382b8f9892d",
+      "sha256": "3bfaa8070a4e9adb8501aa1be47129e3f51a61380575649ec9275381b2b196dd"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_005.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bce1a3660d41547f72a29e0c7fcd62480418a020",
+      "sha256": "47b753209ac3a1c235d1a864983a3589881e4b1f83cbafae30b20b8fdeeb617c"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_006.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8199af217ef8a1e35ee891ff63087c9f023854b1",
+      "sha256": "d59f516d31f5d87833e35aa903fc926b358f9730313429a70088570eac9db6be"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_007.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3d06ed2a25539179a2355796f74d24fbf4c00629",
+      "sha256": "0772f50a5807a2467e78487924c0b49b5fdc28e4803aa6cd9b0cf02b0fbf0d32"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_008.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b5b60a1e27b4ec51b4d3896a63bdd8aeaee00b68",
+      "sha256": "b32ef37867401476a21a6f4217ca0cf712fbd8d6903f0a8ca862ef96c4f72845"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_009.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ce4ebedfa2344d080cf92e78f0213c84951b2697",
+      "sha256": "5ee8fba08c9a51efe669237c2c713e6211fe2a31d8555931c09e700fc9fa15da"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_010.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e377c10a1f8290d694e677124af6850eb5be1abb",
+      "sha256": "9a0a0c564e7e688456ee45056249bc0392bfc6c17c4e28c3992deca5c44cd839"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/public/public_011.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c628db5aea123bfac236271bd602a63653313e4c",
+      "sha256": "0b9fb38efb75c052fb6d37f4ddfa970f11ea18a59c21b928d95a424507f6de58"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/usb_probe/usb-camera-probe/pre_20260917T032956050812Z_b7687363.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d383f83355390678d25b511c60f5f008c055d759",
+      "sha256": "18cb3c06e5abb0a6803668f8646cada3962a3399d9fd5308e0e76a21038d2ecc"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/usb_probe/usb-camera-probe/pre_20261006T041054743446Z_f0cef062.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2acf3280ccc44994b5ee99a3d259c1c7e8812917",
+      "sha256": "555ced28f5b65b42a6a8c7918c26236f1de16a5619605415b09256b081282d36"
+    },
+    {
+      "path": "MicroCleaningVision/data/raw_images/usb_probe/usb-camera-probe/pre_20261006T041436511267Z_0fa4303f.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f818474dd8b76128b4da2f8f3e3af435d19b2f7b",
+      "sha256": "bce8655a06ecbed58805b32396dc3623ae974a3383b46b736bd11845c60fbf49"
+    },
+    {
+      "path": "MicroCleaningVision/demo/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a315e63e1fb5cff5ed23ce36906e10a343f2c669",
+      "sha256": "25b044da1bd865afed110dbc2c937b8bdc1fc806468c61811195327e42947be0"
+    },
+    {
+      "path": "MicroCleaningVision/demo/camera_preview.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a13f10607442e72f128e79d6568aac850c9d26ee",
+      "sha256": "f9cfa6af7d73cc56339ecb9a59afcd6a259caabb6a48f945f5417b9d604a08c4"
+    },
+    {
+      "path": "MicroCleaningVision/demo/cli.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "217b6d4821ed015b0c8766480771c46f2298e1c9",
+      "sha256": "0024ba44a3fe7ddf38f805561a9f21b1c4b086099e96bb44d90218d3f51ececc"
+    },
+    {
+      "path": "MicroCleaningVision/demo/closed_loop_fixture.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6ac720e7b456b16d1cd3f9837802499e366e57d5",
+      "sha256": "6499978194f133a17967b2d396ed8f8d7a41f331971d71266e51993decbefe72"
+    },
+    {
+      "path": "MicroCleaningVision/demo/closed_loop_station.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c025625f47b176c8e5c9c4f3ff666d986ece1798",
+      "sha256": "a122d4218720add49151fa8a18463f64c9e9a4246a36e352bf2ad7edd84c5748"
+    },
+    {
+      "path": "MicroCleaningVision/demo/coverage_panel.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "78a986589b487108344db8b4b3a337d9ed80b758",
+      "sha256": "1c8989c0ffb7d22a8e6afed59da797c451ef56b8472aa1ff2861c349375af196"
+    },
+    {
+      "path": "MicroCleaningVision/demo/coverage_session.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d7b27d13c9efd03b871f01639f6444eeea3bb920",
+      "sha256": "e11b53e19d8a296e850220c67928866f77f3941aeee3957b21647273bceea930"
+    },
+    {
+      "path": "MicroCleaningVision/demo/demo_pipeline.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "176b993b224b8bc6d59881580671fe07e10717bd",
+      "sha256": "2d7f57febc3e3a17c75b076721b4a82fcc73a02fde46be227d777a6f02db0f21"
+    },
+    {
+      "path": "MicroCleaningVision/demo/device_connection.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b3ccc36935791c859b7ed2c9e8bb3b0039c670f9",
+      "sha256": "4766daea0a4cacc55f7e6297bc2bb8611d2c79e73553d15e3ab8f23795afe888"
+    },
+    {
+      "path": "MicroCleaningVision/demo/image_ops.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "119c4101294680cbcf20235cca631e21d418ce59",
+      "sha256": "276e6db03e968b39b98f4fe2ca2e0d38bf63bca9f67f4209584ed6aaa04d2367"
+    },
+    {
+      "path": "MicroCleaningVision/demo/jog_panel.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "89458be1e01a5d6a6a95b4a5f47c68ea4361f138",
+      "sha256": "103164dcc0b9476b3c694dad8bb3157476cfe0d44953cee34aedfbb6c38bc948"
+    },
+    {
+      "path": "MicroCleaningVision/demo/live_station.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "312de8ad1dfde3e1128ec7737adee39405cea6cb",
+      "sha256": "38cd2de094dbb332e046f3dcc31d170a687a3ed5942341e76dfb25d2cb8694ce"
+    },
+    {
+      "path": "MicroCleaningVision/demo/manual_jog.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "78a5f511b50b7442db2f7e55d510ee4fa1087026",
+      "sha256": "2edb478bfb1d3cbb3cb50deb2e88943430981867ca47d91b055dc4a09d6bd70d"
+    },
+    {
+      "path": "MicroCleaningVision/demo/motion_mode.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "df75e015efc1185bd914f48da5631c403bb60b93",
+      "sha256": "57e7b0698aae1087d283d4c706b14f88002a1d240677fe7904a0d6a2fefea655"
+    },
+    {
+      "path": "MicroCleaningVision/demo/pump_mode.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b9d5826b861f8f3bc732f49220dcb2ba0dddd1ba",
+      "sha256": "2b5a7a5aa8350d11efe22b783beed7d40cda15b169d000760258061c54b456fe"
+    },
+    {
+      "path": "MicroCleaningVision/demo/reporting.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "edd12ec72c2f935b0039c89b5145b1c87c73b2c7",
+      "sha256": "004bf8ab8e1b0df44294737e37f327bef004253b464cadc86426ad18f26e78c0"
+    },
+    {
+      "path": "MicroCleaningVision/demo/run_archive_worker.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "11878d109ea26deb4fa3d441c116264ed1f5b319",
+      "sha256": "0701914b079273bcb71c1a270bc2e90053ebe50c28bb6b09a47885e5a46aa0b0"
+    },
+    {
+      "path": "MicroCleaningVision/demo/single_frame.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f6455ad30a26e7d07a7f4827777ccf2b69c3d1fb",
+      "sha256": "f42a79f87b7ab861b7ab3be720ba64c84d0ec08a09853e7dbe76c07681654679"
+    },
+    {
+      "path": "MicroCleaningVision/demo/station_window.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "76e3733ccd17a6f8dd6c29447b923d845fb69ef6",
+      "sha256": "e6f4010a2546ec73f520e94fe4736990ace526db0df6ec0c8e5031a59b2c6878"
+    },
+    {
+      "path": "MicroCleaningVision/demo/stepper_jog.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e4b95ec01f2c570f437ff06a07c90c1ea9cf1630",
+      "sha256": "18e2655c659ff74f039d7fa38ca82f4614808021d7804c7bc590d89a1f8a1eed"
+    },
+    {
+      "path": "MicroCleaningVision/demo/web_bridge.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1e94fe0b0c98ee0523a3f0f03ae6047ce89f7759",
+      "sha256": "e527be1d970d5d87852253b13c38930204096d64ae38f86d4397f40c096b17b2"
+    },
+    {
+      "path": "MicroCleaningVision/demo/workbench_coverage.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b1ee4f055e39aa0393656af566115717fbbed35b",
+      "sha256": "8cc131fecdb7d03a7540f1783e378a5ff61950715b46b219fe0010b4ab9c855e"
+    },
+    {
+      "path": "MicroCleaningVision/demo/workbench_runtime.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d596101da86b05878c1884cc088765b874e59ef1",
+      "sha256": "2467e075f4aa9edab6246b18ba6d09e13492f110088276bcb7104bacc156c060"
+    },
+    {
+      "path": "MicroCleaningVision/demo/workbench_views.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "165e324a17bcf2e52e8afcf41be64ac0544fa647",
+      "sha256": "c5f105a147cd133e87336b50aeddb7be3364f698c405a2ba7db3da2fff37a010"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/Gate0-8_实物联调进度记录.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c08648511f78a671d54baf4cd57b59e2faeb3c04",
+      "sha256": "a514dfa8397e95f35a7602c339b3dee0140c2ddf6a10d30bb477bb31c110325e"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "dd7793977d6f222225bcf36dc6c1118fa19aeaa9",
+      "sha256": "80f728483e14c648668b19404c94f9c2b4697f457fe9c805ade979c9b2d894b2"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ca685a09acab9df3893f7e4ae6a93f8daa7efddb",
+      "sha256": "3e3249ed3c8bb4781c1b0a8e803dddadbaea1df179178397a02dd8b1abff8121"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/board/stm32f103_hal.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7244dbc6ee387d50ba29ae8d25a7094c584f26bb",
+      "sha256": "d7aae3dfe55f2df5952957fec604d229b1a3cac6faba7d3c1b3bde0df1584648"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/board/stm32f103_hal.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "44dbc0ebb5d52752a18347c4eeccddc946680c1d",
+      "sha256": "5b9b59c8e135fb3c47826a9584cad68d3dd93f0a52db1b713217ecc96f4ad3a8"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/board/stm32f10x_conf.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b26e5c8e5a2eca416f6f34f9bb534e0bd8d8ac71",
+      "sha256": "8b54e257eee95274aefb510e3a26e8180e04b10ef85ec445821c78a032e13e48"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/board/stm32f10x_it.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c3f1494c1271e1269e7208889fe974097e001da2",
+      "sha256": "3c12058348ebe76d2cf8a8cdbb05a7bdfd363d516c7d1a196a0d2832aec9f085"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c6a19c0ed6cd1769ea17ce02d41c5a84f68837c2",
+      "sha256": "2dbc08be9d2ab2f3c50b251b0f8a26b5b6116f0dec6c172283d78dece6a1e03f"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b0ba5c02a6611f23c380646b269424ead974da27",
+      "sha256": "1617949ad5ff51efde48fe96d0dadd8345b928abf8dba95a5d35ba404fac57e3"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/common/main.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3ad81a07b9d8a0d0f738a18ab55f700fc786044a",
+      "sha256": "963c1b261d1987371fe1ddea481e188e1f0ef8ed9c5f5706f5f78f7db1e83ee5"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/main.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "05b01e6167e6fca2d1b4dd0c31e03a1dc7bd0d96",
+      "sha256": "b486ef930c8eb76dccf4a02fd1cfc741b13d5d55636b303e20261f5b1cffc3c6"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f103_hal.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "60b29fad3d66c70fba26c0676e27ae45690acf47",
+      "sha256": "6929719dc30d0fbec5c96d52a15fb03f76e91b52e65cb30c4d99b7a02921a5df"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f103_hal.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3208b3214a194c338ee93d57cba5f67cf14140e2",
+      "sha256": "3d791d83fb5e2e8b8876028c9d88647b5756e8f4c2df39f3d0be5870d20288bd"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f10x_conf.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a0f124603283f648ad784f45395e681f04879861",
+      "sha256": "0c87a601cc8f2af57176e55463a88dce0f8a197e8e5fd47c27bef6efe7532103"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f10x_it.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9a38eb501eda3e3027110608bb5e4ba8beb80a76",
+      "sha256": "6dcd73f8533a8829be504fd39ca60bc9e7c7d365c52b25069f7066ce989dd680"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/stm32f10x_it.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "cc287bc2a81499ce3958e8d47ca1cee37b8b0435",
+      "sha256": "c4c81fbc052aa43cffc029f47249f2af18b0cdd7c910e84e7861d717dee3e6d2"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/uart_rx_guard.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "de65a0ff03a6eb604fddadd30a2aeb78fbf3bf3e",
+      "sha256": "a46fee61aafe36c358bff2a92627235c4de2ebfcdfec89eddcd313344c55aec9"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/driver_a/uart_rx_guard.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "47fa3b33d0f0a288e91f9b725ee8f71c38ce88ea",
+      "sha256": "bbbfd702d9c392a8c94a6bd1e8bc4f70967ce470df5447bebb914826afa9beb3"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/scripts/bootstrap-zig.ps1",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "76589113c5958b5b30a7951714c4ae85b9507a8f",
+      "sha256": "295bef330156ca296b998a2242e449993fa20e8ef20bc11e6bf8c47313d80584"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/scripts/run-host-tests.ps1",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "01bc63cf6c40b1d444e8bd306d856d7140cb1e56",
+      "sha256": "648b9d7a9176fc0d42bd99a7ca98be4adfbd700ec189da4e6f2051401ecd4e24"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/system_b/command_parser.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "85f784fc1d42e735c758cc5ea65e1ff49a169ada",
+      "sha256": "820140d0921a3c4daa7120613201962be766a978483d4a435e95de2900c66633"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/system_b/command_parser.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "73eb05a14a0813c49af8e06c393cea36661a0e24",
+      "sha256": "2d8aee23efe84f8d24595c56ffa1aef79057eb02b32cda2a77e83daf8f265bc0"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/system_b/line_receiver.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "290849024c84c504e28298afee3fbee73d0eabf9",
+      "sha256": "1b2eb379f933de60cf21a04ea711ee3af1874fce4091a97f26f98afc18cd364c"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/system_b/line_receiver.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "039460de34fcebd10ba86db26ca03aae2c377a17",
+      "sha256": "a3737c359b8d03429675571d1005d66540da4e98fce9875ff6d026b147d63d87"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/system_b/protocol.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0fa3e5581f93bbbba1949344a58018e497441e74",
+      "sha256": "6e80cf10c10bd5088eb8e35053d726f2eb0ae6400853934846e4de6df043aeec"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/system_b/protocol.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "62973e565747540f4dfdac98d84a9fa455b5fc6a",
+      "sha256": "385e857293ee8b0f03ddd784caad860ac52b5f3c98b284ae27fbd6a37fc792dc"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_arm_and_outputs.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "df3d15b401c288a24e3e7de65e9b5a1b7c3e3e62",
+      "sha256": "ff8a169585a1857a891ea4a25cd3cc3e95dcd2f889b4013d5e0d7b48fc15ef30"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_control_core.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c9e58abb231f4a11dee8c0f4331aa02597e45089",
+      "sha256": "3ecf83756967a7a6f6efcf4750d08ac5d8764836da219d43e17cd6fcd59e7264"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_mcv1_protocol.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a688abf2c4ae6a92006de76bc83f60ecb789fb6d",
+      "sha256": "1fcd233d3d78caa7d5c0b58f126212f47d325ff740c93cc29bec9ff35e350246"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_parser.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "db2df6f59e8fabb69933d5168bb9f8561763b4af",
+      "sha256": "d6f39f8c0e2ae89d7c7077036a66751d411fd0ea54a81287119a1f14d3a1fd69"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_protocol_flow.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "73c37d7712e64ee6cbb3f8787479548ab157b414",
+      "sha256": "b31f96f94b80d458147fe3cd223de45a342d7310f29ef95d926d2e484676e49f"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_repository_layout.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "271aa09f07f0d61d18c2b4ff8c594c3cc6567fd6",
+      "sha256": "d361fa119cf07f46ac4e98c9e8b5b2fa35af1da74907d0ede96f6d12c80009d3"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_smoke.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "691086fade9d772dfdebcbfeede132d19d792dec",
+      "sha256": "2022a99db1dbcc68128591bda175ea4bfccd62662d46447b3e9c8bfff72869c6"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/stage1/tests/test_uart_rx_guard.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9a7391919b816f08885a44429ab25c7218a3b9df",
+      "sha256": "e9c89947d651ba677f51bd240f4c1b9102390fde4d375d2dccc191d61ec36bba"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/compat/编译与链路指南.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5f8715603fdbeaae7b5d6a4ec2578adc45dcfbdb",
+      "sha256": "1eb4b0adbcd375aa3bc0232594821e698b3e377b6b3e2b64a7199bf294dff44e"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/DebugConfig/f103-stage1_STM32F103C8_1.0.0.dbgconf",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "66e10b605e467b15b36ad09bf95b8cdb496b13b5",
+      "sha256": "e8e0a727328839728e29631f7bc97913f0dc214e1415960551216e89cb9d77b6"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/DebugConfig/stage2-stepmotor_STM32F103C8_1.0.0.dbgconf",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "66e10b605e467b15b36ad09bf95b8cdb496b13b5",
+      "sha256": "e8e0a727328839728e29631f7bc97913f0dc214e1415960551216e89cb9d77b6"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/compile.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8f7cc7c7a2b431c3b091dfe5aba2d4ad716d3e61",
+      "sha256": "436c7d5c8ed3d04665f65b7f81356f41bae94b2b8192df9c260f853c8d3a2321"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/compile2.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "afbd395dbb2e0f0aa64da100836b36a125fa0eaf",
+      "sha256": "dc91f236a59d6551e254f7aab850106ac75610d5cfb73ba0c6258531412fc089"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/compile3.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8908717161acccf4e89d8f5895c9e0e6e05d7c6d",
+      "sha256": "c243b8089a6736799339c7649e215460548a90d3ef51c19b8769d6d446af4056"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/f103-stage1.uvoptx",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4017b50d5c6aaa2feaaf38bb3de232a6f8046def",
+      "sha256": "c0405f557c0ddbbc64cc49691b7be65d122785e801424343e8e0bd37e30ff3b5"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/f103-stage1.uvprojx",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "79b3a149d25b4df34b1a758a243833f114ba1715",
+      "sha256": "f4734cdfceda5dcd644292cec21a9bd13d2da864b5fa608efef06f7df1961282"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/stage2-stepmotor.uvoptx",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "806582f964ea5e68afa2f3ebd50623ea98cf5fca",
+      "sha256": "e14108cf71ed74e4a8b4100a056d049b01e8e9535281bfcc8e12a7617de153db"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/keil/stage2-stepmotor.uvprojx",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c6ebbb38301d117ced8cb85a36e56d403079df66",
+      "sha256": "a61e7ac73b0c1db80752da0b075a3dae0bbf0770391679bdbf7a332ae7a3894d"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/main.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7de0f41f9bd399676dacb93aed852d052ff47c32",
+      "sha256": "744ad911842ffa63569c812f763e00ed8cf2ec37c6cc4ecdb84c994aa9adca80"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/safety/control_core.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "136f26c3e1019b694a6fb0f2c88c71ea7cc84b2c",
+      "sha256": "fade0b252f814bfd3aa24fc794e49956385a93bc552799634b471093abd18288"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/safety/control_core.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e7f70cbc62c861e21303119d3918390db9aaad04",
+      "sha256": "9b9070962896268e49d216b79b28ed22e378cf6b98ceb1c811303a99971bb564"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/safety/fw_types.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4e39aaac94abb390530b5c7c70e222073f69e51e",
+      "sha256": "b53609feb1eab6488ad79b8abd26df7cb52df4e0c4d25885a10fa770d30b5a5f"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/scripts/build-local.ps1",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f9ee922cb89922fe13d7cffd6b45e32ee479d47d",
+      "sha256": "4491c168ffc2e0c0cf0b65330f504b679b9cfaa49c7e6b484247046ba74097f0"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/scripts/check-host-contract.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "13cdf9ba130e328ba41ad58b14b26415abd0868f",
+      "sha256": "bb3ee27ac9aba84d0caa229f7bb01b434a0ac0703319d6fb5045dada5018745a"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/scripts/run-host-tests.ps1",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4eeb0022f6df62290ee6df93c88cf072083e19c0",
+      "sha256": "3fda83e2dda9b90b7d7a97a7230d6a098eea08f5e85486c317e65d39b6fa3d9c"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/serial/mcv1_protocol.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "91abef0dc691be6207f0743c8e8f2fdc2a2183d2",
+      "sha256": "f13a2c153b9fe34831ffb7f7c8955b655df45240d3afa7504348723694d59167"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/serial/mcv1_protocol.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e03ec31477b43190bb7631552f474e4ac94db06a",
+      "sha256": "03aff6bf1747eebb0bfefb5e8d6c9442a32ba2659e4bd87e9e6c5bc0b110b46e"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/protocol_peer.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0f5420b8b1cd43b04c2549d3e050b2d4947c4cb2",
+      "sha256": "ed74c1ba5d54a8eb694fc7b1b83792164359bd71d7e891344cf36e160a9f4596"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/support/fake_board.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6671d88f6821c27ba9f2baec0effb14155199a96",
+      "sha256": "ba5b00006f441b86640c4fb3c1676a0436dbf5280dfe028fe0ca6fb7d0f24af9"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/support/fake_stm32.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3b57990eb567a7d17fa0dbe42d11002044d811f5",
+      "sha256": "ea885431c7a161143b3b9ad8ccc235e454e9d60bdf5f7cd8b1037369ba036ed9"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/support/misc.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "935a263df9b96ac5785324be0a36db68d31965b9",
+      "sha256": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/support/stm32f10x.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "935a263df9b96ac5785324be0a36db68d31965b9",
+      "sha256": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/support/stm32f10x_gpio.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "935a263df9b96ac5785324be0a36db68d31965b9",
+      "sha256": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/support/stm32f10x_rcc.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "935a263df9b96ac5785324be0a36db68d31965b9",
+      "sha256": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/support/stm32f10x_tim.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "935a263df9b96ac5785324be0a36db68d31965b9",
+      "sha256": "17fd46b3b37c998529e7e4129d921e00985b3bd25eef9620f4b32d30403a2856"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/test_arm_required.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "35d07e2ed9f569a3b5e85fdd2a0637e9da18b483",
+      "sha256": "c70d1e0f601b720cb753d3e8d5a9e9040718b9fa259ca25102bad8a3a597cd13"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/test_command_flow.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "befaee31ce26a466011776793d8a06707d091850",
+      "sha256": "ebd68c643f25cec4578b4ca4679c7b94ac7f61cf5797452be7edacadb42c6fff"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/common/tests/test_interlocks.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "763725c123b53b35fd4f5e582d9677c44e474bd6",
+      "sha256": "70b82ff112d6dc20cc813aa7f77d2a97c9f0285113b21873ab017c106371f6e9"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/gate5_scope_nozzle_offset.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f2b8334edc3b0cf29266cecef02ec5b18e6bbab9",
+      "sha256": "69196f20a2a35af313e7644937f9d4e7b9b4dd3242aab135c0ec990ac580be53"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/mm_per_px.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bb47ac871077dc74373b6d19a7581bfd5c07c5d7",
+      "sha256": "c32ff76e09d48c77e932c1c724d4d6df2ab179bb3bfff8bb3d79a4c7d44ef172"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/motion/stepmotor.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c4f12a1aa216c55e3cdaea1225e04c65a129dae4",
+      "sha256": "38eed977f9074489f317193e46ec78f9221180424e890d991bff6e3b68efe45d"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/motion/stepmotor.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0d11a7c2464ce62480c634ba4cd52767d7ce6104",
+      "sha256": "0bb260244d115ae890a5c21d402542a3bf663ca718a61a7ad3e0c67b69dcba45"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/motion/tests/test_stepmotor.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bf63a5a79845ab2a6f393fefcbb0490af5dbf1ea",
+      "sha256": "48525d062ea7121a2e90bc053c7641d5615014e95a5ff28d69d580ed82c467b0"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/path_placeholders.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5a79d5b955ea046db856b12f107615a95011bfd0",
+      "sha256": "d7987d19cb4737b372d7860b8fd594d240134f41ba711b389c58431d62be04fc"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/pump/pump.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b8cc65107ab14aebd881262a9652180d17fa2101",
+      "sha256": "b38418f71af4baefa741bea8c1872a2e1659aee258c2148bc595e751fea25071"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/pump/pump.h",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3dd44e5a04565d4209db4cbdff400a9947e8e92a",
+      "sha256": "fda269e1db6f04b687e4d56cd499f97d099cd8a09169813403e1544fb464f33a"
+    },
+    {
+      "path": "MicroCleaningVision/firmware/pump/tests/test_pump.c",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6dad6fb666af71c669ba27b0d16fd7ef3b521fa8",
+      "sha256": "5b92db1d62ec7cded65376700914a6c6c535ef728424332ba9180b3d321b1369"
+    },
+    {
+      "path": "MicroCleaningVision/main.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "58c9c0ed06859600fdd60c109158d3df47fc070a",
+      "sha256": "dc029d5eee14945dc7605985d291eb890889d6cd6d04162eca461c153b59f47d"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "100ab819e129f493a36c573d472213aad75db6ab",
+      "sha256": "002b48c46cad016cfcd451a71a6f2400b6ba5417b92893b7f3c80af63b61784e"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/contracts.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7e291354bb82c2e279cf20b0df2621505c164f35",
+      "sha256": "45f7b63ea7d7d9c81ac9ead552b651dc4dfe79361c41c9eba002c64a79d0d905"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "20cbabb821a074a8a4e115f8ea6e1d2d23357e5e",
+      "sha256": "87aa7333ffa60653e7fd0d6ba030fbd93fea3426fc0efb4518c2b746e415187b"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "df4a0f1a72ae98f6d845addc77aff52d71d72aa4",
+      "sha256": "67d225e62561a0c72c67212e990721b43557f996321087713d3eba2f9e7c5e75"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/cleaning_loop.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f26a14f1111d094c8bead5ad7887deb56165895d",
+      "sha256": "f99293f4a1dcf47a6fd3ee5ba38a775cd536dc33a78180ed4948ffcaae6d53b5"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/hardware_executor.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4e4296084e86943037e903db7b4ccb707d69ffa4",
+      "sha256": "90b290dc753dbfebfa89ec7968537a305b3250664e40e3c97a6aec81e735c690"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/result_evidence.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "58e8853625126072413e1c6f106a16ca429b0228",
+      "sha256": "62e77242b41104d84eb04651f8371b9c41111e5911886df151a318482a9b2e7b"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/target_adapter.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f215db48afacb6b97373cd3db8f147a532fd6b19",
+      "sha256": "0fdb7885f3b4e290fde34e82e7b1afc31c0ec8d7a5eebcf962b0722cdf965df1"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/task_model.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "65c109deb0b27bc9e6bfa92cde1fe5e69b04d380",
+      "sha256": "86f90bc63e17f34d2b9aa782d5d54f0f08dd9601f68dba6abd7ed96691617b42"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/workbench_events.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8fd7f1efd9e5605c12446fe9ce8a359312835ea1",
+      "sha256": "089054db9baf4d79a3ef359ca3192d91df1ff981943b8b1f2625fbfb950614ad"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1e89a8f2a0d0691f13b6420f8d96d169fb9f27a8",
+      "sha256": "b088e4ca52b084bcb24ccbd03cb7eb9c3089b2eed96e46b4da4ad4030fc98880"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/cleaning_plan.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8f7fbc1ec7508cc01470cb261771a119196ec486",
+      "sha256": "250a06e6be80b187b3f565eaf7de0cd495469113dd4626d97cd99d4256d840df"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/coverage_analysis.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f80de49f9d60aa6ee5226b4c4c95e190dbc272d6",
+      "sha256": "70ef1ed36d78086ebe9e0eb07dd181a0ee9d6f4a84c777b689bf86be7bb628a0"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/coverage_analysis_report.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1ebbc03651822938a2bf3d24bdacbb0a3d5cc1ce",
+      "sha256": "152dfca77a5f71005bf24c1902a7f91672a8e5507f0e838f6e78191e7081f879"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/coverage_archive.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d7b309b845b3d88e026b7f762ffeb81875d59bd4",
+      "sha256": "00abf489507092aa2c24acceacc9d05f26960bf0ac160892ba254eda3818d41c"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/coverage_metrics.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9154962c4477497bb7b3379d839c4f8751a4b7da",
+      "sha256": "d2335bf4b5626a83fdb38a335f99e1d90f8d74f2d5e7420fd6111f457c2c63c7"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/coverage_model.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4ecaf8a6d738d511fdedd0885d32aa9b29acbabb",
+      "sha256": "4a2f4dfaab9ffc6b98671108319349d5fd7835518e673942d04d5551687dbd30"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/coverage_planner.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2a6b8fee674e55dcadadf2b7f86be72b155794c4",
+      "sha256": "1edba028ec595c25e492a49c8b2494bd8b457af973545dbed4b2fe2d9e3835b3"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/coverage_visualization.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5f492664271537476921029ec5c223ead0a04167",
+      "sha256": "c417d6038764b3750de223ad4325fae6e7b6bae907e778415c87a6e643a15de9"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/path_preview.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ceab19689607677cf660c98d4baab54d0141fd3e",
+      "sha256": "f1286185b70cb2aefb5daf9e4c612ca3892eece66aa2caf3e7aca49dab8b57b8"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/sequence_planner.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "01c2309a6cd9e79d6d39b4a266b437453062bb6f",
+      "sha256": "c4b2b79158d461d23276cc00ff325057e1e516ea8816f69352f2fb91357d5260"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/stage2_axes.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1ccbe113d1d86d25c8259ed9006ef8d3c12bd077",
+      "sha256": "7d76305679437163fa3dec2da976ca58f20194ec9467fb0daa6f62c4a3924919"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/stage2_geometry.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "560ac7a43bfaeea045a448022b1a381183403f03",
+      "sha256": "9f65346059c16749b084d9bdae3fbfb4f0f1e9ed2a5c49995f20137e6b1320f0"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/stage2_position.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7822a3e60bf1892cfd6f4d1c7e3d09755cd58db4",
+      "sha256": "593018c0450eee90b5d03f85b5c1a13ef0521da897277c7d4c30dd9f07d641c0"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/stepper_preview.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "396e4b71b0c0b4c381047c43fdf4148d0dd7e470",
+      "sha256": "cf83861da29b64cec8ba76bdd6640c5bb07e7d7e2badc7d895766f50a4fd9846"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/planning/work_frame.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "891aa8ed99f9f3dcbe2ba9f86378a4765855ef0f",
+      "sha256": "2232bd4d06b3e88f507c6ecf03e08e48d9879977e5ca70c9bba28fdfd1d3685b"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/replay/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "17557c8fa6ea723522740ea042d622c41afc9743",
+      "sha256": "063147a7579fcaa2ab25eb7af37395f5449e10e67b1765f61cced967aa8e4515"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/replay/episode_store.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c99140ba05c60e5176dec22a3140a56171d65d1d",
+      "sha256": "988ee0d3e45cda44a3f7d5791ffed621e77eae04b7a4a8db08ca51412bdb262c"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/replay/mock_mcl.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "cfc47e9fe6dbee675fd20deb61d586fbbd2abe42",
+      "sha256": "ac0d6d59a2b62477a314dd9752e37b0ae4e8e64ec8824fa5b17319e6fdd9b6b6"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/replay/replay_mcl.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "71a1c0780cf8618a50bc8fc005ebb130cc4f7367",
+      "sha256": "16df9c62f29e7c082b20d23b9c36ec73942e4d64f28063a21872b61390abbff8"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/reporting/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "35973a281c3df52f119f21110f86e98ea72181e7",
+      "sha256": "f47967d6aaa4a14d6af7466d42db20983562613e79fc12621bbbee74e6ef7e0a"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/reporting/coverage_evidence.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7bc2d2eb1a55c290807449601d13828a1e48aa67",
+      "sha256": "f5c1035e65315a6863ab5af08bc427aff40a1942dec7622643f3a6aff8781eaa"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/reporting/evidence_reader.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e2b2157ab3a732168ba11315e4eb961bb496a9b0",
+      "sha256": "da5d1c45442017dafe8323bb7b1b1bb5f89a4067150ec64fa7272297f258203e"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/reporting/quality_report.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "16d0c83dba3be0a0cdb5db80a275423460805858",
+      "sha256": "b8004c6e177d1ea0de8b7e2176db32a6c8f0a43f17882104fd5c392e22b5bbbe"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/safety/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3022ba41ef148fe984c0622fd4981685b9ce1530",
+      "sha256": "317d864110746a0812ae9d6df32b870a465bdba9d8836c4b1528702380d45fc5"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/safety/fixed_rule.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "539dc9758572e4ca4b1c5cc7d00a2b9e6dab8174",
+      "sha256": "80814aec873fb7b844d5ce814db92c3c195e4ade1820e607b8a41af164ca801d"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/safety/governor.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6253c0e57478673ae9694a7b9ac4283efde1423e",
+      "sha256": "aae3d482b3e248e69d4bff25df9fc76bab54498fe5e7a602fd38694159c83876"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/safety/maintenance.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "fe0530f003ac534f38e256bc8befaa76518b2e07",
+      "sha256": "10df53fac8c16c4434506641bb5b300efa83bff5ca26968029680f1ea8b43532"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/safety/motion_gate.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "17d5ac22da01a4a03b9c9068ba7d1f0592275be4",
+      "sha256": "02d7a2ab53ca16abb638f61df72fb20345e58b8817d4def4a0ec7f6fe97ca63c"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "77152fad5545700150e3ba3df8247cb6ef5ed140",
+      "sha256": "9d9767c5fbd585f88346af6635bda705c138e03179f6c6335c00f9541b829594"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/f103_session.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "236ee259833a267f7135259dee5509cc00155736",
+      "sha256": "c6e25b70d39fba420557928eda8c1f4e373fac9145cbbc9dab6f28fc616052bc"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/fake_serial.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "496c6243bf8ff1f6b519b1274ad4404ce25c0cbd",
+      "sha256": "bb81d93334cba397e4f2ec9399dd9f64e42072a60a1e6bb247e71e4113fc540b"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/resource_lease.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bf0c6ba24824ccac61704272a248cdfc85cfdf51",
+      "sha256": "309db2c29bd0bc3fa2d05e3f795540a3e21455f0a833b9e3fcfb3035076711e0"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "64949ce22799019847a6fdf5c5b934093d07ee73",
+      "sha256": "030029af1971f57cdcf5e2dd3d9705a51390ec900bebaff69725f493cb80e0a1"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/stage2_protocol.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "aa2936fbe395b62eefca2df94af648fa2d4a9ed6",
+      "sha256": "e6046501dfe259c64344f1a88a3c7b404c9d9e34a932a02b3a25c4de781ab009"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/stm32_protocol.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "932a919e723c7f93e663d926cac91f99ef99ba1e",
+      "sha256": "36564a6c2fa54cd10340ec141e2d69c3da053b3ff151d676f54e753cb88d1b63"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/stm32_serial.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "aed97efa868ae48d48bf3f1b4280ceacc336bddd",
+      "sha256": "3757f2b0e7093eb8c0a6ad38e7872c3642663ca14b2a3f6bd70e2b29dc0d332e"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1a79ce4660bf8ba09bf811658de388d5e821a8f9",
+      "sha256": "983fb6ed19420fc360a73bc9c3819ef633ee07c6d284cf32c1a9435fe710a110"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/annotation_tools.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9cc42f1a925dca8332bb56479cbf7d02de9270ee",
+      "sha256": "c8bcb3d33983e7acd6f651e27b737e6d4ba9192b021d77270880ab40ae08cc27"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/data_audit.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2881a4d369e69f645c63022c6fed0aeb22700b99",
+      "sha256": "9fc50f5670bce3f7b1446c498eb3ea06637dd528694db745bf2e91086759351e"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/dataset_manifest.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ebb351cfcdcdf467bf1e8f7bdeee748ef66f4e9e",
+      "sha256": "a276382f9589e799b640be6153444072b4ccc0e07da9c54c02b21ad095f546c6"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/eval_split.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d6622ba656b8233a5c9e45313834a1b6807d3c1b",
+      "sha256": "f8795a914e10a5356c8ca6518405b7ee979a18baefce2d51a6db1ba3cdfb2cb6"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/focus_calibration.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ad55ecccaca8f2675b37505561a6ba421e9dd914",
+      "sha256": "9c1ec1a1b46249ece56564528b9a36f6437843352cc7e5b807335da8b999516d"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/image_quality.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8b765a933e33a1179bd88e9eac44d192b4a540c5",
+      "sha256": "dbbc547ea3d810fe493ec0ccfd0f3234371df940755f6be795a2f2b8ea374d35"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/inspect_images.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9b9c2802280796ad681c8cd04dc9c7b038b47bf4",
+      "sha256": "0d34196aa6a5a4277dced2d38b2355247d363a4e950570a940c430fa31186d65"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/mask_evaluation.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "92a48caffce6897d5566c082ad6d01ac45c3b817",
+      "sha256": "f6caf8d38f58e86e590394aea355508dda851f60912ce83d0d4a5e122c2bebd2"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/metadata_builder.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6aa2b41fe1b506cf42009c1acde1288f06f7bdd7",
+      "sha256": "42a3778d7ec9c02d0bae37536c3c1bd0b95fb669393307b37e06afa6ff20ce62"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/replay_camera.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1aeafe2514ee6f31f3a8ad19f94e4e111a9027db",
+      "sha256": "938666b4ba75b16c6bdc44ee97a66a31f12b34e0e1e4f4ced4bb28cb5d22bdda"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/review_round.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b545d8a34465ca87ee34298d60bc44d96b24fdcf",
+      "sha256": "c9c5c504574f7b8081009034ee0e99b9594843b9badea6bab03e7fa20d4daf47"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/run_archive.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "32bce29664e0d0e25b5cd5d90476ea225e8b5f4c",
+      "sha256": "627a887c7cd7f9fe99692b3ec529264844a2c5185516de7f86ed48624ec2a04e"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/train_entry.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ef7f84d751a655f4d3b9a7300a18d431d58401a2",
+      "sha256": "e8712b186be246ecf352a883fe61968ae6074ebfc3e54e6514827a7222964bb7"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/data_learning/usb_camera.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "21c046cc340fb45860f6c94d64437600b01da70c",
+      "sha256": "af613b948933d516b876439187b610ee6d955d9c277986b80d28ff9c547bc6c4"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/ports.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "713d5c5a3ea2f4478933cb35c33ef7b0ea97b860",
+      "sha256": "5ec25ed009f311763012085a013490c9f656c849fdc5337fd62bb4eaba5d9288"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "19cfa1aa3692cc5eac2044e72766c2f702c42017",
+      "sha256": "3539fa141f939f6f5f4b5ef362c07128c78a422853a1e54df8c053f6ad4b19b9"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/contamination.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bda6ec17ca055e48212bab03f909b2a95a99a610",
+      "sha256": "15a8a18a6ddb0e510c11201cc4536c7c0aeffdb9e77d8e88a7b89bfc0a668e7d"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/exg_baseline.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "43eb8afcb35067331bb7e61e0dac6102671080e6",
+      "sha256": "f4aac5049a5589a46f2e99108cbdeb34beacf1c8f258172be97c9e9fc9f71456"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/hsv_baseline.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c714cba88553c8ede44f281e5e9dcb593c89ce49",
+      "sha256": "ccd711ecc74508099e82fd977ca5be4d406b5e5288233307623d1f20e907cc55"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/local_contrast_baseline.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5e94f411b492c5c7def69da98a5025b1c2095077",
+      "sha256": "b3f98dccd687ba0908d583acd8fed07d99ae8670ef3f0c5d4c26a11f21c26f0b"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/otsu_baseline.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "42a071bad74fc15f1afe224ee61b6ef7de8b0a0a",
+      "sha256": "e22f9686d9541d2921513a5ea6e1ece6c7dc33948a82caf8960531fcccd399af"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/roi_segmentation.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "92990d23d5af443464e237064268b64a4f6476cb",
+      "sha256": "2c977a567afc187fd1fcdb25fee0d5fbbeb1677603a75a5c8e0175f1387a1892"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/roi_verification.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "672ed821c42c43b6d04608b67b417c717483276d",
+      "sha256": "2edd894c6d9bf30be18f4d9c9ebe74d35ca601edeb6ffb8eef7011164dcaf6d4"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/run_baseline.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ded746e5232eff804747ecb4bc666404f7dbd49b",
+      "sha256": "c689a59e00ca474e27c8ff09d010322f0c584916489b57b9282a030a183e09f2"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/scale_measure.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "896c773118c1589541e038014a6f97583208bae3",
+      "sha256": "91662cd1a3d74a4024571e923ba1f97fa6745ac15ca18f6046340fc425b94c53"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/state_estimator.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "47761583a9192a57b829d2e5a4a7733832855557",
+      "sha256": "f409a72585eecc04c65e4aa8591fc5dfe66d0dc211839253e888f0cc525eef41"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/target_instance.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "25cface7c4ce87017bb6d1d5c63008d4efa60e69",
+      "sha256": "9a762c8101707a5e522236a0f0f6bdebc8eb380650d93e4a181eeb36ee797c0a"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/tune_local_contrast.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "847167b5b241e1e259f0f726dd357a2cab6986d6",
+      "sha256": "9aa7a85c9b839783342ea767b402664d2896407b7080ed09eea14dfa54a8afa7"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/vision/verification.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "47c4c2947ee6d6ae16538b85b769ad8e0eefdef1",
+      "sha256": "daf51327fb3b72da100128142142e3cbf9c41a8e43aeb5f732e8c4888b4db868"
+    },
+    {
+      "path": "MicroCleaningVision/project_state.yaml",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7aa8b371aeefca0e980de52b8c49be66bb5f4db2",
+      "sha256": "72d23a1fd2e1a4fd2e51c05c117a7f7d5f61387d7cda60f8d14036cba53f27d4"
+    },
+    {
+      "path": "MicroCleaningVision/requirements.txt",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "893e6a34da0a4b7bc29bbd50f6b7b17045645e8e",
+      "sha256": "7845ebc5a078e72330e0231dcb4cbb69ad6a27f66bda85eb9bcaa6b48741f02f"
+    },
+    {
+      "path": "MicroCleaningVision/requirements/control-serial.txt",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "187609ac6fec3dca22d6b5aee9512b24854b69fd",
+      "sha256": "dd77b9bab869c4113ca883ef8f4b2f2848664b474f78589adbc84d26eb5676af"
+    },
+    {
+      "path": "MicroCleaningVision/requirements/coverage-analysis.txt",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "49faffd18dadf40cf647d1f565647cf2ce5a4b00",
+      "sha256": "794a647fb041806b7b4b7e170e62c7cdfb1f249d6b14404bc4e220f9a17a38c5"
+    },
+    {
+      "path": "MicroCleaningVision/requirements/perception-opencv.txt",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c1ce97e87144c95f61499d8150645bf33d299f01",
+      "sha256": "7c48bfd633c18224bf1974ad91f7a51a1a34ea2b87bf73817b4d2dda225cb4a0"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/calibrate_motor_mm_per_px.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8ab33541a73fb0327fd04c8ce3567fcdecae6afa",
+      "sha256": "344fc289bb4928d8b39fb8e6567674fb97238dce901c3c18b34c84a2ec621365"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/center_object.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2b7a1ed58a4d46cfa724b9ed6fe354f63a742709",
+      "sha256": "cf1b1da00e3512978fdd7bb04c35e96783457146c15f74918abb6074ec1c4bb9"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/check_environment.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b91a8049eb0636647f07d9ecc2bf479ddaede163",
+      "sha256": "10567cfeafde75465ea2121e2fb0712f7714b2048dc8ae3b00bf39c09f0785a2"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/evaluate_vision_baselines.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6a9464a45b22ce808364bd24ba7193342e3b57bb",
+      "sha256": "0ed8db2fccc234b66638f33c3ae16d378cc80bc514e15ed4049038f6bda75f8f"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/keyboard_stepper.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "38cb56f4411c429ed95774e4d942b8526a145c4f",
+      "sha256": "6b0a285c47fa1ebc8eec913bfdf0e3ed4dc855acd06aff678ad0642a09172747"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/measure_scale_mm_per_px.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "dc4f5a63a46e2945d0c8e27250ff885ac8571f01",
+      "sha256": "ac7064ec49808a953cb5c34d46d866651dbdbf3a5617a8bd4908f7337ddcccb5"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/open_camera.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9a6fecb4fc0c23afe49e01555f23c5be78f8493c",
+      "sha256": "a78c43903b8a97bf3a52015f605da7bdbd70f6faeff75e9fc6a4633d35704ecb"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/open_microscope.bat",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "80f340b2c92cf798a071a445608b5b8ca7c3653d",
+      "sha256": "7c07f852fd796c870d8d61afdf7efe631312edab7df46d0f3c74428cee193692"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/probe_stm32_link.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8510742755f5b3d4846d36dafc2faa329d1ba45f",
+      "sha256": "d077c7ca079e13ecc3a48a39e21030f8f499178e698cff115e3e0f4f50b8a9a9"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/probe_usb_camera.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "eb8af76072049bcf81df52594da91a6d3d36968f",
+      "sha256": "3447ac8468a14f64f51f4f4adb39f1bbb5c4e7cf0d79f469484c0e89faf2cf97"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/send_stage2_cmd.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f4e6121c5f2d3431236188ff067aa8ef8e6f7ded",
+      "sha256": "91d7c7ec45ccf24157342a4580164b9c1729b3417323a5df54f1f3c67d4230ea"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/start_armed_camera.ps1",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1b3a331b162f55b2686ff479549597ea98f079ef",
+      "sha256": "53b99347265c5f368b5235ab2a46fb4e00f0cf099459cc2452cb5305aad742f2"
+    },
+    {
+      "path": "MicroCleaningVision/scripts/train_vision.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e930dfbbe76a21839dcb6dd3bddb9e435cb362bc",
+      "sha256": "c3b5e93f1123c75caaaa5eb4fda95811b5ccf7a975ec3110d59e859280e5c242"
+    },
+    {
+      "path": "MicroCleaningVision/test/archive_worker_scenarios.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "91a1f0c47abacc86b533e2bf92a90a50e0920bca",
+      "sha256": "feb4aa2a39627bc6deafc0573b7fc728e3260fbf14912fd94ef9dc1ab4cb955e"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3894afd89c49cebf22d3ea2bd9ff799339638f7b",
+      "sha256": "ce0234d10865b10c053da9b74a3e29586a0df328f5ba41b9c97a75334c1fce12"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7b0c441ef5639da5b7fde5c81d699580d1eafb83",
+      "sha256": "ee9d17f52c5eb1d1c9a861aa32c04af2cb34bcf5a21cac41f530b53835380de7"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_cleaning_loop.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9644619523a8341219cea49aef42e361b3849eba",
+      "sha256": "7cb76dda31a5d6b58a308be94933f9375e4d3ebd4b719ac62424678fa1c444e9"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_maintenance_isolation.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d9e48e8caac77587f3de90de525a9c696f07d24a",
+      "sha256": "d1a790b51220202563d60bf5345e79a08233cd4165c053a30ad13e5fde989944"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_position_lifecycle.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e689be777e98c5e294ba1cfee52d44b0d4c991a3",
+      "sha256": "366550e092e7ad6f1a2023c035701634911cdaf38a054ab490a35c272e01553a"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_recheck_choice_broker.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6e3612e4206ee010f0c7013163e45c2716afab78",
+      "sha256": "d92d6ac5d01e5d406a021a4ba670e5ac67e330f9a1e66d40e58545e0c79915c0"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_result_evidence.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f78b7257dcf187febb8b5b89c237edd8110f54fb",
+      "sha256": "807e59cb035e8f3b1b706ccfc15865b8e39b030f01ce5df10957182c3f4c9faa"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_target_adapter.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "cc90a143bb4c306379ac25e8d7e218cf8fb702da",
+      "sha256": "a0984c92265c67ccce9d96624192f6c4c4c3ff8659e49087bf06e760c9cdabdd"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_task_model.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ab30d724f8fef920973f58e6a244613995f9f808",
+      "sha256": "9b458a1577d8514c016d08ab8d22a8c78191a8588786a6d1f4d79f8f8e808f2e"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/orchestration/test_workbench_events.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "66f8cb7af1daf89ed187403a9fe84e0af64e6249",
+      "sha256": "84ddfc3341619daad3df8b2892340368d044abab406ce41c472df34c52f96d5d"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "07ad37f2adb9b3cbb8c3aa36cda56e63c62649ea",
+      "sha256": "be1a1105ab45dce97610d7b0355820ce90d3fdd640dcc4a9fda3987135b7035d"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_cleaning_plan.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "12950a461689002fc71900237533e9d828220009",
+      "sha256": "e8db7682f1b29eed48a416e89fdb3d3200dd6392ee646a043e71731ee0234f86"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_coverage_analysis.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b059b7d7736c5056c6b286330715739fc92d47ed",
+      "sha256": "ac37078e598eab00c30002c6ec59ee00d1317f204f6405cc9cbb9a39cdcdbf53"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_coverage_analysis_report.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "fe73a73a7b4cf3a060e9e263ef023d1259a509b7",
+      "sha256": "0c92881a67d09df185ca6058018359c73655f4073b64370b8441641e99254d87"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_coverage_archive.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3b9f0232e1f48058f19b38de48a34ce14bc8a5fb",
+      "sha256": "da678c4dae2dfda122de0352fd5c1310cb93d317ab1e5ba1441e47ca71dd1bbe"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_coverage_metrics.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ff1372d26439563c8cc684baf5dc159e96e01dbe",
+      "sha256": "c99a83c05864bcc9c2a4cef99f9261ebfa9ac0b927c36f2747aa1510334008f8"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_coverage_model.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "dc480ad61ec735efc408e578bf8398ffdfadd281",
+      "sha256": "b84fbcd7016f30c40c0faf032d485252adb2f6d8bd3eb04b51f2c95e466b0d00"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_coverage_planner.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5f79bbb946888d8b232316e5f74380b42fdbcc20",
+      "sha256": "cea6d7836b235dcbb1c45d76c407e95d2a28a7693ff9d4ae59ded3bf4b7993ef"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_coverage_visualization.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d7f47cb44083748fec982ad6c43e62a1fb21c49d",
+      "sha256": "a585fffcfe6be45180bcb80de1be161aeee04a5b6b45d9b35d9907e3939d015f"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_path_preview.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "184ba6ff2204946f606449087537cf223eebdb43",
+      "sha256": "40146aae7a24b04b3377d6e34f7de0c54c86554ba79fa17e9598553a48ea008b"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_sequence_planner.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "405058354cd6b8d33978dc850f94c266ab9b0ef2",
+      "sha256": "6ec6c9bc1bf460f4aada5c066f103e4bc270e7c578588f8f7aeff22fcd68b60f"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_stage2_geometry.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9645346f80880bfda16470d098df2a4e1873b6a9",
+      "sha256": "f53336531655392b6441b5c2cf958a1a537e98ccfcc9782def88292d7fb113b5"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_stage2_position.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4cb326e060e1079018c78ef17a96be85c2e9d676",
+      "sha256": "db7e3e15b8e3f9e736bcd5775ad08863b125ee078ced46aefecfc07950daf5da"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/planning/test_stage2_x_axis.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "be4200ce6eb1fc634bd44f48addd7676c2b0e5b6",
+      "sha256": "9333b94ac0ef5824fd2c5857bdfea865382a16ec0fb475b054e9cbbb480b2c14"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/replay/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "34e587ca7638472504eb7ac427e82396944d5899",
+      "sha256": "c180c72919205a034efef771865dd69a2095f38159185de83bfbd316dcc30b9a"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/replay/test_mock_mcl.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d3b2e09753969ec7f6e0ffcaee895ef7bb29e631",
+      "sha256": "9e85ec56d0d1f6cb06f79d1f9d9c15ec33eecec3c34962935edff3d029d98e89"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/replay/test_replay.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d9b14d6305bb8306b7b0f48a6446666e080a688b",
+      "sha256": "29bb65d647b6c609d8027af30525c420702a936474cb98e0edd8e71e17346d86"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/reporting/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/reporting/test_coverage_evidence.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "57e1c452999db27ee101ab70fc70cff40a0137c4",
+      "sha256": "b7486fbf26b858ddcd98bb436cea71c2c1b8b0363560422fb26812025569e256"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/reporting/test_quality_report.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "16b99fc901c9154c0c19f24526a68e27c1271fbf",
+      "sha256": "7df1d8fb7e3839daa862a15a027dc9a9ebc9f2e52b5456c98e3a12424eb73ed8"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/reporting/test_report_history.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "87a661fc294fe450f89741e19a68308fb8b13b95",
+      "sha256": "9b861da54ee7755c7c56f2b25b473cf7aec1b48d3f86fea07be0f88413c88ad8"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/safety/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4f4c425bef7f5f49095dfaba795d12caa1c6ec16",
+      "sha256": "e18569ad21a6e62daa6971061b1ade602ec6c1cfcd4b125ab16b2472fb2c33bd"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/safety/test_motion_gate.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9743833eadd0993429de6f9f1bc875346b964c8f",
+      "sha256": "4bbdadf9943738515d6aee7a2981ff2137d73f4f2bd3e99312b94c4381758084"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/safety/test_pump_in_place.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a34bf5c14b0b8733d790561a595bc5f9248b8ee6",
+      "sha256": "17eed2cf0496495b69ee262444091513d660f644c4a4db590d23f9cbf4468c52"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/serial/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "674b42644434a6732a5f3b1f8f555ec28e646e4e",
+      "sha256": "45f15a33a6ae2fd1057ee97465e34c7015ab63e684ebc0edc32d05fa6fa96774"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/serial/test_f103_session.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f3fa34f46ddcfad5ea0c5aecfa05018ddce677ba",
+      "sha256": "0b0c1827b105e6516beda736a11b22465e7ebbd04d9c72d46869d60d0ddb0193"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/serial/test_stage2_link.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ad4a99e633e5718a0ec88840cf57c542c2561f43",
+      "sha256": "96898e47dc3c407ba9d1667456a3bbd5752cef61dad4caba4e052cb58216736b"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/serial/test_stm32_protocol.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0a1a0c447dbdb76bac0c2f098ffe6f7dd8e68d4d",
+      "sha256": "02f1fcb6b63aa9bd15e8c46453008532ba8b53deff284166a575c6401165cfc3"
+    },
+    {
+      "path": "MicroCleaningVision/test/control_system/serial/test_stm32_serial.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a9ebc871d12865fd358fdd89f8308ec80e3a1f8d",
+      "sha256": "94a562e23f51e820b8b273a7f4494faccb93e495db006f52549334c02fcfa1c9"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9410d2aea1579dca5c31f1fe756b41e088336076",
+      "sha256": "2c03ecf246dae484ca987400394d82303480e34100db31c7c91ff394fbe69516"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/defocus.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "58acfe924cdc3298418dbaa9df254cedd091845a",
+      "sha256": "25d6088c2f2f591d35a0938614cd7033755ea8dd10d602b03a556c511e937c69"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/manifest.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ac940952ebf24c413ca76e0ed4f2c1b3190b83e7",
+      "sha256": "b406ca80bd6271868b2cb9338d98bc7c32f7de8ae5cdd465de7d73375d958d10"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/normal.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d5914ee0cfb48db0f5f981c9546f104227b9abf0",
+      "sha256": "1a1b376a34b2481a039bf38081d26b487a6a45edc24b5115aba05a35c713ffbe"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/fixtures/gate1_focus/restored.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "48f8def781c372c99985b2aae0569dee6ed59e1e",
+      "sha256": "b9b879c095a6207d2332b1071a8f45bb75a5442873e868def202036efd34ed87"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_annotation_evaluation.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "852f03a520c8b5df9ebfdc69248b0d628eebea31",
+      "sha256": "ea8b83f5d77d51ee6a950ed3de3720878c8e5e0375ed467124311ca70f008e4e"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_data_audit.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e997dc94713b40269e8c8027ee5f1651989e0db5",
+      "sha256": "0490238a805d396dfcd4ca52a44ec6cecb825a48aee6f9b2601d28be2b8e73b7"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_data_learning.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "64bdbb1868bc521f0a85ef75277efe9e8ac0e828",
+      "sha256": "9fa9134ce0ed7a2fceeaff24ce679b856e964d2f55d581d26958563edbde4aa5"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_dataset_manifest.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "77ecbed5dc91b4670ddc1289e0e7a8e832e65002",
+      "sha256": "1908ac33a4a73dbb80f4c49af8ed5f8e2999fd02fb94161f1098b1d6e2954caf"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_eval_split.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5e8951524dcb07c95a8f2de2735bb892d3966148",
+      "sha256": "845af0df42189cad0ead2c6b33e67282f732746589373292acd2acd87c066dcf"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_focus_calibration.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1c010be20be2b15bb4cdb079077b1cfa0aa46ca9",
+      "sha256": "f4496dd0d94872259cc959bb73176e127520897f774cf8a9fe7e51733b1a59de"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_metadata_builder.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "61e200f39c79bf356f47ca3ede1dae9cfa55b0a4",
+      "sha256": "9010e00261fb2a1ec6da340eeeb2e2b08247b090119fd689b16e1cad0301ca62"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_probe_usb_camera.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f7f8efa6ff1ee1ba4bb515663507fa51614b646d",
+      "sha256": "d3bcb3e468b7cadfadbacc577b7073a6a438c28def1c751aa9c32643efb72f67"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_review_round.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "15db52b5d36de3aae9ce14605f8b92559a6ef7f8",
+      "sha256": "23d2ccfe451fc057fe9545aa3eb1ab9976c7a046c8c5c3d271446447e3a9f137"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_run_archive.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "13f7b16efab18364fc9ce535a8053232762e85ab",
+      "sha256": "7dd210f98daf086c6d3aa1d942a16a17ee9d53099d74847dfe6284827d97e893"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_train_entry.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "345d087f0831e3abf2c7926622fbcae9aae97723",
+      "sha256": "55ee73d4e67b4f3bc1cb94609ab5f64f99df74959ab87f8f49534ca69bdf677f"
+    },
+    {
+      "path": "MicroCleaningVision/test/data_learning/test_usb_camera.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "436073128d0ab254c4e1bb77c055aeabb6861e31",
+      "sha256": "c2abc6db2e629f5dbd6426a218d7a64cd15d26eb78d34688daebd41b56a47c02"
+    },
+    {
+      "path": "MicroCleaningVision/test/integration/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5a8db13ebf5d576bc1eb130b7e1a7e8e9ce795dc",
+      "sha256": "bbe839350de4a3843cc425fda6e629d7330b354a8da45cfd665e4ef6a7468f83"
+    },
+    {
+      "path": "MicroCleaningVision/test/integration/test_closed_loop_dry_run.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "de8cabb800441bb5ec41f583eed65ae3c5bff4a9",
+      "sha256": "e27c4169fc597d2aa742fd1f5cffb2baf78b458dd9019aa3df47bbd914b49eb2"
+    },
+    {
+      "path": "MicroCleaningVision/test/integration/test_closed_loop_station.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "06d1656a7e6259481c9bf2f63ae88e589eeaffb9",
+      "sha256": "932a93ee750eae61dd4a7b43a3f0eae8e6380dd9f1666d4d65a5da87a53152cf"
+    },
+    {
+      "path": "MicroCleaningVision/test/integration/test_interactive_rewash.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f73e2bb196fb40a043547a0b2945b4673d6bd703",
+      "sha256": "9c117239866aee084099aa3438b7acff0466327fd4f36c8b9474edba4599408e"
+    },
+    {
+      "path": "MicroCleaningVision/test/integration/test_workbench_coverage_flow.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "711348a219f8042b8eb50f1d8af70213f0c883ba",
+      "sha256": "1bd986350cb65b495a0aa6e36978ee3e909e07a326b7c6d0bcbc5622ae4b3d92"
+    },
+    {
+      "path": "MicroCleaningVision/test/integration/test_workbench_flow.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e19442a90db8644e999c8b0e5586c5ed1ace4e8b",
+      "sha256": "93bd206de10a8331d82eec6cc3ad5abeefb3aca239c54b7b1a31add80bdaef3d"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_archive_lifecycle.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "001765b80a9c275ace879a214bdc07f17fed8e39",
+      "sha256": "83046f8a6c70be9bbb3a507c5df9b4b80cee4d4bac336fbdba40a3fbdae71933"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_coverage_panel.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "83c535496eae24e1135bb4275b2bf2db384cdb0d",
+      "sha256": "19b330fafff1af442266c4634fffc0b4a402554781d4a4d00749f38c64a0d3b5"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_coverage_session.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "be65b5022410141b8d49c9f67c684bd2a31e318e",
+      "sha256": "915fc6933010b81e6013d2314c2affad0558d5e4542b8665505de97ca47bba88"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_data_retention.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c7846c2a9d52811d095606470e2dac10c70126ac",
+      "sha256": "8c1c73778ea84e82652913a47b19cc790c60aeb4fe3006b2e4354d1b2d8c09f6"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_demo_pipeline.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6c7a93447a132f7aa595a721453298da67cd1da4",
+      "sha256": "35720ce8721b7765cc455c74de87e35ac6832034fd9c7afa4c7b91c1cc3ac9cd"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_device_connection.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c1726a8e839becbc51df094bd53101e71bcaedc6",
+      "sha256": "8298f1eaf2bdbe10c794b3fd836b75a9113a570289e6fe8f41fd1461cf785458"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_jog_panel.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "78fb46a1256240b3585549642cd7a8235f470004",
+      "sha256": "2a9f0b38f766ba1bf6fc43be4df5da6571ce2901321f618cd5ccd642f9ac7631"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_jog_stop.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "038d8672a91fce3ef960441c627650ba67a7b66d",
+      "sha256": "d653d84915a62fc5278b35b1093d3c4a412b39f4fc281e47318c32f14debc93b"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_live_station.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "30db7ef75815645953c1a0e124ee896187b4b492",
+      "sha256": "d6d6deefb009ab2f42b9589f3ddf537cc2c16af7b6357f757a3e99c5e76d9072"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_manual_jog.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "15ceeac94a9389a1f1260d6c1ab3c3027e940ee7",
+      "sha256": "0f5469898c623db2c22b3624a4d0a58b154939a6155e3eea41d3ec33ace85ac6"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_station_workbench.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7d6133c51c5f7703a732901b9358d0a9acb7c402",
+      "sha256": "8b0a51235772a57fe1052d76c3d056cd4b1a9111a1fe53f7dcba38a959744a72"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_stepper_jog.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0fdfee20ed510a414684eba40e44db3fd50109bf",
+      "sha256": "43c1516e961854ef72dd692afd29dca24c992cfdba94eb9777f7119fb45154df"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_web_bridge.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e7458797be4e1d3d13433c6ceb3a73e4d8562955",
+      "sha256": "ba94e420b87fae5712a05ee7f11a7fb3a89b38fe7a2bbcc9219dbb218bac7e03"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_web_kiosk_config.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "362080af09a08bda83e8f8e574bb4ae4a17d01bf",
+      "sha256": "6487cfa53121ae53610ad50c8607766fe36114a71ddce730c7829071b7bb0cfa"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_web_kiosk_launcher.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4d38d5cce017c5f27351cfd3e43276b12916ae20",
+      "sha256": "310a155fd03dbd71da3bb62df384552ad7fa7590a20aef4c5f64adccbe00fd08"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_workbench_archive.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "519ef6e72ecb4a91cd257e87f7fd921bec84f919",
+      "sha256": "f228411cecfb2e9822d2939b09cd291a8aae9dd42f800aeea3863cf5c4c447f2"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_workbench_coverage.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3c55ed41ec5932fb5a6431408c07a66c334e94d7",
+      "sha256": "2260ba28914dd44f84d2a3e0f6914870967c0d1313446bdcfe977160a4f63a2d"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_workbench_coverage_tk.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "96ff32dd0bd5ebcd52bd1444a36fd8b867d5cf12",
+      "sha256": "f463505ba880be10b5b62a2a21b88c2114bb3f4e6e619970278af687f8b7f02e"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e24e201c0699ad020b12fab431e867f76ec26204",
+      "sha256": "4ca089747615006aa49c00e6535102b5094f2f3c6b9af07f4d51155f83305793"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/test_package_exports.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ee1b43c8b2241bda84b9e52dca82d82777fb0176",
+      "sha256": "42cee3d3be115a03b3da1a1f510ba90870e9ebbd252124c309c46ccf2a1acb78"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/test_roi_segmentation.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7df43872b8f5594a1380899022e8a1436e885d3f",
+      "sha256": "43baa38e6d530355600b9984c75c6321d24e72796a08536725da5a7bae90446d"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/test_roi_verification.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f6ba929cc605770112a1fd49fcce5b4a40bc3d0e",
+      "sha256": "1831e670f8b433c41e6d4ec4bec1c9e80aa9630898969e40852ef98bf182f906"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/test_scale_measure.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d49eccb8f88a0588da640dfd990a6cb80455f03a",
+      "sha256": "c0e4ebc10f1277ad3d8d7bc552737632f7a0c9bfe679080c359f1a9a35acc915"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/test_target_verification.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "592dd91a0fbd4e29d3bc64e18098d6ac750cc4fc",
+      "sha256": "40d8c1f8b342d98384ca355fd6fe5402402747b173e182c9c4e07372c8312206"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/test_tune_local_contrast.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8f50252be4283d83310e1ed8f14295dc43d2ae96",
+      "sha256": "2195c18f81076915f33434babedb7374ad86748f1dae57d927a870e8eab280ca"
+    },
+    {
+      "path": "MicroCleaningVision/test/vision/test_vision.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5dee90618490066b7dc82aa89225af26cad3211d",
+      "sha256": "658a2b3ae37925a04b984b50957dc7ab4c13815417392ec67cd0b83fb2cff0ca"
+    },
+    {
+      "path": "MicroCleaningVision/test_cam1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8f58c044a4db8a6255eb96cac9c9245c8b6e3b3e",
+      "sha256": "b7e06e734b662ad9ef104705cdedd4c2936df1714442eff2de5c2369decf68d6"
+    },
+    {
+      "path": "MicroCleaningVision/tools/kiosk/config.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "57fb102ceb0fa7be712857eb6ebead0d7e1b0c5b",
+      "sha256": "bb5fa9dd059b77763a416eec3b85e2fb2fae32040570daf8978762255371c471"
+    },
+    {
+      "path": "MicroCleaningVision/tools/kiosk/install_kiosk_task.ps1",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f0bfaf49e06b019b6ee7354e12fff6811e05aeed",
+      "sha256": "438ebda8a6959f334cc4e756954bdeac967ec38bee12ae895ea672b6cc0b244c"
+    },
+    {
+      "path": "MicroCleaningVision/tools/kiosk/kiosk.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "fc2ad3433a386612e8a32227f55f50d8f062736f",
+      "sha256": "5c6a1876dfc6ccde002a80a372ae87a89cc03296d607fbeb55f39f00db3806ba"
+    },
+    {
+      "path": "MicroCleaningVision/tools/kiosk/launcher.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f83e7bda864a6764fbb951dc7a713f55501fc99f",
+      "sha256": "c035f05fb7a481fad565d8eb8718d60311c1f892915d6cf02441c5e80550c6dc"
+    },
+    {
+      "path": "MicroCleaningVision/webui/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6beff49ff25cfd90bc3424f5f0c6aa9b596df6d1",
+      "sha256": "459946523db907b9b2fce91ea281f69f154b8ed7fa1493c30b32d99a06846df3"
+    },
+    {
+      "path": "MicroCleaningVision/webui/adjust.js",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "81945b1de895e14c15a99377b8773586e515cef8",
+      "sha256": "4e4936350cd4968adc83f8f76dbef1dc256d5fead6d19f84b3a1c8f9ca2d4720"
+    },
+    {
+      "path": "MicroCleaningVision/webui/app.js",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "951aa0d277c102e72e8628ba7ca1472f67815a94",
+      "sha256": "60b1bdc89e7765bf46fb9942475b6d13de07b6b98c9d6c4bf5ac77d89df905ff"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/home.webp",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "301720f7272ccc32a6390871e12f20604d9ee369",
+      "sha256": "dddde0a0bc555ca5d7381f3acf75f1f2a73e4aa997927a12251dbab89b1d7f2c"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/LICENSE",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3e82379dab3fe93d9ee22251949604ed63ddea39",
+      "sha256": "dbfa6cff2e8426878267c6719ff68dcd8bc3dadaffb2207f5c46ce939c4becd3"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-down-left.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ba576e231a6b7d7e7fd0fe4b3a3cba2d7917c83c",
+      "sha256": "18b5fb581faff380a2e68aa47231df092c6c27dfaa07273f0ed1bc692535ac5a"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-down-right.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "48e31a0324ab456ea0ab3bae206f2aa4a4c30a65",
+      "sha256": "27768048b6a6f98de01395de8c8ed8f034413f929eeb709962a0714a14fa269e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-down.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a49052ebf5b4b79dc2c885ac019a75c4be83b242",
+      "sha256": "4518c0c7ec70903d4059b0119acab2c82d401e581981516ab351289caaf904a7"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-left.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "182b91c5efc24129dd14bd29d31a842f2e5362d2",
+      "sha256": "c1147e9e5799b626115ac9ae58b1ce85def9ae0965a0516449004986d04b0ca6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-right.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "658e5c4d13a51221f38bc07f4ebf0dfcd4d55260",
+      "sha256": "e4e29b85e587a273f59b5a06fdb60ce4b998c747bd7c3675d7f8568429fb729e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-up-left.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6b76924d4cd57e0b7c4a249fe3c798814f0e6083",
+      "sha256": "c4d940fc29564c131ce32f73489dc4d1ca348154f5e9f320a75d95dbbc8363b6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-up-right.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e57b78004c3e7131e40554afcf51bdee961d2c69",
+      "sha256": "dbd4b6d862950640f2064cb756b5cc7132ac17d6acea61e6cd653426776bbde4"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrow-up.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "60b0cbcb428b633cf689d3b47510c505f377b9cf",
+      "sha256": "54cff65cebb90c0f955bf488d7a876bf034934f5c1ae326f1187be483d1d0580"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/arrows-move.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bdda4f871250d1873240c8fb6bdaee368cb8d402",
+      "sha256": "3bc9e85271d33cad8a7edb7cd58f8a4eefe5a4681a91b4b72f288c2d5c9ad7b6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/camera.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "79bb9025804e07adb20a419018255c77ad7a9c57",
+      "sha256": "f842eba6240c4d967bff4ef87af98c9ca7452fa790cb3fceb2cbf64a421be051"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/file-report.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "13723cbd1f95cbb202c41f7a90f408b293220c30",
+      "sha256": "65a39fcbc5b2daf56dda8f44d896427c08b0f260db1cc892c2342ae6a1b589d8"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/home.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "185788d9ea4bedc5f604eff05ed64441ffb70074",
+      "sha256": "55f98fd488239255961a959df9240da330ceff7f8277fdd6f7db2b3998a964b2"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/layout-dashboard.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1eee3282da7c305be552be1ff74a1ed72b6ded78",
+      "sha256": "5aee8e7731b4f0cab0628ad7a75a54fbebd7fdf96749c97b731737b77e67fe01"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/player-stop.svg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f292282b73d38f2d175b3918a38906ea6bd3a91f",
+      "sha256": "c6ebb4fca2a0e9c0305c2d2599789a39f1ab555db78f8a324f2a5b8f3e6f0385"
+    },
+    {
+      "path": "MicroCleaningVision/webui/assets/icons/source.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7277ac6402c43059a76f8f8195415bd2f776cf2d",
+      "sha256": "2aef540c5f853a7863fa064e869c65dbbbd665c8d4c8806368e022c26b083405"
+    },
+    {
+      "path": "MicroCleaningVision/webui/components.js",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "26584a757b25420e054ec493677d046a659c255f",
+      "sha256": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c"
+    },
+    {
+      "path": "MicroCleaningVision/webui/design-qa.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "240c440897f1c5777a6cf2b32994c456ea5458ee",
+      "sha256": "6ca2e09aff0904510c05d21e86a5fe86f4f12d500f7327e4f5e77d51f1c6caee"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/acceptance.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d1653decc38c546867e70ed215eebfdc946649f1",
+      "sha256": "23453d816f6b8b1a8710a046227248726a9a046d4ab43955b65acb36cb3a4e35"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/adjust-align-1280x720-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "19f467db9bd44eaa002bff89c54e47f58dce5c84",
+      "sha256": "eb88e83498602555e8fc0cace4815f89ab68e1c24735c70a3d384529c8a944d1"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/adjust-align-1920x1080-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "305bc2f69f76371a56bf4222b1898360a52c8e1e",
+      "sha256": "0e2cb37fac9f98ed5b69af874cbfa8831f07539671ebd3d654a986fed7a4ad80"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/adjust-confirm-1280x720-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6baa5da48ad5ba2f848ded20a612c573488ebd51",
+      "sha256": "bbfe37ea7ec589debd5ed6a6467b2b58482111a3c7a466babf56538cf3f0691a"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/adjust-confirm-1920x1080-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c794b26b12c5a4b544df8c8eb1429bb7175678ac",
+      "sha256": "6d2ba04a59de90ea67ec68670304754a7cf547f454b908679a68dbc6e045b649"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/adjust-lifecycle-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4896fc44729c2dfc3f917f1a96a2d58ad9daf22b",
+      "sha256": "2d624b6f80b1eb39dc5c0c01447ef8ee22164b3f069b62c95d56bc2aa170986e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/adjust-viewport-metrics-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "05e0f6a5fb4975eb9879c1732b99795be8f3ad75",
+      "sha256": "07ef6fa7368c1876ebf83d8cc950428e5e13b393cce95b1a1b6074fdd8f506ce"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/baseline-archive-only-delta1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "78ad158ab6696159f55356725eb4d397cade3a45",
+      "sha256": "dcf33168bcf48d03b063bc0d95eefa83dd09db4dd115d57622bdc26148110d84"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/baseline-gaming-delta2.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "83850dfbec5fc4d999ee1dc688fb54ac783cbfe5",
+      "sha256": "208e13a69cbbba8b6ff88f26fefbaab69e0a4028600f8e0181fa444e65547891"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/baseline-gaming-delta3.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "087364428754374969062fb8032b602f3381919b",
+      "sha256": "34aaaf53d942a551a778c9d37f327aeb1ec8349d96dca62894182d08187003c6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/baseline-same-env-delta1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "796678beb0b26a22f8715a2ff93e80217dba8783",
+      "sha256": "d577ead9409beddc1ab668a3af4160659c854588b04c74d37c53d02efa0ef3ac"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/baseline-source-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9182df2288149222b4835c9546ee83d0c7279b85",
+      "sha256": "17c52d45e84c174b92dc3e04e06f523afacd89475e3dd74f7b13ec6b72a40ca9"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/baseline-tests.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "cd0ce8bf148cdec8e45cf8796894b717e35eabe7",
+      "sha256": "2b28867cfec8a7b3d609e2083d851206f8dded6cabd7707cc070cdba5dfd6a45"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests-delta2.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f6b2c753fce00a64d68e099ff7fcc9e2ab8ee958",
+      "sha256": "79c2bd11e5c5daf980166d1684c76f6ba7a9ca3b9394d8b2330c69d42266ff1f"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests-delta3-a-attempt1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "277ddc80ecc2937ce9ad049c500e95bdf13434fa",
+      "sha256": "864d405abfccc6f9ed40589c1fe958ba7c9cbc15380b227279545ef38910e27f"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests-delta3-a-attempt2.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c1a31e222d22273cf295585018a906bb94113b53",
+      "sha256": "c5245e4e36ce4ef0b2068162f3c6a16bf3beed63e01b03a0d9b52b6149538410"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests-delta3-a-before-cache-fix.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5c43dc67c8dd03e82be7a34a6278a6077cbe54a2",
+      "sha256": "c938b916c43acafcc3963622a3bad66e19be0253c781e4733f10da0b27cd038a"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests-delta3-a-before-final-safety-check.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "39f6cab283a27fdd9314877f6a9867b69889d0f5",
+      "sha256": "389b6e52ac1fab6a26d00e8677fdf919e2f2a5b6804956586c5dd97361421773"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests-delta3-a.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "82692fcbaa85361ccd5e0390ec11d40f1d584930",
+      "sha256": "f12f4455787929ca43a18da2b85dd4ac5982792893eadb9c9962ff9b168c3e2f"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests-delta3-b.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f873c0732d7e67d51f8254c75175045b1e8099a0",
+      "sha256": "2c77c6aad4cbc6ac512db6505c7fbeacbd268ccc73bf6a86297c101d3648a047"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/bridge-tests.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "45e41b5439b23dd1bfe07fc4cebf38e946fa2d45",
+      "sha256": "06bc4e3a8c86491eb64f10a532bd105c975bf7727a512348bdd7d4230636f72e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/browser-tests-delta3-a-attempt1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "90c9b2844178d6a9e4b6d9912ee8516f68697ddd",
+      "sha256": "2f18852dc2cc6311405cb137d5b4666e2863dd737511eb414ee4fbb582174341"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/browser-tests-delta3-a.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6035560bdb802abf05d001e48c5e02ab244bb299",
+      "sha256": "c6947501575961a97b4a995012c22b15468065d5902b42792bdd7f7d03eae088"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/browser-tests-delta3-b-adjust-attempt1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "61467acc623dd3c8c22434a161747825374d6774",
+      "sha256": "df7a9198fc8b49ed2810a21e313af8558454fed0b5d8f6f771dcc76b3a5639b5"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/browser-tests-delta3-b-adjust-before-svg-fix.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6035560bdb802abf05d001e48c5e02ab244bb299",
+      "sha256": "c6947501575961a97b4a995012c22b15468065d5902b42792bdd7f7d03eae088"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/browser-tests-delta3-b-adjust.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6035560bdb802abf05d001e48c5e02ab244bb299",
+      "sha256": "c6947501575961a97b4a995012c22b15468065d5902b42792bdd7f7d03eae088"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/browser-tests-delta3-b-loop-before-svg-fix.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "04a004f38fcac940a822a488a402b34d7f28f6af",
+      "sha256": "a68f49d78ba2c67b91bdf858f3ae2c03082a6246fd7fac55d3701d5512ae5d15"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/browser-tests-delta3-b-loop.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a316193f60899e9c8402bc128f1f7e5ea0f29103",
+      "sha256": "4a22de9a5e201921ae67253931130ad2d8341e1c86570e1fe132e6dbd761fb20"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/compare-tests-delta2.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2c12795424a29a88002397c4583323dd1a7ccd0e",
+      "sha256": "f6f787ef692db63477b72d6122e64877f828e7d39330524420358c83a99e0969"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/compare-tests-delta3.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3f80041d3d25fd5f5e38b800d79f71a800f85a48",
+      "sha256": "d31f261108c1bcefd95c8d3a97f971afaf7afdd7f1ba24ab0ebe92dc27bc3014"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/components-tests-delta1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e4aa783cbdc5982bedf669cc18012b6849e21e53",
+      "sha256": "d017075edf4f7eefb43a17edaf7eb679f88d5b4262e3e7708e1a0bb76de4956c"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/components-tests-delta2.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5d9eeda2767daac5f19989aae7218b7ebee423d0",
+      "sha256": "c9e7fe3342e1649f6ad5911b2c07b7d743c624801773d89474ad20d6587c5c1c"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/components-tests-delta3-a.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "76c16c70f9bb4ce0eeb65675f71902c608b2b5e7",
+      "sha256": "d0d5e6d83c9634968cd57c4f420333afbb2d5a92702667cfa2ad2cd0f7308259"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/components-tests-delta3-b.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a96fd4e5ab73009a9a3e240b778feb2077adc886",
+      "sha256": "23207518a889979de25edfda98e919982ae85c799ab7412be1ea81bdb414663e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/full-tests-delta1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d33891c0f119a6fd65cbaeb1f27edf2b52ad844d",
+      "sha256": "8ee9548b4c9a1a943f8dbba459f7609edc9ab7dfb3a99eed8ccdbc1fac9706dc"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/full-tests-gaming-delta2-attempt1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9e334001998b20fb64d5aee7925a27d7e3b9f888",
+      "sha256": "b6dfb7301b8ebf45e70c221b96105302e6506e8f368307bf40177cbb7895bd45"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/full-tests-gaming-delta2.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f537b49d48d6513106ed4fb9b4d393eb6ddcb61c",
+      "sha256": "01e5d62a0634d9d7a452adc7213778083c124092aace3733c3de7afbb19b5523"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/full-tests-gaming-delta3.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b59875d5efc924ba40ce7ab604a11413fdd7895a",
+      "sha256": "b4bd4c10d72c90e0f75bdb6f80ab48b84bdea825bb9f64441c9361c75b7e9d83"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/full-tests.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8283e50ada06b4454612f7954adde00fdda43f66",
+      "sha256": "04cdc5c21450735d255910f747642dc334350b5ee189393e17cbf1ba82952a33"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/gallery-arm-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5c7c8fc8ff8c42367710f5a444831489eeebcb6c",
+      "sha256": "963b93cfa424de74fe677f4a7e94fec912eef31dfd6ac65d5acacbb63ca46e77"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/home-1920x1080.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3b2af0e6af0b6aceba94779f9a901f8eafd50ddb",
+      "sha256": "85ab69aa7452fcf5aac15c3ef90b56de2f8b5fe4c2fab76d3297bb21c05436ad"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-1024x600-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5806e47e6674899b96f19a50569e79aa0e5f7b6c",
+      "sha256": "1abe661e513e9ad7e5a903782918a0aaf124a103b4c0b360aa13a14c54bf6d8e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-1024x600.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6fa3194a2b0728460d8fd159dd10e65762f06166",
+      "sha256": "713a0e84a3ddfb3f0658e38121c413d92cf1ea84b45d15bf06ac726133da97c2"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-1080x1920-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8fb4989f5e08a209d1c970ef32060ebb34762d5f",
+      "sha256": "02047f3b084a2df0d64402c0de35b14423b26aefc57fa2b5bfa0fa3f779753af"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-1080x1920.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9ab2a62b02286ff36d89b49c6e1cf79fad4c2c78",
+      "sha256": "7a275311decc42e44233350f0a0277433a3229e33447ef21ebc5300dc09dbed9"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-1920x1080-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8f5b12938d5908e03ce1a039fd6ad03fe5d4f149",
+      "sha256": "7fa2deb2cd41a666c666e00fdfd2235e327260d689a5f1c9a35c491ce6b54de9"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-1920x1080.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "35b4dcf96d3812bd43f695b8c5a64565cc536fb9",
+      "sha256": "9785e2e087ce21e5270f5e0007e1bc7de23a644aae105839ba152716a824c316"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-armed-1920x1080-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a19d2f586ebf9481d36ab694eb4ef10fa3d66d74",
+      "sha256": "44fb6ebfb174105cab0ba2c74a968dbbb39445bcf9a6ec3148c08ddda90491be"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-confirm-stop-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1ec2d17b964cccc0cceff5c80e3f321d6bf4eb66",
+      "sha256": "15108a0a92a624a9b17bb7b28982eaf90ccc63dea4c0a419963b348018286cab"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/jog-confirm.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a7646e1041ff94adcc535c9f3e35076d8c03d18a",
+      "sha256": "65bc1bc9232dc628245487c9d6c036ebecc4a2022f69fa32e8f3f863e9dd880a"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/launcher-tests.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "429ed19931081b002dae4aebbaca186f357e2d18",
+      "sha256": "05bdc006d294790b61c0a7874455a7e8da7b4b8d2674661f132948f0f4c30284"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/lifecycle-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8ef7a3fee93767f538ed86ec296dceba91df1532",
+      "sha256": "0f26427b6d59e2b5e5d0dd46fad81c15e8211359c564a79d7540e7cc103994e0"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/log-details-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9f5793d952da60250ee8a482fabed227c3fa4fd9",
+      "sha256": "79eec2fbf0e76d15e9e0799a22cee37f3de4803f7ef30c5a31b8fb56fc2d2d8c"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/panorama-review-1280x720-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "53873cb0d84e7f811be3fed99670e09d114153cb",
+      "sha256": "f0e3944eacfc0ca2db8c97018134204e20039d45365cd5c85aedd3c6bb9455f3"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/panorama-review-1920x1080-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "68aabd7dd79e8848b23f26b635611bdca8f6a216",
+      "sha256": "3aee81e029f423c6152f07e30e243096a7a95e8edbde9ecaec8cc3d6aec64f39"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/qa-delta3.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6a74d5f18336072a945343f0c4c37938849c6e25",
+      "sha256": "706b08822191e2bcc0ec13abd948dddecc95a16148ccb91ba820b8991e4d53a0"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/recheck-decision-1280x720-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7e7b88844d77abc07a27fb786d3005369e1147c3",
+      "sha256": "8c950f889858b1fa8d063cd60457970a0842aa541c03e16aa592dfd45bbe1e96"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/recheck-decision-1920x1080-delta3.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8d11634f1a50d2c35f69c13f4ed2462bc3802620",
+      "sha256": "c6f9cb1a934512a83b1a7630c116e0a177ce5729979dbb996df657ea1c230118"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/reference-home-1920x1080.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "db9d248cd8133f060f46a4dad1f71359bcf80409",
+      "sha256": "cfcf7962a67c1cf321eb9bd9553434c949292e1785de455a13854889325c7891"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/reference-work-idle-1920x1080.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2a19dcf032c7aee7d556a420c234483445eae4fc",
+      "sha256": "47f39c02b874b6160eda5919449d86eaf5de5ef467d9a9262f902b9bb9b806a1"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-1024x600-delta2.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d9355094700ce3a0632f330d39a8f030a5f7aa01",
+      "sha256": "f6fc85c755a5a1f1701938b28510038600fc9e376a8f19382a46a1487fdde74c"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-1080x1920-delta2.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1ddc1a4f8abe1b184361bc8ba68cec5da97928b2",
+      "sha256": "ca2e0352ab34c2e912e98539ceeed47ab9d851d12857b1102136741b1e05e983"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-1280x720-delta2.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "06615e641929650f23574999804d6fdd77a83f36",
+      "sha256": "e9942ae7aa4e185e2ac83e6515d2d076957dc33291419e4f78d0d882a1069621"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-1920x1080-delta2.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9961aad18f247672af369852c64cd0929ef8e017",
+      "sha256": "688b4decc2ddf40725bed61cdcb7e9a7e6722ccfde11b32e636baabe5a8e7750"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-details-1280x720-delta2.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "fdc70271aa549074233b92e4f3a66fce3c5153b7",
+      "sha256": "40324d3898e4b406b0916d59f03704c6632dbe218637b321a50fca20a01d9a39"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-empty-1280x720-delta2.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7255d93c779f9542bcceb0d7bedc2070d931da98",
+      "sha256": "567e8f4f803b7ee09409ff9c10b0e76b5c2bccf17a1b03b9607a11625608cf29"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-lifecycle-delta2.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2155d7fd1be8b30095968d1a0c0dd4e7d6c7ca15",
+      "sha256": "5bc9917a9a5d67bed80536ef4b9b11e1b51bfcd40af3677563f4803e1f6ce9c6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report-warning-1280x720-delta2.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a08ef1655871ccf49ced40b69b1cef7631a065cd",
+      "sha256": "10a924c16e7ac6798ecc243868c3c2b42991aca5c4c48ee952eb68bd8389982b"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report_4d04e0cc77817370.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6c8405e80aea95d273678d3a61bd5907d8bdacc2",
+      "sha256": "8911bb03e08b952e73fac36d6e58f2dea332c57b6ee9b273e7028ad20359313e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report_781084391fd9710e.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "18b99bb833a4fe8448b07d17eb211b0c6115f0a2",
+      "sha256": "436794ca6db2787c05f724fcaa064b527786f48895f5ec3b099007afb6c6e2f6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report_a6aa723f92eb5b65-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b355f066df377e00afaf0757e6fd24481a95dd19",
+      "sha256": "6f39cfbf63544f2ecd2cb0170eb9a599f3388793e86d3d2d6bff172e95b0bc5d"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/report_e1a84ec341ef85f4-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "fb547de42bc2f342e5e3ed9e759cfb6ee37f7f58",
+      "sha256": "5481c3c4a6c72b2264030a4c448653164e0fb3813227e7d35da10a34e63d97a9"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/test-comparison-delta1.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ed78cc31613d3ce2457729e28f2c1451068c9607",
+      "sha256": "bb7f2b7e90227ad425258078dd19b4c64c634c35035f0901d77b5925c53ba78d"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/test-comparison-delta2.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6c649d454d28c669f7e56cee450727929f0dfec5",
+      "sha256": "3483a4d5e94cc7ae8eab89c5c0ee482d972a604e146e01258b4d11f777e0d1d2"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/test-comparison-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7176fe194da98b936bbbd45f829186d794f450e1",
+      "sha256": "ddbc9d3421d6f1f270278396e831adc200406fec3066914a9cf457d716d52bb2"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/test-comparison.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a5db4c3a49c77b4e08237ec86846833da008fec7",
+      "sha256": "1f39865bd6524dc61f2ff2fc987d8bf2f8c9a3850608eb57d1ffb9fefbc8898b"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/test-components-delta1.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "6815fb90c261ae4ff89ed63fb13e2c8b84ed7e3e",
+      "sha256": "df8a7ed05c434e6b16640570ce129c29b5b17847c720caadea3e5515062b318a"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/test-components-delta3.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0fb60a0dbd59826342cc4ed4c9c1c5605028d074",
+      "sha256": "e222a220ad541b6015965cd686e203babbe0be11d72bbd87a365613b0159667b"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/tests-delta1.log",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "4b68ba4458a4ba204468cf004ea2a357417d0381",
+      "sha256": "28a504d9ba68a479959f94fd7f476e87c2641273355482d7de2ec29e9b390c33"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/verify-adjust-delta3.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f9857ebf41ce07b82fd2defb3c2987308f01716e",
+      "sha256": "66e51bc17a630c3e96bef4e69e328f57d96d7a41a19c0d13855dcb775ce96df5"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/verify-layout-delta1.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "610789b73b0f036fab79aa4817e55c495ac133a1",
+      "sha256": "bfd1918daa321908097b4781624ec9c78f92508be95f6c452eb8a7b8bf3a91f6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/verify-loop-delta3.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "b96a49ba47f86a671acac077f5ef9020ad19ef3b",
+      "sha256": "769f54f7aea3d98623f9c892447020a92d098a542f154acfc9b01aa7c2cfc48c"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/verify-report-delta2.mjs",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8937ada6615d3c915fcfe6d62929bb69cc599083",
+      "sha256": "d104a6ddb103a844185ef474cc45e2bab036290c406c67a5288a4414d032c02a"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/verify_mock_lifecycle.py",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1910dc6a7ec2aab4910b5c714e415f0f1addc69b",
+      "sha256": "62bad32f8243a8ff6bcd00079c89e1abea093918c6aa644cd47cc2c9727269a8"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/viewport-metrics-delta1.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0cf96e5ebd739b66322c07b94328457800ac3040",
+      "sha256": "70c8bdae10fbada494b0f38b2b22a4125341ea8682c1ec5559c0da80a67f2d36"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/viewport-metrics-delta2.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "360ce7b90df6f18eca5ac53853c199d9b5f27fd6",
+      "sha256": "c91eb68f86cda2a559ea20725b5333f3a8983b0922cec3f9acf6f0a417c1a4b7"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/viewport-metrics-delta3.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "e5362f5d8038527cd6407b34e122705e05cbbee6",
+      "sha256": "e3d309c3e25b02476e5c288b095c94d7502ae2d9d947970b7165c23fb57038a7"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/viewport-metrics.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1fb193ffa4e9c77c3c0f24c6de47376fa0a6799d",
+      "sha256": "dd4d1b374d4e2b266a963211540eb7c6a4aaf23e666acfdf5122e84e1e596511"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/watchdog-smoke-delta1.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2827a36bdd9c283bed025636829a614a392c3467",
+      "sha256": "ede9429e2338458a57e509dfa3cbe8ad496795038fc88ea33bd9633f4212933f"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/watchdog-smoke.json",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d7b0701afac4c86c62d5f8beb06f6b13a3ccc690",
+      "sha256": "e44673465b097c0626e86fd7815798b01942c013440c72c9039a2b2ecc79f485"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-1024x600-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8a9ab27a4bec9e7f39ce313c2395d3f3ae92afe3",
+      "sha256": "798c17bcffeada73457991ed60f9b73df0939934753531668a845fcb55a54c6b"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-1024x600.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2181ef16ea965cc6a7bae29bf00852a50af796e3",
+      "sha256": "7cdea7298027005e9400da8512d2bd87f767a941d5793053a00bed75deddc156"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-1080x1920-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7124c2b95facf35aa278fbfa2456c91a52da5c51",
+      "sha256": "08c2d18306a9231b3d4be19a8183b53b44ee97b3e46fad22b01c2c28c05a0422"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-1080x1920.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "05428bc28d53496268160e6097932a8c3b3c98f0",
+      "sha256": "b00c46bbcff555fe511f345b0ff49fa5e84b76d5b2e2ee8748d33bb213c7243e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-1920x1080-delta1.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c579ba1a2cbcb727bf54070e67c40aa531fd7cdf",
+      "sha256": "f7a4fc93cd97df949eff3133843954f3061ba7ffc9c67cd6959e841cec767fb6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-1920x1080.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "2c1d80e19864fbcce2f1cf826fac5bc99abb29a7",
+      "sha256": "a31992660511592037662a04d8721b1855d93d01032049a331bcc81537b42e97"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-confirm-safety.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f6e27ff59ba33196af45968300c3ba78797868c2",
+      "sha256": "af5bcffa9f4a78d196e34a344f2bb31683bce9effcacbd20068a0574bdcde8a2"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-idle-1920x1080.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "29e22e9532c6407192d6eb49516965d614bf150d",
+      "sha256": "a6dcfa55cbb2b0b7dfad4aa95acd579b1811714ba9462bc314ec6592c7a656aa"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-report.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8bf2d81bcfa9d005158b5dc8993436a7974c51fb",
+      "sha256": "28f49d84dd34da6506e757a2fc8ae853162381839e6fd533dc9154c37a912485"
+    },
+    {
+      "path": "MicroCleaningVision/webui/docs/work-target-detail.jpg",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c0f48cd1e2d2c7da8011e1f4ec978b595f4dbd6b",
+      "sha256": "3d21ca43f50a0236272d47df54d67da9de7575376943b3250da35f86b8334562"
+    },
+    {
+      "path": "MicroCleaningVision/webui/index.html",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3b15880dc9b13c71a0280f8d9f2371ad1538b878",
+      "sha256": "d99533b6f8f6f974f6dc43270fdc0c866486ddd2a422d0733f88b7a7fbdfed10"
+    },
+    {
+      "path": "MicroCleaningVision/webui/loop.js",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "82287f04a19849395c3fcdbd75ef9dece771f8de",
+      "sha256": "c07a589aabde2ae275723fc86c7ebea008d3f616fb8c916622767f32d76d53d0"
+    },
+    {
+      "path": "MicroCleaningVision/webui/pages.js",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8dbf7a9d7800126e6dc342ce24fde65abb713e1c",
+      "sha256": "04cdcf3fe7c9ba302a68963d7ad9d4a69cbbdb2fafdd5e5c126a20e31eb27550"
+    },
+    {
+      "path": "MicroCleaningVision/webui/styles.css",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "eed9f29e6ee99f96ef8fd588e4c5f580dcbd7e74",
+      "sha256": "d97f889b887c2045d8d8ad433352765c1d96dc2239f18a72a8735ddd3701cd6e"
+    },
+    {
+      "path": "MicroCleaningVision/webui/tokens.css",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f1720ce2f797ccee0cf175d69e33868da7fa72cb",
+      "sha256": "9c7f7238205e66b5016ddb934ee89b8b5ace7a52d27d2f9b9af4fa391378e03d"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档 - 快捷方式.lnk",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c96dcf11b72dc8c3e0e9a9c4704234236d70eb9c",
+      "sha256": "6c3cbafbc669802b6dd94453f979b3dbd3876f7600adc8b356f620da33baf3f1"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/总流程说明/Git与GitHub协作教程.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9458e2c781e3b0e2b846142ce7fb832986196456",
+      "sha256": "1bbe3efab57f78097b20a54ebf43cccdf0ea4f5576c2166e7a53c24d7d0f7ec9"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/总流程说明/一条启动命令的实物联调差距.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "38ed2a35889fad7558d66fd5107b7476d4afdfcf",
+      "sha256": "82ca5625c2763536819468e271c9ef41ab633a3422504dec96c80335e8cc998f"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/总流程说明/团队分工与文件所有权.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "3fd807c2adb078a7e72c8fa41dab071a41e6e904",
+      "sha256": "6fd3024cddda1471e3f79630f90644b7c23c6ef059af7197507320494241391f"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/总流程说明/团队总流程与输入输出.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ac99acbc677fdb155783e668af9c6a02773bd9fb",
+      "sha256": "cbfe850d248e870fe4edf36b35dbd12a82adca24a52dd8a4d87eff14a0904a25"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/总流程说明/接口契约说明.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ad1463c64fbe198229912358f218239833ce6858",
+      "sha256": "72e5413a0e237ab7f670fd36b40f909bf75dc4264f543db07a8f9465431b21d7"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/总流程说明/项目术语与概念词典.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5335d143dfa371c0809a6d5d6f52e6d8175f0f5a",
+      "sha256": "821d40eebee42f8551a3b8c7b2f5a304b8897b6982541c6e03e836aa3362da34"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/未来计划/长期分阶段研发规划.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9dcd1e419e77f2ed4d1cbdf078938d70bec74a76",
+      "sha256": "749ea462c857e8085c6a5c6373b36041955d341b9e8bbe23c3a4a8ac9723fe55"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/H1_喷洗模块工作手册.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "52867cc714f39bcc46493a18652c45a876713138",
+      "sha256": "55c3cc5799e328774391f20d024443d6e1b1b6cbda5ad386771724b43719e4ce"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/H2_托盘运动模块工作手册.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "d005d6795e43aaa6316ac35a4cff5a022433201b",
+      "sha256": "dcdf5da0039671f1a1c6a710b5ce836dfa181cde1ac1570d08bd1183988bbf4c"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1bbc365b16cc152d817d574efa6079944ede854b",
+      "sha256": "0cbfd7f780b5f8d0cf4b4a4b9f2ba7fbb08adf5929af51ce57deb2f75db3fb79"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/串口协议与参数.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c0946560af8e230919b08113eed7029ef851b5e3",
+      "sha256": "2392df300eb74fc758f036a384a3557ceee1798cbf5225e90d71d0dd64501fb7"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/现场可测入口.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "0b1fffb004a3365753e39022b53d942540f3ec95",
+      "sha256": "359df42c7438412ab0802c4bf9131f6973444aa9562858358d7bd20571342fce"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/结构整理与验收记录_2026-10-05.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "482eed6cb24ed7381a6901e9424b0957959948ff",
+      "sha256": "716dce516b72dd056b7fb653288ed2cf3e345d9b7a2bf8eb1c947721b01c293d"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/采购示意图_备选_样品XYZ_镜先固定.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "643d79bbab343bf2aef813af9d773eed92e7eeef",
+      "sha256": "559901a20619c0ef747089a6d9af08f69789c9d631ec59a7a2bda8cc84fdc6f6"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/采购示意图_镜头XY_样品Z.png",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "76fd0888374e14fdefe2a7ccc078259bc4bac213",
+      "sha256": "c25a0f9f420a64eb5ea0c6b724d28dcd03dc5d0d2d05c951bdf069aa1f9b16bf"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/WASD维护点动.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "99570b0296cd4d43e3aeb45c57b4e2e716e78711",
+      "sha256": "4aa4c828b8341324de7710b3ebde34b4bb78c1ae28714ed20c75054dbae5b338"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/可视化工作台操作手册.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "8d3ebf2b72760bf51be745fb1b0263d48638ee75",
+      "sha256": "c2e5cd7d799843c24bf753556954b6cf9162ae7b339b535d824383b02d6e930d"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/工作台复洗与位置管理验收_2026-10-10.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "847dd5ef4469c3ee0cdc62b34a77954f3d7a590c",
+      "sha256": "e007ae0b418cc48b6f7e3aee60851f000be24f421cb437428a01676c4493ecc7"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员A/G1_对焦质量标定.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "350fcef0d9482c1588b1ff977b75e831a1556696",
+      "sha256": "8909cff0530301d87349f4eecdc118e1860c8c39dad1da6443dbf9f36d1f971d"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员A/U500_USB数码显微镜接入指南.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9598248bb9d5d7d0f0631d422736e5ea4c7245bd",
+      "sha256": "d66f87315d8e6487d063a5db28c324a6b6468ad17a17acc296a3abeda897d02c"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员A/成员A_工作流程与命令百科.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "ee8c963673d6c45e78c062f3fa462011c0b9fa98",
+      "sha256": "3cafd640757813dffdc452f4c1f1c625b60748d0f03e3cb21f9ad096dcb87d0c"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员A/成员A_数据与模型任务手册.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f6257c8c7f456874c59a1e9bfe2e6e4fa001e537",
+      "sha256": "62bff905c3c68bb538f199fc30fd598cbdf4962c16086ff657c82ac91137a563"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员B/成员B_工作流程与命令百科.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "9517d376dc43eeca20267302bcfbafa43a96c49c",
+      "sha256": "d5d2407927e1f034d42e0115e2081828f13ae39692fceccb77d26b4b17a0ab0b"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员B/成员B_视觉识别与测量任务手册.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "953956bd9ffde4985b6e2ed2d7b7a1ef5d7e6830",
+      "sha256": "b9044796fbf6d3297ec626392aba861f7d9ee81ed5980175fa091a9a8beb5acd"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员C/成员C_工作流程与命令百科.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "5e9d8097f29d43fac2eb16aefcfbe3661c13c8f2",
+      "sha256": "f94aeae9b6527f0b4a82dd972d3ae91e728a5f5d7b17b998d9593fe0c6d7cb22"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/成员C/成员C_目标规划与控制仿真任务手册.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "bfe74e43988ffffe5483fcffc1c04c976f65f352",
+      "sha256": "c0bf85a1341f37285968cf23d4fd7548c96ba8f8d93f456be41f3694485fb8c0"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P1_P2.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "83664307a424a249024803f8f774ded7dd22c686",
+      "sha256": "c92554be487785207e547adda0c254a4fec4a541a498539322de0d94348b2f6b"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P3_P4.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "fe866f52272fc6b37d6268e1d6d19e4d95ce0271",
+      "sha256": "7f41dd2f0eddba0663e282f66be0176657aaa786576082c48bcf8586dca70b55"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P5.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "30b835bc5c346017b223f7307cda91a4d61da847",
+      "sha256": "002e0e6251226c61b8044e52e2873100e1e6312fb64dafba0e9dac959aa5eb6e"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P6.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a33a08d83c6fafb95fb9cf550046f6bbcb4ce213",
+      "sha256": "efc046a651e8e5f837862e1835371490c3d719c0ade9e17d142ccec04f9c1643"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/智能覆盖规划_P6_续接记录.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "81a32372c6fbb64b890554d60f8f911484d22891",
+      "sha256": "ea06534a5f586b172c6bbf09130ea62f6cb26a17b9a57e6f4f8c29cb52fe10e5"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/软件组/覆盖预览三图同屏与导航验收_2026-10-13.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "c7b44fa50056a17628714075d79ccd069041b14c",
+      "sha256": "56c16c738e949ecbb8fe8fb73afa259f1b85324ff3f78fa59ae03099a7c91015"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/进度记录/单入口闭环续做记录.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "30719c49e202dd71f87438d44df1d29f2829a72a",
+      "sha256": "01a2666226b3013823966e6442d8be750ef726e03c980a260780bd4b512133f9"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/进度记录/实时进度记录.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "942992c2cc4e37ac50c533c0cdd69d2d01ee97d0",
+      "sha256": "fd86b663c1d7db608d5face16cb81dcae8d4ea60f4fb91f803d09c90069f7edf"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/进度记录/提交与拉取日志.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "15f13451284ae63a916dcd01eef3d004c1a74636",
+      "sha256": "5183c77f61ed4edc5cc174f77229bde017c1d3b5095b011c7b39d52a32b65f5a"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/进度记录/进度图片/.gitkeep",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "7b2f507d16d1583dc60659eec4121175f3449c2d",
+      "sha256": "ba37247aca70018e5c1533658b1a6b5e0571f79b361e95493b606358fc7b39b9"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/ARCHITECTURE.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "088fe2cb18e4f4519d291bb9845ab57253f7c6d5",
+      "sha256": "938b0bf9a98297be99814f7030b79f734a9d869dadb47ce3f6617633d329a305"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/DECISIONS.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "64d139655d1f16fe3047ccf532a92ce89e0e0e4e",
+      "sha256": "dd22d43db5d91bdfeadef78ec109713a333785eb233e22206b236febebb162eb"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/EXPERIMENTS.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "f658e5afd480d8b1f4e55c4560cad711830fe880",
+      "sha256": "49e122f74c9ce6e5d20f31d6777c98aca9c655962be0d965b6f6491abd960d8f"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/INTERFACES.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "a3e3f2fd6475083ecc6c9d819bde7ecb3865bd6a",
+      "sha256": "8f2c44fd621974314e8c5e1bf2d7082f05c415893578a5fd9c31ae61ceb520e5"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/PROJECT.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "733d2ad18d28657782b122a6b07b814ac37d0524",
+      "sha256": "d1b3174bb328626b67038aa57f4a0c85f5c8444e7ae395bf6c59c5536256e01f"
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/ROADMAP.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "33e3e8aedaa35dc2707f2204d8ba6c690e0a1f95",
+      "sha256": "be1c259eb05cff8ac546168d3e26e93a080be06b87606a6f0b07a5e3126518af"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "1a07683c4cf65c3363294b05f4843414d29f87b1",
+      "sha256": "0b9bf59206378056aad3a4e6fca242d564ef46f3962b2e984275c2ccb11cfc8e"
+    },
+    {
+      "path": "_serial_cmd.ps1",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "fd7034202e1a3b1be3d2c4f74904110d3c62412b",
+      "sha256": "79520f63299afc153da4da3ab1dce78d95812aeb2bf44e66385c38589ec75676"
+    },
+    {
+      "path": "cloudflared.exe",
+      "mode": "100644",
+      "kind": "blob",
+      "gitObject": "87b7d4035ea200060f9bf779adfad451cc48e1c3",
+      "sha256": "2837888cc0f5d58f15b6dc478376de90b4d3ba5241c7947455d1e0a0df429712"
+    },
+    {
+      "path": "personal_agent",
+      "mode": "160000",
+      "kind": "commit",
+      "gitObject": "0baccbe7053bc401a30d98e97d7bff63b10d05f2"
+    }
+  ]
+}

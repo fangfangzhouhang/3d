@@ -1,0 +1,46 @@
+﻿✔ CSS disables overscroll and root gestures while every existing scroller keeps pan-y (8.2313ms)
+✔ startup adds exactly one same-URL guard and repeated Back retains the active view (2.7539ms)
+✔ all normal navigation stays usable without growing browser history (0.4795ms)
+✔ automatic loop routing replaces the URL and Back cannot undo it (0.6217ms)
+✔ root contextmenu is canceled and disconnect removes the window history trap (0.3613ms)
+✔ motion tokens exist, transitions reference tokens and no transition-all is introduced (12.4069ms)
+✔ all shared click targets get 1px press and disabled elements are opacity-only with no hit testing (1.7999ms)
+✔ hold SVG is a hidden absolute overlay and shell wires visual start and cancellation to existing hold (3.4435ms)
+✔ rollNumber uses ease-out frames and preserves exact authoritative final formatting (0.8051ms)
+✔ rollNumber cancellation and overlapping updates never restore an obsolete value (0.4002ms)
+✔ reduced motion exposes final number immediately and uses a 150ms opacity fade (1.2742ms)
+✔ numeric snapshot and rerender use displayed values without mutating the authoritative dataset (0.538ms)
+✔ replacing a view cancels every old numeric frame and leaves its displayed snapshot stable (0.4458ms)
+✔ recheck stagger is 30ms per index, 220ms per row, with status fade after landing (6.3279ms)
+✔ modal entry/exit recipes share keyframes and the existing report structure gets entry motion (2.8149ms)
+✔ step repeater performs one step for tap and consumes the following native click (0.6621ms)
+✔ step repeater reuses the same handler and args at 400ms then 90ms and stops on release (0.3126ms)
+✔ step repeater never queues pending calls or continues after the original gate rejects (0.3105ms)
+✔ step cancel, leave, blur and document hiding are wired to stop with no new motion transport (1.8079ms)
+✔ pending button restores its prior disabled state and removes the spinner after receipt (0.5571ms)
+✔ pending updates are idempotent and never enable an unrelated disabled button (0.236ms)
+✔ snapshot ignores numeric count suffixes instead of merging included and total values (0.1899ms)
+✔ rendered recheck metadata preserves source order, rates, verdicts and 700ms durations (1.5209ms)
+✔ shell pending guard rejects duplicate dispatch and cleans up on success or failure (3.2468ms)
+✔ each repeated jog invokes the original send path and all state gates without auto-arm (1.4163ms)
+✔ pointer leaving the original direction tile stops repeat even while still inside the shell (0.8246ms)
+✔ keyboard activation remains one step and is not swallowed by pointer click suppression (0.5017ms)
+✔ completion cleanup releases only the finished recipe and keeps row entry until its status fade finishes (0.6567ms)
+✔ circle: known analytic image area and existing panorama dimensions give the same mm² (1.4278ms)
+✔ rect: known analytic image area and existing panorama dimensions give the same mm² (1.5141ms)
+✔ ellipse: known analytic image area and existing panorama dimensions give the same mm² (0.1926ms)
+✔ polygon: known analytic image area and existing panorama dimensions give the same mm² (0.2036ms)
+✔ concave polygons and either contour orientation retain the same positive area (0.4153ms)
+✔ rectangles and ellipses use the full bounding box without depending on drag direction (0.4087ms)
+✔ freehand simplification removes sub-epsilon wobble and preserves the real corner (2.8743ms)
+✔ dense freehand contours stay within 48 vertices and retain circular area within 3 percent (2.9776ms)
+✔ legacy manual target starts a redraw without inventing a radius or migrating its source record (0.7478ms)
+✔ a nonzero shoelace area does not make a crossing contour a valid simple polygon (0.7909ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 195.0228

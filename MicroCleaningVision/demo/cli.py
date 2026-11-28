@@ -144,8 +144,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"--stage2-max-steps 必须在 0 到 {STAGE2_RUN_STEP_CAP} 之间（只能调小）")
     if args.live and stage2_any:
         parser.error(
-            "旧入口 --live 不发送步进。实时画面、抓帧、路径和步进请用新入口 "
-            "python -m demo.closed_loop_station --real"
+            "旧入口 --live 不发送步进。实机交互与步进请使用 Web Kiosk，或使用 --mode stage2-move。"
         )
     if args.live:
         if not args.from_camera:

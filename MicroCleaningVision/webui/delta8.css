@@ -1,0 +1,52 @@
+/* Delta 8: workflow navigation, recorded shape overlays and continuing treatment. */
+.d8-flow{display:flex;align-items:flex-start;gap:var(--gap);flex:0 0 auto;min-width:0}
+.d8-flow-item{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.d8-flow .btn{width:100%;min-height:var(--touch);justify-content:center;white-space:nowrap}
+.d8-flow .btn.selected{background:var(--paper);border-color:var(--paper);color:var(--bg)}
+.d8-flow-reason{color:var(--muted);font-size:12px;line-height:1.4;text-align:center}
+.d8-work-shell{height:100%;min-height:0;display:flex;flex-direction:column;gap:10px}
+.d8-work-shell>.d8-flow{padding:10px 10px 0}
+.d8-work-shell>.work{flex:1;height:auto;min-height:0}
+mcv-work:has(>.adjust-view){height:100%;min-height:0;display:flex;flex-direction:column}
+mcv-work:has(>.adjust-view)>.d8-flow{padding:10px 10px 0}
+mcv-work:has(>.adjust-view)>.adjust-view{height:auto;flex:1;min-height:0}
+
+.d8-shape-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
+.d8-target-shape{color:var(--near);pointer-events:visiblePainted;cursor:pointer;transform:none!important;transition:opacity var(--dur-micro) var(--ease-enter)}
+.d8-target-shape.cleared{color:var(--ok)}
+.d8-target-shape.residual{color:var(--stop)}
+.d8-target-shape.excluded{opacity:.38}
+.d8-target-shape.excluded .d8-contour{stroke-dasharray:6 4}
+.d8-contour{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:2}
+.d8-target-shape.selected .d8-contour{stroke-width:4;fill-opacity:.20}
+.d8-target-shape:focus-visible .d8-contour{stroke-width:5;stroke-dasharray:5 3}
+.d8-shape-label{fill:var(--paper);stroke:var(--bg);stroke-width:4;paint-order:stroke fill;stroke-linejoin:round;font-size:18px;font-weight:700}
+.d8-verdict-badge circle{fill:currentColor;stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke}
+.d8-verdict-badge text{fill:var(--bg);font-size:18px;font-weight:700}
+.d8-legacy-marker{border-color:var(--near);z-index:5}
+.d8-legacy-marker.cleared{border-color:var(--ok)}
+.d8-legacy-marker.residual{border-color:var(--stop);box-shadow:0 0 0 6px rgba(158,79,67,.30)}
+.d8-legacy-marker.selected{border-width:4}
+.marker.d8-legacy-marker .verdict-badge{position:absolute;right:-9px;top:-9px;background:var(--near);color:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.marker.d8-legacy-marker.cleared .verdict-badge{background:var(--ok)}
+.d8-legacy-marker.residual .verdict-badge{background:var(--stop)}
+
+.d8-review-readonly{padding:5px 0 12px;border-bottom:1px solid var(--line)}
+.d8-review-readonly:last-child{border-bottom:0}
+.d8-review-readonly .review-target{width:100%;margin-bottom:6px}
+.d8-review-readonly .d8-target-entry{width:100%;min-height:var(--touch)}
+.recheck-verdict:has(.d8-target-entry){flex-wrap:wrap}
+.recheck-verdict>.d8-target-entry{flex:1 0 100%;min-height:var(--touch)}
+.d8-report-target-section{overflow:auto;touch-action:pan-y;overscroll-behavior:none}
+.d8-report-target-section .report-targets{min-width:900px}
+.d8-report-target-section td{vertical-align:middle}
+.d8-report-target-section .cleared{color:var(--ok)}
+.d8-report-target-section .residual{color:var(--stop)}
+.d8-report-target-section small{white-space:nowrap}
+.d8-report-target-section .d8-target-entry{min-width:180px;white-space:nowrap}
+.d8-report-actions .row{flex-wrap:wrap}
+.d8-report-actions .btn{min-height:var(--touch)}
+@media(max-width:1000px){
+ .d8-flow{gap:6px}.d8-flow .btn{padding:8px 5px;font-size:14px}
+ .d8-flow-reason{font-size:11px}.d8-shape-label{font-size:20px}
+}

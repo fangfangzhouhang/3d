@@ -1,0 +1,270 @@
+{
+  "evidence": "synthetic_ui_scenario",
+  "physical_effect_verified": false,
+  "browser": "157.0.4341.42",
+  "headless": true,
+  "launchArgs": [
+    "--disable-gpu"
+  ],
+  "deviceScaleFactor": 1,
+  "python": "D:/大创/wt-web-kiosk/MicroCleaningVision/.venv/Scripts/python.exe",
+  "executable": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "startedAt": "2026-11-11T14:51:07.420Z",
+  "sourceFiles": {
+    "demo/web_bridge.py": "c2c264de80788fd6206c3900bd22b40bb90ac70530ff9e88e7ec9fcfe3e49e17",
+    "webui/app.js": "e7554b620a9cf96672d69cf43785195f09000d7a3bd57e8fdb49e4d55210f3fe",
+    "webui/components.js": "42bac341a9f0a92b725ab46e19dcda4f9e223a1253c18a09ab25ecd6ede9297c",
+    "webui/pages.js": "427396223f653ff800cd2e88a1d77d80689f5040025caf1736ef8a3c45ac2b31",
+    "webui/adjust.js": "2b3d09042910388a1e57f8f00c586eb881021c5b9ac0866dc38cb193b8a00402",
+    "webui/loop.js": "9347a1c6a8e057b59efa265744a1221de6fd94cdf6ce0485096831b23ded7fba",
+    "webui/styles.css": "9cf9d4256e64c6a4c67c6468dd8af448992d48d882e7e89162be34274ff12db1",
+    "webui/tokens.css": "aec200a7896a19b774ad4d40ef30b712f9ebc816aaa4b077e087c5960268514b",
+    "webui/motion.js": "fcace0e1dc513db18c67d7f8484a7356c08397a1a5b5724666849d093e7ccaa6",
+    "webui/shape-geometry.js": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+    "webui/annotation.js": "d313b868c1a96e3751b0c5ee364c9a08548ac7e95183937075fa956caabe516b",
+    "webui/annotation.css": "a5bc9d4a24fd89c24d755bc9bf7b03dfd1c8f83c1c21cc5ec045bef70e8eb95c",
+    "webui/shape_bridge.py": "f27ec3b7cc763f3ac3dcb4f134e5f2e41f7fdf29f4773df8e0b46470aff2c871"
+  },
+  "checks": {
+    "history": [
+      {
+        "label": "work",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "work",
+          "hash": "#work",
+          "url": "http://127.0.0.1:64852/#work",
+          "length": 3
+        },
+        "after": {
+          "route": "work",
+          "hash": "#work",
+          "url": "http://127.0.0.1:64852/#work",
+          "length": 3
+        }
+      },
+      {
+        "label": "empty report",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:64852/#report",
+          "length": 3
+        },
+        "after": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:64852/#report",
+          "length": 3
+        }
+      },
+      {
+        "label": "home",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "home",
+          "hash": "#home",
+          "url": "http://127.0.0.1:64852/#home",
+          "length": 3
+        },
+        "after": {
+          "route": "home",
+          "hash": "#home",
+          "url": "http://127.0.0.1:64852/#home",
+          "length": 3
+        }
+      },
+      {
+        "label": "automatic panorama review",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:64852/#review",
+          "length": 3
+        },
+        "after": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:64852/#review",
+          "length": 3
+        }
+      },
+      {
+        "label": "automatic recheck decision",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:64852/#review",
+          "length": 3
+        },
+        "after": {
+          "route": "review",
+          "hash": "#review",
+          "url": "http://127.0.0.1:64852/#review",
+          "length": 3
+        }
+      },
+      {
+        "label": "completed report",
+        "realBackCount": 3,
+        "popstateObserved": true,
+        "before": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:64852/#report",
+          "length": 3
+        },
+        "after": {
+          "route": "report",
+          "hash": "#report",
+          "url": "http://127.0.0.1:64852/#report",
+          "length": 3
+        }
+      }
+    ],
+    "scrolling": [
+      {
+        "label": "work left rail",
+        "selector": ".rail",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 524,
+          "scrollHeight": 1534,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 205,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "panorama left rail",
+        "selector": ".panorama-rail",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 286,
+          "scrollHeight": 443,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 157,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "log drawer",
+        "selector": ".drawer",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 424,
+          "scrollHeight": 982,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 205,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      },
+      {
+        "label": "completed report",
+        "selector": ".report-page",
+        "before": {
+          "scrollTop": 0,
+          "clientHeight": 424,
+          "scrollHeight": 1746,
+          "touchAction": "pan-y",
+          "overscroll": "none"
+        },
+        "afterScrollTop": 205,
+        "input": "CDP Input.dispatchTouchEvent",
+        "physicalTouchscreen": false
+      }
+    ],
+    "internalNavigation": {
+      "routes": [
+        "work",
+        "report",
+        "home",
+        "work"
+      ],
+      "historyDepth": 3,
+      "unchanged": true
+    },
+    "css": {
+      "html": "none",
+      "body": "none",
+      "root": "none"
+    },
+    "contextMenu": {
+      "defaultPrevented": true
+    },
+    "longPress": {
+      "at3999ms": "no keypad",
+      "at4000ms": "PIN keypad visible",
+      "buttons": 12,
+      "pinSubmitted": false,
+      "maintenanceMenuOpened": false
+    }
+  },
+  "captures": [
+    {
+      "file": "gesture-work-1920x1080-delta7.png",
+      "capture": "gesture-work-1920x1080-delta7.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "rootWidth": 1920,
+      "rootScrollWidth": 1920,
+      "horizontalOverflow": [],
+      "smallButtons": [],
+      "navigationCount": 1,
+      "rootBounds": {
+        "top": 56,
+        "bottom": 1080
+      },
+      "localTimeZone": "Asia/Shanghai",
+      "sha256": "1083a0e114363d2f99c92ac8bd3ebb3f17c0199b92181dbd70d3e8e3d62ce1b2"
+    }
+  ],
+  "pageErrors": [],
+  "intents": [
+    {
+      "name": "camera.open",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "detect",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "clean",
+      "args": {},
+      "source": "browser"
+    },
+    {
+      "name": "confirm",
+      "args": {
+        "id": "a38461c379d0401e9e3a99eed5fdd080",
+        "answer": true
+      },
+      "source": "browser"
+    },
+    {
+      "name": "recheck.finish",
+      "args": {},
+      "source": "browser"
+    }
+  ]
+}

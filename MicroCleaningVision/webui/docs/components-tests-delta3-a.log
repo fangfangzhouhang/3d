@@ -1,0 +1,30 @@
+✔ recent operations show action and clock, IDs are opt-in drawer details (27.4264ms)
+✔ arm is a single-action button, armed state cannot dispatch disarm (0.3795ms)
+✔ disabled reason and armed banner are above the direction pad (0.9934ms)
+✔ portrait brand summary retains all four named device states (0.3237ms)
+✔ log data is escaped in operator and details views (0.4416ms)
+✔ report page is registered in the public navigation after work (1.0863ms)
+✔ report empty state has work navigation and no report content slots (0.7548ms)
+✔ zero residual preserves all zero counts without warning and renders real metric and log components (2.8024ms)
+✔ residual report warns and renders target table with coordinates and approved/cleaned semantics (0.9141ms)
+✔ report omits absent frame and empty target list, shows only newest eight log rows without IDs (1.8401ms)
+✔ report conclusion and log text are escaped (0.6811ms)
+✔ A navigation exposes work/report/home and retains a hidden independent jog page (2.4681ms)
+✔ work combines both ledger axes in one position card with an adjustment entry (1.398ms)
+✔ alignment reads delta in both units, has no navigation and disables next at zero (2.3803ms)
+✔ shared jog pad retains the eight direction intents and renders delta only in its center (0.7143ms)
+✔ double rings use bridge target and signed nominal view offsets without clipping or fake targets (0.3593ms)
+✔ confirmation shows ledger-to-corrected values and both explicit exits from bridge delta (0.3331ms)
+✔ undo presents each remaining reverse intent and requires fresh explicit arm (0.3179ms)
+✔ invalidated adjustment blocks movement and provides explicit reference recovery in both steps (0.7435ms)
+✔ shell dispatches fine adjustment through existing jog and bridge steps-per-mm (0.9362ms)
+✔ shell submits commit/cancel/exit independently and never synthesizes an arm (0.4887ms)
+✔ gear group is an in-page selection and active adjustment cannot navigate away (0.478ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.1658

@@ -1,8 +1,7 @@
-"""闭环入口：工作台按检测、审核、监控和报告分页面显示。
+"""无头闭环入口：按规划路径与人工确认执行清洗循环。
 
 没有同时武装喷水时只走去程和回程。旧的 demo.demo_pipeline --live 不发送步进。
-短喷默认 500 ms。工作台只处理首次候选中人工确认并锁定的目标。
-旧 Mock CLI 保留首次算法名单；--workbench 启动 Mock 分页面工作台。
+短喷默认 500 ms。--mock 用于软件替身闭环；实物图形控制请使用 Web Kiosk。
 """
 
 from __future__ import annotations
@@ -264,8 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--mock", action="store_true", help="软件闭环（默认），自动确认仅限 Mock")
-    mode.add_argument("--real", action="store_true", help="实物五页工作台；每一步仍需人工确认")
-    mode.add_argument("--connect-only", action="store_true", help="真实设备仅连接、预览与采图；禁止运动和喷水")
+    mode.add_argument("--real", action="store_true", help="实物闭环；每一步仍需人工确认")
     parser.add_argument("--mock-scenario", choices=SCENARIOS, default="success")
     parser.add_argument("--output-root", type=Path, default=Path("output/closed_loop"))
     parser.add_argument("--dataset-root", type=Path, default=os.environ.get("MICROCLEANING_DATA_ROOT") or None,
@@ -296,28 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--warmup-frames", type=int, default=5)
     parser.add_argument("--archive-policy", choices=("selected", "all"), default="selected",
         help="默认仅暂存，正式保留由用户确认；all 显式启用旧版自动归档")
-    parser.add_argument("--open-run", type=Path, help="在工作台查看已有实验，不启动设备任务")
-    parser.add_argument("--workbench", action="store_true", help="Mock 使用五页交互工作台；Real 默认启用")
     args = parser.parse_args(argv)
-    if args.connect_only:
-        import math
-        if not args.serial_port or args.camera_index is None or args.camera_index < 0:
-            parser.error("仅连接模式必须显式指定 serial-port 和非负 camera-index，不扫描设备")
-        if (args.arm_stage2_xy or args.arm_pump or args.confirm_pump or args.stage2_set_zero
-                or args.position_path != DEFAULT_POSITION_PATH):
-            parser.error("仅连接模式禁止武装、归零或指定位置账本")
-        if any(value is not None for value in (args.stage2_calibration, args.nozzle_offset, args.path_placeholders)):
-            parser.error("仅连接模式不接受运动标定、喷头偏移或工作坐标配置")
-        if args.baudrate <= 0 or not math.isfinite(args.serial_timeout) or args.serial_timeout <= 0:
-            parser.error("仅连接模式波特率和有限超时必须为正")
-        try:
-            segmenter = FrozenSegmenter(args.algorithm, policy_path=args.policy,
-                use_tuned_policy=False if args.no_tuned_policy else None)
-        except (ValueError, OSError) as exc:
-            parser.error(str(exc))
-        from demo.workbench_runtime import WorkbenchRuntime
-        return WorkbenchRuntime(args=args, config=None, segmenter=segmenter, placeholders=None,
-            calibration=None, offset=None, coverage_enabled=False).run()
     try:
         config = LoopConfig(args.max_cycles, args.max_retries_per_target, args.sequence_strategy, args.stage2_max_steps, args.real)
         config.validate()
@@ -338,19 +315,12 @@ def main(argv: list[str] | None = None) -> int:
         offset.validate(calibration, real=args.real)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    if args.real or args.workbench or args.open_run is not None:
-        from demo.workbench_runtime import WorkbenchRuntime
-        return WorkbenchRuntime(args=args, config=config, segmenter=segmenter,
-            placeholders=placeholders, calibration=calibration, offset=offset).run()
     folder = args.output_root / f"station_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid4().hex[:8]}"
     folder.mkdir(parents=True)
     source, executor, panel = None, None, None
     try:
         if args.real:
-            from demo.station_window import StationPanel
-            panel = StationPanel()
-            bind_panel(panel)
-            _tell("同一个窗口：左边实时显微镜，右边第一次画面的编号。空格抓图。确认和不确认都在这个窗口，不用回到 Cursor 终端。")
+            _tell("实物闭环终端确认模式：空格抓图，按第一次编号从 S0001 开始逐块清洗。")
             _tell(f"短喷 {args.pump_duration_ms} ms。按第一次编号从 S0001 开始逐块清洗，不漏也不多洗。轮数 {args.max_cycles} 只是上限。")
             if args.arm_pump:
                 _tell("喷水已武装。去程、喷水、回位、复检、下一块，各自再确认。")

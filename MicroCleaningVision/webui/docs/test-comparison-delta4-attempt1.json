@@ -1,0 +1,26 @@
+{
+  "baseCommit": "e70cb66",
+  "run": "first delivery attempt",
+  "acceptance": "FAIL",
+  "log": "full-tests-gaming-delta4-attempt1.log",
+  "sha256": "583f1e18b9f7dce5d0fe71f1b38e245253c150052edb698e5e5b602118c34fa1",
+  "tests": 886,
+  "seconds": 277.54,
+  "failures": 6,
+  "errors": 2,
+  "failureSet": [
+    "ERROR: test_connect_only_page_disabled (test_jog_panel.JogPageTkTests.test_connect_only_page_disabled)",
+    "ERROR: test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin)",
+    "FAIL: test_explicit_legacy_options_and_three_view_layout_at_minimum_size (test_coverage_panel.CoveragePanelTests.test_explicit_legacy_options_and_three_view_layout_at_minimum_size)",
+    "FAIL: test_mock_page_arms_and_jogs_to_320 (test_jog_panel.JogPageTkTests.test_mock_page_arms_and_jogs_to_320)",
+    "FAIL: test_own_tk_key_events_repeat_stop_and_close (test_stepper_jog.TkTests.test_own_tk_key_events_repeat_stop_and_close)",
+    "FAIL: test_real_tk_archive_success_failure_and_controls_remain_visible (test_archive_lifecycle.ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible) (fail=False)",
+    "FAIL: test_real_tk_archive_success_failure_and_controls_remain_visible (test_archive_lifecycle.ArchiveLifecycleTests.test_real_tk_archive_success_failure_and_controls_remain_visible) (fail=True)",
+    "FAIL: test_real_tk_user_must_confirm_and_footer_stays_visible (test_data_retention.RetentionTests.test_real_tk_user_must_confirm_and_footer_stays_visible)"
+  ],
+  "addedFailures": [
+    "ERROR: test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same_origin)"
+  ],
+  "codeOrCriteriaChangedBeforeRetry": false,
+  "reason": "WinError 10053 in existing HTTP origin/token refusal test. This attempt is not an accepted zero-new-failure run."
+}

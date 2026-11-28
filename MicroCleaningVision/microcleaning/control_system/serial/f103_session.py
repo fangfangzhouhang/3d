@@ -8,6 +8,7 @@ STEP 与 MCV1 仍由各自的编码器和解码器处理。本模块只管理这
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from dataclasses import dataclass
@@ -17,9 +18,12 @@ from typing import Any, Callable
 from microcleaning.contracts import ExecutionReceipt, SafetyDecision, SafetyOutcome
 from microcleaning.control_system.planning.stage2_axes import Stage2Dispatch
 from microcleaning.control_system.safety.motion_gate import MotionRequest
+from microcleaning.control_system.serial.serial_port import open_serial_port
 from microcleaning.control_system.serial.stage2_link import Stage2SerialLink, Stage2TransmitError, Stage2TransmitResult
 from microcleaning.control_system.serial.stm32_serial import STM32SerialController
 
+
+logger = logging.getLogger(__name__)
 
 SerialFactory = Callable[[], Any]
 
@@ -107,7 +111,10 @@ class _GuardedConnection:
         if payload.startswith(b"MCV1|PUMP|"):
             self.pump_bytes += len(payload)
         written = self.raw.write(data)
-        return written if isinstance(written, int) else len(payload)
+        count = written if isinstance(written, int) else len(payload)
+        if count:
+            logger.debug("TX %s", payload[:count].hex())
+        return count
 
     def flush(self) -> None:
         flush = getattr(self.raw, "flush", None)
@@ -141,6 +148,8 @@ class _GuardedConnection:
                     raise TimeoutError("RESPONSE_PARTIAL_TIMEOUT")
             except Exception:
                 partial = b"".join(chunks)
+                if partial:
+                    logger.debug("RX partial %s", partial.hex())
                 if partial and (not self.preserved or self.preserved[-1] != partial):
                     self._record("rx_partial", partial)
                     self.preserved.append(partial)
@@ -149,6 +158,8 @@ class _GuardedConnection:
                 if hasattr(self.raw, "timeout"):
                     self.raw.timeout = original
         if line:
+            if isinstance(line, bytes):
+                logger.debug("RX %s", line.hex())
             self._record("rx", _as_bytes(line))
         return line
 
@@ -190,6 +201,8 @@ class _GuardedConnection:
         if not isinstance(waiting, int) or waiting <= 0:
             return []
         data = raw.read(waiting)
+        if data and isinstance(data, bytes) and logger.isEnabledFor(logging.DEBUG):
+            logger.debug("RX drain %s", data.hex())
         if isinstance(data, str):
             data = data.encode("ascii", errors="strict")
         if not data:
@@ -485,9 +498,7 @@ class F103SerialSession:
             return self._external_raw, False
         if self._factory is not None:
             return self._factory(), True
-        if not self.port:
-            raise PermissionError("未指定串口，拒绝打开 COM")
-        return _open_pyserial(self.port, self.baudrate, self.timeout), True
+        return open_serial_port(self.port, self.baudrate, self.timeout), True
 
 
 def _bind_endpoint(endpoint: Any, session: F103SerialSession) -> None:
@@ -540,22 +551,3 @@ def _as_bytes(item: Any) -> bytes:
     if isinstance(item, str):
         return item.encode("ascii")
     return bytes(item)
-
-
-def _open_pyserial(port: str, baudrate: int, timeout: float) -> Any:
-    try:
-        import serial
-    except ImportError as exc:
-        raise RuntimeError(
-            "缺少 pyserial。确认需要实机通信后运行：\n"
-            r".\.venv\Scripts\python.exe -m pip install -r requirements\control-serial.txt"
-        ) from exc
-    return serial.Serial(
-        port=port,
-        baudrate=baudrate,
-        bytesize=8,
-        parity="N",
-        stopbits=1,
-        timeout=timeout,
-        write_timeout=timeout,
-    )

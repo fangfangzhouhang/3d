@@ -1,0 +1,21 @@
+test_frozen_delta4_archive_t6_reads_150_without_field_migration (test_shape_bridge_delta7.LegacyAreaTests.test_frozen_delta4_archive_t6_reads_150_without_field_migration) ... ok
+test_legacy_analytic_circle_and_new_geometry_recompute_without_mutation (test_shape_bridge_delta7.LegacyAreaTests.test_legacy_analytic_circle_and_new_geometry_recompute_without_mutation) ... ok
+test_script_only_target_keeps_original_area_verbatim_without_migration (test_shape_bridge_delta7.LegacyAreaTests.test_script_only_target_keeps_original_area_verbatim_without_migration) ... ok
+test_asymmetric_existing_panorama_mapping_multiplies_both_axes (test_shape_bridge_delta7.ShapeAreaTests.test_asymmetric_existing_panorama_mapping_multiplies_both_axes) ... ok
+test_circle_analytic_area_and_mutually_exclusive_storage (test_shape_bridge_delta7.ShapeAreaTests.test_circle_analytic_area_and_mutually_exclusive_storage) ... ok
+test_concave_area_is_not_its_bounding_rectangle (test_shape_bridge_delta7.ShapeAreaTests.test_concave_area_is_not_its_bounding_rectangle) ... ok
+test_ellipse_analytic_area (test_shape_bridge_delta7.ShapeAreaTests.test_ellipse_analytic_area) ... ok
+test_existing_input_objects_and_nested_points_remain_unchanged (test_shape_bridge_delta7.ShapeAreaTests.test_existing_input_objects_and_nested_points_remain_unchanged) ... ok
+test_polygon_shoelace_area_and_centroid_both_orientations (test_shape_bridge_delta7.ShapeAreaTests.test_polygon_shoelace_area_and_centroid_both_orientations) ... ok
+test_rectangle_analytic_area_and_canonical_corners (test_shape_bridge_delta7.ShapeAreaTests.test_rectangle_analytic_area_and_canonical_corners) ... ok
+test_circle_and_points_storage_cannot_coexist (test_shape_bridge_delta7.ShapeRejectionTests.test_circle_and_points_storage_cannot_coexist) ... ok
+test_missing_or_invalid_coordinate_mapping_is_rejected (test_shape_bridge_delta7.ShapeRejectionTests.test_missing_or_invalid_coordinate_mapping_is_rejected) ... ok
+test_nonfinite_boolean_string_and_oversized_numbers_are_rejected (test_shape_bridge_delta7.ShapeRejectionTests.test_nonfinite_boolean_string_and_oversized_numbers_are_rejected) ... ok
+test_nonzero_shoelace_self_intersection_is_rejected (test_shape_bridge_delta7.ShapeRejectionTests.test_nonzero_shoelace_self_intersection_is_rejected) ... ok
+test_shapes_must_have_positive_area_and_stay_inside_image (test_shape_bridge_delta7.ShapeRejectionTests.test_shapes_must_have_positive_area_and_stay_inside_image) ... ok
+test_unknown_shape_bad_vertex_counts_and_non_box_corners_are_rejected (test_shape_bridge_delta7.ShapeRejectionTests.test_unknown_shape_bad_vertex_counts_and_non_box_corners_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.003s
+
+OK

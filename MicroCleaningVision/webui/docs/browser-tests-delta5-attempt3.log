@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: log drawer: real content must overflow
+    at touchScroll (file:///D:/%E5%A4%A7%E5%88%9B/repo-3d/MicroCleaningVision/webui/docs/verify-gestures-delta5.mjs:38:9)
+    at async file:///D:/%E5%A4%A7%E5%88%9B/repo-3d/MicroCleaningVision/webui/docs/verify-gestures-delta5.mjs:79:22 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.15.0

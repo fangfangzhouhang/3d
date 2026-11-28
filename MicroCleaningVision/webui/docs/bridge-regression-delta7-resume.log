@@ -1,0 +1,105 @@
+﻿python.exe : test_adjustment_cancel_requires_each_explicit_arm_and_preserves_rejected_move (test_web_bridge.BridgeTests
+.test_adjustment_cancel_requires_each_explicit_arm_and_preserves_rejected_move) ... ok
+所在位置 行:2 字符: 1
++ & 'D:\大创\wt-web-kiosk\MicroCleaningVision\.venv\Scripts\python.exe' - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_adjustment...ed_move) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_adjustment_commit_keeps_main_ledger_frozen_until_explicit_commit (test_web_bridge.BridgeTests.test_adjustment_comm
+it_keeps_main_ledger_frozen_until_explicit_commit) ... ok
+test_adjustment_commit_rejects_changed_main_reference (test_web_bridge.BridgeTests.test_adjustment_commit_rejects_chang
+ed_main_reference) ... ok
+test_adjustment_freezes_workflow_and_restores_review_position (test_web_bridge.BridgeTests.test_adjustment_freezes_work
+flow_and_restores_review_position) ... ok
+test_adjustment_maintenance_exit_disarms_active_controller (test_web_bridge.BridgeTests.test_adjustment_maintenance_exi
+t_disarms_active_controller) ... ok
+test_adjustment_reference_reuses_zero_and_does_not_discard_pending_delta (test_web_bridge.BridgeTests.test_adjustment_r
+eference_reuses_zero_and_does_not_discard_pending_delta) ... ok
+test_adjustment_reverse_stack_handles_mixed_diagonal_and_axis_steps (test_web_bridge.BridgeTests.test_adjustment_revers
+e_stack_handles_mixed_diagonal_and_axis_steps) ... ok
+test_adjustment_stop_invalidates_both_ledgers_and_requires_new_reference (test_web_bridge.BridgeTests.test_adjustment_s
+top_invalidates_both_ledgers_and_requires_new_reference) ... ok
+test_adjustment_zero_net_exit_and_nonzero_exit_never_silently_drop_delta (test_web_bridge.BridgeTests.test_adjustment_z
+ero_net_exit_and_nonzero_exit_never_silently_drop_delta) ... ok
+test_area_verdict_threshold_uses_raw_rate_and_half_up_display (test_web_bridge.BridgeTests.test_area_verdict_threshold_
+uses_raw_rate_and_half_up_display) ... ok
+test_busy_rejects_second_operation_but_stop_remains_available (test_web_bridge.BridgeTests.test_busy_rejects_second_ope
+ration_but_stop_remains_available) ... ok
+test_busy_snapshots_do_not_read_either_ledger_and_stop_publishes_unknown (test_web_bridge.BridgeTests.test_busy_snapsho
+ts_do_not_read_either_ledger_and_stop_publishes_unknown) ... ok
+test_cancel_clean_keeps_review_and_does_not_archive (test_web_bridge.BridgeTests.test_cancel_clean_keeps_review_and_doe
+s_not_archive) ... ok
+test_cancelled_jog_log_cannot_claim_completion (test_web_bridge.BridgeTests.test_cancelled_jog_log_cannot_claim_complet
+ion) ... ok
+test_confirmation_requires_exact_id_and_boolean (test_web_bridge.BridgeTests.test_confirmation_requires_exact_id_and_bo
+olean) ... ok
+test_default_confirmation_deadline_is_twenty_seconds (test_web_bridge.BridgeTests.test_default_confirmation_deadline_is
+_twenty_seconds) ... ok
+test_end_to_end_diagonal_confirmation_and_one_shot_arm (test_web_bridge.BridgeTests.test_end_to_end_diagonal_confirmati
+on_and_one_shot_arm) ... ok
+test_jog_log_adds_operator_action_without_changing_detail (test_web_bridge.BridgeTests.test_jog_log_adds_operator_actio
+n_without_changing_detail) ... ok
+test_maintenance_command_is_session_bound (test_web_bridge.BridgeTests.test_maintenance_command_is_session_bound) ... o
+k
+test_manual_marks_validate_coordinates_and_deduplicate_the_bridge_intent (test_web_bridge.BridgeTests.test_manual_marks
+_validate_coordinates_and_deduplicate_the_bridge_intent) ... ok
+test_modes_rejected_before_runtime_creation (test_web_bridge.BridgeTests.test_modes_rejected_before_runtime_creation) .
+.. ok
+test_panorama_metadata_and_caption_are_explicit_synthetic_evidence (test_web_bridge.BridgeTests.test_panorama_metadata_
+and_caption_are_explicit_synthetic_evidence) ... ok
+test_phase_validation_and_strict_review_boolean (test_web_bridge.BridgeTests.test_phase_validation_and_strict_review_bo
+olean) ... ok
+test_pin_limit_and_launcher_required (test_web_bridge.BridgeTests.test_pin_limit_and_launcher_required) ... ok
+test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction (test_web_bridge.BridgeTests.test_recheck_
+adjustment_returns_to_same_decision_and_report_keeps_correction) ... ok
+test_report_counts_only_included_targets_and_passed_can_retain_area (test_web_bridge.BridgeTests.test_report_counts_onl
+y_included_targets_and_passed_can_retain_area) ... ok
+test_request_id_dedup_and_reuse_mismatch (test_web_bridge.BridgeTests.test_request_id_dedup_and_reuse_mismatch) ... ok
+test_rescan_discards_review_edits_and_recreates_script_targets (test_web_bridge.BridgeTests.test_rescan_discards_review
+_edits_and_recreates_script_targets) ... ok
+test_restart_invalidates_position_and_session (test_web_bridge.BridgeTests.test_restart_invalidates_position_and_sessio
+n) ... ok
+test_review_none_selected_and_conflicting_boolean_values_cannot_clean (test_web_bridge.BridgeTests.test_review_none_sel
+ected_and_conflicting_boolean_values_cannot_clean) ... ok
+test_rewash_cancel_keeps_decision_and_zero_residual_cannot_start_another_round (test_web_bridge.BridgeTests.test_rewash
+_cancel_keeps_decision_and_zero_residual_cannot_start_another_round) ... ok
+test_round_mean_preserves_raw_precision_before_rounding (test_web_bridge.BridgeTests.test_round_mean_preserves_raw_prec
+ision_before_rounding) ... ok
+test_steps_rejected_without_clipping_and_arm_consumed (test_web_bridge.BridgeTests.test_steps_rejected_without_clipping
+_and_arm_consumed) ... ok
+test_stop_before_worker_started_cannot_resurrect_state (test_web_bridge.BridgeTests.test_stop_before_worker_started_can
+not_resurrect_state) ... ok
+test_stop_cancels_confirmation_and_requires_reference (test_web_bridge.BridgeTests.test_stop_cancels_confirmation_and_r
+equires_reference) ... ok
+test_stop_during_cleaning_does_not_archive_or_restart_pump (test_web_bridge.BridgeTests.test_stop_during_cleaning_does_
+not_archive_or_restart_pump) ... ok
+test_timeout_and_late_reply_never_move (test_web_bridge.BridgeTests.test_timeout_and_late_reply_never_move) ... ok
+test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback (test_web_bridge.BridgeTests.test_two_ro
+und_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback) ... ok
+test_unknown_position_requires_zero_and_arm (test_web_bridge.BridgeTests.test_unknown_position_requires_zero_and_arm) .
+.. ok
+test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below (test_web_bridge.BridgeTests.test_unreviewed_scan_use
+s_same_area_rules_and_rewashes_only_below) ... ok
+test_workflow_uses_reviewed_targets_and_archives_mock_evidence (test_web_bridge.BridgeTests.test_workflow_uses_reviewed
+_targets_and_archives_mock_evidence) ... ok
+test_bad_host_traversal_and_protocol_rejected (test_web_bridge.HttpTests.test_bad_host_traversal_and_protocol_rejected)
+ ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_external_bind_is_forbidden (test_web_bridge.HttpTests.test_external_bind_is_forbidden) ... WARNING: maintenance PI
+N local configuration missing or invalid; maintenance unlock disabled
+ok
+test_health_state_and_static_are_versioned_local (test_web_bridge.HttpTests.test_health_state_and_static_are_versioned_
+local) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_sse_initial_snapshot_and_reconnect (test_web_bridge.HttpTests.test_sse_initial_snapshot_and_reconnect) ... WARNING
+: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+test_write_requires_session_token_and_same_origin (test_web_bridge.HttpTests.test_write_requires_session_token_and_same
+_origin) ... WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 13.791s
+
+OK

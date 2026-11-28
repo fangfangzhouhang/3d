@@ -1,0 +1,190 @@
+// Fixed 180ee22/current assets, one Mock bridge and zero RGB channel tolerance.
+// This script writes only new Delta 10 evidence outside the repository.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {startQA,pause,sha,project,evidenceState,verifyPNG} from './qa-delta10.mjs';
+
+const BASE='180ee22819ac50a568213d95d0322efc99a2fb1e';
+const FIXED_DATE='2026-11-13T04:00:00Z';
+const PIXEL_BROWSER_ARGS=['--disable-skia-runtime-opts','--disable-partial-raster','--num-raster-threads=1'];
+const external=resolve(project,'../../delta10-evidence');
+const runDirectory=join(external,'pixels-delta10-'+new Date().toISOString().replace(/[:.]/g,'-'));
+await mkdir(runDirectory,{recursive:true});
+const assetPaths=execFileSync('git',['ls-tree','-r','--name-only',BASE,'--','MicroCleaningVision/webui'],{cwd:resolve(project,'..'),encoding:'utf8'})
+ .trim().split(/\r?\n/).filter(path=>/^MicroCleaningVision\/webui\/[^/]+\.(?:js|css|html)$/.test(path));
+assert.ok(assetPaths.some(path=>path.endsWith('/treatment.js')));
+assert.ok(assetPaths.some(path=>path.endsWith('/flow.js')));
+assert.ok(assetPaths.some(path=>path.endsWith('/target-shapes.js')));
+const bodies=new Map(assetPaths.map(path=>['/'+path.split('/').at(-1),execFileSync('git',['show',BASE+':'+path],{cwd:project})]));
+const currentFiles=['demo/web_bridge.py','demo/jog_panel.py','demo/manual_jog.py',...(await readdir(join(project,'webui'))).filter(name=>/\.(?:js|css|html)$/.test(name)).map(name=>'webui/'+name)];
+async function sourceHashes(){return Object.fromEntries(await Promise.all(currentFiles.map(async path=>[path,sha(await readFile(join(project,path)))])))}
+currentFiles.push('webui/docs/verify-pixels-delta10.mjs','webui/docs/qa-delta10.mjs');
+const currentBodies=new Map(await Promise.all((await readdir(join(project,'webui'))).filter(name=>/\.(?:js|css|html)$/.test(name)).map(async name=>['/'+name,await readFile(join(project,'webui',name))])));
+const sourcesBefore=await sourceHashes();
+const qa=await startQA('delta10-pixels',{launchArgs:PIXEL_BROWSER_ARGS}),{base}=qa,pairs=[],context=qa.page.context();
+let page=qa.page;const captureReadiness=[],captureValidations=[],captureStability=[];
+let baseline=false;
+const baselineRequests=new Map(),currentRequests=new Map(),unexpectedBaselineAssets=[];
+
+const probeCode=[
+ 'import json,sys,math',
+ 'import numpy as np',
+ 'from PIL import Image',
+ 'a,b=[np.asarray(Image.open(p).convert("RGB"),dtype=np.int16) for p in sys.argv[1:3]]',
+ 'd=np.abs(a-b); changed=np.any(d!=0,axis=2); approved=np.zeros(changed.shape,dtype=bool)',
+ 'for x,y,w,h in json.loads(sys.argv[3]):',
+ ' if w>0 and h>0:',
+ '  left=max(0,math.floor(x));top=max(0,math.floor(y));right=min(changed.shape[1],math.ceil(x+w));bottom=min(changed.shape[0],math.ceil(y+h));approved[top:bottom,left:right]=True',
+ 'outside=changed & ~approved',
+ 'def box(mask):',
+ ' ys,xs=np.nonzero(mask)',
+ ' return [int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)] if len(xs) else None',
+ 'Image.fromarray(np.where(changed[:,:,None],np.minimum(d*8,255),0).astype("uint8")).save(sys.argv[4])',
+ 'print(json.dumps(dict(changedPixels=int(changed.sum()),maximumChannelDelta=int(d.max()),boundingBox=box(changed),outsideApprovedPixels=int(outside.sum()),outsideMaximumDelta=int(d[outside].max()) if outside.any() else 0,outsideBoundingBox=box(outside),outsideRows=[dict(y=int(y),pixels=int(outside[y].sum())) for y in np.nonzero(outside.any(axis=1))[0]],outsideColumns=[dict(x=int(x),pixels=int(outside[:,x].sum())) for x in np.nonzero(outside.any(axis=0))[0]])))'
+].join('\n');
+
+async function capturePNG(path){
+ const session=await context.newCDPSession(page);
+ const reads=[];
+ try{
+  // A fixed protocol, never retry-until-equal: discard two raw readbacks,
+  // measure the third, and require the independently saved fourth to match.
+  for(let index=1;index<=4;index++){
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const file=index===3?path:path.replace(/\.png$/,index<3?'.warmup-'+index+'.png':'.control-4.png');
+   const result=await session.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false}),bytes=Buffer.from(result.data,'base64');
+   await writeFile(file,bytes);const validation=await verifyPNG(file,qa.python),record={path:file,readback:index,role:index<3?'warmup':index===3?'measurement':'post-measure-control',sha256:sha(bytes),...validation};reads.push(record);captureValidations.push(record);
+  }
+ }finally{await session.detach()}
+ const difference=path.replace(/\.png$/,'.post-measure-difference.png'),stats=JSON.parse(execFileSync(qa.python,['-B','-c',probeCode,reads[2].path,reads[3].path,'[]',difference],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}}));
+ captureStability.push({measurement:path,warmups:reads.slice(0,2),measurementReadback:reads[2],postMeasureReadback:reads[3],difference,...stats});
+ assert.equal(stats.changedPixels,0,'Fixed third/fourth readbacks are unstable: '+path+' '+JSON.stringify(stats));
+}
+async function state(){return evidenceState(await qa.state())}
+async function render(mode,route){
+ baseline=mode==='baseline';await freshCapturePage();
+ await page.goto(base+'/?d91pixel='+mode+'#home');const currentState=await qa.state();await page.waitForFunction(revision=>document.querySelector('mcv-shell')?.state?.revision>=revision,currentState.revision);await page.waitForFunction(()=>window.__pixelAccepts?.length>=2);
+ const id=route==='annotation'?'review':route;
+ await page.locator('mcv-shell').evaluate((shell,id)=>shell.navigate(id),id);
+ await page.waitForFunction(id=>document.querySelector('mcv-shell').route===id,id);
+ if(route==='annotation'){
+  await page.locator('mcv-shell').evaluate(shell=>shell.openAnnotation());
+  await page.locator('mcv-annotation canvas[data-editor-canvas]').waitFor();
+ }
+ await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))});
+ await pause(1100);await page.waitForFunction(()=>!document.querySelector('.d6-rolling'));
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio]),[1920,1080,1]);
+ captureReadiness.push({mode,route,...await page.evaluate(()=>({initialAccepts:window.__pixelAccepts,fonts:document.fonts.status,rolling:document.querySelectorAll('.d6-rolling').length,activeAnimations:document.getAnimations().filter(a=>a.playState==='running').map(a=>({type:a.constructor.name,currentTime:a.currentTime})),scroll:[scrollX,scrollY],captureTime:performance.now()}))});
+}
+// All existing pages must remain pixel-identical to Delta 9. The overlay is new.
+async function regions(){return []}
+async function dom(){
+ return page.evaluate(()=>[...document.querySelectorAll('#content *')].filter(node=>node instanceof HTMLElement&&node.getClientRects().length).map(node=>{
+  const r=node.getBoundingClientRect(),style=getComputedStyle(node);
+  return {tag:node.tagName,id:node.id,className:node.className,action:node.dataset.action||null,rect:[r.x,r.y,r.width,r.height],font:style.font,fontFamily:style.fontFamily,color:style.color,background:style.backgroundColor,border:style.border,overflow:[style.overflowX,style.overflowY],touchAction:style.touchAction,paint:{opacity:style.opacity,transform:style.transform,borderRadius:style.borderRadius,filter:style.filter,clipPath:style.clipPath,boxShadow:style.boxShadow,willChange:style.willChange},text:node.childElementCount?null:node.textContent};
+ }));
+}
+async function baselineControl(label,route,expectedState,mode='baseline'){
+ // Diagnostic repeatability only. Its result never changes a main-pair verdict.
+ const images=[];
+ for(let index=1;index<=2;index++){
+  await render(mode,route);
+  assert.deepEqual(await state(),expectedState,'baseline control changed bridge state: '+label);
+  const path=join(runDirectory,'control-'+label+'-'+mode+'-'+index+'.png');
+  await capturePNG(path);images.push(path);
+ }
+ const difference=join(runDirectory,'control-'+label+'-'+mode+'-difference.png');
+ const stats=JSON.parse(execFileSync(qa.python,['-B','-c',probeCode,...images,'[]',difference],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}}));
+ const result={kind:mode+'-to-'+mode+' diagnostic',changesMainVerdict:false,baseline:images[0],repeatedBaseline:images[1],difference,...stats,sha256:{baseline:sha(await readFile(images[0])),repeatedBaseline:sha(await readFile(images[1])),difference:sha(await readFile(difference))}};
+ console.log(label+' '+mode+'-control: raw='+stats.changedPixels+' max='+stats.maximumChannelDelta);
+ return result;
+}
+async function pair(label,route){
+ const beforeState=await state();
+ await render('baseline',route);assert.deepEqual(await state(),beforeState,'baseline render changed bridge state: '+label);
+ const oldRegions=await regions(label),oldDom=await dom();
+ assert.deepEqual(oldRegions,[],'Delta 10 has no approved change region on existing pages');
+ const before=join(runDirectory,'pixel-'+label+'-180ee22.png');
+ await capturePNG(before);
+ await render('current',route);assert.deepEqual(await state(),beforeState,'current render changed bridge state: '+label);
+ const newRegions=await regions(label),newDom=await dom();
+ const after=join(runDirectory,'qa-delta10-pixel-'+label+'.png');
+ await capturePNG(after);
+ const approved=newRegions.map(region=>({...region,side:'current'}));
+ const difference=join(runDirectory,'difference-'+label+'.png');
+ const stats=JSON.parse(execFileSync(qa.python,['-B','-c',probeCode,before,after,JSON.stringify(approved.map(region=>region.rect)),difference],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}}));
+ const domFile=join(runDirectory,'dom-'+label+'.json');
+ await writeFile(domFile,JSON.stringify({baseline:oldDom,current:newDom},null,2)+'\n');
+ for(const file of [before,after]){
+  const bytes=await readFile(file);assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[1920,1080]);
+ }
+ const control=['detect','review-shapes','recheck','report'].includes(label)?{baseline:await baselineControl(label,route,beforeState),current:await baselineControl(label,route,beforeState,'current')}:null;
+ const item={label,route,stateEqual:true,stateSha256:sha(Buffer.from(JSON.stringify(beforeState))),baseline:before,current:after,difference,dom:domFile,approvedRegions:approved,...stats,status:stats.outsideApprovedPixels?'REVIEW_REQUIRED':stats.changedPixels?'APPROVED_CHANGE':'PIXEL_IDENTICAL',control,sha256:{baseline:sha(await readFile(before)),current:sha(await readFile(after)),difference:sha(await readFile(difference)),dom:sha(await readFile(domFile))}};
+ pairs.push(item);
+ console.log(label+': '+item.status+' raw='+stats.changedPixels+' outside='+stats.outsideApprovedPixels+' max='+stats.outsideMaximumDelta);
+}
+async function answer(){
+ await qa.wait(s=>s.confirmation);
+ await qa.intent('confirm',{id:(await qa.state()).confirmation.id,answer:true});
+ await qa.wait(s=>!s.busy&&!s.confirmation);
+}
+
+async function freshCapturePage(){
+ await page.close();page=await context.newPage();page.on('pageerror',error=>qa.pageErrors.push(error.message));
+ await page.addInitScript(()=>{
+  window.__pixelAccepts=[];const define=customElements.define.bind(customElements);
+  customElements.define=(name,constructor,...options)=>{if(name==='mcv-shell'){const accept=constructor.prototype.accept;constructor.prototype.accept=function(...args){const result=accept.apply(this,args);window.__pixelAccepts.push({revision:args[0]?.revision,route:this.route,time:performance.now()});return result}}return define(name,constructor,...options)};
+  const install=()=>{
+   if(!document.head||document.getElementById('d91-pixel-static'))return;
+   const style=document.createElement('style');style.id='d91-pixel-static';
+   style.textContent='*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}';
+   document.head.append(style);
+  };
+  new MutationObserver(install).observe(document,{subtree:true,childList:true});install();
+ });
+ await page.clock.install();await page.clock.setFixedTime(new Date(FIXED_DATE));
+ await page.route('**/*',async requestRoute=>{
+  const path=new URL(requestRoute.request().url()).pathname;
+  const asset=path==='/'?'/index.html':path;
+  const selected=baseline?bodies:currentBodies;
+  if(selected.has(asset)){
+   const body=selected.get(asset);(baseline?baselineRequests:currentRequests).set(asset,sha(body));
+   return requestRoute.fulfill({status:200,body,contentType:asset.endsWith('.css')?'text/css':asset.endsWith('.html')?'text/html':'text/javascript',headers:{'cache-control':'no-store'}});
+  }
+  if(baseline&&/^\/[^/]+\.(?:js|css|html)$/.test(asset))unexpectedBaselineAssets.push(asset);
+  return requestRoute.continue();
+ });
+}
+
+const newBaselines=[];
+async function choose(action,values={}){for(const button of await page.locator('button[data-action="'+action+'"]').filter({visible:true}).all()){const args=JSON.parse(await button.getAttribute('data-args')||'{}');if(Object.entries(values).every(([key,value])=>args[key]===value)){await button.click();return}}throw Error('Visible action missing: '+action+' '+JSON.stringify(values))}
+async function settlePixels(){await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))});await pause(1100);await page.waitForFunction(()=>!document.querySelector('.d6-rolling'));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))}
+async function newBaseline(label,route,open=null){
+ await render('current',route);if(open)await open();await settlePixels();const layout=await page.evaluate(()=>{const rect=selector=>{const r=document.querySelector(selector)?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null};return {scroll:[scrollX,scrollY],documentHeight:document.documentElement.scrollHeight,documentClientHeight:document.documentElement.clientHeight,topbar:rect('.topbar'),content:rect('#content'),activeElement:{tag:document.activeElement?.tagName,action:document.activeElement?.dataset?.action||null}}});const path=join(runDirectory,'qa-delta10-new-'+label+'.png');await capturePNG(path);const bytes=await readFile(path);assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[1920,1080]);newBaselines.push({label,route:await page.evaluate(()=>document.querySelector('mcv-shell').route),file:path,sha256:sha(bytes),layout,stateSha256:sha(Buffer.from(JSON.stringify(await state()))),classification:'NEW_BASELINE_APPROVED_CHANGED_PAGE'});
+}
+
+try{
+ // These pages are outside the approved visual changes. RGB tolerance is zero.
+ await pair('home','home');await pair('report-empty','report');await pair('detect','detect');await pair('monitor','monitor');await pair('review-empty','review');
+ await newBaseline('work-empty','work');await newBaseline('jog','jog');
+ await qa.unlockGallery();await newBaseline('gallery','gallery');
+ // The gallery requires maintenance access; end its 120 s session before the
+ // longer fixed-readback comparison so expiry cannot mutate an otherwise idle fixture.
+ await qa.intent('maintenance.action',{command:'continue'});await qa.wait(s=>!s.maintenance);
+ await qa.intent('zero');await answer();await newBaseline('slide-platform','jog',()=>choose('slide.open',{id:null}));
+ await qa.intent('target.leave');await qa.intent('adjust.enter');await qa.wait(s=>s.adjustment?.active);await newBaseline('main-adjust-align','work');
+ await qa.intent('arm');await qa.intent('jog',{dx:1,dy:0,steps:16});await answer();await qa.intent('adjust.next');await qa.wait(s=>s.adjustment?.step==='confirm');await newBaseline('main-adjust-confirm','work');await qa.intent('adjust.commit');await qa.wait(s=>!s.adjustment&&!s.busy);
+ await qa.intent('camera.open');await qa.intent('detect');await qa.wait(s=>s.phase==='review'&&!s.busy);await qa.intent('target.review',{id:'T4',included:false});await qa.intent('target.annotate',{geometry:{shape:'polygon',points:[[675,460],[720,460],[720,490],[675,490]]}});await qa.intent('target.select',{id:'T6'});
+ await pair('review-shapes','review');await pair('annotation','annotation');await newBaseline('work-targets','work');
+ await qa.intent('clean');await answer();await qa.wait(s=>s.phase==='recheck_decision'&&!s.busy);await pair('recheck','review');await qa.intent('recheck.finish');await qa.wait(s=>s.phase==='done'&&!s.busy);await pair('report','report');await pair('done-review','review');
+ await qa.treatment('enter',{id:'T3'});await newBaseline('treatment','treatment');await newBaseline('slide-target','treatment',()=>choose('slide.open',{id:'T3'}));
+ assert.deepEqual(qa.pageErrors,[]);assert.deepEqual(unexpectedBaselineAssets,[]);assert.deepEqual(await sourceHashes(),sourcesBefore,'Product sources changed during screenshot evidence');
+ assert.deepEqual(pairs.map(pair=>pair.label),['home','report-empty','detect','monitor','review-empty','review-shapes','annotation','recheck','report','done-review']);
+ const reviewRequired=pairs.filter(pair=>pair.changedPixels!==0).map(pair=>pair.label);
+ const unstableControls=pairs.flatMap(pair=>pair.control?Object.entries(pair.control).filter(([,control])=>control.changedPixels!==0).map(([mode,control])=>({label:pair.label,mode,changedPixels:control.changedPixels})):[]);
+ const result={baseCommit:BASE,runDirectory,viewport:[1920,1080],channelTolerance:0,status:reviewRequired.length||unstableControls.length?'REVIEW_REQUIRED':'PASS',reviewRequired,unstableControls,evidence:'synthetic_ui_scenario',physical_effect_verified:false,sameMockBridge:true,captureMethod:'CDP Page.captureScreenshot fromSurface=true; raw viewport PNG, no resampling',browserLaunchArgs:qa.metadata.launchArgs,fixedCaptureProtocol:{readbacksPerCapture:4,discardedWarmups:2,measurementReadback:3,postMeasureControlReadback:4,fixedNotAdaptive:true,explicitClip:false,viewportRepaint:false},captureStability,captureValidation:{minimumUniqueRGB:32,minimumNonGrayPixels:100,captures:captureValidations},assetDelivery:'Each paired page loads exact fixed-commit/current bytes with identical delivery headers',captureReadiness,initialStateChannelsSettled:true,numberAnimationsSettled:true,staticAnimationsDisabled:true,fixedDate:FIXED_DATE,browser:qa.metadata.browser,headless:true,deviceScaleFactor:1,qaSourceFiles:qa.metadata.qaSourceFiles,baselineAssetHashes:Object.fromEntries([...bodies].map(([path,body])=>[path,sha(body)])),baselineServedAssets:Object.fromEntries(baselineRequests),currentServedAssets:Object.fromEntries(currentRequests),sourcesBefore,sourcesAfter:await sourceHashes(),pairs,newBaselines,pageErrors:qa.pageErrors};
+ await writeFile(join(runDirectory,'pixel-comparison-delta10.json'),JSON.stringify(result,null,2)+'\n');await writeFile(join(external,'pixel-comparison-delta10.json'),JSON.stringify(result,null,2)+'\n');console.log('Delta 10 pixel evidence: '+runDirectory);if(reviewRequired.length||unstableControls.length)process.exitCode=1;
+}catch(error){await writeFile(join(runDirectory,'failed-attempt.json'),JSON.stringify({message:error.message,stack:error.stack,pairs,newBaselines,captureStability,captureValidations,browserLaunchArgs:qa.metadata.launchArgs,baseline,unexpectedBaselineAssets,pageErrors:qa.pageErrors},null,2)+'\n');throw error}finally{await qa.close()}

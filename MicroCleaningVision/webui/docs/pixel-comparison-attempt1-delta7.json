@@ -1,0 +1,332 @@
+{
+    "baseCommit":  "64e0283",
+    "baseCommitFull":  "64e028395e8047c1822466b90899e7f7ae42862f",
+    "comparison":  "same page/context and same live Mock bridge state; 64e0283 Git assets versus current UI",
+    "evidence":  "synthetic_ui_scenario",
+    "physical_effect_verified":  false,
+    "viewport":  [
+                     1920,
+                     1080
+                 ],
+    "deviceScaleFactor":  1,
+    "dateFrozen":  "2026-11-11T04:00:00.000Z",
+    "rgbChannelTolerance":  0,
+    "screens":  [
+                    {
+                        "screen":  "home",
+                        "route":  "home",
+                        "files":  {
+                                      "before":  "pixel-attempt1-home-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-home-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-home-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "d7cec9c1b7efea0bd877dd6b09102ae5e898ff602dfc8ea673d957b641864e92",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "05dceed87293b6505c73751314edcc094f16eeb1b4b0f5841db9006b4187348e",
+                        "currentLayoutSha256":  "05dceed87293b6505c73751314edcc094f16eeb1b4b0f5841db9006b4187348e",
+                        "baselineElementCount":  23,
+                        "currentElementCount":  23,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  0,
+                        "changedPixelPercent":  0.0,
+                        "maximumChannelDelta":  0,
+                        "meanAbsoluteChannelDelta":  256.0,
+                        "absoluteChannelDifferenceSum":  1592524800,
+                        "beforeSha256":  "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030",
+                        "afterSha256":  "0b2101fbdfdc4015490e7fdc70011a39ba86dd42726139630b9fecd071568030"
+                    },
+                    {
+                        "screen":  "work-empty",
+                        "route":  "work",
+                        "files":  {
+                                      "before":  "pixel-attempt1-work-empty-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-work-empty-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-work-empty-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "d7cec9c1b7efea0bd877dd6b09102ae5e898ff602dfc8ea673d957b641864e92",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "05553f595f898c7ead65469f665a02c2ff15346a489bcb99936db4b2456f0703",
+                        "currentLayoutSha256":  "05553f595f898c7ead65469f665a02c2ff15346a489bcb99936db4b2456f0703",
+                        "baselineElementCount":  174,
+                        "currentElementCount":  174,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  0,
+                        "changedPixelPercent":  0.0,
+                        "maximumChannelDelta":  0,
+                        "meanAbsoluteChannelDelta":  256.0,
+                        "absoluteChannelDifferenceSum":  1592524800,
+                        "beforeSha256":  "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c",
+                        "afterSha256":  "961080ec6a0e538b936e07755e77c7ee2919297c2cbb0aa02363b68202379a3c"
+                    },
+                    {
+                        "screen":  "report-empty",
+                        "route":  "report",
+                        "files":  {
+                                      "before":  "pixel-attempt1-report-empty-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-report-empty-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-report-empty-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "d7cec9c1b7efea0bd877dd6b09102ae5e898ff602dfc8ea673d957b641864e92",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "b7485d87d71e528df52a7bd72c9794feb4d461f43cb322a27c167ef80ef6e79f",
+                        "currentLayoutSha256":  "b7485d87d71e528df52a7bd72c9794feb4d461f43cb322a27c167ef80ef6e79f",
+                        "baselineElementCount":  62,
+                        "currentElementCount":  62,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  9,
+                        "changedPixelPercent":  0.00043402777777777775,
+                        "maximumChannelDelta":  1,
+                        "meanAbsoluteChannelDelta":  256.0000028935185,
+                        "absoluteChannelDifferenceSum":  1592524818,
+                        "beforeSha256":  "809eb488d736c162f42562dca38b84c8a7c4b5d6ab877835783a88344e728d10",
+                        "afterSha256":  "c93a4633fc597c7bc2a5e634db4d33f363b3e75779d90a9c9a94f19e9a530062"
+                    },
+                    {
+                        "screen":  "jog",
+                        "route":  "jog",
+                        "files":  {
+                                      "before":  "pixel-attempt1-jog-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-jog-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-jog-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "390d335a9cf1187c447dd537d75dff147a99e7edf7292f05af7922f5426d5e4b",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "f1966701d7ff13b2ca3a05abe978ab07c851d627c1e3d7370271e04ad4f96331",
+                        "currentLayoutSha256":  "f1966701d7ff13b2ca3a05abe978ab07c851d627c1e3d7370271e04ad4f96331",
+                        "baselineElementCount":  157,
+                        "currentElementCount":  157,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  0,
+                        "changedPixelPercent":  0.0,
+                        "maximumChannelDelta":  0,
+                        "meanAbsoluteChannelDelta":  256.0,
+                        "absoluteChannelDifferenceSum":  1592524800,
+                        "beforeSha256":  "e8c0cc025d9ef8e4b8011db332ad1a86588f1031bfc5a3a2a3fee1275ffbca34",
+                        "afterSha256":  "e8c0cc025d9ef8e4b8011db332ad1a86588f1031bfc5a3a2a3fee1275ffbca34"
+                    },
+                    {
+                        "screen":  "review-t1-t5",
+                        "route":  "review",
+                        "files":  {
+                                      "before":  "pixel-attempt1-review-t1-t5-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-review-t1-t5-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-review-t1-t5-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "ef757d3cce8bc9725ae86085c3f26a33a840338d8ce6c3a0e6ed02852619fef6",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "59f42108b3b15c5b29a77f21ade35f9640bb26b9dbf9744f401620857a37506a",
+                        "currentLayoutSha256":  "59f42108b3b15c5b29a77f21ade35f9640bb26b9dbf9744f401620857a37506a",
+                        "baselineElementCount":  94,
+                        "currentElementCount":  94,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  0,
+                        "changedPixelPercent":  0.0,
+                        "maximumChannelDelta":  0,
+                        "meanAbsoluteChannelDelta":  256.0,
+                        "absoluteChannelDifferenceSum":  1592524800,
+                        "beforeSha256":  "83b093108eac368daf9c33590d94803950a384e943dda1dbbdb7945450412d66",
+                        "afterSha256":  "83b093108eac368daf9c33590d94803950a384e943dda1dbbdb7945450412d66"
+                    },
+                    {
+                        "screen":  "adjust-align-nonzero",
+                        "route":  "work",
+                        "files":  {
+                                      "before":  "pixel-attempt1-adjust-align-nonzero-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-adjust-align-nonzero-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-adjust-align-nonzero-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "90bbc7b71def8ccac746b12d144c09b401a1f32790af472c21440521d9d114bd",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "5e5b1b050e1b5d337d92e43a9f5b5dae6f039ec567904574405478a2b3c25e73",
+                        "currentLayoutSha256":  "5e5b1b050e1b5d337d92e43a9f5b5dae6f039ec567904574405478a2b3c25e73",
+                        "baselineElementCount":  139,
+                        "currentElementCount":  139,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  55,
+                        "changedPixelPercent":  0.002652391975308642,
+                        "maximumChannelDelta":  1,
+                        "meanAbsoluteChannelDelta":  256.00001752186216,
+                        "absoluteChannelDifferenceSum":  1592524909,
+                        "beforeSha256":  "8f3824f7f6dc00ec98c5c5ed26ccaf277c8f95448ac42bf2eb7457a45c36d2af",
+                        "afterSha256":  "be5c73d9c13749e1dac47e9f20f0db0de789863cd77aeb8b236162d3cf750687"
+                    },
+                    {
+                        "screen":  "adjust-confirm",
+                        "route":  "work",
+                        "files":  {
+                                      "before":  "pixel-attempt1-adjust-confirm-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-adjust-confirm-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-adjust-confirm-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "8cc91514b4409fcab7511af747376c61c7dadecd849fc827824c1c6ed87b688a",
+                        "layoutEqual":  false,
+                        "baselineLayoutSha256":  "e9c331e526509eaa677de7f9af495c85a2c2275dd6b28d565a888a026b533411",
+                        "currentLayoutSha256":  "e8ccebed164b2420ec5996db6dd957dfe612b9170adb69aa5604e6ba292e1056",
+                        "baselineElementCount":  65,
+                        "currentElementCount":  65,
+                        "differingElementCount":  1,
+                        "layoutDifferences":  [
+                                                  {
+                                                      "index":  49,
+                                                      "baseline":  {
+                                                                       "tag":  "span",
+                                                                       "class":  "offset ",
+                                                                       "role":  null,
+                                                                       "ariaLabel":  null,
+                                                                       "disabled":  false,
+                                                                       "text":  "偏移 +0.50 mm · +160 步",
+                                                                       "rect":  [
+                                                                                    1121.484,
+                                                                                    336.969,
+                                                                                    201.516,
+                                                                                    25
+                                                                                ],
+                                                                       "style":  {
+                                                                                     "color":  "rgb(198, 217, 46)",
+                                                                                     "backgroundColor":  "rgba(0, 0, 0, 0)",
+                                                                                     "fontFamily":  "\"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+                                                                                     "fontSize":  "17px",
+                                                                                     "fontWeight":  "700",
+                                                                                     "lineHeight":  "normal",
+                                                                                     "letterSpacing":  "normal",
+                                                                                     "borderTopColor":  "rgb(198, 217, 46)",
+                                                                                     "borderTopWidth":  "0px",
+                                                                                     "borderTopStyle":  "none",
+                                                                                     "borderRadius":  "0px",
+                                                                                     "opacity":  "1",
+                                                                                     "display":  "block",
+                                                                                     "visibility":  "visible"
+                                                                                 },
+                                                                       "parent":  "div",
+                                                                       "index":  4,
+                                                                       "path":  null
+                                                                   },
+                                                      "current":  {
+                                                                      "tag":  "span",
+                                                                      "class":  "offset",
+                                                                      "role":  null,
+                                                                      "ariaLabel":  null,
+                                                                      "disabled":  false,
+                                                                      "text":  "偏移 +0.50 mm · +160 步",
+                                                                      "rect":  [
+                                                                                   1121.484,
+                                                                                   336.969,
+                                                                                   201.516,
+                                                                                   25
+                                                                               ],
+                                                                      "style":  {
+                                                                                    "color":  "rgb(198, 217, 46)",
+                                                                                    "backgroundColor":  "rgba(0, 0, 0, 0)",
+                                                                                    "fontFamily":  "\"Source Han Serif SC\", \"Noto Serif SC\", Georgia, SimSun, \"Songti SC\", serif",
+                                                                                    "fontSize":  "17px",
+                                                                                    "fontWeight":  "700",
+                                                                                    "lineHeight":  "normal",
+                                                                                    "letterSpacing":  "normal",
+                                                                                    "borderTopColor":  "rgb(198, 217, 46)",
+                                                                                    "borderTopWidth":  "0px",
+                                                                                    "borderTopStyle":  "none",
+                                                                                    "borderRadius":  "0px",
+                                                                                    "opacity":  "1",
+                                                                                    "display":  "block",
+                                                                                    "visibility":  "visible"
+                                                                                },
+                                                                      "parent":  "div",
+                                                                      "index":  4,
+                                                                      "path":  null
+                                                                  }
+                                                  }
+                                              ],
+                        "changedPixels":  0,
+                        "changedPixelPercent":  0.0,
+                        "maximumChannelDelta":  0,
+                        "meanAbsoluteChannelDelta":  256.0,
+                        "absoluteChannelDifferenceSum":  1592524800,
+                        "beforeSha256":  "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5",
+                        "afterSha256":  "a13ea1201332ce5a2848d5a85757d0e77222c82363f782dbfcf050920748aad5"
+                    },
+                    {
+                        "screen":  "recheck",
+                        "route":  "review",
+                        "files":  {
+                                      "before":  "pixel-attempt1-recheck-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-recheck-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-recheck-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "409850a6ff138a49b095bd77474d27bdaa999c5fcdb6654dde9bfb5ec64c4570",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "31cfb0b60aa67bff0e369db9d98bd4c96b64e9e2208a8b41a51da1c0ecdcfeaa",
+                        "currentLayoutSha256":  "31cfb0b60aa67bff0e369db9d98bd4c96b64e9e2208a8b41a51da1c0ecdcfeaa",
+                        "baselineElementCount":  94,
+                        "currentElementCount":  94,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  0,
+                        "changedPixelPercent":  0.0,
+                        "maximumChannelDelta":  0,
+                        "meanAbsoluteChannelDelta":  256.0,
+                        "absoluteChannelDifferenceSum":  1592524800,
+                        "beforeSha256":  "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59",
+                        "afterSha256":  "3b9a9d60985a4c2ee4587bcc44aa3a7a54a1e4da6d4894caeaf4991482a81a59"
+                    },
+                    {
+                        "screen":  "report-complete",
+                        "route":  "report",
+                        "files":  {
+                                      "before":  "pixel-attempt1-report-complete-baseline-delta7.png",
+                                      "after":  "pixel-attempt1-report-complete-delta7.png"
+                                  },
+                        "differenceVisualization":  "pixel-attempt1-report-complete-diff-delta7.png",
+                        "stateEqual":  true,
+                        "stateSha256":  "3a2656a4c9787276a6d559876a9312898e3446e6dfd87cc1e79378c8d8253d5d",
+                        "layoutEqual":  true,
+                        "baselineLayoutSha256":  "050e81febfb0867e1438056f4e8f58347c34901ac93a70949ba9fa049a9f1d8e",
+                        "currentLayoutSha256":  "050e81febfb0867e1438056f4e8f58347c34901ac93a70949ba9fa049a9f1d8e",
+                        "baselineElementCount":  241,
+                        "currentElementCount":  241,
+                        "differingElementCount":  0,
+                        "layoutDifferences":  [
+
+                                              ],
+                        "changedPixels":  0,
+                        "changedPixelPercent":  0.0,
+                        "maximumChannelDelta":  0,
+                        "meanAbsoluteChannelDelta":  256.0,
+                        "absoluteChannelDifferenceSum":  1592524800,
+                        "beforeSha256":  "f8a0aeb81a8158a2764818d7f2265503f09ffc900c30321fd1f773bc19a5ae46",
+                        "afterSha256":  "f8a0aeb81a8158a2764818d7f2265503f09ffc900c30321fd1f773bc19a5ae46"
+                    }
+                ],
+    "changedPixels":  64,
+    "layoutEqual":  false,
+    "sameState":  true,
+    "strictAcceptance":  "REVIEW_REQUIRED",
+    "attempt":  "attempt1"
+}

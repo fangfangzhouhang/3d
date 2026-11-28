@@ -1,0 +1,68 @@
+=== python -m pytest test/ -q --tb=short --basetemp=%TEMP%\mcv-knob-pytest-run ===
+......................................................................................................... [ 11%]
+..................................................................................................... [ 21%]
+............................................................................................................................ [ 34%]
+.............................................................................................................. [ 46%]
+.................................................................................................................................................................................FF.................... [ 67%]
+......................................................................................................... [ 78%]
+................................................... [ 83%]
+............................................................ [ 90%]
+....................................... [ 94%]
+......................................................                   [100%]
+================================== FAILURES ===================================
+_______________ JogPageTkTests.test_connect_only_page_disabled ________________
+test\test_jog_panel.py:238: in test_connect_only_page_disabled
+    page = window.views["jog"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'jog'
+_____________ JogPageTkTests.test_mock_page_arms_and_jogs_to_320 ______________
+test\test_jog_panel.py:205: in test_mock_page_arms_and_jogs_to_320
+    self.assertIn("jog", window.views)
+E   AssertionError: 'jog' not found in {'cover': <demo.workbench_views.CoverPage object .!frame.!frame3.!coverpage>, 'detection': <demo.workbench_views.DetectionPage object .!frame.!frame3.!detectionpage>, 'review': <demo.workbench_views.ReviewPage object .!frame.!frame3.!reviewpage>, 'monitor': <demo.workbench_views.MonitorPage object .!frame.!frame3.!monitorpage>, 'results': <demo.workbench_views.ResultsPage object .!frame.!frame3.!resultspage>}
+=========================== short test summary info ===========================
+FAILED test/test_jog_panel.py::JogPageTkTests::test_connect_only_page_disabled
+FAILED test/test_jog_panel.py::JogPageTkTests::test_mock_page_arms_and_jogs_to_320
+2 failed, 946 passed, 402 subtests passed in 346.13s (0:05:46)
+
+=== node --test webui/qa/test-real-jog-console.mjs ===
+✔ Real console uses the existing confirmation, ledger and same-connection STOP (7178.1887ms)
+✔ Mock console keeps the slide entry, uses an existing arm, and suppresses jog on arm failure (5298.6118ms)
+✔ Real console Z panel shares confirmation and reads back both travel boundaries (10880.0327ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23898.6515
+
+=== node --test webui/qa/test-touch-knob.mjs ===
+✔ 6.1.1 格 → 意图映射：顺/逆时针与三种输入（拖动/滚轮/方向键）一致，且覆盖 X/Y/Z 与 invert 开关 (8.1478ms)
+✔ 6.1.2 队列封顶：运动忙时连转多格只计数并合并为最多 1 笔，步数封顶为当前档位 (0.43ms)
+✔ 6.1.3 反向清队列：正向攒量后反向转，未发量立即清零，落定不发出旧方向 (0.2829ms)
+✔ 6.1.4 快转升档与回落：同向快转升一档（封顶最大档）、慢转回落、已发出笔不变 (0.2785ms)
+✔ 6.1.5 四种禁用态：未 arm / 非 real / 位置未知 / 急停触发中，零发出且视觉态明确 (2.6732ms)
+✔ 6.1.6 切轴清队列：攒量后切轴，未发量立即清零，新轴从零计数 (0.3012ms)
+✔ 默认配置检查：invert 默认 false，快转阈值暴露在 TOUCH_KNOB_CONFIG (0.2814ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158.3434
+
+=== node --test webui/qa/test-touch-knob-bridge.mjs ===
+MOCK_SELF_TEST_TRACE=[{"step":"1-初始态(位置未知+未arm)","mode":"mock","armed":false,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":false,"x_steps":null,"y_steps":null,"z_steps":null,"zero_set_at":null,"updated_at":"2026-11-28T06:34:05.542288+00:00","last_run_id":"6c7c40afd1c0984b19951241","note":"Web bridge restarted; establish a new human reference","status":"POSITION_UNCERTAIN","pending_motion":null,"reference_epoch":null,"coordinate_frame":"stage2_steps_from_human_zero","z_mm":null},"knobDisabled":true,"knobReason":"POSITION_UNKNOWN,NOT_ARMED","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"reasonText":"旋钮已禁用：位置未知 · 未 arm（未武装）"},{"step":"2-归零后(未arm)","mode":"mock","armed":false,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:07.546955+00:00","last_run_id":null,"note":"人工对位后归零；只是计数起点，不是回零","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":true,"knobReason":"NOT_ARMED","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"reasonText":"旋钮已禁用：未 arm（未武装）"},{"step":"3-武装后(X轴就绪)","mode":"mock","armed":true,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:07.546955+00:00","last_run_id":null,"note":"人工对位后归零；只是计数起点，不是回零","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"reasonText":"已武装就绪 · 拖动 / 滚轮 / 方向键转一格动一笔"},{"step":"4-X轴顺时针拖动1格","mode":"mock","armed":false,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":320,"y_steps":0,"z_steps":0,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:08.653922+00:00","last_run_id":"jog_3e8f178204804a049596be91060668f3","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":true,"knobReason":"NOT_ARMED","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"reasonText":"旋钮已禁用：未 arm（未武装）"},{"step":"5-X轴滚轮逆时针1格","mode":"mock","armed":false,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:09.698243+00:00","last_run_id":"jog_2f1dfa0eb898417ba344882bdeb1f42b","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":true,"knobReason":"NOT_ARMED","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"reasonText":"旋钮已禁用：未 arm（未武装）"},{"step":"6-Y轴快转升档排队中","mode":"mock","armed":false,"busy":true,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:09.698243+00:00","last_run_id":"jog_2f1dfa0eb898417ba344882bdeb1f42b","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"Y","effectiveSteps":1600,"boosted":true,"pendingCount":1,"reasonText":"运动执行中 · 继续拧将计数并合并为下一笔"},{"step":"7-Y轴快转合并笔落定","mode":"mock","armed":false,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":1920,"z_steps":0,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:11.784671+00:00","last_run_id":"jog_0a68f4f91b0c45b98ffd20894c118a7a","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":true,"knobReason":"NOT_ARMED","axis":"Y","effectiveSteps":320,"boosted":false,"pendingCount":0,"reasonText":"旋钮已禁用：未 arm（未武装）"},{"step":"8-切轴Z清队列","mode":"mock","armed":true,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":1920,"z_steps":0,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:11.784671+00:00","last_run_id":"jog_0a68f4f91b0c45b98ffd20894c118a7a","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"Z","effectiveSteps":10,"boosted":false,"pendingCount":0,"reasonText":"运动执行中 · 继续拧将计数并合并为下一笔"},{"step":"9-Z轴上行1格(10步)","mode":"mock","armed":false,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":2240,"z_steps":10,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:13.881836+00:00","last_run_id":"jog_6b95f8f388cf4863bb918af46745fe6f","note":"按固件确认走完的 PULSEZ 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0.01},"knobDisabled":true,"knobReason":"NOT_ARMED","axis":"Z","effectiveSteps":10,"boosted":false,"pendingCount":0,"reasonText":"旋钮已禁用：未 arm（未武装）"},{"step":"10-急停触发中(禁用态)","mode":"mock","armed":false,"busy":false,"stopped":true,"pos":{"format":"stage2-position-v0","known":false,"x_steps":null,"y_steps":null,"z_steps":null,"zero_set_at":"2026-11-28T06:34:07.546955+00:00","updated_at":"2026-11-28T06:34:13.939616+00:00","last_run_id":"6c7c40afd1c0984b19951241","note":"STOP; human reference required","status":"POSITION_UNCERTAIN","pending_motion":null,"reference_epoch":"05fcfeace4cb47e7918720f10281e672","coordinate_frame":"stage2_steps_from_human_zero","z_mm":null},"knobDisabled":true,"knobReason":"ESTOP,POSITION_UNKNOWN,NOT_ARMED","axis":"Z","effectiveSteps":10,"boosted":false,"pendingCount":0,"reasonText":"旋钮已禁用：急停触发中 · 位置未知 · 未 arm（未武装）"}]
+✔ Mock 独立测试页全流程自测：禁用态、归零、武装、选轴、正反转、快转升档、切轴、急停 (9792.9323ms)
+✔ Real 模式独立测试页能打开并走桥原有归零/武装/确认/急停链 (4484.2522ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14801.0344
