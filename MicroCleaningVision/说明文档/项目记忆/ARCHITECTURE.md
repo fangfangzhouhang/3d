@@ -2,6 +2,36 @@
 
 > ⚠️ 口径注记（2026-11-07）：本文件描述的是代码与接口现状，其中 `contamination` / 污染 / 清洗等词是现有代码的字段名与流程名，属事实记录；课题的任务定义已于 2026-11-07 更正为微纳 3D 打印聚焦显影（见 PROJECT.md 文首更正与 DECISIONS 的 D-017），不要把本文件的代码词汇当作任务目标。
 
+## 2026-11-28：现行架构总览（本次翻新节，旧节冲突处以本节为准）
+
+下方各节是 Tk 工作台时代的历史架构记录，保留原文；现行架构以本节为准。
+
+### 分层与数据/控制流
+
+```
+触摸屏浏览器（kiosk 全屏）
+  webui/：pages.js 页面 + app.js + components（点动控制台组件、虚拟旋钮组件、相机帧显示）
+        │ HTTP（本机）
+demo/web_bridge.py 本地桥（Python 标准库 http.server + pyserial，不用 Web 框架）
+  - real / mock 双模式；real 模式独占串口会话（Stage2SerialLink）
+  - 点动走 JogIntent 意图层：UI 只发意图，桥侧校验武装/限位/软限位后才落串口
+  - 相机帧通道：MVSDK 取流 → 降采样 JPEG 帧推送（约 5fps、长边 ≤1024px）
+        │ 串口 115200 8N1（MCV1 协议，见 INTERFACES）
+STM32F103 现役固件（firmware/common，Stage2）
+  XY 双轴 + Z 轴（PULSEZ/READZ）+ 泵/阀，stop_all 急停链（PB12）
+        │
+闭环站无头链（保留）：demo/closed_loop_station.py
+  抓图 → 识别 → 受限动作 → 喷洗 → 后图复检的命令行闭环编排，与 Web 栈共用后端
+```
+
+- **Tk 已删除**：原 Tk 工作台模块与测试已从代码树移除（清单见根目录 INVENTORY.md）；共用后端（demo/jog_panel.py 的意图层、microcleaning/control_system/orchestration/workbench_events.py、demo/web_bridge.py）保留并被 Web 栈复用——注意 workbench_events.py 的真实路径在 control_system/orchestration 下，不在 demo/。
+- **串口安全语义**：stage2_link.py 现行版本保留同连接即时 STOP、排队回复过滤（bounded-read queued-reply filtering）、写锁串行化与锁外帧日志；这是安全地板，任何合并/重构不得削弱（裁决记录见根目录 DELIVERY-transplant.md）。
+- **成像链**：MindVision MV-SUA630M（USB3 Vision，MVSDK/GenICam）+ 笼式光路 + 管镜（等效约 168mm）+ L Plan 10X 物镜 + 环形 LED 落射照明；标定尺度 0.2854 µm/像素（2026-11-24 定版）。相机帧经桥推送上屏；识别在主机侧按灰度处理（黑白相机，无 HSV 路线）。
+- **算法链（分支状态）**：experiments/cured_uncured/（分支 exp/cured-uncured-framework，未合 main）——标签规范 v2（固化/未固化/基底与不可判）、数据接收质检、基准评测、项目数据库（14 表 + manifest_v2 导入导出 + 逐团账本空表）。
+- **部署拓扑**：微型电脑（触摸屏一体机）跑 kiosk + 桥（real 模式，COM25 连 F103）；游戏本为开发/构建机（Keil 构建固件、离线算法试跑）；GitHub main 为唯一代码真相源。
+- **未来主控**：F407 核心板台架移植中（D-021），协议契约不变，切换时整机一次性换控；ESP32/树莓派不进运动与急停链。
+- **一体机结构**：左箱体分前后两仓——前仓电气、后仓水路，触摸屏安装一并考虑；水电分离，过仓界的只能是线不能是管（流体接头不进电气仓），受控穿越点为电磁阀/气泵电源线、排风风机线、压力传感器信号线。
+
 ## 2026-11-01：合入main已有归档支路
 
 本轮解决单一测试冲突，main已有demo/run_archive_worker.py、data_learning/run_archive.py及工作台归档/用户确认数据保留分支原样进入456；工作台可调用文件归档子进程做快照、哈希/校验与发布，独立选择回执与原始源树分开。来源是上游main，而非本轮重写。原WASD独立窗口、查询连接分支、资源互斥与固件均保留；本轮手工修改只用于统一测试等待语义。架构合并验证为软件集成，不升级硬件证据。

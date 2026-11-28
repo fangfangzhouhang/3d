@@ -2,6 +2,38 @@
 
 > ⚠️ 口径注记（2026-11-07）：本文件描述的是代码与接口现状，其中 `contamination` / 污染 / 清洗等词是现有代码的字段名与流程名，属事实记录；课题的任务定义已于 2026-11-07 更正为微纳 3D 打印聚焦显影（见 PROJECT.md 文首更正与 DECISIONS 的 D-017），不要把本文件的代码词汇当作任务目标。特别注意：文中「去除率」是现有 `verify_single_target` 代码里的单块复检规则，不是课题级合格标准；显影口径的合格判据（通畅、关键尺寸对设计文件的偏差、过显损伤）待指导老师确认后另行定义，确认前不得把去除率当作显影达标指标。
 
+## 2026-11-28：现行接口增补（本次翻新节，旧节冲突处以本节为准）
+
+### 固件串口协议（MCV1，115200 8N1）
+
+- XY：HELLO（回 STEP_OK v0.3）、READXY、MOVEXY、STOP 等既有命令不变。
+- Z 轴（PR #39 合入，2026-11-16）：PULSEZ <N> <UP|DOWN> 发脉冲；READZ 回 Z UP=<0/1> DOWN=<0/1> SENT=<n> BUSY=<0/1>。Z 接线（现役 F103）：PB13→PUL−、PB14→DIR−、上限位 PB15、下限 PB8、急停 PB12。
+- **Z 尺度（2026-11-27 实测标定定版）**：拨码 5000 Pulse/rev、导程 5mm → 1000 脉冲/mm；零点 = 行程最低点；软上限 20000 脉冲 = 20.00mm（超限拒绝，第 4 次 5mm 上行被软限位拒绝实证）；点动档位 10µm / 100µm / 1mm / 5mm。点动单条命令固件硬上限 20000 步，预设最大 6400 步/20mm（2027-03 演示口径）。
+- **限位现状（读接口前必知）**：现机只有上限位一只传感器，下限位无传感器（PB8 接地占位），上限位线 2026-11-27 时亦未接好——READZ 的 UP/DOWN 双位恒 0 是**接线现状**，不是协议故障；固件限位逻辑本身已实证可触发。
+
+### 桥侧限位预留接口（2026-11-28 验收）
+
+- 配置位：z_upper_limit_fitted / z_lower_limit_fitted，布尔，默认 false，**互不推导**，旧总开关字段残留被忽略。
+- home_z 意图：只按下限位放行；z_lower_limit_fitted=false 时拒绝码 Z_HOME_NOT_ENABLED，且**零串口流量**（拒绝发生在桥侧、不下发固件）。
+- 状态与页面按上/下限位分别呈现 fitted 与触发状态。
+
+### 点动意图层（JogIntent）
+
+- UI 层只产生意图（方向、档位），不直接拼串口命令；桥侧统一校验：模式（real/mock）、武装状态、软限位、限位 fitted 状态，通过后才落 Stage2SerialLink。real 模式下旧页面通道的点动请求被拒（REAL_JOG_ONLY），唯一运动入口是点动控制台组件。
+- 虚拟旋钮组件：每格 = 一笔有界点动意图；队列最多攒 1 笔；反向清队列；快转自动放大步长，但逐笔仍过上述校验。方向映射（台动/像动相反）默认值待触摸屏实机手感实测后定版，代码中为可配置项，不要写死假设。
+
+### 坐标与尺度汇总
+
+- 运动坐标：X+ 向右、Y+ 向前（朝观察者）、Z+ 向上（2026-11-25 实机确认）。
+- 成像尺度：0.2854 µm/像素（2026-11-24 管镜标定，测微尺格值 0.1mm、每格 350.4px、三图重复性 0.03%）；视场 0.881×0.589mm。此前文档中的 0.01 mm/像素占位值已作废，禁止再引用。
+- 相机帧接口：桥以约 5fps 推送长边 ≤1024px 的帧（曝光 20ms 为交付时设定），来源为 MVSDK 抓帧；帧全黑（像素恒 2）是 2026-11-27 微型电脑探针的实测现象，属光路/照明待查问题，不是接口定义。
+
+### 账本与事件
+
+- 运动账本：成功运动按脉冲记账；STOP 截断的运动不记账且位置标未知（2026-11-25 实机验证）。
+- workbench_events.py 真实路径：MicroCleaningVision/microcleaning/control_system/orchestration/workbench_events.py。
+- 项目数据库（分支 exp/cured-uncured-framework，未合 main）：manifest_v2 为数据集导入导出格式（幂等导入、往返导出）；样本组完整性与批次统计为既定查询；喷洗/复检/运动账本表已建、未灌数。
+
 ## 2026-11-01：main归档局部接口原样保留
 
 合并引入上游microcleaning-run-archive-v1、microcleaning-retention-v1及RunArchiveExporter/verify_archive、demo.run_archive_worker.export_and_verify入口，未在冲突处理中变更它们。归档保留源树与来源分类，selection_records单独记录选择目的/理由，training_eligibility_override仍false。WASD字段、四项步进命令和共享contracts/ports不改；test_coverage_panel采用main等待播放/导出控件映射及初始高度的版本，全部原验收断言保留。

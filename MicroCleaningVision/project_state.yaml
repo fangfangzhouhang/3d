@@ -1,7 +1,19 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-11-01
-current_phase: "456已合入最新main并解决单一测试冲突，合并提交7ff38b79已推送核验；归档/数据保留与WASD均保留。全量762项761通过/1可选跳过。本轮无实物操作，G0/G1未升级。"
+updated_at: 2026-11-28
+current_phase: "仓库已合一：main=f161119（PR #40 树移植合入），唯一界面 Web kiosk、Tk 已退役；全量回归 Python 831/368 子测试、JS 83、E2E 19 零失败。Z 轴已标定 1000 脉冲/mm、软上限 20mm；成像标定 0.2854 µm/像素。G0 急停未过关；相机真机出图未验收（全黑帧待查）；限位仅上限位一只传感器、下限位未装、寻零未启用。算法框架与项目数据库在分支 exp/cured-uncured-framework（未合 main）。完整现行状态见 PROJECT.md 顶部 2026-11-28 总览节。"
+
+refresh_20261128:
+  main_tip: f161119c472301f1587a5f3a99b38553d37e3802
+  transplant_pr: 40
+  tests: {python_passed: 831, python_subtests: 368, js_passed: 83, browser_e2e_passed: 19, failures: 0}
+  ui: web_kiosk_only_tk_retired
+  z_axis: {pulses_per_mm: 1000, soft_limit_pulses: 20000, zero: travel_lowest_point}
+  limits_fitted: {upper_sensor_physical: true, upper_wired_as_of_20261127: false, lower_sensor_physical: false, home_z_enabled: false}
+  imaging: {um_per_px: 0.2854, magnification_x: 8.41, fov_mm: [0.881, 0.589], camera_verified_on_device: false}
+  g0_estop_passed: false
+  algorithm_branch: exp/cured-uncured-framework
+  algorithm_branch_merged_to_main: false
 
 main_sync_456_20261101:
   merge_commit: 7ff38b7954bb7ea17aeabe3127865c1a5b8d29c1
