@@ -101,7 +101,7 @@ class IntentError(ValueError):
 
 class Bridge:
     def __init__(self, output_root, *, mode="mock", timeout=20, tick=.45,
-                 config_path=None, control_path=None, serial_port=None):
+                 config_path=None, control_path=None, serial_port=None, arm_clock=None):
         if mode not in ("mock", "real"):
             raise IntentError("MODE_NOT_ALLOWED", "仅支持 Mock 和显式配置串口的 Real 点动", 403)
         self.config_path = Path(config_path or DEFAULT_CONFIG)
@@ -132,6 +132,8 @@ class Bridge:
         self.changed = threading.Condition(self.lock)
         self.closed = threading.Event()
         self.timeout, self.tick = timeout, tick
+        self._arm_clock = arm_clock or time.monotonic
+        self._last_arm_idle_remaining = None
         self.mode = mode
         self.confirm = JogConfirmBridge(timeout=timeout)
         self.frames = MockFrames("success")
@@ -172,7 +174,8 @@ class Bridge:
             position_path=self.position_path, output_root=self.root / "jog",
             serial_port=serial_port if mode == "real" else None,
             serial_factory=serial_factory, confirm=partial(self._confirm_jog_motion, confirm_motion),
-            confirm_canceller=self.confirm.cancel_all)
+            confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
+            on_session_disarm=self._session_disarmed)
         self.sink = ControllerJogSink(self.controller)
         self.adjust_sink = None
         self.adjust_controller = None
@@ -220,7 +223,8 @@ class Bridge:
                 self.adjust_controller = JogController(
                     stage2_calibration=PROJECT / "firmware" / "mm_per_px.json",
                     position_path=self.adjust_position_path, output_root=self.root / "adjustment_jog",
-                    serial_factory=self.serial.factory, confirm=self.confirm.ask, confirm_canceller=self.confirm.cancel_all)
+                    serial_factory=self.serial.factory, confirm=self.confirm.ask, confirm_canceller=self.confirm.cancel_all,
+                    arm_clock=self._arm_clock, on_session_disarm=self._session_disarmed)
                 self.adjust_sink = ControllerJogSink(self.adjust_controller)
                 self.adjust_position_cache = self.adjust_sink.position().to_dict()
                 from demo.jog_panel import JogIntent
@@ -256,6 +260,25 @@ class Bridge:
         with self.changed:
             self.state["revision"] += 1
             self.changed.notify_all()
+
+    def _session_disarmed(self, reason):
+        with self.lock:
+            self._log("持续武装已解除：" + reason)
+
+    def _check_arm_session(self, *, refresh_positions=False):
+        """Run at request/state boundaries, using the published cache while busy."""
+        controller = self.adjust_controller or self.controller
+        if controller.arm_mode != "session":
+            return
+        if refresh_positions and not self.worker_busy:
+            self._refresh_positions()
+        controller.expire_arm_session()
+        if controller.arm_mode == "session":
+            position = self.adjust_position_cache if self.adjust_sink else self.position_cache
+            if self.state["stopped"]:
+                controller.disarm("STOPPED")
+            elif not position["known"]:
+                controller.disarm("POSITION_UNKNOWN")
 
     def _save_session(self):
         """Persist current target history separately from generated reports.
@@ -558,16 +581,24 @@ class Bridge:
             # that operation must only read the last published in-memory copy.
             if not self.worker_busy:
                 self._refresh_positions()
+            self._check_arm_session()
             self._refresh_treatment()
-            data = copy.deepcopy(self.state)
             active_controller = self.adjust_controller or self.controller
+            armed, arm_mode, remaining = active_controller.arm_state()
+            # SSE already requests a lazy snapshot every second. Publish only
+            # when its displayed integer changes; no timer/thread is added.
+            if arm_mode == "session" and remaining != self._last_arm_idle_remaining:
+                self._publish()
+            self._last_arm_idle_remaining = remaining
+            data = copy.deepcopy(self.state)
             if data["adjustment"] is not None:
                 data["adjustment"]["provisional_position"] = copy.deepcopy(self.adjust_position_cache)
             from demo.jog_panel import Z_STEPS_PER_MM
             position = copy.deepcopy(self.position_cache)
             z_steps = position["z_steps"]
             position["z_mm"] = None if z_steps is None else z_steps / Z_STEPS_PER_MM
-            data.update(position=position, armed=active_controller.armed,
+            data.update(position=position, armed=armed, arm_mode=arm_mode,
+                arm_idle_remaining_s=remaining,
                 busy=self.worker_busy, steps_per_mm=320, max_steps=20000,
                 spray_coverage_radius_mm=SPRAY_COVERAGE_RADIUS_MM,
                 csrf_token=self.token, maintenance=self.maintenance_until > time.monotonic(),
@@ -590,6 +621,10 @@ class Bridge:
         """Publish ledger readback only before/after, never during its writer."""
         self.position_cache = self.sink.position().to_dict()
         self.adjust_position_cache = self.adjust_sink.position().to_dict() if self.adjust_sink else None
+        for controller, position in ((self.controller, self.position_cache),
+                (self.adjust_controller, self.adjust_position_cache)):
+            if controller is not None and controller.arm_mode == "session" and not position["known"]:
+                controller.disarm("POSITION_UNKNOWN")
 
     def _invalidate_cached_positions(self):
         for position in (self.position_cache, self.adjust_position_cache):
@@ -634,7 +669,8 @@ class Bridge:
             stage2_calibration=PROJECT / "firmware" / "mm_per_px.json",
             position_path=self.adjust_position_path, output_root=self.root / "adjustment_jog",
             serial_factory=self.serial.factory, confirm=self.confirm.ask,
-            confirm_canceller=self.confirm.cancel_all)
+            confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
+            on_session_disarm=self._session_disarmed)
         self.adjust_sink = ControllerJogSink(self.adjust_controller)
         self.adjust_moves = []
         target_id = self.state["selected"]
@@ -832,6 +868,8 @@ class Bridge:
                 operation(generation)
             except Exception as exc:
                 with self.lock:
+                    if (self.adjust_controller or self.controller).arm_mode == "session":
+                        self._active_sink().disarm("WORKER_EXECUTION_ERROR: " + str(exc))
                     self.state["error"] = str(exc)
                     self._log("操作失败：" + str(exc))
             finally:
@@ -904,7 +942,7 @@ class Bridge:
                 raise ValueError("Z 点动仅接受 direction 和 steps")
             intent = ZJogIntent(args["direction"], args["steps"])
         except ValueError as exc:
-            self.sink.disarm()
+            self.sink.disarm("INVALID_JOG")
             self._publish()
             raise IntentError("INVALID_JOG", str(exc), 400) from exc
         if not self.controller.armed:
@@ -918,7 +956,7 @@ class Bridge:
         elif not Z_MIN_STEPS <= position.z_steps + intent.delta_steps <= Z_MAX_STEPS:
             error = IntentError("Z_RANGE", f"目标超出 Z 行程 {Z_MIN_STEPS}–{Z_MAX_STEPS} 步，整条拒绝")
         if error is not None:
-            self.sink.disarm()
+            self.sink.disarm(error.code)
             self._publish()
             raise error
         self._launch(lambda gen: self._jog(gen, intent))
@@ -954,6 +992,9 @@ class Bridge:
                     for axis, value in (("X", intent.dx), ("Y", intent.dy)) if value)
                 action = f"向 {direction} 点动 {intent.steps} 步"
             completed = sent and generation == self.generation
+            controller = self.controller if is_z else (self.adjust_controller or self.controller)
+            if not completed and controller.arm_mode == "session":
+                sink.disarm(", ".join(result.reason_codes) if result else "JOG_EXECUTION_FAILED")
             adjustment = self.state["adjustment"]
             if adjustment is not None:
                 if sink.position().xy() is None:
@@ -1277,6 +1318,8 @@ class Bridge:
 
     def treatment_action(self, payload):
         """The five-action manual-treatment contract; engine safety stays intact."""
+        with self.lock:
+            self._check_arm_session(refresh_positions=True)
         if not isinstance(payload, dict) or set(payload) != {"protocol", "request_id", "action", "args"} or payload.get("protocol") != TREATMENT_VERSION:
             raise IntentError("PROTOCOL_MISMATCH", "需要精确的 mcv-treatment-v1 请求字段", 400)
         action, args, request_id = payload["action"], payload["args"], payload["request_id"]
@@ -1357,6 +1400,8 @@ class Bridge:
             return response
 
     def submit(self, payload):
+        with self.lock:
+            self._check_arm_session(refresh_positions=True)
         if not isinstance(payload, dict) or payload.get("protocol") != VERSION:
             raise IntentError("PROTOCOL_MISMATCH", "需要 mcv-web-v1 协议", 400)
         request_id = payload.get("request_id")
@@ -1366,12 +1411,22 @@ class Bridge:
         args = payload.get("args", {})
         if not isinstance(args, dict):
             raise IntentError("INVALID_ARGS", "args 必须是对象", 400)
+        if action == "arm" and args != {} and args != {"mode": "session"}:
+            raise IntentError("INVALID_ARGS", "arm 仅接受空参数或 mode=session", 400)
         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
         with self.lock:
+            self._check_arm_session()
             if request_id in self.seen:
                 if self.seen[request_id] != signature:
                     raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
                 return {"accepted": True, "duplicate": True}
+            # Explicit session cancellation is immediate even if the existing
+            # workflow/busy gate subsequently refuses reset or disarm itself.
+            active_controller = self.adjust_controller or self.controller
+            if action == "jog" and active_controller.arm_session_timed_out and not self.state["stopped"]:
+                raise IntentError("JOG_NOT_ARMED", "持续武装已空闲超时，请重新武装")
+            if action in ("disarm", "reset") and active_controller.arm_mode == "session":
+                active_controller.disarm(action.upper())
             if action == "stop":
                 self.generation += 1
                 self.state.update(stopped=True, phase="stopped", pump=False, confirmation=None)
@@ -1450,7 +1505,7 @@ class Bridge:
                     self._launch(self._zero)
                 elif action == "reset":
                     self.generation += 1
-                    self.sink.disarm()
+                    self.sink.disarm("RESET")
                     from demo.closed_loop_fixture import MockFrames
                     self.frames = MockFrames("success")
                     if self.mode == "mock":
@@ -1471,8 +1526,10 @@ class Bridge:
                 elif action == "arm":
                     if self._active_sink().position().xy() is None:
                         raise IntentError("POSITION_UNKNOWN", "位置未知：先人工对位并归零")
-                    self._active_sink().arm()
-                    self._log("已武装：只放行下一次点动尝试")
+                    mode = "session" if args else "once"
+                    self._active_sink().arm(mode=mode)
+                    self._log("已持续武装：空闲 15 秒后自动解除" if mode == "session"
+                        else "已武装：只放行下一次点动尝试")
                 elif action == "disarm":
                     self._active_sink().disarm()
                     self._publish()
@@ -1486,7 +1543,7 @@ class Bridge:
                     self._request_home_z(args)
                 elif action == "jog":
                     if adjustment is not None and (adjustment["step"] != "align" or adjustment["cancelling"]):
-                        self._active_sink().disarm()
+                        self._active_sink().disarm("ADJUSTMENT_ALIGNMENT_REQUIRED")
                         raise IntentError("ADJUSTMENT_ALIGNMENT_REQUIRED", "仅对位步骤允许新的点动")
                     from demo.jog_panel import JogIntent
                     try:
@@ -1498,7 +1555,7 @@ class Bridge:
                             axis_steps = tuple(axis_steps)
                         intent = JogIntent(args.get("dx"), args.get("dy"), args.get("steps"), axis_steps=axis_steps)
                     except (ValueError, TypeError) as exc:
-                        self._active_sink().disarm()
+                        self._active_sink().disarm("INVALID_JOG")
                         raise IntentError("INVALID_JOG", str(exc), 400) from exc
                     self._launch(lambda gen: self._jog(gen, intent))
                 elif action == "camera.open":

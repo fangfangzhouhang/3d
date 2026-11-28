@@ -15,8 +15,8 @@ class KnobTestPage {
     this.axis = 'X';
     this.gearIndexByAxis = { X: 2, Y: 2, Z: 0 };
     this.confirmId = null;
-    this.sending = false;
-    this.rearming = false;
+    this.inFlightRequests = 0;
+    this.jogSendPaused = false;
     this.declinedInFlight = false;
     this.intentLog = [];
 
@@ -25,6 +25,10 @@ class KnobTestPage {
     this._bindEvents();
     this._startConnection();
     this.clockTimer = setInterval(() => this._updateDeadlines(), 250);
+  }
+
+  get sending() {
+    return this.inFlightRequests > 0;
   }
 
   _renderLayout() {
@@ -96,10 +100,19 @@ class KnobTestPage {
       const job = event.detail;
       this._recordLog(`旋钮发出意图：${job.axis} ${job.direction || (job.dx + ',' + job.dy)} · ${job.steps} 步 (${job.source}${job.boosted ? ', 快转升档' : ''})`);
       this.declinedInFlight = false;
-      const ok = await this.send(job.bridgeIntent, job.bridgeArgs);
-      if (!ok) {
-        this.knob.clearQueue();
-      }
+      await this.send(job.bridgeIntent, job.bridgeArgs, {
+        onFailure: () => {
+          // A late rejection must not resurrect a cancelled job or a different axis/job.
+          if (this.declinedInFlight || this.knob.data.lastEmitted !== job) return;
+          this.jogSendPaused = true;
+          this._syncKnobState();
+          if (this.knob.restoreLastEmitted()) {
+            this._recordLog('发送失败，待发已暂停；如仍武装，请先解除武装（取消待发）后重新武装');
+          } else {
+            this.jogSendPaused = false;
+          }
+        },
+      });
     });
 
     this.knob.addEventListener('knob-change', () => {
@@ -128,6 +141,7 @@ class KnobTestPage {
 
     if (action === 'stop') {
       this.declinedInFlight = true;
+      this.jogSendPaused = false;
       this.knob.clearQueue();
       await this.send('stop', {});
       return;
@@ -135,6 +149,7 @@ class KnobTestPage {
 
     if (action === 'reset') {
       this.declinedInFlight = true;
+      this.jogSendPaused = false;
       this.knob.clearQueue();
       await this.send('reset', {});
       return;
@@ -142,6 +157,7 @@ class KnobTestPage {
 
     if (action === 'disarm') {
       this.declinedInFlight = true;
+      this.jogSendPaused = false;
       this.knob.clearQueue();
       await this.send('disarm', {});
       return;
@@ -150,6 +166,7 @@ class KnobTestPage {
     if (action === 'confirm') {
       if (args.answer === false) {
         this.declinedInFlight = true;
+        this.jogSendPaused = false;
         this.knob.clearQueue();
       }
       await this.send('confirm', args);
@@ -194,42 +211,21 @@ class KnobTestPage {
   }
 
   _accept(nextState) {
-    if (this.state?.session === nextState.session && this.state.revision > nextState.revision) {
+    const previous = this.state;
+    if (previous?.session === nextState.session && previous.revision > nextState.revision) {
       return;
     }
-    const prevBusy = Boolean(this.state?.busy);
+    if (previous && previous.session !== nextState.session) {
+      this.declinedInFlight = true;
+      this.jogSendPaused = false;
+      this.knob.clearQueue();
+    }
     this.state = nextState;
     this.online = true;
 
     this._syncKnobState();
     this._renderControls();
     this._renderConfirmation();
-
-    // 当上一笔已安全落定且有忙时排队待发量时，走桥的 arm 通道完成该合并笔的武装放行
-    if (
-      prevBusy
-      && !nextState.busy
-      && !nextState.stopped
-      && !nextState.armed
-      && nextState.position?.known
-      && !this.declinedInFlight
-      && this.knob.hasPending()
-      && !this.rearming
-      && !this.sending
-    ) {
-      this._rearmPendingFlush();
-    }
-  }
-
-  async _rearmPendingFlush() {
-    this.rearming = true;
-    this._syncKnobState();
-    try {
-      await this.send('arm', {});
-    } finally {
-      this.rearming = false;
-      this._syncKnobState();
-    }
   }
 
   _positionKnownForAxis(s) {
@@ -249,22 +245,27 @@ class KnobTestPage {
       axis: this.axis,
       gearIndex: this.gearIndexByAxis[this.axis] ?? 0,
       armed: online ? Boolean(s.armed) : false,
+      arm_mode: online ? s.arm_mode ?? null : null,
+      paused: this.jogSendPaused,
       mode,
       allowMock,
       positionKnown: online ? this._positionKnownForAxis(s) : false,
       estop: online ? Boolean(s.stopped) : false,
-      busy: online ? Boolean(s.busy || this.sending || this.rearming) : false,
+      busy: online ? Boolean(s.busy || this.sending) : false,
     };
   }
 
-  async send(intent, args = {}) {
+  async send(intent, args = {}, { onFailure = null } = {}) {
     if (!this.online || !this.state) {
       this._notify('桥未连接，未发送操作');
+      onFailure?.();
+      this._syncKnobState();
       return false;
     }
-    this.sending = true;
-    this._syncKnobState();
+    const session = this.state.session;
+    this.inFlightRequests += 1;
     try {
+      this._syncKnobState();
       const response = await fetch('/api/intents', {
         method: 'POST',
         headers: {
@@ -280,16 +281,24 @@ class KnobTestPage {
       });
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.message || result.error || '请求失败');
+        throw new Error([result.error, result.message].filter(Boolean).join(' · ') || '请求失败');
+      }
+      if (intent === 'arm' && this.state.session === session) {
+        this.jogSendPaused = false;
+        this.declinedInFlight = false;
       }
       await this.load();
       return true;
     } catch (error) {
       this._notify(error.message || '请求未完成');
       this._recordLog(`桥拒绝 (${intent})：${error.message || '未知错误'}`);
+      // Restore before clearing sending, so settlement cannot flush another job
+      // and replace the failed job's recovery identity.
+      if (this.state?.session === session) onFailure?.();
+      await this.load();
       return false;
     } finally {
-      this.sending = false;
+      this.inFlightRequests -= 1;
       this._syncKnobState();
     }
   }
@@ -343,7 +352,8 @@ class KnobTestPage {
       const posKnown = Boolean(s.position?.known);
       actionsHost.innerHTML = [
         button('人工归零', 'zero', {}, '', offline || busy),
-        button(s.armed ? '已武装' : '武装一次', 'arm', {}, s.armed ? 'selected' : 'primary', offline || busy || stopped || !posKnown || s.armed),
+        button('武装（持续）', 'arm', { mode: 'session' }, s.arm_mode === 'session' ? 'selected' : 'primary', offline || busy || stopped || !posKnown || s.armed),
+        button('一次性武装', 'arm', {}, s.arm_mode === 'once' ? 'selected' : '', offline || busy || stopped || !posKnown || s.armed),
         button('解除武装', 'disarm', {}, '', offline || busy || !s.armed),
         button('复位', 'reset', {}, '', offline || busy || !stopped),
       ].join('');
@@ -385,6 +395,9 @@ class KnobTestPage {
       const items = [
         ['桥模式 (mode)', s.mode || '—'],
         ['武装 (armed)', s.armed ? 'true · 已武装' : 'false · 未 arm'],
+        ['武装模式 (arm_mode)', s.arm_mode ?? 'null'],
+        ['会话剩余 (arm_idle_remaining_s)', s.arm_mode === 'session' ? `持续武装 · 空闲剩余 ${s.arm_idle_remaining_s}s` : 'null'],
+        ['待发状态', this.jogSendPaused ? '发送失败 · 待发已暂停' : '正常'],
         ['位置参考 (known)', s.position?.known ? 'true · 已知' : 'false · 未知'],
         ['急停/停止 (stopped)', s.stopped ? 'true · 急停触发中' : 'false · 正常'],
         ['忙状态 (busy)', s.busy ? 'true · 运动/确认中' : 'false · 空闲'],

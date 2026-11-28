@@ -44,6 +44,11 @@ function normalizeAngleDeltaDeg(deltaRad) {
   return deg;
 }
 
+function cappedJogSteps(axis, gearValue, mergedDetents) {
+  const axisCap = axis === 'Z' ? 10000 : 6400;
+  return Math.min(gearValue * mergedDetents, 4 * gearValue, axisCap);
+}
+
 function buildJogPayload({ axis, logicalSign, steps, gearIndex, selectedGearIndex, boosted, mergedDetents, source, invert }) {
   if (axis === 'Z') {
     const direction = logicalSign > 0 ? 'UP' : 'DOWN';
@@ -94,6 +99,8 @@ export class TouchKnobController {
     this._customGears = false;
     this._gearIndex = 2; // 默认 1 mm · 320 步（Z 轴自动钳位或默认）
     this._armed = false;
+    this._armMode = null;
+    this._paused = false;
     this._mode = '';
     this._allowMock = Boolean(this.config.allowMock);
     this._positionKnown = false;
@@ -115,6 +122,7 @@ export class TouchKnobController {
     this._dragResidualDeg = 0;
     this._wheelResidual = 0;
     this._lastEmitted = null;
+    this._restorableEmission = null;
   }
 
   _isModeAllowed() {
@@ -135,6 +143,9 @@ export class TouchKnobController {
         : `非 real 模式（${this._mode || '未知'}）`;
       reasons.push({ code: 'MODE_DISABLED', label: modeText });
     }
+    if (this._paused) {
+      reasons.push({ code: 'SEND_PAUSED', label: '发送失败，待人工重新武装' });
+    }
     if (!this._armed && !(this._busy && this._armedSessionActive)) {
       reasons.push({ code: 'NOT_ARMED', label: '未 arm（未武装）' });
     }
@@ -149,10 +160,14 @@ export class TouchKnobController {
     return this._estop || !this._positionKnown || !this._isModeAllowed();
   }
 
-  effectiveGearIndex() {
+  _gearIndexForBoost(useBoosted) {
     const base = Math.max(0, Math.min(this._gearIndex, this._gears.length - 1));
-    if (!this._boosted) return base;
+    if (!useBoosted) return base;
     return Math.min(base + 1, this._gears.length - 1);
+  }
+
+  effectiveGearIndex() {
+    return this._gearIndexForBoost(this._boosted);
   }
 
   effectiveGear() {
@@ -168,8 +183,9 @@ export class TouchKnobController {
     return Boolean(this._pending && this._pending.count > 0);
   }
 
-  clearQueue({ resetVelocity = true } = {}) {
+  clearQueue({ resetVelocity = true, discardLastEmitted = true } = {}) {
     this._pending = null;
+    if (discardLastEmitted) this._restorableEmission = null;
     this._dragResidualDeg = 0;
     this._wheelResidual = 0;
     if (resetVelocity) {
@@ -179,6 +195,23 @@ export class TouchKnobController {
       this._lastDetentTimeMs = null;
     }
     this._emitChange();
+  }
+
+  restoreLastEmitted() {
+    const emitted = this._restorableEmission;
+    this._restorableEmission = null;
+    if (!emitted || emitted.axis !== this._axis) return false;
+    if (this.hasPending() && this._pending.direction !== emitted.direction) return false;
+
+    if (this.hasPending()) {
+      this._pending.count += emitted.count;
+    } else {
+      const { direction, count, source, boosted } = emitted;
+      this._pending = { direction, count, source, boosted };
+    }
+    // 恢复只放回待发，不在错误回调内自行重试；上层可暂停并等待人工武装。
+    this._emitChange();
+    return true;
   }
 
   setAxis(axis) {
@@ -233,6 +266,8 @@ export class TouchKnobController {
     }
 
     if (Object.hasOwn(partial, 'armed')) this._armed = Boolean(partial.armed);
+    if (Object.hasOwn(partial, 'arm_mode')) this._armMode = partial.arm_mode || null;
+    if (Object.hasOwn(partial, 'paused')) this._paused = Boolean(partial.paused);
     if (Object.hasOwn(partial, 'mode')) this._mode = String(partial.mode ?? '');
     if (Object.hasOwn(partial, 'positionKnown')) this._positionKnown = Boolean(partial.positionKnown);
     if (Object.hasOwn(partial, 'estop')) this._estop = Boolean(partial.estop);
@@ -246,15 +281,16 @@ export class TouchKnobController {
       this._armedSessionActive = false;
     }
 
-    if (this.hasHardSafetyBlock()) {
-      this._armedSessionActive = false;
-      this.clearQueue({ resetVelocity: true });
+    // 仅明确解除武装后的稳定空闲才清待发；busy 落定窗口保留 awaitingReArm。
+    // 发送失败暂停时保留恢复量，由上层要求人工重新武装或明确取消。
+    if (!this._paused && !this._busy && !prevBusy && !this._armed && !this._armMode && this.hasPending()) {
+      this.clearQueue({ resetVelocity: true, discardLastEmitted: false });
       return;
     }
 
-    // 空闲状态下如果明确未 arm 且并非刚从 busy 落定等待重武装，清空排队
-    if (!this._busy && !prevBusy && !this._armed && this.hasPending()) {
-      this.clearQueue({ resetVelocity: true });
+    if (this.hasHardSafetyBlock()) {
+      this._armedSessionActive = false;
+      this._emitChange();
       return;
     }
 
@@ -331,10 +367,10 @@ export class TouchKnobController {
 
   _emitJog(rawDirection, mergedDetents, source, useBoosted = this._boosted) {
     const base = Math.max(0, Math.min(this._gearIndex, this._gears.length - 1));
-    const gearIdx = useBoosted ? Math.min(base + 1, this._gears.length - 1) : base;
+    const gearIdx = this._gearIndexForBoost(useBoosted);
     const gear = this._gears[gearIdx];
-    // 队列合并封顶：无论忙时累计多少格，发出步数严格封顶为当前有效档位步数
-    const steps = Math.min(gear.value * mergedDetents, gear.value);
+    // 合并量最多为 4 个有效档位步长，同时服从每轴绝对单笔上限。
+    const steps = cappedJogSteps(this._axis, gear.value, mergedDetents);
     const logicalSign = this._invert ? -rawDirection : rawDirection;
     const payload = buildJogPayload({
       axis: this._axis,
@@ -348,6 +384,9 @@ export class TouchKnobController {
       invert: this._invert,
     });
     this._lastEmitted = payload;
+    this._restorableEmission = {
+      axis: this._axis, direction: rawDirection, count: mergedDetents, source, boosted: useBoosted,
+    };
     this._emitChange();
     if (typeof this._onJog === 'function') {
       this._onJog(payload);
@@ -439,6 +478,7 @@ export class TouchKnobController {
     const disabled = reasons.length > 0;
     const selGear = this.selectedGear();
     const effGear = this.effectiveGear();
+    const pendingGear = this._gears[this._gearIndexForBoost(this._pending?.boosted)];
     return {
       axis: this._axis,
       gears: this._gears,
@@ -448,6 +488,8 @@ export class TouchKnobController {
       effectiveGear: effGear,
       boosted: this._boosted && effGear.value > selGear.value,
       armed: this._armed,
+      arm_mode: this._armMode,
+      paused: this._paused,
       mode: this._mode,
       allowMock: this._allowMock,
       positionKnown: this._positionKnown,
@@ -460,7 +502,7 @@ export class TouchKnobController {
       pendingCount: this._pending ? this._pending.count : 0,
       pendingDirection: this._pending ? this._pending.direction : 0,
       pendingJobs: this.hasPending() ? 1 : 0,
-      pendingCappedSteps: this.hasPending() ? effGear.value : 0,
+      pendingCappedSteps: this.hasPending() ? cappedJogSteps(this._axis, pendingGear.value, this._pending.count) : 0,
       awaitingReArm: !this._busy && !this._armed && !this.hasHardSafetyBlock() && this.hasPending(),
       dialAngleDeg: this._dialAngleDeg,
       lastEmitted: this._lastEmitted,
@@ -504,6 +546,10 @@ export class TouchKnobElement extends (globalThis.HTMLElement || class {}) {
 
   clearQueue() {
     this.controller.clearQueue();
+  }
+
+  restoreLastEmitted() {
+    return this.controller.restoreLastEmitted();
   }
 
   hasPending() {

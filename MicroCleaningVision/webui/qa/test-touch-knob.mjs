@@ -231,7 +231,7 @@ test('6.1.1 格 → 意图映射：顺/逆时针与三种输入（拖动/滚轮/
   knob.disconnectedCallback();
 });
 
-test('6.1.2 队列封顶：运动忙时连转多格只计数并合并为最多 1 笔，步数封顶为当前档位', () => {
+test('6.1.2 队列封顶：运动忙时合并为最多 1 笔，封顶为 4 倍有效档位并服从轴上限', () => {
   let now = 1000;
   const emitted = [];
   const ctrl = new TouchKnobController({
@@ -256,13 +256,13 @@ test('6.1.2 队列封顶：运动忙时连转多格只计数并合并为最多 1
   const snap = ctrl.getSnapshot();
   assert.equal(snap.pendingJobs, 1, '待发最多攒 1 笔');
   assert.equal(snap.pendingCount, 5);
-  assert.equal(snap.pendingCappedSteps, 320);
+  assert.equal(snap.pendingCappedSteps, 1280);
 
   // 当前笔落定（busy: false 且 armed: true）
   now += 400;
   ctrl.setState({ busy: false, armed: true });
   assert.equal(emitted.length, 2, '落定后只合并发出 1 笔');
-  assert.deepEqual(emitted[1].bridgeArgs, { dx: 1, dy: 0, steps: 320 });
+  assert.deepEqual(emitted[1].bridgeArgs, { dx: 1, dy: 0, steps: 1280 });
   assert.equal(emitted[1].mergedDetents, 5);
   assert.equal(ctrl.getSnapshot().pendingCount, 0);
 });
@@ -338,7 +338,7 @@ test('6.1.4 快转升档与回落：同向快转升一档（封顶最大档）�
   assert.equal(emitted[4].steps, 1600);
   assert.equal(emitted[5].steps, 1600);
 
-  // 验证忙时快转合并发出的笔封顶为升档后的当前档位（1600）
+  // 忙时快转 3 格合并为 3 × 升档后档位（1600），在 6400 步上限内
   ctrl.setState({ gearIndex: 2, busy: true });
   now += 80;
   ctrl.stepDetent(1, now, 'wheel');
@@ -347,7 +347,7 @@ test('6.1.4 快转升档与回落：同向快转升一档（封顶最大档）�
   now += 80;
   ctrl.stepDetent(1, now, 'wheel');
   ctrl.setState({ busy: false, armed: true });
-  assert.equal(emitted[6].steps, 1600);
+  assert.equal(emitted[6].steps, 4800);
   assert.equal(emitted[6].mergedDetents, 3);
 });
 
@@ -434,4 +434,144 @@ test('默认配置检查：invert 默认 false，快转阈值暴露在 TOUCH_KNO
   assert.equal(typeof TOUCH_KNOB_CONFIG.fastIntervalMs, 'number');
   assert.equal(typeof TOUCH_KNOB_CONFIG.fastStreakThreshold, 'number');
   assert.equal(TOUCH_KNOB_CONFIG.allowMock, false);
+});
+
+test('合并封顶三例：1000×8→4000、Z5000×3→10000、XY1600×8→6400，展示与发出一致', () => {
+  for (const { axis, gearValue, count, expected } of [
+    { axis: 'Z', gearValue: 1000, count: 8, expected: 4000 },
+    { axis: 'Z', gearValue: 5000, count: 3, expected: 10000 },
+    { axis: 'X', gearValue: 1600, count: 8, expected: 6400 },
+  ]) {
+    const emitted = [];
+    const knob = new TouchKnobElement();
+    knob.addEventListener('knob-jog', event => emitted.push(event.detail));
+    knob.connectedCallback();
+    knob.data = readyState({ axis, gearIndex: gearValue === 1000 ? 2 : 3, busy: true, arm_mode: 'session' });
+    // 400ms 间隔避免快转，严格检查所选有效档位与合并格数。
+    for (let i = 0; i < count; i++) knob.controller.stepDetent(1, 1000 + i * 400, 'wheel');
+    assert.equal(knob.data.pendingCount, count);
+    assert.equal(knob.data.pendingCappedSteps, expected);
+    assert.match(knob.querySelector('[data-knob-queue]').textContent, new RegExp(`封顶 ${expected} 步`));
+    knob.data = { busy: false };
+    assert.equal(emitted.length, 1);
+    assert.equal(emitted[0].steps, expected);
+    assert.equal(emitted[0].mergedDetents, count);
+    assert.equal(knob.data.pendingCount, 0);
+    knob.disconnectedCallback();
+  }
+});
+
+test('restoreLastEmitted 恢复方向与完整格数且仅恢复一次；同向待发叠加', () => {
+  const emitted = [];
+  const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+  assert.equal(ctrl.restoreLastEmitted(), false);
+  ctrl.setState(readyState({ axis: 'Y', gearIndex: 3, arm_mode: 'session', busy: true }));
+  for (let i = 0; i < 8; i++) ctrl.stepDetent(-1, 1000 + i * 400, 'drag');
+  ctrl.setState({ busy: false });
+  assert.equal(emitted[0].steps, 6400);
+  assert.equal(emitted[0].mergedDetents, 8);
+  ctrl.setState({ busy: true });
+  ctrl.stepDetent(-1, 5000, 'wheel');
+  ctrl.stepDetent(-1, 5400, 'wheel');
+  assert.equal(ctrl.restoreLastEmitted(), true);
+  assert.equal(ctrl.getSnapshot().pendingCount, 10);
+  assert.equal(ctrl.getSnapshot().pendingDirection, -1);
+  assert.equal(emitted.length, 1, '恢复只放回待发，不能在错误回调内发送');
+  assert.equal(ctrl.restoreLastEmitted(), false, '不能重复恢复同一笔');
+});
+
+test('restoreLastEmitted 遇反向已有待发返回 false；显式取消和切轴使旧笔不可恢复', () => {
+  const ctrl = new TouchKnobController();
+  ctrl.setState(readyState({ arm_mode: 'session' }));
+  ctrl.stepDetent(1, 1000, 'drag');
+  ctrl.setState({ busy: true });
+  ctrl.stepDetent(-1, 1400, 'wheel');
+  assert.equal(ctrl.restoreLastEmitted(), false);
+  assert.equal(ctrl.getSnapshot().pendingCount, 1);
+  assert.equal(ctrl.getSnapshot().pendingDirection, -1);
+
+  ctrl.clearQueue();
+  ctrl.setState({ busy: false });
+  ctrl.stepDetent(1, 1800, 'drag');
+  ctrl.clearQueue();
+  assert.equal(ctrl.restoreLastEmitted(), false, '取消后晚到的失败不能复活旧笔');
+  ctrl.stepDetent(1, 2200, 'drag');
+  ctrl.setAxis('Z');
+  assert.equal(ctrl.restoreLastEmitted(), false, '切轴后不能恢复旧轴意图');
+});
+
+test('桥失败状态先到仍可恢复最近发出笔，并保持该笔快转档位的待发显示', () => {
+  const emitted = [];
+  const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+  ctrl.setState(readyState({ arm_mode: 'session' }));
+  ctrl.stepDetent(1, 1000, 'drag');
+  ctrl.stepDetent(1, 1100, 'drag');
+  assert.equal(emitted[1].steps, 1600);
+  ctrl.setState({ busy: true });
+  ctrl.stepDetent(1, 1200, 'drag');
+  ctrl.setState({ busy: false, armed: false, arm_mode: null, positionKnown: false });
+  ctrl.setState({ busy: false, armed: false, arm_mode: null });
+  assert.equal(ctrl.getSnapshot().pendingCount, 0);
+  assert.equal(ctrl.getSnapshot().boosted, false);
+  assert.equal(ctrl.restoreLastEmitted(), true, '自动清待发不能先销毁上层尚未处理的失败笔');
+  assert.equal(ctrl.getSnapshot().pendingCount, 1);
+  assert.equal(ctrl.getSnapshot().pendingCappedSteps, 1600, '恢复笔采用保留的 boosted，与实际重发一致');
+  ctrl.setState({ armed: true, arm_mode: 'session', positionKnown: true });
+  assert.equal(emitted[2].steps, 1600);
+});
+
+test('一次性武装 busy 落定保留 awaitingReArm；明确 false/null 稳定空闲才清队列', () => {
+  const emitted = [];
+  const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+  ctrl.setState(readyState({ arm_mode: 'once', busy: true }));
+  ctrl.stepDetent(1, 1000, 'drag');
+  ctrl.setState({ busy: false, armed: false, arm_mode: null });
+  assert.equal(ctrl.getSnapshot().pendingCount, 1);
+  assert.equal(ctrl.getSnapshot().awaitingReArm, true);
+  assert.equal(emitted.length, 0);
+  ctrl.setState({ busy: false, armed: false, arm_mode: 'session' });
+  assert.equal(ctrl.getSnapshot().pendingCount, 1, '非空 arm_mode 不能被当作明确解除武装');
+  ctrl.setState({ busy: false, armed: false, arm_mode: null });
+  assert.equal(ctrl.getSnapshot().pendingCount, 0);
+});
+
+test('hard safety block 在已武装或 busy 落定窗口保留待发但零发出', () => {
+  for (const block of [{ estop: true }, { positionKnown: false }, { mode: 'offline' }]) {
+    const emitted = [];
+    const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+    ctrl.setState(readyState({ arm_mode: 'session', busy: true }));
+    ctrl.stepDetent(1, 1000, 'wheel');
+    ctrl.setState({ busy: false, ...block });
+    assert.equal(ctrl.getSnapshot().pendingCount, 1);
+    assert.equal(ctrl.isDisabled(), true);
+    assert.equal(ctrl.stepDetent(1, 1400, 'wheel'), null);
+    assert.equal(emitted.length, 0);
+    ctrl.setState({ busy: false, armed: false, arm_mode: null });
+    assert.equal(ctrl.getSnapshot().pendingCount, 0);
+  }
+});
+
+test('发送失败暂停保留恢复量与真实武装状态；人工重新武装解除暂停后才发出', () => {
+  const emitted = [];
+  const knob = new TouchKnobElement();
+  knob.addEventListener('knob-jog', event => emitted.push(event.detail));
+  knob.connectedCallback();
+  knob.data = readyState({ arm_mode: 'session' });
+  knob.controller.stepDetent(-1, 1000, 'keyboard');
+  knob.data = { busy: true, paused: true };
+  assert.equal(knob.restoreLastEmitted(), true);
+  knob.data = { busy: false };
+  assert.equal(knob.data.armed, true, '暂停不伪造桥的 armed');
+  assert.equal(knob.data.busy, false, '暂停不伪造桥的 busy');
+  assert.equal(knob.data.pendingCount, 1);
+  assert.ok(knob.data.disabledReasons.some(reason => reason.code === 'SEND_PAUSED'));
+  knob.data = { armed: false, arm_mode: null };
+  knob.data = { armed: false, arm_mode: null };
+  assert.equal(knob.data.pendingCount, 1, '失败暂停时轮询不能清掉恢复量');
+  assert.equal(emitted.length, 1);
+  knob.data = { armed: true, arm_mode: 'session', paused: false };
+  assert.equal(emitted.length, 2);
+  assert.deepEqual(emitted[1].bridgeArgs, { dx: -1, dy: 0, steps: 320 });
+  assert.equal(knob.data.pendingCount, 0);
+  knob.disconnectedCallback();
 });

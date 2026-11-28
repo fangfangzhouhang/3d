@@ -2,12 +2,14 @@
 
 ``None`` disables an axis; active axes use ``FWD`` or ``REV`` and the same
 steps value. Millimetre labels assume 320 steps/mm, not measured travel.
-Every attempt consumes arm(), including invalid input and human rejection.
+By default every attempt consumes arm(), including invalid input and human
+rejection. A session arm survives completed jogs until explicitly cleared.
 """
 
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,6 +38,7 @@ STEP_LABELS = ("0.1 mm", "0.5 mm", "1 mm", "5 mm", "10 mm", "20 mm")  # nominal 
 # rejected whole (never clipped) in jog() below. Panel cap removed 2026-11-02
 # at the project lead's request (1600 steps per jog was too small).
 Direction = Literal["FWD", "REV"]
+ARM_SESSION_IDLE_SECONDS = 15.0
 
 
 class JogConfirm(Protocol):
@@ -76,6 +79,8 @@ class JogController:
         serial_factory: SerialFactory | None = None,
         confirm: JogConfirm | None = None,
         confirm_canceller=None,
+        arm_clock=None,
+        on_session_disarm=None,
     ) -> None:
         if isinstance(baudrate, bool) or not isinstance(baudrate, int) or baudrate <= 0:
             raise ValueError("baudrate must be a positive integer")
@@ -93,6 +98,11 @@ class JogController:
         self._confirm_canceller = confirm_canceller
         self._lock = Lock()
         self._armed = False
+        self._arm_mode: Literal["once", "session"] | None = None
+        self._arm_last_started: float | None = None
+        self._arm_session_timed_out = False
+        self._arm_clock = arm_clock or time.monotonic
+        self._on_session_disarm = on_session_disarm
         self._busy = False
         self._active_link: Stage2SerialLink | None = None
         self._stop_requested = False
@@ -102,17 +112,73 @@ class JogController:
         with self._lock:
             return self._armed
 
-    def arm(self) -> bool:
-        """Enable exactly one future attempt; cannot rearm an active operation."""
+    @property
+    def arm_mode(self) -> str | None:
+        with self._lock:
+            return self._arm_mode
+
+    @property
+    def arm_session_timed_out(self) -> bool:
+        with self._lock:
+            return self._arm_session_timed_out
+
+    def arm_state(self) -> tuple[bool, str | None, int | None]:
+        """Return one consistent view; the bridge owns lazy expiry checks."""
+        with self._lock:
+            remaining = None
+            if self._arm_mode == "session":
+                remaining = max(0, math.floor(ARM_SESSION_IDLE_SECONDS
+                    - (self._arm_clock() - self._arm_last_started)))
+            return self._armed, self._arm_mode, remaining
+
+    def arm(self, *, mode: Literal["once", "session"] = "once") -> bool:
+        """Arm one attempt or a session; cannot rearm an active operation."""
+        if mode not in ("once", "session"):
+            raise ValueError("arm mode must be once or session")
         with self._lock:
             if self._busy:
                 return False
+            changed = self._arm_mode == "session" and mode != "session"
             self._armed = True
-            return True
+            self._arm_mode = mode
+            self._arm_session_timed_out = False
+            self._arm_last_started = self._arm_clock() if mode == "session" else None
+        self._notify_session_disarm(changed, "ARM_MODE_CHANGED")
+        return True
 
-    def disarm(self) -> None:
+    def _clear_arm_locked(self) -> bool:
+        was_session = self._arm_mode == "session"
+        self._armed = False
+        self._arm_mode = None
+        self._arm_last_started = None
+        return was_session
+
+    def _notify_session_disarm(self, was_session: bool, reason: str) -> None:
+        # Application callbacks may acquire the bridge lock. Never invoke them
+        # under the controller lock (the bridge also calls us while locked).
+        if was_session and self._on_session_disarm is not None:
+            self._on_session_disarm(reason)
+
+    def disarm(self, reason: str = "DISARM") -> None:
         with self._lock:
-            self._armed = False
+            was_session = self._clear_arm_locked()
+        self._notify_session_disarm(was_session, reason)
+
+    def _expire_arm_locked(self) -> bool:
+        if self._arm_mode != "session" or self._arm_clock() - self._arm_last_started < ARM_SESSION_IDLE_SECONDS:
+            return False
+        self._clear_arm_locked()
+        # Preserve the timeout reason even if an HTTP/SSE snapshot saw it first.
+        # The next successful arm starts a new authorization.
+        self._arm_session_timed_out = True
+        return True
+
+    def expire_arm_session(self) -> bool:
+        """Expire lazily without a timer or an extra device worker."""
+        with self._lock:
+            expired = self._expire_arm_locked()
+        self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
+        return expired
 
     def stop(self) -> Stage2Position:
         """触屏「停止」按钮的单一入口；UI 只调这里，不散写停止逻辑。
@@ -121,7 +187,7 @@ class JogController:
         快照；在途执行器随后完成回执/未知位置处理，并非物理停止证明。
         """
         with self._lock:
-            self._armed = False
+            was_session = self._clear_arm_locked()
             if self._busy:
                 self._stop_requested = True
             link = self._active_link
@@ -130,8 +196,11 @@ class JogController:
             if self._confirm_canceller is not None:
                 self._confirm_canceller()
         finally:
-            if link is not None:
-                link.request_stop()
+            try:
+                if link is not None:
+                    link.request_stop()
+            finally:
+                self._notify_session_disarm(was_session, "STOP")
         return self.get_position()
 
     def get_position(self) -> Stage2Position:
@@ -145,12 +214,14 @@ class JogController:
         operation needs no serial connection and always clears motion arming.
         """
         with self._lock:
-            self._armed = False
-            if self._busy:
-                raise PermissionError("JOG_BUSY")
-            if confirmed is not True:
-                raise PermissionError("POSITION_REFERENCE_NOT_CONFIRMED")
-            self._busy = True
+            was_session = self._clear_arm_locked()
+            error = "JOG_BUSY" if self._busy else (
+                "POSITION_REFERENCE_NOT_CONFIRMED" if confirmed is not True else None)
+            if error is None:
+                self._busy = True
+        self._notify_session_disarm(was_session, "ZERO")
+        if error is not None:
+            raise PermissionError(error)
         try:
             with ResourceLease(device_resources(self._serial_port, self._position_path)):
                 if include_z:
@@ -166,6 +237,8 @@ class JogController:
         if busy:
             return self._denied("JOG_BUSY", "已有点动或归零操作进行中")
         run_dir = None
+        completed = False
+        finish_reason = "JOG_EXECUTION_ERROR"
         try:
             if not was_armed:
                 return self._denied("JOG_NOT_ARMED", "请先 arm()；一次武装只允许一次点动尝试")
@@ -219,23 +292,29 @@ class JogController:
                     status = "denied"
                     reasons = motion.final_decision.reason_codes
                     message = f"Stage2 未放行：{motion.status}；{', '.join(reasons)}"
+                completed = status == "sent" and motion.position_after.known
+                finish_reason = "POSITION_UNKNOWN" if status == "sent" and not completed else ", ".join(reasons)
                 return JogResult(status, reasons, message, motion.position_after, run_dir, motion)
         except PermissionError as exc:
+            finish_reason = str(exc)
             return JogResult("denied", (str(exc),), str(exc), self.get_position(), run_dir)
         except Exception as exc:
             # The existing executor owns STOP and position invalidation. Never
             # reopen a port or restore a stale position from this adapter.
             reason = getattr(exc, "reason_code", "JOG_EXECUTION_ERROR")
+            finish_reason = reason
             return JogResult("failed", (reason,), str(exc), self.get_position(), run_dir)
         finally:
-            self._finish()
+            self._finish(completed=completed, reason=finish_reason)
 
     def jog_z(self, direction: str, steps: int) -> JogResult:
-        """Request one Z pulse move through the shared one-shot arm and lease."""
+        """Request one Z pulse move through the shared arm and lease."""
         was_armed, busy = self._claim_attempt()
         if busy:
             return self._denied("JOG_BUSY", "已有点动或归零操作进行中")
         run_dir = None
+        completed = False
+        finish_reason = "JOG_EXECUTION_ERROR"
         try:
             if not was_armed:
                 return self._denied("JOG_NOT_ARMED", "请先 arm()；一次武装只允许一次点动尝试")
@@ -259,14 +338,19 @@ class JogController:
                 run_id = f"jog_{uuid4().hex}"
                 run_dir = self._output_root / run_id
                 run_dir.mkdir(parents=True, exist_ok=False)
-                return self._run_z(run_dir, run_id, before, target, direction, steps)
+                result = self._run_z(run_dir, run_id, before, target, direction, steps)
+                completed = result.status == "sent" and result.position.known
+                finish_reason = "POSITION_UNKNOWN" if result.status == "sent" and not completed else ", ".join(result.reason_codes)
+                return result
         except PermissionError as exc:
+            finish_reason = str(exc)
             return JogResult("denied", (str(exc),), str(exc), self.get_position(), run_dir)
         except Exception as exc:
             reason = getattr(exc, "reason_code", "JOG_EXECUTION_ERROR")
+            finish_reason = reason
             return JogResult("failed", (reason,), str(exc), self.get_position(), run_dir)
         finally:
-            self._finish()
+            self._finish(completed=completed, reason=finish_reason)
 
     def _run_z(self, run_dir: Path, run_id: str, before: Stage2Position,
                target: int, direction: str, steps: int) -> JogResult:
@@ -320,11 +404,21 @@ class JogController:
 
     def _claim_attempt(self) -> tuple[bool, bool]:
         with self._lock:
-            was_armed, self._armed = self._armed, False
+            expired = self._expire_arm_locked()
+            was_armed = self._armed
             busy = self._busy
+            was_session = False
+            if self._arm_mode != "session" or busy:
+                was_session = self._clear_arm_locked()
+            elif was_armed:
+                # A refused/failed attempt clears this session before returning;
+                # only an accepted start can leave the refreshed clock alive.
+                self._arm_last_started = self._arm_clock()
             if not busy:
                 self._busy = True
                 self._stop_requested = False
+        self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
+        self._notify_session_disarm(was_session, "JOG_BUSY")
         return was_armed, busy
 
     def _confirm_motion(self, request: MotionRequest, plan: dict) -> bool:
@@ -345,10 +439,14 @@ class JogController:
             link.request_stop()
 
     def _denied(self, code: str, message: str) -> JogResult:
+        self.disarm(code)
         return JogResult("denied", (code,), message, self.get_position())
 
-    def _finish(self) -> None:
+    def _finish(self, *, completed: bool = False, reason: str = "JOG_EXECUTION_ERROR") -> None:
         with self._lock:
-            self._armed = False
+            was_session = False
+            if not completed or self._arm_mode != "session":
+                was_session = self._clear_arm_locked()
             self._busy = False
             self._active_link = None
+        self._notify_session_disarm(was_session, reason)
