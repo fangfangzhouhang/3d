@@ -11,7 +11,7 @@ export const GEARS=[32,160,320,1600,3200,6400].map((value,i)=>({value,label:['0.
 export const pages=new Map();
 export function registerPage(id,title,component,icon,internal=false,navOrder=null){pages.set(id,{id,title,component,icon,internal,navOrder});setNavigation([...pages.values()].filter(p=>p.navOrder!==null&&!p.internal).sort((a,b)=>a.navOrder-b.navOrder))}
 class Home extends View{
-render(){this.innerHTML='<section class="home"><img class="hero-image" src="/assets/home.webp" alt="微觅智造整机理想架构示意，非实物照片"><div class="hero-copy"><h1>微觅智造</h1><p>微纳 3D 打印聚焦显影技术开拓者</p>'+button('开始','flow.nav',{id:'work',step:1},'primary home-start')+'</div><div class="caption">理想架构示意 · 非实物照片</div></section>'}
+render(){this.innerHTML='<section class="home"><img class="hero-image" src="/assets/home.webp" alt="微觅智造整机理想架构示意，非实物照片"><div class="hero-copy"><h1><button type="button" class="cover-brand" data-logo title="长按 4 秒进入维护" aria-label="微觅智造，长按 4 秒进入维护">微觅智造</button></h1><p>微纳 3D 打印聚焦显影技术开拓者</p>'+button('开始','flow.nav',{id:'work',step:1},'primary home-start')+'</div><div class="caption">理想架构示意 · 非实物照片</div></section>'}
 }
 class Work extends View{
 render(){

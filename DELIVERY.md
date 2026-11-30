@@ -1,3 +1,65 @@
+# 封面移除顶栏
+
+2026-12-01。按 `D:\大创\ui-cover-fix-brief.md` 施工。工作树 `D:\大创\wt-ui-cover-fix`，分支 `feat/cover-no-nav`，基线 `feat/ui-merge-knob-camera` @ `de77a4593ba03d4ae02b44093e22bd94d7e1817c`。基线工作树干净，Python 与上一轮 S5 的 25 个 JavaScript 入口逐套对齐后才开始修改。
+
+## 改动清单
+
+- `MicroCleaningVision/webui/app.js` 在 `home` 不挂载顶栏，封面从视口顶部开始。返回封面时收起顶栏日志抽屉。离开封面后重新挂载原顶栏。桥状态刷新时保留封面 DOM，使长按目标在 4 秒内持续可用。
+- `MicroCleaningVision/webui/pages.js` 与 `styles.css` 保留封面品牌、图片和「开始」。品牌标题接入原 4 秒长按与 PIN 流程。短按不解锁，点「开始」进入第 1 步扫描页面，不发送设备意图。
+- `MicroCleaningVision/webui/qa/test-ui-merge-navigation.mjs` 验证封面顶栏节点数为零、品牌短按与长按、桥状态刷新后的长按连续性、日志抽屉收起和第 1 步入口。其余 10 页逐页验证原有顶栏、工具、停止入口和可见出口。徽标状态用例逐字节保留。原始导航回执含 11 页退出路径和封面测量值。
+
+## 回归对照
+
+| 检查 | 开工前 | 完工后 | 新增失败 / 跳过 |
+| --- | ---: | ---: | ---: |
+| Python 全量 | 872 + 390 子测试 | 872 + 390 子测试 | 0 / 0 |
+| JS 组件与结构 | 94（10 套） | 94（10 套） | 0 / 0 |
+| JS 浏览器 | 32（15 套） | 32（15 套） | 0 / 0 |
+| 其中导航与徽标 | 2 | 2 | 0 / 0 |
+
+每个 JS 入口的基线与完工数字均与上一轮 S5 一致。Python JUnit 测试身份逐项一致。定向导航先通过 2 项，补充日志抽屉断言和截图后随全量回归再次通过 2 项。所有浏览器证据来自本机 Mock 或替身环境。真实设备验收由现场接续。
+
+## 原始证据
+
+- [UI-COVER-FIX-EVIDENCE-20261201.zip](UI-COVER-FIX-EVIDENCE-20261201.zip) 内含基线和完工各 25 份 TAP 原文、两轮 Python 控制台输出与 JUnit、定向导航 TAP、浏览器原始 JSON、日志和图片、源码覆盖文件校验值及回放工具。`runs/cover-fix-comparison.json` 列出逐入口对照。`cover-no-header.png` 和 `cover-start-scan.png` 记录 1280×800 下的封面与第 1 步。工作树原始输出目录为 `MicroCleaningVision/output/qa/ui-cover-fix-20261201/`。
+- [UI-COVER-FIX-FILES.sha256](UI-COVER-FIX-FILES.sha256) 记录本次全部源码、测试、文档与证据包的工作树字节 SHA-256，可用 Get-FileHash 对照。Git 入库按现有设置把文本换行规范为 LF。校验表自身的哈希可用 `Get-FileHash -Algorithm SHA256` 在本地单独计算。施工单 SHA-256 为 `f9c674d942eda1ae6f43a6665ec2f1ab2df84ae7a87f84a18d0112c1863759ce`。
+
+## 复现
+
+本机使用 Python 3.12.4、pytest 9.2.0、Node.js 24.15.0、Playwright 1.62.1 和 Edge 158.0.4370.45。基线在空白 `de77a45` 工作树执行，完工在修正工作树执行。两个工作树需要相同的 Python 环境。将证据 ZIP 解压到下述 `$bundle`，选择待测 `$root` 及 `$phase` 后运行。JS 回放会为每组创建快照，隔离旧测试的输出。沿用上次交付的 Windows 清理适配器，仅清理测试启动的 Mock 桥进程树。
+
+```powershell
+$root = 'D:\大创\wt-ui-cover-fix'
+$bundle = Join-Path $env:TEMP 'mcv-cover-evidence'
+$phase = 'final' # 在基线工作树填 baseline
+$base = 'de77a4593ba03d4ae02b44093e22bd94d7e1817c'
+$out = Join-Path $env:TEMP ('mcv-cover-replay-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $out | Out-Null
+Set-Location (Join-Path $root 'MicroCleaningVision')
+$py = (Resolve-Path '.\.venv\Scripts\python.exe').Path
+$env:PYTHONUTF8 = '1'
+& $py -m pytest test/ -q --tb=short --basetemp (Join-Path $out "$phase-python-temp") --junitxml (Join-Path $out "$phase-python.xml") 2>&1 | Tee-Object (Join-Path $out "$phase-python.log")
+if ($LASTEXITCODE) { throw "Python regression failed for $phase" }
+$env:MCV_QA_PYTHON = $py
+$env:MCV_PLAYWRIGHT_PATH = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\playwright'
+$ref = Get-Content -Raw -Encoding UTF8 (Join-Path $bundle 'reference\s5-comparison.json') | ConvertFrom-Json
+$all = @($ref.final_js.path)
+$groups = [ordered]@{
+  a = @(0..11) + @(14,15)
+  b = @(12,13,16,17,18,19)
+  c = if ($phase -eq 'baseline') { @(20..24) } else { @(24) + @(20..23) }
+}
+foreach ($group in $groups.Keys) {
+  $suites = @($groups[$group] | ForEach-Object { $all[$_] })
+  & $py (Join-Path $bundle 'tools\mcv-ui-merge-run-js.py') --root $root --evidence $out --tag "$phase-$group" --baseline $base --adapter (Join-Path $bundle 'tools\gate5-owned-mock-cleanup.cjs') --process-helper (Join-Path $bundle 'tools\gate5-owned-bridge-process.py') @suites
+  if ($LASTEXITCODE) { throw "JavaScript regression failed for $phase-$group" }
+}
+```
+
+本次交付停在本地提交。推送与部署均未执行，由 Muse 接续验收。
+
+---
+
 # 主界面并入旋钮与相机
 
 2026-11-30。施工单 `D:\大创\ui-merge-brief.md`。工作树 `D:\大创\wt-ui-merge2`，分支 `feat/ui-merge-knob-camera`。基线 `d7f397aeed9070ea9744db8a66453622d257ac48`，实现提交 `05c1f1ce7efe078494ed50bdca0f572f84cfb9c6`。旧参考树 `wt-ui-merge-main` 回读 `0033c6e`。本次只作本地软件交付，验收与部署由 Muse 接续。

@@ -34,14 +34,7 @@ history.pushState(null,'',location.href);
 this.historyTrap=()=>history.pushState(null,'',location.pathname+location.search+'#'+this.route);
 window.addEventListener('popstate',this.historyTrap);
 let scale;try{scale=Number(localStorage.getItem('mcv-scale'))}catch{}if([.875,1,1.125].includes(scale))document.documentElement.style.fontSize=(16*scale)+'px';
-this.innerHTML='<div id="header"><header class="topbar">'+
-  '<button type="button" class="logo" data-logo data-action="nav" data-args="{&quot;id&quot;:&quot;home&quot;}" aria-label="回主页" title="点按回主页 · 长按 4 秒进入维护">MCV</button>'+
-  '<div class="topbar-workflow"></div><div class="topbar-controls">'+
-  '<div class="topbar-status" role="status"><span class="tag" data-bridge-mode></span><span class="muted" data-camera-status></span></div>'+
-  [...tools].map(([id,label])=>button(label,'tool.nav',{id},'tool-entry')).join('')+
-  button('日志','logs')+'<div class="emergency-group" role="group" aria-label="停止操作">'+
-  button('停止','stop',{},'danger global-stop')+
-  '</div></div></header></div><main id="content" class="content"></main><div id="modal"></div><div id="drawer"></div><div id="toast"></div><div id="network"></div>';
+this.innerHTML='<div id="header"></div><main id="content" class="content"></main><div id="modal"></div><div id="drawer"></div><div id="toast"></div><div id="network"></div>';
 if(globalThis.ResizeObserver){
   const header=this.querySelector('#header');
   this.headerObserver=new ResizeObserver(()=>this.style.setProperty('--kiosk-header-size',header.offsetHeight+'px'));
@@ -137,6 +130,20 @@ rememberToolOrigin(){
 }
 renderHeader(){
   const header=this.querySelector('#header');
+  if(this.route==='home'){
+    if(header.firstElementChild)header.replaceChildren();
+    this.workflowHTML=null;
+    if(this.logOpen){this.logOpen=false;this.renderLogs()}
+    return;
+  }
+  if(!header.firstElementChild)header.innerHTML='<header class="topbar">'+
+  '<button type="button" class="logo" data-logo data-action="nav" data-args="{&quot;id&quot;:&quot;home&quot;}" aria-label="回主页" title="点按回主页 · 长按 4 秒进入维护">MCV</button>'+
+  '<div class="topbar-workflow"></div><div class="topbar-controls">'+
+  '<div class="topbar-status" role="status"><span class="tag" data-bridge-mode></span><span class="muted" data-camera-status></span></div>'+
+  [...tools].map(([id,label])=>button(label,'tool.nav',{id},'tool-entry')).join('')+
+  button('日志','logs')+'<div class="emergency-group" role="group" aria-label="停止操作">'+
+  button('停止','stop',{},'danger global-stop')+
+  '</div></div></header>';
   const state=this.state||{};
   const mode=header.querySelector('[data-bridge-mode]');
   const modeLabel=state.mode==='real'?'REAL':state.mode==='mock'?'MOCK':'待连接';
@@ -172,6 +179,8 @@ if(id==='jog')await this.querySelector?.('mcv-jog')?.loading;
 treatmentHasPendingOffset(){const a=this.state?.treatment;if(!a?.active||!a.nozzle_mm||Math.hypot(a.delta_mm?.x||0,a.delta_mm?.y||0)<1e-9)return false;const target=this.state.targets.find(t=>t.id===a.target_id),shot=target?.history?.findLast(x=>x.source==='处理台点喷');return !shot?.nozzle_mm||Math.hypot(a.nozzle_mm.x-shot.nozzle_mm.x,a.nozzle_mm.y-shot.nozzle_mm.y)>1e-9}
 renderPage(){
 this.renderHeader();
+// Keep the cover's focus and long-press target in place during bridge updates.
+if(this.route==='home'&&this.querySelector('mcv-home'))return;
 const live=this.querySelector('mcv-live-view');
 if(live&&this.route==='detect'){
   live.data={state:this.state||{},online:this.online};
@@ -201,6 +210,7 @@ const retainedUpload=upload&&upload.runId===this.state?.report?.run_id?upload:nu
 const page=pages.get(this.route)||pages.get('home'),s=this.state||{};
 const adjustScroll=this.querySelector('.adjust-console')?.scrollTop;
 const content=this.querySelector('#content');content.replaceChildren();mount(content,page.component,{state:s,gear:this.gear,gearMm:this.adjustGearMm,gearGroup:this.gearGroup,markMode:this.markMode,reviewMode:this.reviewMode,editor:this.annotationDraft,treatmentGearMm:this.treatmentGearMm,treatmentSource:this.treatmentSource,treatmentHistory:this.treatmentHistory,id:page.id,online:this.online,send:(...args)=>this.send(...args)});if(adjustScroll!==undefined&&this.querySelector('.adjust-console'))this.querySelector('.adjust-console').scrollTop=adjustScroll;
+if(page.id==='home')decorateHoldTargets(content);
 if(retainedUpload){retainedUpload.data={runId:s.report.run_id,csrfToken:s.csrf_token};content.querySelector('mcv-dataset-upload')?.replaceWith(retainedUpload)}
 content.firstElementChild?.classList.toggle('d6-view-enter',routeChanged);
 content.querySelectorAll('[data-d6-row-index]').forEach(node=>{node.style.setProperty('--d6-row-index',node.dataset.d6RowIndex);if(routeChanged||!previousEntries.has(node.dataset.d6EntryKey)){node.classList.add('d6-row-enter');node.querySelector('strong')?.classList.add('d6-row-tone')}});

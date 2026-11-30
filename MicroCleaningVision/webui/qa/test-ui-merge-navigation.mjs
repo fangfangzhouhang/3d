@@ -17,7 +17,7 @@ function waitForRoute(page, id) {
     .catch(error => { throw new Error(`route ${id} did not open`, { cause: error }); });
 }
 
-test('all kiosk routes have a persistent header and a working exit without navigation intents', { timeout: 120_000 }, async t => {
+test('the cover has only a start exit and all other routes keep the global header without navigation intents', { timeout: 120_000 }, async t => {
   const qa = await startQA('ui-merge-navigation', { viewport: { width: 1280, height: 800 } });
   t.after(() => qa.close());
   const { page } = qa;
@@ -27,7 +27,9 @@ test('all kiosk routes have a persistent header and a working exit without navig
   const flow = header.locator('nav.d8-flow');
   const flowButton = step => flow.locator('button[data-action="flow.nav"]').nth(step - 1);
   const tool = label => header.getByRole('button', { name: label, exact: true });
-  const start = page.locator('#content').getByRole('button', { name: '开始', exact: true });
+  const cover = page.locator('#content mcv-home');
+  const coverBrand = cover.locator('button[data-logo]');
+  const start = cover.getByRole('button', { name: '开始', exact: true });
   const posts = [];
   page.on('request', request => {
     if (request.method() === 'POST') posts.push(new URL(request.url()).pathname);
@@ -38,6 +40,8 @@ test('all kiosk routes have a persistent header and a working exit without navig
   });
   const exits = [];
   const phases = {};
+  const coverChecks = {};
+  const headerChildren = page.locator('#header *');
 
   async function navigateOnly(action, id) {
     const before = await qa.state();
@@ -46,6 +50,18 @@ test('all kiosk routes have a persistent header and a working exit without navig
     await waitForRoute(page, id);
     assert.equal((await qa.state()).phase, before.phase, `navigation to ${id} rewrote bridge phase`);
     assert.deepEqual(posts.slice(postCount), [], `navigation to ${id} submitted a POST`);
+  }
+
+  async function assertCoverHasNoHeader() {
+    await cover.waitFor({ state: 'visible' });
+    assert.equal(await headerChildren.count(), 0, 'home must have no rendered header controls');
+  }
+
+  async function enterFromCover() {
+    await assertCoverHasNoHeader();
+    await navigateOnly(() => start.click(), 'work');
+    await header.waitFor({ state: 'visible' });
+    assert.equal(await flowButton(1).getAttribute('aria-current'), 'step', 'Start always selects scan');
   }
 
   async function auditAndExit(id) {
@@ -57,6 +73,7 @@ test('all kiosk routes have a persistent header and a working exit without navig
     await tool('实时画面').click({ trial: true });
     await header.locator('button.global-stop').click({ trial: true });
     await navigateOnly(() => logo.click(), 'home');
+    await assertCoverHasNoHeader();
     exits.push(id);
   }
 
@@ -70,14 +87,26 @@ test('all kiosk routes have a persistent header and a working exit without navig
     })));
   }
 
-  async function openMaintenance() {
-    const box = await logo.boundingBox();
+  async function openMaintenance({ refreshWhileHeld = false } = {}) {
+    await assertCoverHasNoHeader();
+    const brand = await coverBrand.elementHandle();
+    const box = await brand.boundingBox();
     assert.ok(box);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     const lock = page.getByRole('dialog', { name: '维护解锁' });
-    await lock.waitFor({ state: 'visible' });
-    await page.mouse.up();
+    try {
+      if (refreshWhileHeld) {
+        await page.evaluate(() => document.querySelector('mcv-shell').load());
+        assert.equal(await brand.evaluate(node => node.isConnected), true, 'state refresh must preserve the held cover brand');
+        await assertCoverHasNoHeader();
+        coverChecks.heldBrandSurvivedRefresh = true;
+      }
+      await lock.waitFor({ state: 'visible' });
+    } finally {
+      await page.mouse.up();
+      await brand.dispose();
+    }
     await waitForRoute(page, 'home');
     // Same synthetic PIN written by startQA into its isolated fixture config.
     await lock.locator('input[aria-label="维护 PIN"]').fill('062814');
@@ -88,9 +117,26 @@ test('all kiosk routes have a persistent header and a working exit without navig
   }
 
   await auditAndExit('work');
-  await auditAndExit('home');
-  assert.deepEqual(await page.locator('#content').getByRole('button').allTextContents(), ['开始']);
-  await navigateOnly(() => start.click(), 'work');
+  assert.deepEqual(await cover.locator('button:not([data-logo])').allTextContents(), ['开始']);
+  assert.equal(await coverBrand.count(), 1);
+  assert.match(await coverBrand.innerText(), /微觅智造/);
+  assert.equal(await coverBrand.getAttribute('data-action'), null);
+  await cover.evaluate(node => Promise.allSettled(node.getAnimations().map(animation => animation.finished)));
+  coverChecks.placement = await cover.evaluate(node => ({
+    coverTop: node.getBoundingClientRect().top,
+    contentTop: node.parentElement.getBoundingClientRect().top,
+    contentScroll: node.parentElement.scrollTop,
+    windowScroll: window.scrollY,
+  }));
+  assert.deepEqual(coverChecks.placement, { coverTop: 0, contentTop: 0, contentScroll: 0, windowScroll: 0 });
+  await navigateOnly(() => coverBrand.click(), 'home');
+  await assertCoverHasNoHeader();
+  assert.equal(await page.getByRole('dialog', { name: '维护解锁' }).count(), 0, 'short brand tap must not unlock maintenance');
+  coverChecks.shortBrandTapKeptHome = true;
+  await page.screenshot({ path: join(qa.output, 'cover-no-header.png'), animations: 'disabled' });
+  await enterFromCover();
+  await page.screenshot({ path: join(qa.output, 'cover-start-scan.png'), animations: 'disabled' });
+  exits.push('home');
   phases.idle = await workflowState();
   assert.deepEqual(phases.idle.map(step => step.args), workflow);
   assert.deepEqual(phases.idle.map(step => step.current), [true, false, false, false, false]);
@@ -99,33 +145,43 @@ test('all kiosk routes have a persistent header and a working exit without navig
 
   await navigateOnly(() => tool('手动控制').click(), 'jog');
   await auditAndExit('jog');
+  await enterFromCover();
   await navigateOnly(() => tool('实时画面').click(), 'detect');
   await auditAndExit('detect');
   await page.evaluate(() => document.querySelector('mcv-shell').navigate('gallery'));
   await page.getByText('请先解锁维护菜单', { exact: true }).waitFor();
   await waitForRoute(page, 'home');
-  const maintenance = await openMaintenance();
+  const maintenance = await openMaintenance({ refreshWhileHeld: true });
   await navigateOnly(() => maintenance.getByRole('button', { name: '清洗监控', exact: true }).click(), 'monitor');
   await auditAndExit('monitor');
   await openMaintenance();
   await navigateOnly(() => maintenance.getByRole('button', { name: /组件展示/ }).click(), 'gallery');
   await auditAndExit('gallery');
 
-  await navigateOnly(() => start.click(), 'work');
+  await enterFromCover();
   await navigateOnly(async () => {
     await header.locator('button[data-action="logs"]').click();
     await page.locator('.drawer').waitFor({ state: 'visible' });
     await header.locator('button[data-action="logs"]').click();
     await page.locator('.drawer').waitFor({ state: 'hidden' });
   }, 'work');
+  await header.locator('button[data-action="logs"]').click();
+  await page.locator('.drawer').waitFor({ state: 'visible' });
+  await navigateOnly(() => logo.click(), 'home');
+  await assertCoverHasNoHeader();
+  assert.equal(await page.locator('.drawer').count(), 0, 'home must close the header log drawer');
+  coverChecks.closedLogDrawer = true;
+  await enterFromCover();
   await qa.choose('camera.open');
   await qa.choose('detect');
   await qa.wait(state => state.phase === 'review' && !state.busy);
   await qa.sync();
   await auditAndExit('review');
+  await enterFromCover();
   await navigateOnly(() => flowButton(2).click(), 'review');
   await navigateOnly(() => qa.choose('panorama.mark-toggle'), 'annotation');
   await auditAndExit('annotation');
+  await enterFromCover();
 
   await navigateOnly(() => flowButton(2).click(), 'review');
   await qa.choose('clean');
@@ -145,10 +201,12 @@ test('all kiosk routes have a persistent header and a working exit without navig
     assert.equal(await flowButton(step.step).getAttribute('aria-current'), 'step');
   }
   await auditAndExit('report');
+  await enterFromCover();
 
   await navigateOnly(() => flowButton(2).click(), 'review');
   await qa.choose('treatment.open', { id: 'T3' });
   await auditAndExit('treatment');
+  await enterFromCover();
   await navigateOnly(() => flowButton(2).click(), 'review');
   await qa.choose('treatment.open', { id: 'T3' });
   await waitForRoute(page, 'treatment');
@@ -158,7 +216,7 @@ test('all kiosk routes have a persistent header and a working exit without navig
 
   assert.deepEqual([...exits].sort(), Object.keys(registry).sort(), 'every registered route needs an exercised exit');
   assert.deepEqual(qa.pageErrors, []);
-  await writeFile(join(qa.output, 'ui-merge-navigation.json'), JSON.stringify({ registry, exits, phases }, null, 2) + '\n');
+  await writeFile(join(qa.output, 'ui-merge-navigation.json'), JSON.stringify({ registry, exits, phases, coverChecks }, null, 2) + '\n');
   t.diagnostic(`Exercised all ${exits.length} registered routes; artifacts in ${qa.output}`);
 });
 
