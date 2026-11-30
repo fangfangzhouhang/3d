@@ -31,7 +31,7 @@ export class Annotation extends View{
       tools.map(([tool,label])=>localButton(label,'tool',{tool})).join('')+
       '<div class="annotation-history">'+localButton('撤销','undo')+localButton('重做','redo')+'</div>'+
       localButton('闭合图形','close',{},'primary')+
-      '<p class="annotation-tool-hint muted">拖顶点改形状<br>点边中点加点<br>长按顶点删点</p></aside>'+
+      '<p class="annotation-tool-hint muted">拖顶点改形状，点边中点加点<br>长按顶点删点</p></aside>'+
       '<div class="annotation-viewport"><canvas data-editor-canvas tabindex="0" role="application" aria-label="补标形状画布，图像像素坐标"></canvas>'+
       '<div class="annotation-zoom" role="group" aria-label="画布缩放">'+localButton('−','zoom-out')+'<span data-editor-zoom>100%</span>'+localButton('＋','zoom-in')+localButton('全图','fit')+'</div>'+
       '<div class="annotation-empty" data-editor-empty><strong>'+(draft.legacy?'此目标尚未记录轮廓':'选择工具，画出污渍形状')+'</strong><p>'+(draft.legacy?'请重新描画；取消会保留原目标':'多边形逐点描边，或按住拖出圆、矩形和椭圆')+'</p></div>'+

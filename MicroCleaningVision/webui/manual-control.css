@@ -1,0 +1,56 @@
+.manual-control { gap: var(--gap); }
+.manual-control-heading { flex: none; }
+.manual-control-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 1fr);
+  align-items: start;
+  gap: var(--gap);
+}
+.manual-preview {
+  position: sticky;
+  top: 0;
+  aspect-ratio: 3 / 2;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+.manual-preview .frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.manual-preview .dim { opacity: .35; }
+.manual-preview .scene-empty { height: auto; padding: var(--pad); text-align: center; }
+.manual-rotary > .card { min-width: 0; }
+.manual-bridge-actions .btn { min-height: 44px; }
+.manual-control .jog-console-readings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.manual-control .jog-console-reading { padding: .6rem; }
+.manual-control .jog-console-reading strong { font-size: var(--type-base); }
+.manual-control summary { min-height: 44px; align-content: center; cursor: pointer; }
+.manual-control [data-z-limit-indicators]:empty,
+.manual-control [data-mock-slide]:empty,
+.manual-control [data-manual-reason]:empty { display: none; }
+.manual-direction-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center;
+  gap: var(--gap);
+}
+.manual-lower-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); }
+.manual-control .knob-test-log-list { touch-action: pan-y; overscroll-behavior: contain; }
+@media (max-width: 760px) {
+  .manual-control-grid, .manual-direction-grid, .manual-lower-controls { grid-template-columns: minmax(0, 1fr); }
+  .manual-preview { position: relative; }
+}
+
+@media (min-width: 980px) and (max-width: 1150px) and (orientation: landscape) {
+  .manual-control-grid { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); }
+  .manual-rotary { display: grid; grid-template-columns: minmax(328px, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .manual-rotary > .card:first-child { grid-column: 2; grid-row: 1; }
+  .manual-rotary > mcv-touch-knob { grid-column: 1; grid-row: 1; }
+  .manual-rotary > .card:last-child { grid-column: 1 / -1; }
+}

@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from demo.run_package import DatasetError, RunPackageStore
+from demo.run_package import DatasetError, RunPackageStore, export_image
 from tools.kiosk.config import load_config
 
 VERSION = "mcv-web-v1"
@@ -187,6 +187,7 @@ class Bridge:
         self.worker = None
         self.worker_busy = False
         self.seen = OrderedDict()
+        self._camera_capture_lock = threading.Lock()
         self.instances = {}
         self.pin_attempts = []
         self.maintenance_until = 0
@@ -1435,6 +1436,46 @@ class Bridge:
                 self.manual_seen.popitem(last=False)
             return response
 
+    def _capture_preview(self, request_id, signature):
+        # The photo uses the frame already published by the preview. File I/O
+        # uses a separate lock so saving evidence cannot delay STOP or jog.
+        with self._camera_capture_lock:
+            with self.lock:
+                if request_id in self.seen:
+                    if self.seen[request_id] != signature:
+                        raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
+                    return {"accepted": True, "duplicate": True}
+                frame = self.state["frame"]
+                if not self._preview_active() or not isinstance(frame, str) or not frame.startswith("data:image/png;base64,"):
+                    raise IntentError("NO_PREVIEW_FRAME", "没有可保存的实时预览帧")
+                source = "camera" if self.mode == "real" and self.state["evidence"] == "camera" else "mock"
+                self.seen[request_id] = signature
+
+            stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+            saved = Path("camera-captures") / f"{source}-{stamp}-{secrets.token_hex(5)}.png"
+            destination = self.root / saved
+            temporary = destination.with_suffix(".tmp")
+            try:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                export_image(frame, temporary)
+                temporary.replace(destination)
+            except (OSError, ValueError, DatasetError) as exc:
+                with self.lock:
+                    if self.seen.get(request_id) == signature:
+                        self.seen.pop(request_id)
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                raise IntentError("PHOTO_SAVE_FAILED", "照片存证失败，请检查本机输出目录", 500) from exc
+
+            with self.lock:
+                while len(self.seen) > 512:
+                    self.seen.popitem(last=False)
+                label = "真实相机帧" if source == "camera" else "Mock 预览帧"
+                self._log(f"已存证 · {label} · {saved.as_posix()}")
+            return {"accepted": True, "duplicate": False, "path": saved.as_posix(), "evidence": source}
+
     def submit(self, payload):
         with self.lock:
             self._check_arm_session(refresh_positions=True)
@@ -1450,6 +1491,10 @@ class Bridge:
         if action == "arm" and args != {} and args != {"mode": "session"}:
             raise IntentError("INVALID_ARGS", "arm 仅接受空参数或 mode=session", 400)
         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+        if action == "camera.capture":
+            if args:
+                raise IntentError("INVALID_ARGS", "拍照存证不接受参数", 400)
+            return self._capture_preview(request_id, signature)
         with self.lock:
             self._check_arm_session()
             if request_id in self.seen:
