@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-11-30：独立旋钮请求和回执（本地分支）
+
+旋钮独立点动以 args.source="knob" 显式标记。桥日志 knob_jog 用 request_id 关联，包含 outcome、requested_steps、actual_steps。full/clipped 表示有成功回执，at_boundary 的实际步数为 0，rejected 的实际步数为 null。Z 0–20000 是计数边界。 见 [DELIVERY.md](../../../DELIVERY.md)。
+
 ## 2026-11-28 晚：武装会话与旋钮合并笔（本分支）
 
 - Web `arm` 的 args 缺省或 `{}` 保持一次性；精确 `{"mode":"session"}` 进入持续会话；其他参数 `INVALID_ARGS`。位置已知前置保持。

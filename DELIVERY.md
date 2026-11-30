@@ -1,3 +1,79 @@
+# 旋钮会话免逐笔确认、Z 削边与计数交付
+
+2026-11-30。工作树 `D:\大创\wt-knob-fix`，分支 `feat/knob-fix-confirm-clip`。实现提交 `04e0a54db0aea00156fe3b4aea592a3970abd2a8`。
+
+## 基线回读
+
+施工单原基线 `df5f4eb1321a36874d2a6b1c95fb0ffb2bd5d972`。按用户确认更新为 `feat/knob-session-arm` 当时实际尖端 `5acb928ee9df3fb68514ce71a092495bbeb25e86`。该提交只核验既有交付证据，差异为根 `DELIVERY.md`、`project_state.yaml`、两份进度日志与 `EXPERIMENTS.md`，生产和测试源码均一致。新工作树在任何源码改动前回读该 SHA，且用下表数字确认基线。
+
+## 生产与测试文件
+
+- 生产 6 个。桥与控制器为 `MicroCleaningVision/demo/{web_bridge,manual_jog,jog_panel,motion_mode}.py`。组件与测试页为 `MicroCleaningVision/webui/{touch-knob,knob-test}.js`。
+- 测试 4 个。新增 `MicroCleaningVision/test/test_web_bridge_knob_fix.py`，既有 `MicroCleaningVision/test/test_web_bridge.py` 只更新成功日志的毫米断言。前端用例更新在 `MicroCleaningVision/webui/qa/{test-touch-knob,test-touch-knob-bridge}.mjs`。老点动控制台测试源码逐字节一致。
+
+## 执行口径
+
+- 独立旋钮页发送的点动带 `args.source="knob"`。执行端同时核对活跃 session 和旋钮来源，才使用会话授权。每笔仍经过自身的行程、固件上限和链路门。开串口前的审计与桥日志区分会话授权和人工逐笔确认。
+- 一次性武装、未武装、未标记的老点动和主界面沿用原确认或拒绝路径。源标记无法进入处理或微调路径。归零仍用原确认。执行前已过期的会话返回或记录 `JOG_NOT_ARMED`，不会开串口。
+- Z 削边范围只覆盖独立旋钮的标记请求。老控制台既有 Z_RANGE 和行程行为继续保留。已知计数位置在界内，输入、串口配置和原请求单笔上限通过后，才允许将目标按 [0,20000] 钳位。大于固件单笔上限的原请求仍整条拒绝。
+
+| Z 旋钮结果 | 判定 | 运动与会话 |
+| --- | --- | --- |
+| 完整执行 | 目标在计数行程内 | 发送原步数，成功回执后记账，会话保留 |
+| 削边执行 | 目标越界且边界仍有余量 | 仅发送当前位置到边界的差值，并记请求及实际步数，会话保留 |
+| 到边未动 | 钳位后的目标等于当前位置 | 0 步，无串口打开和运动账本增量，会话保留且不刷新 15 秒空闲时间 |
+
+- 旋钮页按请求标识匹配桥回执。逐笔显示轴向、入笔格数、档位、步数和毫米。Z 每毫米 1000 步，XY 每毫米 320 步。超封顶格数按发笔批次累计，账本已知到边时吞掉的同向格数另记，反向照常。已进入队列的输入按落定时可用的计数位置复核。位置区仅用施工单要求的一句说明界定人工零点和计数行程。
+- XY 的会话授权保留逐笔请求绑定、一次性令牌、发送门和原安全评估。授权审计写 `authorization: knob_session`，不把会话放行登记成逐笔人工确认。已持有确认的旧路径与同连接 STOP 保留原链路。
+
+## 基线与完工
+
+| 项目 | 5acb928 基线 | 完工 | 新增失败 |
+| --- | --- | --- | --- |
+| Python 全量 | 855 通过，390 子测试通过，98.68 秒 | 872 通过，390 子测试通过，89.93 秒 | 0 |
+| JS 旋钮组件 | 14/14 | 18/18 | 0 |
+| JS 旋钮桥端浏览器 | 10/10 | 12/12 | 0 |
+| JS 旧点动控制台 | 5/5 | 5/5 | 0 |
+
+JUnit 逐项比对确认原 855 个测试全部保留，新增 17 个旋钮测试。最终四组失败、错误和跳过均为 0。
+
+从 `MicroCleaningVision/` 执行。两轮均使用独立 `--basetemp`，Python 与使用同一串口替身的浏览器组串行。浏览器脚本默认的临时 Playwright 路径在本机不存在，首次仅在模块加载阶段退出。使用脚本支持的 `MCV_PLAYWRIGHT_PATH` 指向本机预装的 Playwright 后补跑，源码保持原样。基线和完工的原始记录保存在本机忽略目录 `MicroCleaningVision/output/qa/knob-fix-20261130/`。
+
+~~~powershell
+$e = 'output/qa/knob-fix-20261130'
+$run = 'baseline' # 完工取 final
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+$env:MCV_PLAYWRIGHT_PATH = Join-Path $env:USERPROFILE '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'
+python -m pytest test/ -q --tb=short --basetemp (Join-Path $e "$run-temp") --junitxml (Join-Path $e "$run-python.xml")
+node --test webui/qa/test-touch-knob.mjs
+node --test webui/qa/test-touch-knob-bridge.mjs
+node --test webui/qa/test-real-jog-console.mjs
+~~~
+
+| 验收项 | 直接证据 |
+| --- | --- |
+| 活跃旋钮会话免确认，并保留一次性、未武装、老入口和超时通路 | `python -m pytest test/test_web_bridge_knob_fix.py -q`，17 通过。两轴覆盖提交后领取前过期，以及审计落盘后、开链前过期。 |
+| Z 削边 1000 → 50、到边 0、原上限及其他拒绝仍生效 | 同一 Python 专项 17 通过。替身验证 Z 请求下行 1000 实发 50，零步不打开串口、不改运动账本、不中断有效会话也不延时。 |
+| 组件吞格、反向、合并丢格与记录区 | `node --test webui/qa/test-touch-knob.mjs` 18/18，`node --test webui/qa/test-touch-knob-bridge.mjs` 12/12。 |
+| 每笔统一记录、毫米、桥审计和人工零点说明 | Python 专项 17 通过，旋钮桥浏览器 12/12，老控制台 5/5。 |
+
+测试先行原始结果为 `red-python.log`（15 失败、2 通过）和 `red-touch-knob.log`（4 失败、14 通过）。最终对照的本机证据哈希如下。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| `baseline-python.xml` | `dc1960237da6c628c3ce0a9193f0e70831a34c7fc0e51420d3158b9edb36025f` |
+| `final-python.xml` | `17f813d4944436b622713304f539129c5ae821ddba3b6542bb25c2489a8c3869` |
+| `final-touch-knob.log` | `710e7a5b922dd13096fdb3b541f4cdd5a35e81de05f0a05bf9265a4547b21573` |
+| `final-knob-bridge.log` | `7e288c111db0d980abc503937cc9639732e54c408a17a3c10fa0d9a733727cf6` |
+| `final-jog-console.log` | `0ffbeabd623b0a5b6ec21504921ded8bf0091efe49b3944763da56be923401af` |
+
+## 未尽事项
+
+软件验证使用 Mock 和串口替身。Muse 负责验收与部署，部署后由 ark 复测真实手感、计数行程与 STOP。提交保留在本地分支。
+
+---
+
 # 旋钮持续武装会话与合并封顶修复
 
 2026-11-28。工作树为 `D:\大创\wt-knob-session`，分支为 `feat/knob-session-arm`，基线为 `0033c6e0b3c78dcceabb26f406b562ed69dfc71f`。实现提交为 `47add78bdfa40f8763e7d394d7f3f6670ea68466`，本文件随交付记录提交。

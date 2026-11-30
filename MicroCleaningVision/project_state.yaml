@@ -1,6 +1,15 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-11-29
+updated_at: 2026-11-30
+knob_fix_20261130:
+  branch: feat/knob-fix-confirm-clip
+  base_commit: 5acb928ee9df3fb68514ce71a092495bbeb25e86
+  implementation_commit: 04e0a54db0aea00156fe3b4aea592a3970abd2a8
+  confirmation: independent_knob_with_live_session
+  z_counted_range_steps: [0, 20000]
+  software_tests: {python: 872, python_subtests: 390, knob_components: 18, knob_browser: 12, old_console: 5, new_failures: 0}
+  hardware_status: awaiting_muse_and_ark
+  evidence: ../DELIVERY.md
 knob_session_20261128:
   branch: feat/knob-session-arm
   base_commit: 0033c6e0b3c78dcceabb26f406b562ed69dfc71f
