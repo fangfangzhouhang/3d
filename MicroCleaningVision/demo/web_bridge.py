@@ -175,7 +175,7 @@ class Bridge:
             serial_port=serial_port if mode == "real" else None,
             serial_factory=serial_factory, confirm=partial(self._confirm_jog_motion, confirm_motion),
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
-            on_session_disarm=self._session_disarmed)
+            on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
         self.sink = ControllerJogSink(self.controller)
         self.adjust_sink = None
         self.adjust_controller = None
@@ -249,10 +249,12 @@ class Bridge:
         self.poller = threading.Thread(target=self._poll, name="web-state", daemon=True)
         self.poller.start()
 
-    def _log(self, message, *, operator_message=None):
+    def _log(self, message, *, operator_message=None, knob_jog=None):
         self.state["logs"].append(dict(id=secrets.token_hex(4), time=time.time(), message=message))
         if operator_message is not None:
             self.state["logs"][-1]["operator_message"] = operator_message
+        if knob_jog is not None:
+            self.state["logs"][-1]["knob_jog"] = knob_jog
         self.state["logs"] = self.state["logs"][-100:]
         self._publish()
 
@@ -892,12 +894,15 @@ class Bridge:
     def _confirm_jog_motion(self, ask, request, plan):
         if not ask(request, plan):
             return False
+        self._prepare_jog_motion()
+        return True
+
+    def _prepare_jog_motion(self):
         with self.lock:
             # The worker is about to invalidate the ledger for motion. The
             # snapshot uses a cache so it cannot read the file during writes.
             self.position_cache["z_steps"] = None
             self._publish()
-        return True
 
     def _zero(self, generation):
         include_z = self.adjust_sink is None and not (self.state["treatment"] or {}).get("active")
@@ -930,7 +935,7 @@ class Bridge:
             else:
                 self._log("归零已取消或超时")
 
-    def _request_z_jog(self, args):
+    def _request_z_jog(self, args, *, knob_request_id=None):
         from demo.jog_panel import ZJogIntent
         from microcleaning.control_system.planning.stage2_axes import MAX_PULSE_STEPS
         from microcleaning.control_system.planning.stage2_position import Z_MAX_STEPS, Z_MIN_STEPS
@@ -940,7 +945,7 @@ class Bridge:
         try:
             if set(args) != {"direction", "steps"}:
                 raise ValueError("Z 点动仅接受 direction 和 steps")
-            intent = ZJogIntent(args["direction"], args["steps"])
+            intent = ZJogIntent(args["direction"], args["steps"], from_knob=knob_request_id is not None)
         except ValueError as exc:
             self.sink.disarm("INVALID_JOG")
             self._publish()
@@ -953,13 +958,14 @@ class Bridge:
             error = IntentError("JOG_STEPS_OVER_FIRMWARE_CAP", f"单条 PULSEZ 固件上限 {MAX_PULSE_STEPS} 步")
         elif position.xy() is None or position.z_steps is None:
             error = IntentError("POSITION_UNKNOWN", "Z 位置未知：请先确认 Z 在最低点并人工归零")
-        elif not Z_MIN_STEPS <= position.z_steps + intent.delta_steps <= Z_MAX_STEPS:
+        elif (not intent.from_knob and not Z_MIN_STEPS <= position.z_steps + intent.delta_steps <= Z_MAX_STEPS
+                or intent.from_knob and not Z_MIN_STEPS <= position.z_steps <= Z_MAX_STEPS):
             error = IntentError("Z_RANGE", f"目标超出 Z 行程 {Z_MIN_STEPS}–{Z_MAX_STEPS} 步，整条拒绝")
         if error is not None:
             self.sink.disarm(error.code)
             self._publish()
             raise error
-        self._launch(lambda gen: self._jog(gen, intent))
+        self._launch(lambda gen: self._jog(gen, intent, knob_request_id=knob_request_id))
 
     def _request_home_z(self, args):
         # Reserved skeleton for physical-limit Z homing; only lower limit enables homing.
@@ -969,8 +975,8 @@ class Bridge:
             raise IntentError("Z_HOME_NOT_ENABLED", "未安装 Z 下限位传感器（z_lower_limit_fitted=false），Z 寻零未启用")
         raise IntentError("Z_HOME_NOT_IMPLEMENTED", "Z 寻零运动逻辑尚未实现，待实体限位联调立项", 501)
 
-    def _jog(self, generation, intent, *, rollback=False):
-        from demo.jog_panel import ZJogIntent
+    def _jog(self, generation, intent, *, rollback=False, knob_request_id=None):
+        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM, ZJogIntent
 
         is_z = isinstance(intent, ZJogIntent)
         sink = self.sink if is_z else self._active_sink()
@@ -982,18 +988,35 @@ class Bridge:
                 if self.adjust_sink:
                     mark_unknown(self.adjust_position_path, run_id=self.session, reason="Stopped during adjustment")
             result = sink.last_result
+            completed = sent and generation == self.generation
+            at_boundary = result and result.status == "no_motion" and generation == self.generation
+            actual_steps = None
+            if completed:
+                actual_steps = result.actual_steps if result and result.actual_steps is not None else intent.steps
             if is_z:
                 label = "Z+ 上" if intent.direction == "UP" else "Z− 下"
-                action = f"{label} 点动 {intent.steps} 步"
+                if completed:
+                    action = f"{label} 点动 {actual_steps} 步（{actual_steps / Z_STEPS_PER_MM:.2f} mm）"
+                    if actual_steps != intent.steps:
+                        action += f" · 削边：请求 {intent.steps} 步，实际 {actual_steps} 步"
+                elif at_boundary:
+                    action = f"{label} 点动 0 步（0.00 mm）"
+                else:
+                    action = f"{label} 点动 {intent.steps} 步"
             elif intent.axis_steps is not None:
-                action = f"合成点动 · X {intent.dx * intent.axis_steps[0]:+d} 步 / Y {intent.dy * intent.axis_steps[1]:+d} 步"
+                x = intent.dx * intent.axis_steps[0]
+                y = intent.dy * intent.axis_steps[1]
+                x_mm = f"（{x / STEPS_PER_MM:+.2f} mm）" if completed else ""
+                y_mm = f"（{y / STEPS_PER_MM:+.2f} mm）" if completed else ""
+                action = f"合成点动 · X {x:+d} 步{x_mm} / Y {y:+d} 步{y_mm}"
             else:
                 direction = " / ".join(("+" if value > 0 else "−") + axis
                     for axis, value in (("X", intent.dx), ("Y", intent.dy)) if value)
                 action = f"向 {direction} 点动 {intent.steps} 步"
-            completed = sent and generation == self.generation
+                if completed:
+                    action += f"（{intent.steps / STEPS_PER_MM:.2f} mm）"
             controller = self.controller if is_z else (self.adjust_controller or self.controller)
-            if not completed and controller.arm_mode == "session":
+            if not completed and not at_boundary and controller.arm_mode == "session":
                 sink.disarm(", ".join(result.reason_codes) if result else "JOG_EXECUTION_FAILED")
             adjustment = self.state["adjustment"]
             if adjustment is not None:
@@ -1030,7 +1053,20 @@ class Bridge:
                 detail = str(error) if error is not None else result.message
                 self.state.update(stopped=True, phase="stopped", pump=False, confirmation=None, error=detail)
                 message = "实机点动失败：" + detail
-            self._log(message, operator_message=action + (" · 已完成" if completed else " · 未完成"))
+            knob_jog = None
+            if knob_request_id is not None:
+                if result and result.knob_session:
+                    action += " · 会话内免确认"
+                if at_boundary:
+                    outcome, actual_steps = "at_boundary", 0
+                elif completed:
+                    outcome = "full" if actual_steps == intent.steps else "clipped"
+                else:
+                    outcome = "rejected"
+                knob_jog = dict(request_id=knob_request_id, outcome=outcome,
+                                requested_steps=intent.steps, actual_steps=actual_steps)
+            suffix = " · 已到边，未执行" if at_boundary else (" · 已完成" if completed else " · 未完成")
+            self._log(message, operator_message=action + suffix, knob_jog=knob_jog)
             self._save_session()
             if adjustment is not None and rollback and completed and not any(adjustment["delta_steps"].values()):
                 cancelled = adjustment["cancel_delta_steps"]
@@ -1498,6 +1534,16 @@ class Bridge:
                         "zero", "arm", "disarm", "jog", "light", "adjust.enter", "adjust.next", "adjust.back",
                         "adjust.exit", "adjust.commit", "adjust.cancel"):
                     raise IntentError("ADJUSTMENT_ACTIVE", "请先完成或撤销人工微调")
+                knob_request_id = None
+                if action == "jog" and "source" in args:
+                    if adjustment is not None or (self.state["treatment"] or {}).get("active"):
+                        raise IntentError("INVALID_JOG", "旋钮仅支持独立点动", 400)
+                    fields = {"direction", "steps", "source"} if "direction" in args else {"dx", "dy", "steps", "source"}
+                    if args["source"] != "knob" or set(args) != fields:
+                        self._active_sink().disarm("INVALID_JOG")
+                        raise IntentError("INVALID_JOG", "旋钮点动来源或字段无效", 400)
+                    knob_request_id = request_id
+                    args = {key: value for key, value in args.items() if key != "source"}
                 if action == "zero":
                     if (adjustment is not None and not adjustment["invalidated"]
                             and (any(adjustment["delta_steps"].values()) or adjustment["cancelling"])):
@@ -1538,7 +1584,7 @@ class Bridge:
                 elif isinstance(action, str) and action.startswith("adjust."):
                     self._adjust_action(action)
                 elif action == "jog" and "direction" in args:
-                    self._request_z_jog(args)
+                    self._request_z_jog(args, knob_request_id=knob_request_id)
                 elif action == "home_z":
                     self._request_home_z(args)
                 elif action == "jog":
@@ -1553,11 +1599,14 @@ class Bridge:
                                     or not (self.state["treatment"] or {}).get("active")):
                                 raise ValueError("每轴步数仅接受处理台的双元素列表")
                             axis_steps = tuple(axis_steps)
-                        intent = JogIntent(args.get("dx"), args.get("dy"), args.get("steps"), axis_steps=axis_steps)
+                        intent = JogIntent(args.get("dx"), args.get("dy"), args.get("steps"), axis_steps=axis_steps,
+                                           from_knob=knob_request_id is not None)
+                        if intent.from_knob and intent.dx and intent.dy:
+                            raise ValueError("旋钮每次只允许一个运动轴")
                     except (ValueError, TypeError) as exc:
                         self._active_sink().disarm("INVALID_JOG")
                         raise IntentError("INVALID_JOG", str(exc), 400) from exc
-                    self._launch(lambda gen: self._jog(gen, intent))
+                    self._launch(lambda gen: self._jog(gen, intent, knob_request_id=knob_request_id))
                 elif action == "camera.open":
                     if self.state["phase"] != "idle":
                         raise IntentError("INVALID_PHASE", "新一轮请先复位")

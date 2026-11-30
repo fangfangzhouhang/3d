@@ -144,14 +144,12 @@ async function readPageState(page) {
   });
 }
 
-async function confirmDialog(page, waitForIdle = true) {
+async function confirmDialog(page) {
   await page.locator('mcv-confirm').waitFor();
   const id = await page.evaluate(() => window.knobTestApp.state.confirmation.id);
   await page.locator('mcv-confirm').getByRole('button', { name: '确认', exact: true }).click();
   await page.waitForFunction(previous => window.knobTestApp.state.confirmation?.id !== previous, id);
-  if (waitForIdle) {
-    await page.waitForFunction(() => !window.knobTestApp.state.busy && !window.knobTestApp.state.confirmation && !window.knobTestApp.sending);
-  }
+  await page.waitForFunction(() => !window.knobTestApp.state.busy && !window.knobTestApp.state.confirmation && !window.knobTestApp.sending);
 }
 
 test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、切轴清队列与急停', { timeout: 90000 }, async t => {
@@ -200,7 +198,7 @@ test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、
   await page.mouse.down();
   await page.mouse.move(cx + r * Math.sin(0.45), cy - r * Math.cos(0.45), { steps: 4 });
   await page.mouse.up();
-  await confirmDialog(page);
+  await settledJog(page, 'x_steps', 320);
   s = await snap('4-X轴顺时针拖动1格');
   assert.equal(s.pos.x_steps, 320);
   assert.equal(s.armed, true);
@@ -209,21 +207,26 @@ test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、
   // 4) 无需再次武装，逆时针滚轮 1 格 -> X- 320 步回到 0。
   await dial.hover();
   await page.mouse.wheel(0, 100);
-  await confirmDialog(page);
+  await settledJog(page, 'x_steps', 0);
   s = await snap('5-X轴滚轮逆时针1格');
   assert.equal(s.pos.x_steps, 0);
   assert.equal(s.armed, true);
 
   // 5) 快转升档：第一笔 320，忙时两格合并升档为 3200，不发任何补 arm。
   await page.getByRole('button', { name: 'Y 轴', exact: true }).click();
-  await emitThreeWhileSending(page);
-  s = await snap('6-Y轴快转升档排队中');
-  assert.equal(s.effectiveSteps, 1600);
-  assert.equal(s.boosted, true);
-  assert.equal(s.pendingCount, 2);
-
-  await confirmDialog(page, false); // 确认第一笔 (320 步)，下一笔可立即进入确认，无须可见空闲窗口。
-  await confirmDialog(page); // 同一会话直接放行合并升档笔 (3200 步)。
+  const merge = await holdFirstJog(page);
+  try {
+    await emitThreeWhileSending(page);
+    await merge.ready;
+    s = await snap('6-Y轴快转升档排队中');
+    assert.equal(s.effectiveSteps, 1600);
+    assert.equal(s.boosted, true);
+    assert.equal(s.pendingCount, 2);
+  } finally {
+    merge.release();
+  }
+  await settledJog(page, 'y_steps', 320 + 3200);
+  await page.unroute('**/api/intents', merge.handler);
   s = await snap('7-Y轴快转合并笔落定');
   assert.equal(s.pos.y_steps, 320 + 3200);
   assert.equal(s.armed, true);
@@ -254,7 +257,7 @@ test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、
   releaseDelayedJog();
   await jogDispatched;
   await page.unroute('**/api/intents');
-  await confirmDialog(page); // 确认在途的 Y 笔落定
+  await settledJog(page, 'y_steps', 3520 + 320);
   assert.equal((await readPageState(page)).pos.y_steps, 3520 + 320);
 
   // 7) Z 轴两次正向单格。指定格间时间，避免浏览器速度偶然触发升档。
@@ -262,13 +265,14 @@ test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、
     await page.evaluate(time => {
       document.querySelector('mcv-touch-knob').controller.stepDetent(1, time, 'qa-z');
     }, 1000 + 400 * index);
-    await confirmDialog(page);
+    await settledJog(page, 'z_steps', expected);
     s = await snap('9-Z轴同会话上行至' + expected + '步');
     assert.equal(s.pos.z_steps, expected);
     assert.equal(s.armed, true);
     assert.equal(s.armMode, 'session');
   }
   assert.deepEqual(posts.filter(p => p.intent === 'arm').map(p => p.args), [{ mode: 'session' }]);
+  assert.equal(posts.filter(p => p.intent === 'confirm').length, 1, '旋钮会话点动无需确认，只保留人工归零确认');
 
   // 8) 停止 / 急停触发中禁用态
   await page.getByRole('button', { name: '停止 / 急停', exact: true }).click();
@@ -290,7 +294,7 @@ test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、
   console.log('MOCK_SELF_TEST_TRACE=' + JSON.stringify(trace));
 });
 
-test('Real 模式独立测试页能打开并走桥原有归零/武装/确认/急停链', { timeout: 90000 }, async t => {
+test('Real 模式独立测试页保留归零确认及急停，持续武装旋钮逐笔免确认', { timeout: 90000 }, async t => {
   const { page, posts, errors } = await start(t, 'real');
   const dial = page.locator('.knob-dial');
 
@@ -310,17 +314,18 @@ test('Real 模式独立测试页能打开并走桥原有归零/武装/确认/急
 
   await dial.focus();
   await page.keyboard.press('ArrowRight');
-  await confirmDialog(page);
+  await settledJog(page, 'x_steps', 320);
   s = await readPageState(page);
   assert.equal(s.pos.x_steps, 320);
   assert.equal(s.armMode, 'session');
   await dial.focus();
   await page.keyboard.press('ArrowLeft');
-  await confirmDialog(page);
+  await settledJog(page, 'x_steps', 0);
   s = await readPageState(page);
   assert.equal(s.pos.x_steps, 0);
   assert.equal(s.armed, true);
   assert.deepEqual(posts.filter(p => p.intent === 'arm').map(p => p.args), [{ mode: 'session' }]);
+  assert.equal(posts.filter(p => p.intent === 'confirm').length, 1, '真实分支替身只确认归零');
 
   await page.getByRole('button', { name: '停止 / 急停', exact: true }).click();
   await page.waitForFunction(() => window.knobTestApp.state.stopped === true);
@@ -424,7 +429,7 @@ test('发送拒绝和网络失败恢复原笔并与同向 pending 叠加，暂�
   }
   await page.locator('.knob-dial').focus();
   await page.keyboard.press('ArrowRight');
-  await confirmDialog(page);
+  await settledJog(page, 'x_steps', 320);
   assert.equal((await readPageState(page)).pos.x_steps, 320, '重新武装后只执行新的人工输入');
   assert.deepEqual(errors, []);
 });
@@ -517,4 +522,94 @@ test('桥会话切换后，迟到的旧会话失败不能恢复点动', { timeou
   assert.equal(state.pendingCount, 0, '迟到失败不能恢复旧会话点动');
   assert.equal(state.paused, false);
   assert.equal(posts.filter(p => p.intent === 'jog').length, 1);
+});
+
+async function settledJog(page, axis, steps) {
+  await page.waitForFunction(({ axis, steps }) => {
+    const app = window.knobTestApp;
+    return !app.sending && !app.state.busy && !app.state.confirmation && app.state.position?.[axis] === steps;
+  }, { axis, steps });
+}
+
+async function holdFirstJog(page) {
+  let release;
+  let entered;
+  const ready = new Promise(resolve => { entered = resolve; });
+  const released = new Promise(resolve => { release = resolve; });
+  let held = false;
+  const handler = async route => {
+    if (!held && route.request().postDataJSON()?.intent === 'jog') {
+      held = true;
+      entered();
+      await released;
+    }
+    await route.continue();
+  };
+  await page.route('**/api/intents', handler);
+  return { ready, release, handler };
+}
+
+test('Z 计数下限吞格、反向复跑，桥削边和 0 步回执更新原笔记录', { timeout: 60000 }, async t => {
+  const { page, posts, errors } = await start(t, 'mock');
+  await zeroAndArm(page);
+  assert.equal(await page.getByText('计数零点（人工）· 行程按计数判定，非物理限位', { exact: true }).isVisible(), true);
+  await page.getByRole('button', { name: 'Z 轴', exact: true }).click();
+  await page.evaluate(() => window.knobTestApp.knob.controller.stepDetent(-1, 1000, 'qa-edge'));
+  assert.equal(posts.filter(post => post.intent === 'jog').length, 0);
+  assert.match(await page.locator('[data-status-grid]').textContent(), /下限边 · 已吞 1 格/);
+
+  await page.evaluate(() => window.knobTestApp.knob.controller.stepDetent(1, 1500, 'qa-edge'));
+  await settledJog(page, 'z_steps', 10);
+  assert.match(await page.locator('[data-intent-log]').textContent(), /Z\+ · 1 格 × 10μm = 10 步（0\.01 mm）/);
+
+  // Use the same tagged request to bring the simulated ledger to a known 50 steps.
+  await page.evaluate(() => window.knobTestApp.send('jog', { direction: 'UP', steps: 40, source: 'knob' }));
+  await settledJog(page, 'z_steps', 50);
+  await page.getByRole('button', { name: '1 mm · 1000 步', exact: true }).click();
+  await page.evaluate(() => window.knobTestApp.knob.controller.stepDetent(-1, 3000, 'qa-clip'));
+  await settledJog(page, 'z_steps', 0);
+  await page.waitForFunction(() => window.knobTestApp.intentLog.some(row => row.text.includes('实际 50 步')));
+  assert.match(await page.locator('[data-intent-log]').textContent(),
+    /Z- · 1 格 × 1mm = 1000 步（1\.00 mm） · 削边：请求 1000 步，实际 50 步/);
+  assert.equal((await readPageState(page)).armMode, 'session');
+
+  // A stale client view can still emit an outward jog. The authoritative receipt must record zero motion.
+  await page.evaluate(() => {
+    const knob = window.knobTestApp.knob;
+    knob.data = { zSteps: 10 };
+    knob.controller.stepDetent(-1, 3500, 'qa-stale-edge');
+  });
+  await page.waitForFunction(() => window.knobTestApp.intentLog.some(row => row.text.includes('已到边，未执行')));
+  await settledJog(page, 'z_steps', 0);
+  assert.equal((await readPageState(page)).armMode, 'session');
+  assert.equal(posts.filter(post => post.intent === 'confirm').length, 1, '只确认归零');
+  assert.ok(posts.filter(post => post.intent === 'jog').every(post => post.args.source === 'knob'));
+  assert.deepEqual(errors, []);
+});
+
+test('旋钮合并日志明确显示已入笔格数、总格数与累计丢格', { timeout: 60000 }, async t => {
+  const { page, posts, errors } = await start(t, 'mock');
+  await zeroAndArm(page);
+  await page.getByRole('button', { name: '5 mm · 1600 步', exact: true }).click();
+  const held = await holdFirstJog(page);
+  try {
+    await page.evaluate(() => {
+      const ctrl = window.knobTestApp.knob.controller;
+      const now = performance.now();
+      for (let i = 0; i < 9; i++) ctrl.stepDetent(1, now + 100 * i, 'qa-fast-cap');
+    });
+    await held.ready;
+    assert.equal((await readPageState(page)).pendingCount, 8);
+  } finally {
+    held.release();
+  }
+  await settledJog(page, 'x_steps', 8000);
+  await page.unroute('**/api/intents', held.handler);
+  const log = await page.locator('[data-intent-log]').textContent();
+  assert.match(log, /X\+ · 4 格 × 5mm = 6400 步（20\.00 mm）/);
+  assert.match(log, /本轮共 8 格，超封顶 4 格未执行/);
+  assert.match(await page.locator('[data-status-grid]').textContent(), /累计丢格\s*4 格/);
+  assert.deepEqual(posts.filter(post => post.intent === 'jog').map(post => post.args.steps), [1600, 6400]);
+  assert.equal(posts.filter(post => post.intent === 'confirm').length, 1);
+  assert.deepEqual(errors, []);
 });

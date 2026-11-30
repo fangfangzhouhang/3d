@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
-from typing import Literal, Protocol
+from typing import Callable, Literal, Protocol
 from uuid import uuid4
 
 from demo import SerialFactory
@@ -49,12 +49,14 @@ class JogConfirm(Protocol):
 
 @dataclass(frozen=True)
 class JogResult:
-    status: Literal["sent", "failed", "declined", "denied"]
+    status: Literal["sent", "failed", "declined", "denied", "no_motion"]
     reason_codes: tuple[str, ...]
     message: str
     position: Stage2Position
     run_dir: Path | None = None
     motion: motion_mode.Stage2MotionOutcome | ZJogExecution | None = None
+    actual_steps: int | None = None
+    knob_session: bool = False
 
 
 class JogController:
@@ -81,6 +83,7 @@ class JogController:
         confirm_canceller=None,
         arm_clock=None,
         on_session_disarm=None,
+        on_knob_motion_start: Callable[[], None] | None = None,
     ) -> None:
         if isinstance(baudrate, bool) or not isinstance(baudrate, int) or baudrate <= 0:
             raise ValueError("baudrate must be a positive integer")
@@ -103,6 +106,7 @@ class JogController:
         self._arm_session_timed_out = False
         self._arm_clock = arm_clock or time.monotonic
         self._on_session_disarm = on_session_disarm
+        self._on_knob_motion_start = on_knob_motion_start
         self._busy = False
         self._active_link: Stage2SerialLink | None = None
         self._stop_requested = False
@@ -231,9 +235,9 @@ class JogController:
             self._finish()
 
     def jog(self, dx_dir: Direction | None, dy_dir: Direction | None, steps: int,
-            *, axis_steps: tuple[int, int] | None = None) -> JogResult:
+            *, axis_steps: tuple[int, int] | None = None, from_knob: bool = False) -> JogResult:
         """Request one MOVEXY; reject over-firmware-cap values without clipping."""
-        was_armed, busy = self._claim_attempt()
+        was_armed, busy, knob_session = self._claim_attempt(from_knob=from_knob)
         if busy:
             return self._denied("JOG_BUSY", "已有点动或归零操作进行中")
         run_dir = None
@@ -281,6 +285,7 @@ class JogController:
                     baudrate=self._baudrate, serial_timeout=self._serial_timeout,
                     serial_factory=self._serial_factory,
                     on_link=self._register_link,
+                    knob_session_check=self._authorize_knob_session if knob_session else None,
                 )
                 if motion.status == "sent":
                     status, reasons, message = "sent", ("JOG_SENT",), "点动完成；位置为脉冲账本估算"
@@ -294,7 +299,8 @@ class JogController:
                     message = f"Stage2 未放行：{motion.status}；{', '.join(reasons)}"
                 completed = status == "sent" and motion.position_after.known
                 finish_reason = "POSITION_UNKNOWN" if status == "sent" and not completed else ", ".join(reasons)
-                return JogResult(status, reasons, message, motion.position_after, run_dir, motion)
+                return JogResult(status, reasons, message, motion.position_after, run_dir, motion,
+                                 knob_session=knob_session and status in ('sent', 'failed'))
         except PermissionError as exc:
             finish_reason = str(exc)
             return JogResult("denied", (str(exc),), str(exc), self.get_position(), run_dir)
@@ -307,9 +313,9 @@ class JogController:
         finally:
             self._finish(completed=completed, reason=finish_reason)
 
-    def jog_z(self, direction: str, steps: int) -> JogResult:
-        """Request one Z pulse move through the shared arm and lease."""
-        was_armed, busy = self._claim_attempt()
+    def jog_z(self, direction: str, steps: int, *, from_knob: bool = False) -> JogResult:
+        """Request one Z pulse move, clipping the marked knob route at the ledger edge."""
+        was_armed, busy, knob_session = self._claim_attempt(from_knob=from_knob)
         if busy:
             return self._denied("JOG_BUSY", "已有点动或归零操作进行中")
         run_dir = None
@@ -330,15 +336,25 @@ class JogController:
                 if before.xy() is None or before.z_steps is None:
                     return self._denied("POSITION_UNKNOWN", "Z 位置未知；请人工对位并确认 Z 已在最低点，再归零")
                 target = before.z_steps + (steps if direction == "UP" else -steps)
-                if not (Z_MIN_STEPS <= before.z_steps <= Z_MAX_STEPS and Z_MIN_STEPS <= target <= Z_MAX_STEPS):
+                if (not Z_MIN_STEPS <= before.z_steps <= Z_MAX_STEPS
+                        or not from_knob and not Z_MIN_STEPS <= target <= Z_MAX_STEPS):
                     return self._denied("Z_RANGE", f"Z 目标 {target} 步超出 {Z_MIN_STEPS}–{Z_MAX_STEPS} 步范围")
                 if not self._serial_port and self._serial_factory is None:
                     return self._denied("JOG_SERIAL_PORT_REQUIRED", "必须显式指定串口或测试工厂，不扫描端口")
 
+                target = max(Z_MIN_STEPS, min(Z_MAX_STEPS, target))
+                actual_steps = abs(target - before.z_steps)
+                if actual_steps == 0:
+                    if knob_session:
+                        self._authorize_knob_session(False)
+                    completed = True
+                    return JogResult("no_motion", ("JOG_AT_BOUNDARY",), "已到边，未执行", before, actual_steps=0)
+
                 run_id = f"jog_{uuid4().hex}"
                 run_dir = self._output_root / run_id
                 run_dir.mkdir(parents=True, exist_ok=False)
-                result = self._run_z(run_dir, run_id, before, target, direction, steps)
+                result = self._run_z(run_dir, run_id, before, target, direction, actual_steps,
+                                     knob_session=knob_session)
                 completed = result.status == "sent" and result.position.known
                 finish_reason = "POSITION_UNKNOWN" if result.status == "sent" and not completed else ", ".join(result.reason_codes)
                 return result
@@ -353,7 +369,7 @@ class JogController:
             self._finish(completed=completed, reason=finish_reason)
 
     def _run_z(self, run_dir: Path, run_id: str, before: Stage2Position,
-               target: int, direction: str, steps: int) -> JogResult:
+               target: int, direction: str, steps: int, *, knob_session: bool) -> JogResult:
         line = encode_pulse_z(steps, direction).decode("ascii").strip()
         request = MotionRequest(
             request_id=new_motion_request_id(), task_id=run_id, lines=(line,),
@@ -363,23 +379,29 @@ class JogController:
         plan = {"stage2_lines": (line,), "position_z_before": before.z_steps, "position_z_after": target}
         # Keep the approved command and ledger reference independent of the
         # display plan passed to the confirmation callback.
-        confirmed = self._confirm is not None and self._confirm_motion(request, dict(plan))
+        if knob_session:
+            self._authorize_knob_session(False)
+        confirmed = not knob_session and self._confirm is not None and self._confirm_motion(request, dict(plan))
+        approved = knob_session or confirmed
         _write_json(run_dir / "stage2_intent.json", {
-            "status": "approved" if confirmed else "human_pending" if self._confirm is None else "human_declined",
+            "status": "approved" if approved else "human_pending" if self._confirm is None else "human_declined",
             "written_at": datetime.now(timezone.utc).isoformat(),
             "request": asdict(request),
             "plan": plan,
             "human_confirmed": confirmed,
+            **({"authorization": "knob_session"} if knob_session else {}),
             "armed": True,
             "serial_port": self._serial_port,
             "position_before": before.to_dict(),
             "evidence_boundary": "发送意图，写于打开步进串口之前",
         })
-        if not confirmed:
+        if not approved:
             if self._confirm is None:
                 return JogResult("denied", ("STAGE2_MOTION_REQUIRES_HUMAN",), "点动需要人工确认", before, run_dir)
             return JogResult("declined", ("JOG_HUMAN_DECLINED",), "人工拒绝或取消，未打开串口", before, run_dir)
 
+        if knob_session:
+            self._authorize_knob_session(True)
         motion = execute_z_jog(
             position_path=self._position_path, position_before=before, request=request,
             direction=direction, steps=steps, port=self._serial_port, baudrate=self._baudrate,
@@ -400,17 +422,19 @@ class JogController:
             "position_after": motion.position.to_dict(),
             "evidence_boundary": "固件回执为已发脉冲与限位状态；不证明台面实际位移",
         })
-        return JogResult(status, (reason,), message, motion.position, run_dir, motion)
+        return JogResult(status, (reason,), message, motion.position, run_dir, motion,
+                         actual_steps=steps if status == "sent" else None, knob_session=knob_session)
 
-    def _claim_attempt(self) -> tuple[bool, bool]:
+    def _claim_attempt(self, *, from_knob: bool) -> tuple[bool, bool, bool]:
         with self._lock:
             expired = self._expire_arm_locked()
             was_armed = self._armed
             busy = self._busy
+            knob_session = from_knob and self._arm_mode == "session" and was_armed and not busy
             was_session = False
             if self._arm_mode != "session" or busy:
                 was_session = self._clear_arm_locked()
-            elif was_armed:
+            elif was_armed and not knob_session:
                 # A refused/failed attempt clears this session before returning;
                 # only an accepted start can leave the refreshed clock alive.
                 self._arm_last_started = self._arm_clock()
@@ -419,7 +443,21 @@ class JogController:
                 self._stop_requested = False
         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
         self._notify_session_disarm(was_session, "JOG_BUSY")
-        return was_armed, busy
+        return was_armed, busy, knob_session
+
+    def _authorize_knob_session(self, start: bool) -> None:
+        # Audit is persisted between the checks. Refresh only right before an
+        # actual movement is started, with no refresh for a boundary no-op.
+        if start and self._on_knob_motion_start is not None:
+            self._on_knob_motion_start()
+        with self._lock:
+            expired = self._expire_arm_locked()
+            allowed = self._arm_mode == "session" and self._armed and not self._stop_requested
+            if allowed and start:
+                self._arm_last_started = self._arm_clock()
+        self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
+        if not allowed:
+            raise PermissionError("JOG_NOT_ARMED")
 
     def _confirm_motion(self, request: MotionRequest, plan: dict) -> bool:
         # Strings/objects must not silently become a human approval through bool().

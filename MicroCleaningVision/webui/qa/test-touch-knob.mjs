@@ -575,3 +575,70 @@ test('发送失败暂停保留恢复量与真实武装状态；人工重新武�
   assert.equal(knob.data.pendingCount, 0);
   knob.disconnectedCallback();
 });
+
+test('Z 到边只吞向外格，反向照发，重复到边按两端分别累计', () => {
+  const emitted = [];
+  const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+  ctrl.setState(readyState({ axis: 'Z', gearIndex: 0, zSteps: 0, arm_mode: 'session' }));
+  assert.equal(ctrl.getSnapshot().zBoundary, 'lower');
+  ctrl.stepDetent(-1, 1000, 'keyboard');
+  ctrl.stepDetent(-1, 1500, 'keyboard');
+  assert.deepEqual(ctrl.getSnapshot().swallowedDetents, { lower: 2, upper: 0 });
+  assert.equal(emitted.length, 0);
+  ctrl.stepDetent(1, 2000, 'keyboard');
+  assert.deepEqual(emitted[0].bridgeArgs, { direction: 'UP', steps: 10 });
+
+  // Invert maps a positive raw detent to DOWN, so a negative raw detent is outward here.
+  ctrl.setState({ zSteps: 20000, invert: true });
+  assert.equal(ctrl.getSnapshot().zBoundary, 'upper');
+  ctrl.stepDetent(-1, 2500, 'keyboard');
+  assert.deepEqual(ctrl.getSnapshot().swallowedDetents, { lower: 2, upper: 1 });
+  assert.equal(emitted.length, 1);
+  ctrl.stepDetent(1, 3000, 'keyboard');
+  assert.deepEqual(emitted[1].bridgeArgs, { direction: 'DOWN', steps: 10 });
+  ctrl.setState({ positionKnown: false });
+  assert.equal(ctrl.getSnapshot().zBoundary, null);
+  ctrl.stepDetent(1, 3500, 'keyboard');
+  assert.equal(emitted.length, 2, '未知位置继续禁动，不冒充吞格');
+});
+
+test('Z 忙时待发用落定后的账本重新判边，沿边吞完整待发方向的格数', () => {
+  const emitted = [];
+  const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+  ctrl.setState(readyState({ axis: 'Z', zSteps: 50, arm_mode: 'session', busy: true }));
+  ctrl.stepDetent(-1, 1000, 'wheel');
+  ctrl.stepDetent(-1, 1500, 'wheel');
+  ctrl.setState({ busy: false, zSteps: 0 });
+  assert.equal(emitted.length, 0);
+  assert.equal(ctrl.getSnapshot().pendingCount, 0);
+  assert.deepEqual(ctrl.getSnapshot().swallowedDetents, { lower: 2, upper: 0 });
+});
+
+test('同会话 Z 暂缺运动中读回时只计待发，恢复已知位置后才允许实际发送', () => {
+  const emitted = [];
+  const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+  ctrl.setState(readyState({ axis: 'Z', gearIndex: 0, zSteps: null, arm_mode: 'session', busy: true,
+    positionKnown: false, queueWhilePositionPending: true }));
+  ctrl.stepDetent(1, 1000, 'wheel');
+  assert.equal(ctrl.getSnapshot().pendingCount, 1);
+  ctrl.setState({ busy: false });
+  assert.equal(emitted.length, 0, '位置尚未恢复，不能 flush');
+  assert.equal(ctrl.isDisabled(), true);
+  ctrl.setState({ positionKnown: true, zSteps: 50, queueWhilePositionPending: false });
+  assert.deepEqual(emitted[0].bridgeArgs, { direction: 'UP', steps: 10 });
+});
+
+test('发出笔保留实际档位和已入笔、丢弃、部分入笔的格数分解', () => {
+  const emitted = [];
+  const ctrl = new TouchKnobController({ onJog: job => emitted.push(job) });
+  ctrl.setState(readyState({ axis: 'X', gears: [{ value: 3000, label: '自定义档', detail: '3000 步' }],
+    gearIndex: 0, arm_mode: 'session', busy: true }));
+  for (let i = 0; i < 5; i++) ctrl.stepDetent(1, 1000 + i * 500, 'keyboard');
+  ctrl.setState({ busy: false });
+  assert.equal(emitted[0].steps, 6400);
+  assert.equal(emitted[0].mergedDetents, 5);
+  assert.equal(emitted[0].wholeDetents, 2);
+  assert.equal(emitted[0].partialDetentSteps, 400);
+  assert.equal(emitted[0].droppedDetents, 2);
+  assert.equal(emitted[0].gearLabel, '自定义档');
+});

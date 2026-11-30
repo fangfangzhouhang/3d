@@ -4,6 +4,15 @@ import { KNOB_AXES, TOUCH_KNOB_CONFIG, TouchKnobElement, gearsForAxis } from './
 const STEPS_PER_MM_XY = 320;
 const STEPS_PER_MM_Z = 1000;
 
+function formatJog(job) {
+  const sign = job.axis === 'Z' ? job.direction === 'UP' : (job.dx || job.dy) > 0;
+  const gear = job.gearLabel.replace(/\s+/g, '');
+  const detents = job.wholeDetents ? [job.wholeDetents + ' 格 × ' + gear] : [];
+  if (job.partialDetentSteps) detents.push('1 格按 ' + job.partialDetentSteps + ' 步');
+  const mm = (job.steps / (job.axis === 'Z' ? STEPS_PER_MM_Z : STEPS_PER_MM_XY)).toFixed(2);
+  return job.axis + (sign ? '+' : '-') + ' · ' + detents.join(' + ') + ' = ' + job.steps + ' 步（' + mm + ' mm）';
+}
+
 class KnobTestPage {
   constructor(root) {
     this.root = root;
@@ -19,6 +28,9 @@ class KnobTestPage {
     this.jogSendPaused = false;
     this.declinedInFlight = false;
     this.intentLog = [];
+    this.droppedDetents = 0;
+    this.zReferenceKnown = false;
+    this.knobJogReceipts = new Map();
 
     this._renderLayout();
     this.knob = this.root.querySelector('mcv-touch-knob');
@@ -57,6 +69,7 @@ class KnobTestPage {
           <div class="card stack">
             <h2>位置与桥状态（账本实时回读）</h2>
             <div class="knob-test-readings" data-readings></div>
+            <p class="muted">计数零点（人工）· 行程按计数判定，非物理限位</p>
             <div class="knob-test-status-grid" data-status-grid></div>
           </div>
         </section>
@@ -98,9 +111,14 @@ class KnobTestPage {
 
     this.knob.addEventListener('knob-jog', async event => {
       const job = event.detail;
-      this._recordLog(`旋钮发出意图：${job.axis} ${job.direction || (job.dx + ',' + job.dy)} · ${job.steps} 步 (${job.source}${job.boosted ? ', 快转升档' : ''})`);
+      const row = this._recordLog(formatJog(job));
+      if (job.droppedDetents > 0) {
+        this.droppedDetents += job.droppedDetents;
+        this._recordLog('本轮共 ' + job.mergedDetents + ' 格，超封顶 ' + job.droppedDetents + ' 格未执行');
+      }
       this.declinedInFlight = false;
-      await this.send(job.bridgeIntent, job.bridgeArgs, {
+      await this.send(job.bridgeIntent, { ...job.bridgeArgs, source: 'knob' }, {
+        jogRow: row,
         onFailure: () => {
           // A late rejection must not resurrect a cancelled job or a different axis/job.
           if (this.declinedInFlight || this.knob.data.lastEmitted !== job) return;
@@ -219,13 +237,34 @@ class KnobTestPage {
       this.declinedInFlight = true;
       this.jogSendPaused = false;
       this.knob.clearQueue();
+      this.knobJogReceipts.clear();
+      this.zReferenceKnown = false;
     }
+    this.zReferenceKnown = Boolean(nextState.position?.known && (Number.isInteger(nextState.position.z_steps)
+      || (nextState.busy && this.zReferenceKnown)));
+    this._applyKnobReceipts(nextState.logs || []);
     this.state = nextState;
     this.online = true;
 
     this._syncKnobState();
     this._renderControls();
     this._renderConfirmation();
+  }
+
+  _applyKnobReceipts(logs) {
+    for (const { knob_jog: result } of logs) {
+      const request = this.knobJogReceipts.get(result?.request_id);
+      if (!request) continue;
+      request.settled = true;
+      this.knobJogReceipts.delete(result.request_id);
+      if (result.outcome === 'clipped') {
+        request.row.text += ' · 削边：请求 ' + result.requested_steps + ' 步，实际 ' + result.actual_steps + ' 步';
+      } else if (result.outcome === 'at_boundary') {
+        request.row.text += ' · 已到边，未执行';
+      } else if (result.outcome === 'rejected') {
+        request.row.text += ' · 未完成';
+      }
+    }
   }
 
   _positionKnownForAxis(s) {
@@ -250,12 +289,16 @@ class KnobTestPage {
       mode,
       allowMock,
       positionKnown: online ? this._positionKnownForAxis(s) : false,
+      zSteps: online ? s.position?.z_steps ?? null : null,
+      // During a session Z readback is hidden until the worker settles. Only buffer detents.
+      queueWhilePositionPending: online && s.busy && s.armed && s.arm_mode === 'session'
+        && s.position?.known && this.zReferenceKnown,
       estop: online ? Boolean(s.stopped) : false,
       busy: online ? Boolean(s.busy || this.sending) : false,
     };
   }
 
-  async send(intent, args = {}, { onFailure = null } = {}) {
+  async send(intent, args = {}, { onFailure = null, jogRow = null } = {}) {
     if (!this.online || !this.state) {
       this._notify('桥未连接，未发送操作');
       onFailure?.();
@@ -263,6 +306,12 @@ class KnobTestPage {
       return false;
     }
     const session = this.state.session;
+    const requestId = crypto.randomUUID();
+    const jogRequest = jogRow ? { row: jogRow, settled: false } : null;
+    if (jogRequest) {
+      this.knobJogReceipts.set(requestId, jogRequest);
+      if (this.knobJogReceipts.size > 20) this.knobJogReceipts.delete(this.knobJogReceipts.keys().next().value);
+    }
     this.inFlightRequests += 1;
     try {
       this._syncKnobState();
@@ -274,7 +323,7 @@ class KnobTestPage {
         },
         body: JSON.stringify({
           protocol: 'mcv-web-v1',
-          request_id: crypto.randomUUID(),
+          request_id: requestId,
           intent,
           args,
         }),
@@ -290,6 +339,8 @@ class KnobTestPage {
       await this.load();
       return true;
     } catch (error) {
+      if (jogRequest?.settled) return true;
+      this.knobJogReceipts.delete(requestId);
       this._notify(error.message || '请求未完成');
       this._recordLog(`桥拒绝 (${intent})：${error.message || '未知错误'}`);
       // Restore before clearing sending, so settlement cannot flush another job
@@ -392,12 +443,18 @@ class KnobTestPage {
 
     const statusGrid = this.root.querySelector('[data-status-grid]');
     if (statusGrid) {
+      const { lower, upper } = snap.swallowedDetents;
+      const boundary = snap.zBoundary === 'lower' ? '下限边 · 已吞 ' + lower + ' 格'
+        : snap.zBoundary === 'upper' ? '上限边 · 已吞 ' + upper + ' 格'
+          : '下限 ' + lower + ' 格 / 上限 ' + upper + ' 格';
       const items = [
         ['桥模式 (mode)', s.mode || '—'],
         ['武装 (armed)', s.armed ? 'true · 已武装' : 'false · 未 arm'],
         ['武装模式 (arm_mode)', s.arm_mode ?? 'null'],
         ['会话剩余 (arm_idle_remaining_s)', s.arm_mode === 'session' ? `持续武装 · 空闲剩余 ${s.arm_idle_remaining_s}s` : 'null'],
         ['待发状态', this.jogSendPaused ? '发送失败 · 待发已暂停' : '正常'],
+        ['累计丢格', this.droppedDetents + ' 格'],
+        ['计数边界 / 吞格', boundary],
         ['位置参考 (known)', s.position?.known ? 'true · 已知' : 'false · 未知'],
         ['急停/停止 (stopped)', s.stopped ? 'true · 急停触发中' : 'false · 正常'],
         ['忙状态 (busy)', s.busy ? 'true · 运动/确认中' : 'false · 空闲'],
@@ -456,9 +513,11 @@ class KnobTestPage {
 
   _recordLog(text) {
     const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-    this.intentLog.unshift({ kind: '旋钮', time, text });
+    const row = { kind: '旋钮', time, text };
+    this.intentLog.unshift(row);
     this.intentLog = this.intentLog.slice(0, 20);
     this._renderLogs();
+    return row;
   }
 
   _notify(message) {

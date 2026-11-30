@@ -19,6 +19,9 @@ export const TOUCH_KNOB_CONFIG = {
 
 export const KNOB_AXES = ['X', 'Y', 'Z'];
 
+const Z_MIN_STEPS = 0;
+const Z_MAX_STEPS = 20000;
+
 export const XY_GEARS = [
   { value: 32, label: '0.1 mm', detail: '32 步' },
   { value: 160, label: '0.5 mm', detail: '160 步' },
@@ -49,7 +52,15 @@ function cappedJogSteps(axis, gearValue, mergedDetents) {
   return Math.min(gearValue * mergedDetents, 4 * gearValue, axisCap);
 }
 
-function buildJogPayload({ axis, logicalSign, steps, gearIndex, selectedGearIndex, boosted, mergedDetents, source, invert }) {
+function buildJogPayload({ axis, logicalSign, steps, gear, gearIndex, selectedGearIndex, boosted, mergedDetents, source, invert }) {
+  const wholeDetents = Math.floor(steps / gear.value);
+  const partialDetentSteps = steps % gear.value;
+  const accounting = {
+    wholeDetents,
+    partialDetentSteps,
+    droppedDetents: mergedDetents - wholeDetents - Number(partialDetentSteps > 0),
+    gearLabel: gear.label,
+  };
   if (axis === 'Z') {
     const direction = logicalSign > 0 ? 'UP' : 'DOWN';
     return Object.freeze({
@@ -62,6 +73,7 @@ function buildJogPayload({ axis, logicalSign, steps, gearIndex, selectedGearInde
       selectedGearIndex,
       boosted,
       mergedDetents,
+      ...accounting,
       source,
       invert,
       bridgeIntent: 'jog',
@@ -80,6 +92,7 @@ function buildJogPayload({ axis, logicalSign, steps, gearIndex, selectedGearInde
     selectedGearIndex,
     boosted,
     mergedDetents,
+    ...accounting,
     source,
     invert,
     bridgeIntent: 'jog',
@@ -104,6 +117,9 @@ export class TouchKnobController {
     this._mode = '';
     this._allowMock = Boolean(this.config.allowMock);
     this._positionKnown = false;
+    this._zSteps = null;
+    this._queueWhilePositionPending = false;
+    this._swallowedDetents = { lower: 0, upper: 0 };
     this._estop = false;
     this._busy = false;
     this._invert = Boolean(this.config.invert);
@@ -134,7 +150,9 @@ export class TouchKnobController {
     if (this._estop) {
       reasons.push({ code: 'ESTOP', label: '急停触发中' });
     }
-    if (!this._positionKnown) {
+    const mayQueueWithoutReadback = this._axis === 'Z' && this._busy
+      && this._armMode === 'session' && this._queueWhilePositionPending;
+    if (!this._positionKnown && !mayQueueWithoutReadback) {
       reasons.push({ code: 'POSITION_UNKNOWN', label: '位置未知' });
     }
     if (!this._isModeAllowed()) {
@@ -270,6 +288,10 @@ export class TouchKnobController {
     if (Object.hasOwn(partial, 'paused')) this._paused = Boolean(partial.paused);
     if (Object.hasOwn(partial, 'mode')) this._mode = String(partial.mode ?? '');
     if (Object.hasOwn(partial, 'positionKnown')) this._positionKnown = Boolean(partial.positionKnown);
+    if (Object.hasOwn(partial, 'zSteps')) this._zSteps = partial.zSteps;
+    if (Object.hasOwn(partial, 'queueWhilePositionPending')) {
+      this._queueWhilePositionPending = Boolean(partial.queueWhilePositionPending);
+    }
     if (Object.hasOwn(partial, 'estop')) this._estop = Boolean(partial.estop);
     if (Object.hasOwn(partial, 'busy')) this._busy = Boolean(partial.busy);
 
@@ -323,6 +345,24 @@ export class TouchKnobController {
     this._lastDetentTimeMs = nowMs;
   }
 
+  _zBoundary() {
+    if (this._axis !== 'Z' || !this._positionKnown) return null;
+    if (this._zSteps === Z_MIN_STEPS) return 'lower';
+    if (this._zSteps === Z_MAX_STEPS) return 'upper';
+    return null;
+  }
+
+  _swallowAtBoundary(rawDirection, count) {
+    const boundary = this._zBoundary();
+    const logicalSign = this._invert ? -rawDirection : rawDirection;
+    if ((boundary === 'lower' && logicalSign < 0) || (boundary === 'upper' && logicalSign > 0)) {
+      this._swallowedDetents[boundary] += count;
+      this._emitChange();
+      return true;
+    }
+    return false;
+  }
+
   stepDetent(rawDirection, nowMs = this._now(), source = 'program') {
     const dir = rawDirection >= 0 ? 1 : -1;
     if (this.isDisabled()) {
@@ -368,6 +408,7 @@ export class TouchKnobController {
   _emitJog(rawDirection, mergedDetents, source, useBoosted = this._boosted) {
     const base = Math.max(0, Math.min(this._gearIndex, this._gears.length - 1));
     const gearIdx = this._gearIndexForBoost(useBoosted);
+    if (this._swallowAtBoundary(rawDirection, mergedDetents)) return null;
     const gear = this._gears[gearIdx];
     // 合并量最多为 4 个有效档位步长，同时服从每轴绝对单笔上限。
     const steps = cappedJogSteps(this._axis, gear.value, mergedDetents);
@@ -376,6 +417,7 @@ export class TouchKnobController {
       axis: this._axis,
       logicalSign,
       steps,
+      gear,
       gearIndex: gearIdx,
       selectedGearIndex: this._gearIndex,
       boosted: Boolean(useBoosted && gearIdx > base),
@@ -493,6 +535,8 @@ export class TouchKnobController {
       mode: this._mode,
       allowMock: this._allowMock,
       positionKnown: this._positionKnown,
+      zBoundary: this._zBoundary(),
+      swallowedDetents: { ...this._swallowedDetents },
       estop: this._estop,
       busy: this._busy,
       invert: this._invert,

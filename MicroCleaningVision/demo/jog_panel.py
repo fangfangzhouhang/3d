@@ -63,6 +63,7 @@ class JogIntent:
     steps: int
     # Optional unequal axis magnitudes. None keeps the original shared count.
     axis_steps: tuple[int, int] | None = None
+    from_knob: bool = False
 
     def __post_init__(self):
         for value in (self.dx, self.dy):
@@ -91,6 +92,7 @@ class ZJogIntent:
 
     direction: str
     steps: int
+    from_knob: bool = False
 
     def __post_init__(self):
         if self.direction not in ("UP", "DOWN"):
@@ -153,13 +155,11 @@ class ControllerJogSink:
 
     def jog(self, intent: JogIntent | ZJogIntent) -> bool:
         if isinstance(intent, ZJogIntent):
-            self.last_result = self._controller.jog_z(intent.direction, intent.steps)
+            self.last_result = self._controller.jog_z(intent.direction, intent.steps, from_knob=intent.from_knob)
         else:
             dx_dir, dy_dir = intent.dirs()
-            if intent.axis_steps is None:
-                self.last_result = self._controller.jog(dx_dir, dy_dir, intent.steps)
-            else:
-                self.last_result = self._controller.jog(dx_dir, dy_dir, intent.steps, axis_steps=intent.axis_steps)
+            self.last_result = self._controller.jog(dx_dir, dy_dir, intent.steps,
+                axis_steps=intent.axis_steps, from_knob=intent.from_knob)
         return self.last_result.status == "sent"
 
     def stop(self) -> None:
