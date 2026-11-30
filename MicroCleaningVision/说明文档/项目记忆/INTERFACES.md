@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-11-30：拍照存证意图
+
+`camera.capture` 接受空参数，经既有 `/api/intents` 和请求标识校验。桥从已发布的实时预览状态读取 PNG，成功响应含相对路径 `path` 与 `evidence`（`camera` 或 `mock`）。无实时预览返回 `NO_PREVIEW_FRAME`，本机输出写失败返回 `PHOTO_SAVE_FAILED`。快照写入与运动锁分开。导航仅呈现已有状态，仍由操作员在工作页打开相机。
+
 ## 2026-11-30：独立旋钮请求和回执（本地分支）
 
 旋钮独立点动以 args.source="knob" 显式标记。桥日志 knob_jog 用 request_id 关联，包含 outcome、requested_steps、actual_steps。full/clipped 表示有成功回执，at_boundary 的实际步数为 0，rejected 的实际步数为 null。Z 0–20000 是计数边界。 见 [DELIVERY.md](../../../DELIVERY.md)。

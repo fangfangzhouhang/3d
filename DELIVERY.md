@@ -1,3 +1,122 @@
+# 主界面并入旋钮与相机
+
+2026-11-30。施工单 `D:\大创\ui-merge-brief.md`。工作树 `D:\大创\wt-ui-merge2`，分支 `feat/ui-merge-knob-camera`。基线 `d7f397aeed9070ea9744db8a66453622d257ac48`，实现提交 `05c1f1ce7efe078494ed50bdca0f572f84cfb9c6`。旧参考树 `wt-ui-merge-main` 回读 `0033c6e`。本次只作本地软件交付，验收与部署由 Muse 接续。
+
+## 操作结果
+
+- 11 个注册页面共用常驻顶栏。Logo 点按回主页，长按 4 秒进入既有 PIN 维护。五步按钮只切页面，未到步骤显示置灰原因。封面主体唯一操作为「开始」。两个工具入口在顶栏常驻，返回时恢复来源页面、流程步和审核或复检模式。
+- 手动控制页左侧使用工作页的相机状态和帧，右侧挂载原 `TouchKnobElement`，方向点动在折叠区。旋钮、方向键和读数共用桥的武装与位置。持续和一次性武装、人工归零、停止、超时和双限位各走既有契约。1024×600 横屏浏览器验证了相机区和旋钮盘可以同屏看到。
+- 实时画面页使用工作页发布的预览帧，提供拍照、去手动和回扫描步。工具导航无设备意图。首次相机未开启时显示对应状态，由操作员在工作页显式打开相机。暂停预览时不把拼接全图当作实时帧。
+- Python 只在 `demo/web_bridge.py` 增加一条现有 `/api/intents` 接线。拍照从桥已发布的预览取 PNG，复用 `demo.run_package.export_image`，存入运行输出的 `camera-captures/`。文件名和回执记录 `camera` 或 `mock`，写盘与运动状态锁分开。无帧拒绝存证。未引入第二套取帧、文件写入器、相机参数或新 URL 路由。
+
+## 改动清单
+
+- 生产 18 个。`MicroCleaningVision/demo/web_bridge.py` 及 `MicroCleaningVision/webui/` 下的 `adjust.js`、`annotation.js`、`app.js`、`camera-view.js`、`delta8.css`、`flow.js`、`index.html`、`knob-controls.js`、`knob-test.js`、`live-view.js`、`loop.js`、`manual-control.css`、`manual-control.js`、`pages.js`、`slide-align.js`、`styles.css`、`treatment.js`。
+- 测试 7 个。新增 `qa/test-ui-merge-navigation.mjs`、`qa/test-ui-merge-live.mjs`。更新手动页原五例与现行组件或滚动断言，涉及 `qa/test-real-jog-console.mjs`、`qa/test-touch-scroll-delta12.mjs`、`docs/test-components-delta8.mjs`、`docs/test-touch-scroll-delta10.mjs`、`docs/test-touch-scroll-delta11.mjs`，保留各入口的测试数量。
+- 文档与证据 11 个。包括本记录、受影响的项目记忆、进度与提交日志、机器快照、证据包和文件清单。完整路径见 [UI-MERGE-FILES.sha256](UI-MERGE-FILES.sha256)。
+
+## S0 与 S5
+
+| 类别 | S0 通过 | S5 通过 | 新增失败 / 跳过 |
+| --- | ---: | ---: | ---: |
+| Python 全量 | 872 + 390 子测试 | 872 + 390 子测试 | 0 / 0 |
+| JS 组件与结构 | 94（10 入口） | 94（10 入口） | 0 / 0 |
+| 浏览器（现行及兼容） | 29（13 入口） | 32（15 入口） | 0 / 0 |
+
+Python JUnit 比对保留全部 872 个测试身份。浏览器新增 2 项导航和桥模式验证、1 项实时画面和拍照验证。手动页保留 5 个用例，替身串口确认持续武装后旋钮与方向按钮共用账本，Z 请求 5000 步实际发送 `PULSEZ 4990 UP`，请求标识与削边回执匹配。软件上验证一次性确认、取消零串口、同连接 STOP、双限位和计数边。一张 Mock 预览保存前后 PNG 字节一致。
+
+| 入口 | S0 | S5 |
+| --- | ---: | ---: |
+| `webui/docs/test-components-delta5.mjs` | 5 | 5 |
+| `webui/docs/test-components-delta6.mjs` | 20 | 20 |
+| `webui/docs/test-components-delta7.mjs` | 10 | 10 |
+| `webui/docs/test-components-delta8.mjs` | 13 | 13 |
+| `webui/docs/test-bench-components-delta8.mjs` | 5 | 5 |
+| `webui/docs/test-components-delta9.mjs` | 12 | 12 |
+| `webui/docs/test-components-delta10-pages.mjs` | 9 | 9 |
+| `webui/docs/test-components-delta10-routing.mjs` | 1 | 1 |
+| `webui/qa/test-touch-knob.mjs` | 18 | 18 |
+| `firmware/common/compat/stage1/tests/test_repository_layout.mjs` | 1 | 1 |
+| `webui/docs/test-delta10.mjs` | 1 | 1 |
+| `webui/docs/test-editor-delta7.mjs` | 1 | 1 |
+| `webui/docs/test-slide-align-delta9.mjs` | 1 | 1 |
+| `webui/docs/test-slide-align-delta91.mjs` | 1 | 1 |
+| `webui/docs/test-touch-scroll-delta10.mjs` | 1 | 1 |
+| `webui/docs/test-touch-scroll-delta11.mjs` | 1 | 1 |
+| `webui/docs/test-touch-scroll-delta9.mjs` | 1 | 1 |
+| `webui/docs/test-touch-scroll-delta91.mjs` | 1 | 1 |
+| `webui/docs/test-treatment-delta8.mjs` | 1 | 1 |
+| `webui/qa/test-dataset-upload-delta12.mjs` | 2 | 2 |
+| `webui/qa/test-real-jog-console.mjs` | 5 | 5 |
+| `webui/qa/test-touch-knob-bridge.mjs` | 12 | 12 |
+| `webui/qa/test-touch-scroll-delta12.mjs` | 1 | 1 |
+| `webui/qa/test-ui-merge-live.mjs` | 新增 | 1 |
+| `webui/qa/test-ui-merge-navigation.mjs` | 新增 | 2 |
+
+## S4 逐页说明
+
+以 `d7f397a` 为改前。按同一状态同时可见的说明块计行，`<br>` 分行。每行按 Unicode 字符含空格和标点计数。标题、按钮、参数标签、设备状态、位置数字、来源标识、实时结果和弹窗单列核对。工作、审核、报告、处理台、滑动微调按页面所能进入的状态计最大值。置灰原因作为公共顶栏状态另外检查。
+
+| 注册页 / 状态 | 改前最多说明行 | 改后最多说明行 | 本轮处理 |
+| --- | ---: | ---: | --- |
+| home | 4 | 2 | 去掉铺满封面的触发提示和并列装饰字，保留课题副标题与示意图说明 |
+| work / 常规 | 9 | 4 | 去重复简介和固定设备模式，保留人工对位、脉冲账本、模拟扫描及归档说明 |
+| work / 微调对位 | 5 | 5 | 缩短对位状态、归零异常、目标入口和一次性武装提示 |
+| work / 微调确认 | 3 | 4 | 拆开继续与撤销说明，保留账本、反向回退和人工确认 |
+| detect | 1 | 0 | 去掉建设中说明，使用相机实时状态 |
+| review / 审核 | 4 | 2 | 缩短目标详情、补标和只读名单说明，去掉重复的动作引导 |
+| review / 复检 | 3 | 3 | 缩短坐标复检与清洗率定义，保留 Mock 面积来源 |
+| monitor | 1 | 1 | 缩短未开放说明 |
+| report / 空态 | 1 | 1 | 缩短报告何时生成 |
+| report / 有结果 | 6 | 4 | 删除与按钮及复检来源重复的说明，精简计算式与均值口径，保留纳入与排除事实 |
+| jog | 3 | 2 | 保留人工计数零点、归零前确认 Z 位于最低点，使用桥实时位置与边界回执 |
+| gallery | 2 | 2 | 缩短内部演示及滑动微调说明 |
+| annotation | 6 | 5 | 合并拖顶点修改与边中点加点提示，保留长按顶点删除 |
+| treatment | 3 | 3 | 缩短脉冲证据来源及进入微调的说明 |
+| slide-align | 4 | 5 | 拆分移动确认和账本坐标说明，缩短范围后缀 |
+
+复核本轮最接近长度上限的行。滑动微调的旧目标示意范围在两轴窗口后缀缩短后最多 30 字。微调异常态合并后的归零说明最多 28 字。报告计算式和均值分别成行。手动页的计数零点和归零文案分别为 `计数零点（人工）· 非物理限位` 和 `人工归零前，确认 Z 已在最低点。`。
+
+额外安全核对：公共顶栏保留每个未达流程步的可见原因。手动页保留上、下限位各自的 fitted 与触发状态、到边未动、削边请求与实际步数、吞格记录。微调的归零、确认和撤销说明及现有操作边界保留。没有新建说明页，未转移说明文字。
+
+## 原始证据及复现
+
+- [原始证据 ZIP](UI-MERGE-EVIDENCE-20261130.zip) 包含 S0 至 S5 的原始 TAP、Python 输出与 JUnit、路由结果、串口替身记录、保存的 Mock 帧和浏览器截图。包内 `EVIDENCE.sha256` 用于逐文件复核。`runs/s5-comparison.json` 是逐套对照及保护路径结果。S5 定稿日志为 `runs/s5-released-{a,b,c}-*.tap.log`，导航夹具补跑见 `runs/s5-navigation-final-*.tap.log`。补跑只增加了等待处理台已挂载的条件，生产源码与其他最终回归字节一致。
+- 先在 `MicroCleaningVision/` 使用项目 `.venv`。本机用 Python 3.12.4、Node 24.15.0、pytest 9.2.0 和本机 Edge，Playwright 通过 `MCV_PLAYWRIGHT_PATH` 指定。下面的 Python 命令在基线和实现提交各运行一次，分开输出目录。
+
+```powershell
+$out = 'output/qa/ui-merge-replay'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+& .\.venv\Scripts\python.exe -m pytest test/ -q --tb=short --basetemp "$out/python-temp" --junitxml "$out/python.xml"
+```
+
+解压证据包后，由仓库根执行下列 PowerShell。`$bundle` 取解压目录，`$env:MCV_PLAYWRIGHT_PATH` 取可用的 Playwright 模块目录。隔离复制用于防止旧测试覆盖历史截图和汇总。`gate5-owned-*` 为仓库此前验收使用的仅替身子进程清理适配，不修改测试或产品运行源码。
+
+```powershell
+$root = (Get-Location).Path
+$out = Join-Path $root 'MicroCleaningVision/output/qa/ui-merge-replay'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+$suites = @((Get-Content -LiteralPath "$bundle/runs/s5-comparison.json" -Raw | ConvertFrom-Json).final_js.path)
+& "$root/MicroCleaningVision/.venv/Scripts/python.exe" "$bundle/tools/mcv-ui-merge-run-js.py" `
+  --root $root --evidence $out --tag replay `
+  --baseline d7f397aeed9070ea9744db8a66453622d257ac48 `
+  --adapter "$bundle/tools/gate5-owned-mock-cleanup.cjs" `
+  --process-helper "$bundle/tools/gate5-owned-bridge-process.py" @suites
+```
+
+复跑 S0 时在 `d7f397a` 干净检出中用上述脚本，入口取 `baseline_js.path`。文件清单记录 Git 存储字节和本机工作树字节的 SHA-256，便于在不同换行配置下复核。清单自身单独核验。
+
+## 回归记录与边界
+
+- S0 初轮 Windows `taskkill` 清理失败，已有适配恢复全部现行用例。旧 Delta 1、3、4 断言历史已退役页面状态，实测 15 个存量失败，与树移植记录一致。原始输出保留。
+- 首轮旧脚本覆盖了四份本机历史汇总。已从同版运行目录恢复 Delta 10 交互和 Delta 12 滚动两份汇总。Delta 12 上传的两份旧正式 JSON 未找到同批可核验副本。旧正式 TAP 和图片仍可见，本轮生成的四份汇总另存于 `runs/s0-initial-external-results/`。
+- S5 首轮抓到滚动规则重复、只读清单词缺失、手动页懒加载就绪时序，以及徽标夹具的 SSE 断线竞争。最终保留原断言所保护的行为，补回只读标识，等待手动页就绪，明确控制状态夹具。小屏目视发现旋钮盘需滚动才能看到，调整了右列小屏布局并加入实测断言。中间原始失败日志保留。
+- 固件、串口发送层、维护本机配置、`knob-test.html`、`touch-knob.js` 与点动控制器差异为零。未推送、部署或连接真实设备，本机 Mock、摄像头替身和串口替身结果仅用于软件验收。
+
+---
+
 # 旋钮会话免逐笔确认、Z 削边与计数交付
 
 2026-11-30。工作树 `D:\大创\wt-knob-fix`，分支 `feat/knob-fix-confirm-clip`。实现提交 `04e0a54db0aea00156fe3b4aea592a3970abd2a8`。

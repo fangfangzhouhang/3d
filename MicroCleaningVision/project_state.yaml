@@ -1,6 +1,14 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
 updated_at: 2026-11-30
+ui_merge_20261130:
+  branch: feat/ui-merge-knob-camera
+  base_commit: d7f397aeed9070ea9744db8a66453622d257ac48
+  implementation_commit: 05c1f1ce7efe078494ed50bdca0f572f84cfb9c6
+  browser_routes_verified: 11
+  software_tests: {python: 872, python_subtests: 390, js: 94, browser: 32, new_failures: 0, skipped: 0}
+  hardware_status: awaiting_muse_and_ark
+  evidence: ../DELIVERY.md
 knob_fix_20261130:
   branch: feat/knob-fix-confirm-clip
   base_commit: 5acb928ee9df3fb68514ce71a092495bbeb25e86
