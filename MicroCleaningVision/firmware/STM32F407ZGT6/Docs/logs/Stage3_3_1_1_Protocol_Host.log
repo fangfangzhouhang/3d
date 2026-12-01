@@ -1,0 +1,15 @@
+PASS HELLO and exact match
+PASS MCV1 PING and revised truthful STATUS
+PASS ARM is explicit and independent of PC3
+PASS SPEED clamping and unsigned overflow
+PASS MOVEXY, READXY, counts, zero and busy
+PASS PULSE, READ and STOP with preserved completed counts
+PASS bad arguments, range and malformed commands never latch
+PASS X-only, Y-only and XY busy reject Z in both directions
+PASS Z busy blocks every XY entry point and a replacement Z move
+PASS PULSEZ, READZ, Z fault, CLEAR and no automatic resume
+PASS offset commands, MCV1 STOP and overlong-line stop
+PASS pump validation, real disabled device hook and no success ACK
+PASS multiple complete lines in a single RX callback batch
+PASS normal backpressure rejects the first action, reports TX_BUSY and prioritizes STOP
+PASS both queues full: STOP still acts, retained replies are never overwritten and losses are counted

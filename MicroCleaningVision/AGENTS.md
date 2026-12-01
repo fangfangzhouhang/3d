@@ -4,6 +4,10 @@
 
 本课题是「微觅智造——微纳3D打印聚焦显影技术开拓者」：任务本义是微纳 3D 打印的后处理**显影**（去除打印件自身未固化 / 未显影材料、保护已固化结构、按设计文件恰好显现），**不是去除外来污渍**。仓库里的 `contamination` / 污染 / 清洗口径是第一验证场景的代理实验说法，不得当作课题目标来制定计划、命名成果或撰写对外材料；完整口径见根目录 README 文首更正、PROJECT.md 文首更正与 DECISIONS 的 D-017。工艺细节（工艺类型、材料、显影液、合格规格）尚未经指导老师确认，任何 Agent 不得自行写定。
 
+## 2026-12-01 固件目录入口
+
+现役 F103 在 [STM32F103C8T6](firmware/STM32F103C8T6/README.md)。F407 RC2 在 [STM32F407ZGT6](firmware/STM32F407ZGT6/README.md)，仍待实物验收。上位机接口以 [F407 RC2 契约](firmware/protocol/F407/Host_Integration_Contract_v1.0.0-rc2.md) 为准，主机业务接入由另一负责人处理。
+
 ## 当前交接：2026-11-28（本节替代下方 2026-10-10 交接节与「这个项目现在到底在做什么」一节中的现状描述；规则类条款继续有效）
 
 - **仓库**：GitHub main（f161119，PR #40 树移植合入）是唯一现行历史；旧快照克隆 repo-3d 冻结为档案。开工先核对远端 main，不要用本地陈旧检出判断状态（本地 main 可能停在 a5b3049）。推送鉴权：游戏本走 gh CLI（已登录），push 前先 `gh auth setup-git --hostname github.com`；GCM 无 GitHub 登录，不要往 GCM 排查。
@@ -54,8 +58,8 @@
 - A 数据与模型：`microcleaning/data_learning/`、`test/data_learning/`。
 - B 视觉识别与测量：`microcleaning/vision/`、`test/vision/`。
 - C 目标规划与控制仿真：`microcleaning/control_system/`、`test/control_system/`。
-- H1 喷洗：`firmware/pump/`（含测试）；H2 托盘运动：`firmware/motion/`（含测试）。
-- 共享固件：`firmware/common/`，含唯一当前 `main.c`、board、safety、serial、keil 和 compat 旧工程。默认 H1 主改集成、H2 复核，一次一位主改；协议需 C 参与核对。不提交 `.hex`，不把测试产物当烧录证据。
+- H1 喷洗：`firmware/STM32F103C8T6/pump/`（含测试）；H2 托盘运动：`firmware/STM32F103C8T6/motion/`（含测试）。
+- 共享固件：`firmware/STM32F103C8T6/common/`，含唯一当前 `main.c`、board、safety、serial、keil 和 compat 旧工程。默认 H1 主改集成、H2 复核，一次一位主改；协议需 C 参与核对。不提交 `.hex`，不把测试产物当烧录证据。
 
 所有人理解整条链，但只直接修改自己的业务目录。上游未到位时使用合成fixture继续，不把fixture写成真实证据。
 

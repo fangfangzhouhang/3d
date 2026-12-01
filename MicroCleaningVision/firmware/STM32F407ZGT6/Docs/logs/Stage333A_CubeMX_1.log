@@ -1,0 +1,413 @@
+log4j user configuration file not found: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home/.stm32cubemx/log4j.properties
+Configure log4j with default settings from jar:file:/D:/stm32cubemx/STM32CubeMX.exe!/log4j/log4j.stm32cubemx.properties
+2026-12-01 00:30:12,364 [INFO] MicroXplorer:89 - [MX] MX Start == 13968219656100
+2026-12-01 00:30:12,366 [INFO] MicroXplorer:633 - Detected Java Version = 11.0.10
+2026-12-01 00:30:12,373 [INFO] ApplicationProperties:181 - Using Application install path: D:\stm32cubemx
+2026-12-01 00:30:12,388 [INFO] DbMcusXml:74 - Set database path to: D:\stm32cubemx\\db\/mcu/
+2026-12-01 00:30:12,394 [INFO] DbBoardsPdsc:56 - Set plugin database path to: D:\stm32cubemx\\db\/plugins/boardmanager/
+2026-12-01 00:30:12,395 [INFO] DbMcus:258 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-12-01 00:30:12,395 [INFO] DbBoards:264 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-12-01 00:30:12,398 [INFO] DbExamples:333 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-12-01 00:30:12,399 [INFO] McuFinderGlobals:39 - Set McuFinder mode to 1 (CubeMX integrated)
+2026-12-01 00:30:12,408 [INFO] DbMcusAds:119 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:12,409 [INFO] DbMcusDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:12,411 [INFO] DbMcusJson:64 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:12,412 [INFO] DbBoardsDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:12,413 [INFO] DbBoardsJson:57 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:12,444 [INFO] CrossReferenceDbSqlite:196 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/cs/
+2026-12-01 00:30:12,447 [INFO] DbExamplesSqlite:767 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:12,638 [INFO] RulesReader:57 - Compatibility file has been processed (242 Rules)
+2026-12-01 00:30:12,705 [INFO] STM32CubeMX:55 - Starting STM32CubeMX
+2026-12-01 00:30:15,278 [INFO] MainPanel:214 - HeapMemory: 257949696
+2026-12-01 00:30:15,439 [INFO] DbMcusXml:74 - Set database path to: D:\stm32cubemx\\db\/mcu/
+2026-12-01 00:30:15,439 [INFO] DbBoardsPdsc:56 - Set plugin database path to: D:\stm32cubemx\\db\/plugins/boardmanager/
+2026-12-01 00:30:15,439 [INFO] DbMcus:258 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-12-01 00:30:15,439 [INFO] DbBoards:264 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-12-01 00:30:15,439 [INFO] DbExamples:333 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-12-01 00:30:15,441 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,441 [INFO] DbMcusAds:119 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:15,441 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,441 [INFO] DbMcusDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:15,441 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,443 [INFO] DbMcusJson:64 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:15,443 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,443 [INFO] DbBoardsDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:15,443 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,443 [INFO] DbBoardsJson:57 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:15,444 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,444 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,444 [INFO] CrossReferenceDbSqlite:196 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/cs/
+2026-12-01 00:30:15,444 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-12-01 00:30:15,444 [INFO] DbExamplesSqlite:767 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-12-01 00:30:15,472 [INFO] ApplicationProperties:181 - Using Application install path: D:\stm32cubemx
+2026-12-01 00:30:15,474 [INFO] PluginManage:188 - Search for loadable plugins [exclusion list=, ]
+2026-12-01 00:30:15,476 [INFO] PluginManage:302 - Check plugin analytics
+2026-12-01 00:30:31,825 [INFO] AnalyticsPlugin:257 - Accepted Software Licenses: STM32CubeMX.6.3.0
+2026-12-01 00:30:31,826 [INFO] AnalyticsPlugin:259 - Accepted CMSIS Pack Licenses: 
+2026-12-01 00:30:31,826 [INFO] AnalyticsPlugin:261 - Accepted Firmware Licenses: 
+2026-12-01 00:30:31,827 [INFO] PluginManage:352 - Loaded plugin analytics (category:tool,tabindex:-1)
+2026-12-01 00:30:31,827 [INFO] PluginManage:302 - Check plugin clock
+2026-12-01 00:30:31,838 [INFO] PluginManage:352 - Loaded plugin clock (category:base,tabindex:2)
+2026-12-01 00:30:31,839 [INFO] PluginManage:302 - Check plugin ddr
+2026-12-01 00:30:31,843 [INFO] PluginManage:352 - Loaded plugin ddr (category:tool,tabindex:6)
+2026-12-01 00:30:31,843 [INFO] PluginManage:302 - Check plugin filemanager
+2026-12-01 00:30:31,983 [INFO] PluginManage:352 - Loaded plugin filemanager (category:base,tabindex:10)
+2026-12-01 00:30:31,983 [INFO] PluginManage:302 - Check plugin ipmanager
+2026-12-01 00:30:31,999 [INFO] PluginManage:352 - Loaded plugin ipmanager (category:base,tabindex:5)
+2026-12-01 00:30:31,999 [INFO] PluginManage:302 - Check plugin pinoutandconfiguration
+2026-12-01 00:30:32,008 [INFO] PluginManage:352 - Loaded plugin pinoutandconfiguration (category:base,tabindex:1)
+2026-12-01 00:30:32,008 [INFO] PluginManage:302 - Check plugin pinoutconfig
+2026-12-01 00:30:32,082 [INFO] PluginManage:352 - Loaded plugin pinoutconfig (category:base,tabindex:0)
+2026-12-01 00:30:32,082 [INFO] PluginManage:302 - Check plugin power
+2026-12-01 00:30:32,097 [INFO] PluginManage:352 - Loaded plugin power (category:power,tabindex:4)
+2026-12-01 00:30:32,098 [INFO] PluginManage:302 - Check plugin projectmanager
+2026-12-01 00:30:32,182 [INFO] PluginManage:352 - Loaded plugin projectmanager (category:projectmanager,tabindex:3)
+2026-12-01 00:30:32,182 [INFO] PluginManage:302 - Check plugin thirdparty
+2026-12-01 00:30:32,332 [INFO] PluginManage:352 - Loaded plugin thirdparty (category:base,tabindex:-1)
+2026-12-01 00:30:32,332 [WARN] IntegrityCheckThread:78 - waiting for thirdparty lock release [integrity check]
+2026-12-01 00:30:32,335 [INFO] PluginManage:302 - Check plugin tools
+2026-12-01 00:30:32,337 [INFO] IntegrityCheckThread:80 - entering critical section [integrity check]
+2026-12-01 00:30:32,337 [INFO] ThirdPartyUpdaterWithRetryManager:66 - Updater plugin not ready yet. [1/15]
+2026-12-01 00:30:32,340 [INFO] PluginManage:352 - Loaded plugin tools (category:base,tabindex:7)
+2026-12-01 00:30:32,340 [INFO] PluginManage:302 - Check plugin tutovideos
+2026-12-01 00:30:32,571 [INFO] PluginManage:352 - Loaded plugin tutovideos (category:base,tabindex:-1)
+2026-12-01 00:30:32,573 [INFO] PluginManage:302 - Check plugin updater
+2026-12-01 00:30:32,594 [INFO] PluginManage:352 - Loaded plugin updater (category:base,tabindex:12)
+2026-12-01 00:30:32,595 [INFO] PluginManage:275 - PluginManage : Loaded plugins [13]
+2026-12-01 00:30:32,865 [INFO] PinOutPanel:1463 - setPackage(No Configuration,No Configuration)
+2026-12-01 00:30:32,985 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:32,985 [INFO] PluginManager:213 - loadIPPluginJar : add adc
+2026-12-01 00:30:32,989 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:32,989 [INFO] PluginManager:213 - loadIPPluginJar : add aes
+2026-12-01 00:30:32,994 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:32,994 [INFO] PluginManager:213 - loadIPPluginJar : add can
+2026-12-01 00:30:32,996 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:32,996 [INFO] PluginManager:213 - loadIPPluginJar : add comp
+2026-12-01 00:30:32,999 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:32,999 [INFO] PluginManager:213 - loadIPPluginJar : add cryp
+2026-12-01 00:30:33,002 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,003 [INFO] PluginManager:213 - loadIPPluginJar : add dfsdm
+2026-12-01 00:30:33,009 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,009 [INFO] PluginManager:213 - loadIPPluginJar : add dma
+2026-12-01 00:30:33,012 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,012 [INFO] PluginManager:213 - loadIPPluginJar : add dma3
+2026-12-01 00:30:33,014 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,015 [INFO] PluginManager:213 - loadIPPluginJar : add fatfs
+2026-12-01 00:30:33,019 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,019 [INFO] PluginManager:213 - loadIPPluginJar : add fmc
+2026-12-01 00:30:33,025 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,025 [INFO] PluginManager:213 - loadIPPluginJar : add freertos
+2026-12-01 00:30:33,028 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,028 [INFO] PluginManager:213 - loadIPPluginJar : add genericplugin
+2026-12-01 00:30:33,030 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,031 [INFO] PluginManager:213 - loadIPPluginJar : add gfxmmu
+2026-12-01 00:30:33,036 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,036 [INFO] PluginManager:213 - loadIPPluginJar : add gic
+2026-12-01 00:30:33,040 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,040 [INFO] PluginManager:213 - loadIPPluginJar : add gpio
+2026-12-01 00:30:33,043 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,044 [INFO] PluginManager:213 - loadIPPluginJar : add gtzc
+2026-12-01 00:30:33,046 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,046 [INFO] PluginManager:213 - loadIPPluginJar : add hash
+2026-12-01 00:30:33,049 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,049 [INFO] PluginManager:213 - loadIPPluginJar : add i2c
+2026-12-01 00:30:33,052 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,052 [INFO] PluginManager:213 - loadIPPluginJar : add i2s
+2026-12-01 00:30:33,057 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,057 [INFO] PluginManager:213 - loadIPPluginJar : add ipddr
+2026-12-01 00:30:33,064 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,065 [INFO] PluginManager:213 - loadIPPluginJar : add linkedlist
+2026-12-01 00:30:33,067 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,068 [INFO] PluginManager:213 - loadIPPluginJar : add lorawan
+2026-12-01 00:30:33,069 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,070 [INFO] PluginManager:213 - loadIPPluginJar : add ltdc
+2026-12-01 00:30:33,075 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,075 [INFO] PluginManager:213 - loadIPPluginJar : add mdma
+2026-12-01 00:30:33,079 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,079 [INFO] PluginManager:213 - loadIPPluginJar : add nvic
+2026-12-01 00:30:33,082 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,083 [INFO] PluginManager:213 - loadIPPluginJar : add opamp
+2026-12-01 00:30:33,086 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,086 [INFO] PluginManager:213 - loadIPPluginJar : add openamp
+2026-12-01 00:30:33,089 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,089 [INFO] PluginManager:213 - loadIPPluginJar : add pdm2pcm
+2026-12-01 00:30:33,096 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,099 [INFO] PluginManager:213 - loadIPPluginJar : add plateformsettings
+2026-12-01 00:30:33,101 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,102 [INFO] PluginManager:213 - loadIPPluginJar : add quadspi
+2026-12-01 00:30:33,104 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,104 [INFO] PluginManager:213 - loadIPPluginJar : add resmgrutility
+2026-12-01 00:30:33,107 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,108 [INFO] PluginManager:213 - loadIPPluginJar : add sai
+2026-12-01 00:30:33,110 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,110 [INFO] PluginManager:213 - loadIPPluginJar : add spi
+2026-12-01 00:30:33,115 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,115 [INFO] PluginManager:213 - loadIPPluginJar : add stm32_wpan
+2026-12-01 00:30:33,118 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,118 [INFO] PluginManager:213 - loadIPPluginJar : add tim
+2026-12-01 00:30:33,125 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,126 [INFO] PluginManager:213 - loadIPPluginJar : add touchsensing
+2026-12-01 00:30:33,128 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,128 [INFO] PluginManager:213 - loadIPPluginJar : add tracer_emb
+2026-12-01 00:30:33,131 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,131 [INFO] PluginManager:213 - loadIPPluginJar : add ts
+2026-12-01 00:30:33,132 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,133 [INFO] PluginManager:213 - loadIPPluginJar : add tsc
+2026-12-01 00:30:33,135 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,135 [INFO] PluginManager:213 - loadIPPluginJar : add ucpd
+2026-12-01 00:30:33,138 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,138 [INFO] PluginManager:213 - loadIPPluginJar : add usart
+2026-12-01 00:30:33,141 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:33,141 [INFO] PluginManager:213 - loadIPPluginJar : add usbx
+2026-12-01 00:30:33,181 [INFO] Updater:1012 - Updater Version found : 6.3.0
+2026-12-01 00:30:33,200 [INFO] ApplicationProperties:181 - Using Application install path: D:\stm32cubemx
+2026-12-01 00:30:33,375 [INFO] MainUpdater:2671 - connection check result : 10
+2026-12-01 00:30:33,376 [INFO] MainUpdater:265 - Updater Check For Update Now.
+2026-12-01 00:30:33,376 [INFO] MicroXplorer:478 - Change Database Version : DB.6.0.30
+2026-12-01 00:30:33,603 [INFO] CheckServerUpdateThread:112 - End of CheckServer Thread
+2026-12-01 00:30:33,868 [INFO] HomeAdPanel:98 - Auto-refresh data requested => check proxy status ongoing
+2026-12-01 00:30:35,347 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-12-01 00:30:35,347 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [1/15]
+2026-12-01 00:30:38,352 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-12-01 00:30:38,352 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [2/15]
+2026-12-01 00:30:41,360 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-12-01 00:30:41,360 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [3/15]
+2026-12-01 00:30:44,363 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-12-01 00:30:44,363 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [4/15]
+2026-12-01 00:30:45,236 [INFO] ServerAccessManage:362 - Download File 
+2026-12-01 00:30:45,244 [INFO] LoadUrlFilesThread:172 - End of LoadServerUrlFiles without Thread
+2026-12-01 00:30:45,250 [INFO] DbMcusAds:47 - JSON generation date=Fri Nov 06 22:26:43 CST 2026 (1793975203564)
+2026-12-01 00:30:45,254 [INFO] LoadUrlFilesThread:172 - End of LoadServerUrlFiles without Thread
+2026-12-01 00:30:45,254 [INFO] HomeAdPanel:109 - Refresh advertisement image is successful
+2026-12-01 00:30:45,341 [INFO] LoadUrlFilesThread:172 - End of LoadServerUrlFiles without Thread
+2026-12-01 00:30:45,455 [INFO] DetailPanel:309 - Set advertising image to C:/Users/Summer/Documents/Codex/2026-11-24/files-pasted-by-the-user-stm32f103/work/mx-home/STM32Cube/Repository/\en.stm32summit-postevent.png
+2026-12-01 00:30:45,704 [INFO] LoadUrlFilesThread:172 - End of LoadServerUrlFiles without Thread
+2026-12-01 00:30:45,870 [INFO] LoadUrlFilesThread:172 - End of LoadServerUrlFiles without Thread
+2026-12-01 00:30:45,870 [INFO] DetailPanel:309 - Set advertising image to C:/Users/Summer/Documents/Codex/2026-11-24/files-pasted-by-the-user-stm32f103/work/mx-home/STM32Cube/Repository/\en.stm32summit-postevent.png
+2026-12-01 00:30:46,057 [INFO] MainFrame:172 - [MX] HOME_PANEL == 14001913569400
+config load C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\MicroCleaningVision_F407_Stage332A.ioc
+2026-12-01 00:30:46,219 [INFO] MicroXplorer:448 - Change Database Path : 
+2026-12-01 00:30:46,219 [INFO] MicroXplorer:478 - Change Database Version : DB.6.0.30
+2026-12-01 00:30:46,220 [WARN] ThirdParty:813 - waiting for thirdparty lock release [close project]
+2026-12-01 00:30:47,437 [INFO] ThirdParty:915 - Integrity check success = true
+2026-12-01 00:30:47,437 [INFO] IntegrityCheckThread:94 - exiting critical section [integrity check]
+2026-12-01 00:30:47,437 [INFO] IntegrityCheckThread:97 - End integrity checks thread
+2026-12-01 00:30:47,438 [INFO] ThirdParty:815 - entering critical section [close project]
+2026-12-01 00:30:47,439 [INFO] ThirdParty:825 - exiting critical section [close project]
+2026-12-01 00:30:47,443 [INFO] PinOutPanel:1463 - setPackage(No Configuration,No Configuration)
+2026-12-01 00:30:47,475 [INFO] UtilMem:74 - Begin LoadConfig() Used Memory: 114816512 Bytes (257949696)
+2026-12-01 00:30:47,489 [INFO] MicroXplorer:448 - Change Database Path : 
+2026-12-01 00:30:47,489 [INFO] MicroXplorer:478 - Change Database Version : DB.6.0.30
+2026-12-01 00:30:47,489 [INFO] OpenFileManager:313 - Change cursor
+2026-12-01 00:30:50,099 [INFO] Context:592 - Trying to add GPIOservice into a context  which must be forbidden
+2026-12-01 00:30:50,697 [INFO] RtosManager:484 - Registered RTOS mode: class=CMSIS, group=RTOS, mode=CMSIS_V1, owner=FREERTOS
+2026-12-01 00:30:50,698 [INFO] RtosManager:484 - Registered RTOS mode: class=CMSIS, group=RTOS2, mode=CMSIS_V2, owner=FREERTOS
+2026-12-01 00:30:50,698 [INFO] RtosManager:484 - Registered RTOS mode: class=RTOS, group=Core, mode=CMSIS_V1, owner=FREERTOS
+2026-12-01 00:30:50,698 [INFO] RtosManager:484 - Registered RTOS mode: class=RTOS, group=Core, mode=CMSIS_V2, owner=FREERTOS
+2026-12-01 00:30:50,698 [WARN] ModelIntegratedComponent:181 - Missing modes for component STMicroelectronics:FreeRTOS:0.0.1:STMicroelectronics:RTOS:FreeRTOS:Core:::10.2.0:
+2026-12-01 00:30:50,703 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,703 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,703 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,704 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,705 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,705 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,705 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,705 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,706 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,706 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,706 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,706 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,706 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,707 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-12-01 00:30:50,725 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Instance) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,726 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Channel) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,726 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Direction) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,726 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphInc) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,726 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemInc) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,726 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphDataAlignment) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,727 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemDataAlignment) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,727 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Mode) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,727 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Priority) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,727 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (FIFOMode) has Id (USART3_RX) currently not set
+2026-12-01 00:30:50,727 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Instance) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,727 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Channel) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,727 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Direction) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,728 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphInc) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,728 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemInc) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,728 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphDataAlignment) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,728 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemDataAlignment) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,728 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Mode) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,728 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Priority) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,728 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (FIFOMode) has Id (USART3_TX) currently not set
+2026-12-01 00:30:50,731 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (RCC) : Parameter (RTCHSEDivFreq_Value) has invalid value (4000000)
+2026-12-01 00:30:51,260 [INFO] UtilMem:74 - End LoadConfig() Used Memory: 200710880 Bytes (257949696)
+2026-12-01 00:30:51,261 [INFO] DbMcusXml:100 - Load MCU database from D:\stm32cubemx\\db\/mcu/families.xml
+2026-12-01 00:30:51,916 [INFO] DbMcusJson:93 - JSON generation date=Mon Jun 07 16:53:21 CST 2021 (1623056001)
+2026-12-01 00:30:52,550 [INFO] DbMcus:175 - Found 1951 MCUs (1903 are supported by CubeMX, 1903 are visible in CubeMX)
+2026-12-01 00:30:52,551 [INFO] ApiDb:242 - User favorites file not found: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home/.stm32cubemx/favorites.mcus.txt
+2026-12-01 00:30:52,552 [INFO] DbMcus:187 - Set 0 / 0 favorites MCUs
+2026-12-01 00:30:52,556 [WARN] ThirdParty:779 - waiting for thirdparty lock release [change project]
+2026-12-01 00:30:52,557 [INFO] ThirdParty:781 - entering critical section [change project]
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_HOST 2.0.0
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics FreeRTOS 0.0.1
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 1.0.0
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 3.0.0
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics HAL Drivers 0.0.0
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics MBEDTLS 2.16.2
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics ThreadX 0.0.2
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics lwIP 2.0.3
+2026-12-01 00:30:52,557 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics lwIP 2.1.2
+2026-12-01 00:30:52,558 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics MBEDTLS 2.14.1
+2026-12-01 00:30:52,558 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_HOST 1.0.0
+2026-12-01 00:30:52,558 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.1.0
+2026-12-01 00:30:52,559 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.2.0
+2026-12-01 00:30:52,559 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 2.0.0
+2026-12-01 00:30:52,559 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.3.0
+2026-12-01 00:30:52,560 [INFO] ThirdParty:787 - exiting critical section [change project]
+2026-12-01 00:30:53,192 [INFO] PinOutPanel:1463 - setPackage(No Configuration,No Configuration)
+2026-12-01 00:30:53,195 [INFO] PinOutPanel:1463 - setPackage(STM32F407ZGTx,LQFP144)
+2026-12-01 00:30:53,744 [INFO] UtilMem:74 - Before build in PCC Used Memory: 319746888 Bytes (546308096)
+2026-12-01 00:30:54,653 [INFO] UtilMem:74 - After build in PCC Used Memory: 374795080 Bytes (546308096)
+2026-12-01 00:30:54,705 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,706 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,706 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,706 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,706 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,707 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,707 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,708 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,708 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,709 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,709 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,709 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,709 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,709 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,709 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,710 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,710 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,711 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,711 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,711 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,712 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,712 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,712 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,713 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,713 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,713 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,714 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,715 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,715 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,716 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,716 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,717 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,717 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,718 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,718 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,719 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,719 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,720 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,720 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,721 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,721 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,721 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,722 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,722 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,723 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,723 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,724 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,724 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,725 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,725 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,726 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,726 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,727 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,727 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,728 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,729 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,730 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,730 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-12-01 00:30:54,803 [INFO] ApiDbMcu:468 - Load IP Config File for PDM2PCM
+2026-12-01 00:30:55,156 [INFO] OpenFileManager:333 - Restore cursor
+OK
+waitclock 3
+OK
+project generate
+2026-12-01 00:30:55,356 [INFO] UtilMem:74 - End SaveConfig() Used Memory: 312407360 Bytes (546308096)
+2026-12-01 00:30:55,988 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: TIM1_8
+2026-12-01 00:30:55,989 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: TIM1_8
+2026-12-01 00:30:55,989 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: TIM1_8
+2026-12-01 00:30:55,989 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: SYS
+2026-12-01 00:30:55,989 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: RCC
+2026-12-01 00:30:55,989 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: NVIC
+2026-12-01 00:30:55,989 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: USART
+2026-12-01 00:30:55,989 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: DMA
+2026-12-01 00:30:55,991 [INFO] BlockDiagram:2740 - set Specific Code input for plugin: GPIO
+2026-12-01 00:30:55,994 [INFO] CodeGenerator:663 - code generatio: config db path: D:\stm32cubemx\\db\
+2026-12-01 00:30:56,565 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\MXTmpFiles\license.tmp_save
+2026-12-01 00:30:56,950 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\MXTmpFiles\license.tmp
+2026-12-01 00:30:57,043 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\gpio.c_save
+2026-12-01 00:30:57,222 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\gpio.c
+2026-12-01 00:30:57,238 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\gpio.h_save
+2026-12-01 00:30:57,362 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\gpio.h
+2026-12-01 00:30:57,848 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\dma.c_save
+2026-12-01 00:30:57,959 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\dma.c
+2026-12-01 00:30:57,974 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\dma.h_save
+2026-12-01 00:30:58,080 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\dma.h
+2026-12-01 00:30:58,110 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\tim.c_save
+2026-12-01 00:30:58,308 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\tim.c
+2026-12-01 00:30:58,323 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\tim.h_save
+2026-12-01 00:30:58,430 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\tim.h
+2026-12-01 00:30:58,458 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\usart.c_save
+2026-12-01 00:30:58,591 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\usart.c
+2026-12-01 00:30:58,606 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\usart.h_save
+2026-12-01 00:30:58,709 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\usart.h
+2026-12-01 00:30:58,743 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\stm32f4xx_it.c_save
+2026-12-01 00:30:58,890 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\stm32f4xx_it.c
+2026-12-01 00:30:58,905 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\stm32f4xx_it.h_save
+2026-12-01 00:30:59,011 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\stm32f4xx_it.h
+2026-12-01 00:30:59,039 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\stm32f4xx_hal_msp.c_save
+2026-12-01 00:30:59,162 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\stm32f4xx_hal_msp.c
+2026-12-01 00:30:59,172 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\MXTmpFiles\system.tmp_save
+2026-12-01 00:30:59,246 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\MXTmpFiles\system.tmp
+2026-12-01 00:30:59,270 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\stm32f4xx_hal_conf.h_save
+2026-12-01 00:30:59,387 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\stm32f4xx_hal_conf.h
+2026-12-01 00:30:59,453 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\main.h_save
+2026-12-01 00:30:59,560 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Inc\main.h
+2026-12-01 00:30:59,575 [INFO] CodeEngine:239 - oldGeneratedFile, C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\main.c_save
+2026-12-01 00:30:59,723 [INFO] CodeEngine:257 - Generated code: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MCV_F407_Stage333A\Core\Src\main.c
+2026-12-01 00:31:00,438 [INFO] ProjectBuilder:2578 - Time for Copy HAL[1] : 237mS.
+this is project Generator
+2026-12-01 00:31:00,456 [INFO] ProjectBuilder:3622 - Project Generator version: 3.14.1
+2026-12-01 00:31:00,934 [INFO] ConfigFileManager:1271 - The Die is : DIE413
+2026-12-01 00:31:00,945 [INFO] ApiDbMcu:468 - Load IP Config File for FATFS
+2026-12-01 00:31:00,951 [INFO] ApiDbMcu:468 - Load IP Config File for FREERTOS
+2026-12-01 00:31:00,954 [INFO] ApiDbMcu:468 - Load IP Config File for LIBJPEG
+2026-12-01 00:31:00,960 [INFO] ApiDbMcu:468 - Load IP Config File for LWIP
+2026-12-01 00:31:00,967 [INFO] ApiDbMcu:468 - Load IP Config File for MBEDTLS
+2026-12-01 00:31:00,976 [INFO] ApiDbMcu:468 - Load IP Config File for USB_DEVICE
+2026-12-01 00:31:00,980 [INFO] ApiDbMcu:468 - Load IP Config File for USB_HOST
+this is project Generator
+2026-12-01 00:31:03,315 [INFO] ConfigFileManager:2442 - mx.scratch is deleted!
+2026-12-01 00:31:03,316 [INFO] ProjectBuilder:3789 - Time for Generating toolchain IDE Files: 2864mS.
+2026-12-01 00:31:03,318 [INFO] ProjectBuilder:2457 - Time for Copy CMSIS : 1mS.
+2026-12-01 00:31:03,325 [INFO] ProjectBuilder:2457 - Time for Copy CMSIS : 0mS.
+OK
+exit
+Bye bye

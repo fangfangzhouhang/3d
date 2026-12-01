@@ -296,7 +296,7 @@ class LiveStationTests(unittest.TestCase):
                     "--serial-port",
                     "COM8",
                     "--stage2-calibration",
-                    "firmware/mm_per_px.json",
+                    "firmware/system_config/calibration/mm_per_px.json",
                 ]
             )
 

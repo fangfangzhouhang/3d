@@ -1,5 +1,9 @@
 # ARCHITECTURE｜整个系统怎么工作
 
+## 2026-12-01：固件入口分离
+
+F103 的 pump/motion/common 作为同一子树移到 `firmware/STM32F103C8T6/`。F407 RC2 的 Core/Drivers/USER 独立，板级为 M144Z-M4、USART3 DMA。共享校准输入与实物记录独立于固件编译目录。主机模块的业务和授权逻辑保持，仅校准路径同步。[双平台导航](../../firmware/README.md)
+
 > ⚠️ 口径注记（2026-11-07）：本文件描述的是代码与接口现状，其中 `contamination` / 污染 / 清洗等词是现有代码的字段名与流程名，属事实记录；课题的任务定义已于 2026-11-07 更正为微纳 3D 打印聚焦显影（见 PROJECT.md 文首更正与 DECISIONS 的 D-017），不要把本文件的代码词汇当作任务目标。
 
 ## 2026-11-28：现行架构总览（本次翻新节，旧节冲突处以本节为准）
@@ -17,7 +21,7 @@ demo/web_bridge.py 本地桥（Python 标准库 http.server + pyserial，不用 
   - 点动走 JogIntent 意图层：UI 只发意图，桥侧校验武装/限位/软限位后才落串口
   - 相机帧通道：MVSDK 取流 → 降采样 JPEG 帧推送（约 5fps、长边 ≤1024px）
         │ 串口 115200 8N1（MCV1 协议，见 INTERFACES）
-STM32F103 现役固件（firmware/common，Stage2）
+STM32F103 现役固件（firmware/STM32F103C8T6/common，Stage2）
   XY 双轴 + Z 轴（PULSEZ/READZ）+ 泵/阀，stop_all 急停链（PB12）
         │
 闭环站无头链（保留）：demo/closed_loop_station.py
@@ -176,11 +180,11 @@ V1 只执行 CENTER_POINT，RASTER_SCAN 交 HUMAN。新入口不更改共享 con
 | C | `control_system/replay/` | Mock、软件回放、Episode 持久化 |
 | 集成 | `demo/demo_pipeline.py` 兼容导出；cli/single_frame/image_ops/motion_mode/pump_mode/reporting/camera_preview | 原大文件机械拆分，旧单帧 API/命令保留 |
 | 集成 / C | `demo/closed_loop_station.py`、`control_system/orchestration/`、`planning/stage2_geometry.py` | 薄入口 + CleaningLoop + HardwareExecutor + TargetLedger；接入已有视觉、规划、安全和串口 |
-| H1 | `firmware/pump/` | 泵输出及测试 |
-| H2 | `firmware/motion/` | XY脉冲、名义针头偏移及测试 |
-| 公共 | `firmware/common/main.c`、`board/` | 唯一联合入口、读按钮、时钟/中断、输出 |
-| 公共 | `firmware/common/safety/`、`serial/` | 复用原控制核心与MCV1，当前main实际调用 |
-| 公共 | `firmware/common/keil/`、`compat/stage1/` | 两份可构建工程，旧入口兼容保留；不等于烧录 |
+| H1 | `firmware/STM32F103C8T6/pump/` | 泵输出及测试 |
+| H2 | `firmware/STM32F103C8T6/motion/` | XY脉冲、名义针头偏移及测试 |
+| 公共 | `firmware/STM32F103C8T6/common/main.c`、`board/` | 唯一联合入口、读按钮、时钟/中断、输出 |
+| 公共 | `firmware/STM32F103C8T6/common/safety/`、`serial/` | 复用原控制核心与MCV1，当前main实际调用 |
+| 公共 | `firmware/STM32F103C8T6/common/keil/`、`compat/stage1/` | 两份可构建工程，旧入口兼容保留；不等于烧录 |
 
 镜像测试在 `test/data_learning/`、`test/vision/`、`test/control_system/{planning,safety,serial,replay}/` 及 Demo 测试。不要恢复旧 control_system 扁平路径或已删除的 `legacy/`。
 

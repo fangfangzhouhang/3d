@@ -1,17 +1,32 @@
-# 硬件固件入口
+# MicroCleaningVision 固件
 
-当前硬件组只有三个责任目录。两个成员分别维护泵和运动，共同编译成一份运行程序；不是两个人轮流往同一块板烧两份程序。
+[STM32F103C8T6](STM32F103C8T6/README.md) 是现行主机程序所用的原平台。联合固件把泵、运动和安全逻辑编进同一工程，另保留 Stage 1 兼容工程。
 
-| 目录 | 主责 | 输入 → 输出 |
-|---|---|---|
-| pump/ | H1 | 开/关输出申请 → PB0 泵控制电平；低层驱动不自行决定喷洗时间 |
-| motion/ | H2 | 两轴步数、方向或名义针头偏移 → X/Y 脉冲与计数 |
-| common/ | H1 默认集成主改、H2 复核 | 串口命令 + 按钮状态 + 时间 → 审核、分发、停止、回复 |
+[STM32F407ZGT6](STM32F407ZGT6/README.md) 是新平台的软件候选版 **MCV-F407 v1.0.0-rc2**。本目录收录可构建源码与离线验证记录，RC2 尚待开发板和负载验收。生产泵阀仍禁用。
 
-common/main.c 是当前联动固件的唯一入口。common/keil/ 是两套工程的共同编译入口，不属于第三位成员。common/compat/stage1/ 保留旧喷水工程，只用于兼容测试和历史对照；当前联动程序已经复用它的安全状态机和 MCV1 协议。
+~~~text
+firmware/
+├── README.md
+├── DEVELOPMENT_HISTORY.md
+├── STM32F103C8T6/
+│   ├── README.md
+│   ├── common/       联合入口、板级、安全、协议、Keil、旧工程和测试
+│   ├── motion/
+│   └── pump/
+├── STM32F407ZGT6/
+│   ├── README.md
+│   ├── MicroCleaningVision_F407_Stage332A.ioc
+│   ├── Core/  Drivers/  USER/  MDK-ARM/  Docs/  Tests/
+├── protocol/
+│   ├── README.md
+│   └── F407/Host_Integration_Contract_v1.0.0-rc2.md
+├── commissioning/Gate0-8_实物联调进度记录.md
+└── system_config/calibration/
+    ├── gate5_scope_nozzle_offset.json
+    ├── mm_per_px.json
+    └── path_placeholders.json
+~~~
 
-- [当前代码、测试与编译方法](common/README.md)
-- [硬件组工作入口](../说明文档/硬件组/README.md)
-- [迁移与验收记录](../说明文档/硬件组/结构整理与验收记录_2026-10-05.md)
+上位机接入 F407 以 [RC2 Host Contract](protocol/F407/Host_Integration_Contract_v1.0.0-rc2.md) 为唯一协议依据。F103 文档及新旧差异从 [协议索引](protocol/README.md) 进入。标定 JSON 只移动了位置，数值、证据状态和内容哈希保持。
 
-2026-10-05：已完成离线测试与两套 Keil 编译；未烧录、未启动电机或泵。针头偏移仍是未标定的名义值，不能直接当作真实位置。
+[固件发展历史](DEVELOPMENT_HISTORY.md) · [实物联调历史](commissioning/Gate0-8_实物联调进度记录.md) · [目录迁移与验证](STM32F407ZGT6/Docs/Repository_Reorganization_Report.md)

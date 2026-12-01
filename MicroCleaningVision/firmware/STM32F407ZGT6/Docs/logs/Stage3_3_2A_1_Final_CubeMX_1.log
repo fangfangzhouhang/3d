@@ -1,0 +1,449 @@
+log4j user configuration file not found: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home/.stm32cubemx/log4j.properties
+Configure log4j with default settings from jar:file:/D:/stm32cubemx/STM32CubeMX.exe!/log4j/log4j.stm32cubemx.properties
+2026-11-30 20:55:38,061 [INFO] MicroXplorer:89 - [MX] MX Start == 1093915971500
+2026-11-30 20:55:38,064 [INFO] MicroXplorer:633 - Detected Java Version = 11.0.10
+2026-11-30 20:55:38,072 [INFO] ApplicationProperties:181 - Using Application install path: D:\stm32cubemx
+2026-11-30 20:55:38,093 [INFO] DbMcusXml:74 - Set database path to: D:\stm32cubemx\\db\/mcu/
+2026-11-30 20:55:38,100 [INFO] DbBoardsPdsc:56 - Set plugin database path to: D:\stm32cubemx\\db\/plugins/boardmanager/
+2026-11-30 20:55:38,100 [INFO] DbMcus:258 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-11-30 20:55:38,101 [INFO] DbBoards:264 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-11-30 20:55:38,104 [INFO] DbExamples:333 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-11-30 20:55:38,105 [INFO] McuFinderGlobals:39 - Set McuFinder mode to 1 (CubeMX integrated)
+2026-11-30 20:55:38,123 [INFO] DbMcusAds:119 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:38,124 [INFO] DbMcusDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:38,127 [INFO] DbMcusJson:64 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:38,128 [INFO] DbBoardsDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:38,129 [INFO] DbBoardsJson:57 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:38,235 [INFO] CrossReferenceDbSqlite:196 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/cs/
+2026-11-30 20:55:38,240 [INFO] DbExamplesSqlite:767 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:38,488 [INFO] RulesReader:57 - Compatibility file has been processed (242 Rules)
+2026-11-30 20:55:38,581 [INFO] STM32CubeMX:55 - Starting STM32CubeMX
+2026-11-30 20:55:41,353 [INFO] MainPanel:214 - HeapMemory: 257949696
+2026-11-30 20:55:41,582 [INFO] DbMcusXml:74 - Set database path to: D:\stm32cubemx\\db\/mcu/
+2026-11-30 20:55:41,582 [INFO] DbBoardsPdsc:56 - Set plugin database path to: D:\stm32cubemx\\db\/plugins/boardmanager/
+2026-11-30 20:55:41,582 [INFO] DbMcus:258 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-11-30 20:55:41,583 [INFO] DbBoards:264 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-11-30 20:55:41,583 [INFO] DbExamples:333 - Set plugin images path to: D:\stm32cubemx\\db\/plugins/mcufinder/images/
+2026-11-30 20:55:41,583 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,584 [INFO] DbMcusAds:119 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:41,584 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,584 [INFO] DbMcusDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:41,584 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,585 [INFO] DbMcusJson:64 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:41,585 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,585 [INFO] DbBoardsDocs:110 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:41,585 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,586 [INFO] DbBoardsJson:57 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:41,586 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,586 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,586 [INFO] CrossReferenceDbSqlite:196 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/cs/
+2026-11-30 20:55:41,586 [WARN] DbFile:35 - Overriding database path with different value: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder/ => C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder
+2026-11-30 20:55:41,586 [INFO] DbExamplesSqlite:767 - Set database path to: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home\.stmcufinder\plugins\mcufinder//mcu/
+2026-11-30 20:55:41,619 [INFO] ApplicationProperties:181 - Using Application install path: D:\stm32cubemx
+2026-11-30 20:55:41,622 [INFO] PluginManage:188 - Search for loadable plugins [exclusion list=, ]
+2026-11-30 20:55:41,625 [INFO] PluginManage:302 - Check plugin analytics
+2026-11-30 20:55:58,051 [INFO] AnalyticsPlugin:257 - Accepted Software Licenses: STM32CubeMX.6.3.0
+2026-11-30 20:55:58,052 [INFO] AnalyticsPlugin:259 - Accepted CMSIS Pack Licenses: 
+2026-11-30 20:55:58,052 [INFO] AnalyticsPlugin:261 - Accepted Firmware Licenses: 
+2026-11-30 20:55:58,053 [INFO] PluginManage:352 - Loaded plugin analytics (category:tool,tabindex:-1)
+2026-11-30 20:55:58,053 [INFO] PluginManage:302 - Check plugin clock
+2026-11-30 20:55:58,069 [INFO] PluginManage:352 - Loaded plugin clock (category:base,tabindex:2)
+2026-11-30 20:55:58,070 [INFO] PluginManage:302 - Check plugin ddr
+2026-11-30 20:55:58,078 [INFO] PluginManage:352 - Loaded plugin ddr (category:tool,tabindex:6)
+2026-11-30 20:55:58,079 [INFO] PluginManage:302 - Check plugin filemanager
+2026-11-30 20:55:58,244 [INFO] PluginManage:352 - Loaded plugin filemanager (category:base,tabindex:10)
+2026-11-30 20:55:58,245 [INFO] PluginManage:302 - Check plugin ipmanager
+2026-11-30 20:55:58,263 [INFO] PluginManage:352 - Loaded plugin ipmanager (category:base,tabindex:5)
+2026-11-30 20:55:58,263 [INFO] PluginManage:302 - Check plugin pinoutandconfiguration
+2026-11-30 20:55:58,274 [INFO] PluginManage:352 - Loaded plugin pinoutandconfiguration (category:base,tabindex:1)
+2026-11-30 20:55:58,275 [INFO] PluginManage:302 - Check plugin pinoutconfig
+2026-11-30 20:55:58,359 [INFO] PluginManage:352 - Loaded plugin pinoutconfig (category:base,tabindex:0)
+2026-11-30 20:55:58,360 [INFO] PluginManage:302 - Check plugin power
+2026-11-30 20:55:58,379 [INFO] PluginManage:352 - Loaded plugin power (category:power,tabindex:4)
+2026-11-30 20:55:58,379 [INFO] PluginManage:302 - Check plugin projectmanager
+2026-11-30 20:55:58,470 [INFO] PluginManage:352 - Loaded plugin projectmanager (category:projectmanager,tabindex:3)
+2026-11-30 20:55:58,470 [INFO] PluginManage:302 - Check plugin thirdparty
+2026-11-30 20:55:58,651 [INFO] PluginManage:352 - Loaded plugin thirdparty (category:base,tabindex:-1)
+2026-11-30 20:55:58,651 [WARN] IntegrityCheckThread:78 - waiting for thirdparty lock release [integrity check]
+2026-11-30 20:55:58,652 [INFO] PluginManage:302 - Check plugin tools
+2026-11-30 20:55:58,655 [INFO] IntegrityCheckThread:80 - entering critical section [integrity check]
+2026-11-30 20:55:58,656 [INFO] ThirdPartyUpdaterWithRetryManager:66 - Updater plugin not ready yet. [1/15]
+2026-11-30 20:55:58,660 [INFO] PluginManage:352 - Loaded plugin tools (category:base,tabindex:7)
+2026-11-30 20:55:58,660 [INFO] PluginManage:302 - Check plugin tutovideos
+2026-11-30 20:55:58,939 [INFO] PluginManage:352 - Loaded plugin tutovideos (category:base,tabindex:-1)
+2026-11-30 20:55:58,940 [INFO] PluginManage:302 - Check plugin updater
+2026-11-30 20:55:58,969 [INFO] PluginManage:352 - Loaded plugin updater (category:base,tabindex:12)
+2026-11-30 20:55:58,969 [INFO] PluginManage:275 - PluginManage : Loaded plugins [13]
+2026-11-30 20:55:59,290 [INFO] PinOutPanel:1463 - setPackage(No Configuration,No Configuration)
+2026-11-30 20:55:59,431 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,431 [INFO] PluginManager:213 - loadIPPluginJar : add adc
+2026-11-30 20:55:59,435 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,436 [INFO] PluginManager:213 - loadIPPluginJar : add aes
+2026-11-30 20:55:59,439 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,440 [INFO] PluginManager:213 - loadIPPluginJar : add can
+2026-11-30 20:55:59,442 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,443 [INFO] PluginManager:213 - loadIPPluginJar : add comp
+2026-11-30 20:55:59,446 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,446 [INFO] PluginManager:213 - loadIPPluginJar : add cryp
+2026-11-30 20:55:59,450 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,450 [INFO] PluginManager:213 - loadIPPluginJar : add dfsdm
+2026-11-30 20:55:59,457 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,457 [INFO] PluginManager:213 - loadIPPluginJar : add dma
+2026-11-30 20:55:59,461 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,461 [INFO] PluginManager:213 - loadIPPluginJar : add dma3
+2026-11-30 20:55:59,464 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,464 [INFO] PluginManager:213 - loadIPPluginJar : add fatfs
+2026-11-30 20:55:59,470 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,470 [INFO] PluginManager:213 - loadIPPluginJar : add fmc
+2026-11-30 20:55:59,479 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,479 [INFO] PluginManager:213 - loadIPPluginJar : add freertos
+2026-11-30 20:55:59,482 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,482 [INFO] PluginManager:213 - loadIPPluginJar : add genericplugin
+2026-11-30 20:55:59,486 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,486 [INFO] PluginManager:213 - loadIPPluginJar : add gfxmmu
+2026-11-30 20:55:59,493 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,494 [INFO] PluginManager:213 - loadIPPluginJar : add gic
+2026-11-30 20:55:59,498 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,499 [INFO] PluginManager:213 - loadIPPluginJar : add gpio
+2026-11-30 20:55:59,502 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,502 [INFO] PluginManager:213 - loadIPPluginJar : add gtzc
+2026-11-30 20:55:59,507 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,507 [INFO] PluginManager:213 - loadIPPluginJar : add hash
+2026-11-30 20:55:59,511 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,511 [INFO] PluginManager:213 - loadIPPluginJar : add i2c
+2026-11-30 20:55:59,514 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,515 [INFO] PluginManager:213 - loadIPPluginJar : add i2s
+2026-11-30 20:55:59,521 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,521 [INFO] PluginManager:213 - loadIPPluginJar : add ipddr
+2026-11-30 20:55:59,531 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,531 [INFO] PluginManager:213 - loadIPPluginJar : add linkedlist
+2026-11-30 20:55:59,535 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,535 [INFO] PluginManager:213 - loadIPPluginJar : add lorawan
+2026-11-30 20:55:59,537 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,538 [INFO] PluginManager:213 - loadIPPluginJar : add ltdc
+2026-11-30 20:55:59,543 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,543 [INFO] PluginManager:213 - loadIPPluginJar : add mdma
+2026-11-30 20:55:59,548 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,548 [INFO] PluginManager:213 - loadIPPluginJar : add nvic
+2026-11-30 20:55:59,552 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,552 [INFO] PluginManager:213 - loadIPPluginJar : add opamp
+2026-11-30 20:55:59,556 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,557 [INFO] PluginManager:213 - loadIPPluginJar : add openamp
+2026-11-30 20:55:59,561 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,561 [INFO] PluginManager:213 - loadIPPluginJar : add pdm2pcm
+2026-11-30 20:55:59,569 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,573 [INFO] PluginManager:213 - loadIPPluginJar : add plateformsettings
+2026-11-30 20:55:59,576 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,576 [INFO] PluginManager:213 - loadIPPluginJar : add quadspi
+2026-11-30 20:55:59,582 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,582 [INFO] PluginManager:213 - loadIPPluginJar : add resmgrutility
+2026-11-30 20:55:59,586 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,586 [INFO] PluginManager:213 - loadIPPluginJar : add sai
+2026-11-30 20:55:59,590 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,590 [INFO] PluginManager:213 - loadIPPluginJar : add spi
+2026-11-30 20:55:59,596 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,596 [INFO] PluginManager:213 - loadIPPluginJar : add stm32_wpan
+2026-11-30 20:55:59,599 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,599 [INFO] PluginManager:213 - loadIPPluginJar : add tim
+2026-11-30 20:55:59,607 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,608 [INFO] PluginManager:213 - loadIPPluginJar : add touchsensing
+2026-11-30 20:55:59,611 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,611 [INFO] PluginManager:213 - loadIPPluginJar : add tracer_emb
+2026-11-30 20:55:59,615 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,615 [INFO] PluginManager:213 - loadIPPluginJar : add ts
+2026-11-30 20:55:59,617 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,618 [INFO] PluginManager:213 - loadIPPluginJar : add tsc
+2026-11-30 20:55:59,620 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,620 [INFO] PluginManager:213 - loadIPPluginJar : add ucpd
+2026-11-30 20:55:59,625 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,625 [INFO] PluginManager:213 - loadIPPluginJar : add usart
+2026-11-30 20:55:59,628 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:55:59,628 [INFO] PluginManager:213 - loadIPPluginJar : add usbx
+2026-11-30 20:55:59,668 [INFO] Updater:1012 - Updater Version found : 6.3.0
+2026-11-30 20:55:59,694 [INFO] ApplicationProperties:181 - Using Application install path: D:\stm32cubemx
+2026-11-30 20:56:00,409 [INFO] MainUpdater:2671 - connection check result : 10
+2026-11-30 20:56:00,409 [INFO] MainUpdater:3359 - Updater definition file requires update
+2026-11-30 20:56:00,413 [INFO] MainUpdater:265 - Updater Check For Update Now.
+2026-11-30 20:56:00,413 [INFO] MicroXplorer:478 - Change Database Version : DB.6.0.30
+2026-11-30 20:56:00,512 [INFO] ServerAccessManage:362 - Download File updaters.zip
+2026-11-30 20:56:00,626 [INFO] FileExtend:235 - Unzip File : updaters.zip
+2026-11-30 20:56:00,626 [INFO] FileExtend:250 - Standard Zip Deflate
+2026-11-30 20:56:01,000 [INFO] HomeAdPanel:98 - Auto-refresh data requested => check proxy status ongoing
+2026-11-30 20:56:01,003 [ERROR] WebUtils:643 - Updater is busy
+2026-11-30 20:56:01,003 [ERROR] HomeAdPanel:114 - Failed to refresh advertisement data
+2026-11-30 20:56:01,125 [INFO] DbMcusAds:47 - JSON generation date=Fri Nov 06 22:26:43 CST 2026 (1793975203523)
+2026-11-30 20:56:01,125 [ERROR] WebUtils:384 - Updater is busy
+2026-11-30 20:56:01,184 [WARN] DetailPanel:314 - Failed to get advertising image, set to default
+2026-11-30 20:56:01,379 [ERROR] WebUtils:384 - Updater is busy
+2026-11-30 20:56:01,660 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:01,660 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [1/15]
+2026-11-30 20:56:01,684 [ERROR] WebUtils:384 - Updater is busy
+2026-11-30 20:56:01,684 [WARN] DetailPanel:314 - Failed to get advertising image, set to default
+2026-11-30 20:56:01,734 [INFO] ServerAccessManage:362 - Download File PacksControlFlags.xml
+2026-11-30 20:56:01,841 [INFO] ServerAccessManage:362 - Download File cubemx.pidx
+2026-11-30 20:56:01,892 [INFO] MainFrame:172 - [MX] HOME_PANEL == 1117747166900
+config load C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\audit-git\MicroCleaningVision\firmware\MicroCleaningVision_F407_Stage332A1\MicroCleaningVision_F407_Stage332A.ioc
+2026-11-30 20:56:01,986 [INFO] MicroXplorer:448 - Change Database Path : 
+2026-11-30 20:56:01,986 [INFO] MicroXplorer:478 - Change Database Version : DB.6.0.30
+2026-11-30 20:56:01,987 [WARN] ThirdParty:813 - waiting for thirdparty lock release [close project]
+2026-11-30 20:56:03,138 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-FREERTOS.pdsc
+2026-11-30 20:56:04,673 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:04,673 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [2/15]
+2026-11-30 20:56:07,687 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:07,687 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [3/15]
+2026-11-30 20:56:09,759 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-STSE01.pdsc
+2026-11-30 20:56:10,176 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-TOUCHGFX.pdsc
+2026-11-30 20:56:10,697 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:10,697 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [4/15]
+2026-11-30 20:56:12,893 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-AZRTOS-L4.pdsc
+2026-11-30 20:56:13,706 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:13,706 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [5/15]
+2026-11-30 20:56:14,917 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-AZRTOS-L5.pdsc
+2026-11-30 20:56:16,715 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:16,715 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [6/15]
+2026-11-30 20:56:17,375 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-AZRTOS-G0.pdsc
+2026-11-30 20:56:18,961 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-AZRTOS-G4.pdsc
+2026-11-30 20:56:19,727 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:19,727 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [7/15]
+2026-11-30 20:56:21,022 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-AZRTOS-WB.pdsc
+2026-11-30 20:56:21,295 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-AZRTOS-WL.pdsc
+2026-11-30 20:56:21,559 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-WB05N.pdsc
+2026-11-30 20:56:21,708 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.X-CUBE-WBA.pdsc
+2026-11-30 20:56:21,959 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.eDS-WB_DPC_VIENNA.pdsc
+2026-11-30 20:56:22,434 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:22,728 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:22,728 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [8/15]
+2026-11-30 20:56:22,827 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:23,213 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:24,128 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:24,709 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:24,777 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.eDS-WB_DPC_TT-BIDIR.pdsc
+2026-11-30 20:56:25,380 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:25,736 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:25,736 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [9/15]
+2026-11-30 20:56:25,755 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:26,187 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:27,138 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:27,274 [INFO] ServerAccessManage:362 - Download File STMicroelectronics.eDS-WB_DPC_3PH2L-BIDIR.pdsc
+2026-11-30 20:56:27,925 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:28,293 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:56:28,750 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:28,750 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [10/15]
+2026-11-30 20:56:31,754 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:31,754 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [11/15]
+2026-11-30 20:56:34,764 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:34,764 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [12/15]
+2026-11-30 20:56:37,771 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:37,771 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [13/15]
+2026-11-30 20:56:40,271 [INFO] ServerAccessManage:362 - Download File wolfSSL.I-CUBE-wolfSSL.pdsc
+2026-11-30 20:56:40,785 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:40,785 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [14/15]
+2026-11-30 20:56:43,791 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:43,791 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [15/15]
+2026-11-30 20:56:43,791 [ERROR] IntegrityCheckThread:124 - Cannot retrieve database content from updater: error -1
+2026-11-30 20:56:43,791 [INFO] ThirdParty:915 - Integrity check success = false
+2026-11-30 20:56:43,792 [INFO] IntegrityCheckThread:94 - exiting critical section [integrity check]
+2026-11-30 20:56:43,792 [INFO] IntegrityCheckThread:97 - End integrity checks thread
+2026-11-30 20:56:43,792 [INFO] ThirdParty:815 - entering critical section [close project]
+2026-11-30 20:56:43,794 [INFO] ThirdParty:825 - exiting critical section [close project]
+2026-11-30 20:56:43,798 [INFO] PinOutPanel:1463 - setPackage(No Configuration,No Configuration)
+2026-11-30 20:56:43,826 [INFO] UtilMem:74 - Begin LoadConfig() Used Memory: 166951688 Bytes (310378496)
+2026-11-30 20:56:43,832 [INFO] OpenFileManager:313 - Change cursor
+2026-11-30 20:56:43,851 [WARN] IntegrityCheckThread:78 - waiting for thirdparty lock release [integrity check]
+2026-11-30 20:56:43,851 [INFO] IntegrityCheckThread:80 - entering critical section [integrity check]
+2026-11-30 20:56:43,851 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:43,851 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [1/15]
+2026-11-30 20:56:46,861 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:46,862 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [2/15]
+2026-11-30 20:56:49,866 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:49,866 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [3/15]
+2026-11-30 20:56:52,876 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:52,876 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [4/15]
+2026-11-30 20:56:55,889 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:55,889 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [5/15]
+2026-11-30 20:56:58,897 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:56:58,897 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [6/15]
+2026-11-30 20:57:01,903 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:01,903 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [7/15]
+2026-11-30 20:57:04,917 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:04,917 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [8/15]
+2026-11-30 20:57:07,930 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:07,930 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [9/15]
+2026-11-30 20:57:10,931 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:10,931 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [10/15]
+2026-11-30 20:57:13,945 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:13,945 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [11/15]
+2026-11-30 20:57:16,953 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:16,953 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [12/15]
+2026-11-30 20:57:19,960 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:19,960 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [13/15]
+2026-11-30 20:57:20,286 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:57:21,472 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:57:22,961 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:22,961 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [14/15]
+2026-11-30 20:57:25,965 [WARN] MainUpdater:1122 - Updater busy. Cannot search thirdparties
+2026-11-30 20:57:25,965 [INFO] ThirdPartyUpdaterWithRetryManager:92 - Updater plugin is busy. [15/15]
+2026-11-30 20:57:26,026 [INFO] ThirdParty:915 - Integrity check success = true
+2026-11-30 20:57:26,027 [INFO] IntegrityCheckThread:94 - exiting critical section [integrity check]
+2026-11-30 20:57:26,027 [INFO] IntegrityCheckThread:97 - End integrity checks thread
+2026-11-30 20:57:29,040 [INFO] Context:592 - Trying to add GPIOservice into a context  which must be forbidden
+2026-11-30 20:57:29,737 [INFO] RtosManager:484 - Registered RTOS mode: class=CMSIS, group=RTOS, mode=CMSIS_V1, owner=FREERTOS
+2026-11-30 20:57:29,738 [INFO] RtosManager:484 - Registered RTOS mode: class=CMSIS, group=RTOS2, mode=CMSIS_V2, owner=FREERTOS
+2026-11-30 20:57:29,738 [INFO] RtosManager:484 - Registered RTOS mode: class=RTOS, group=Core, mode=CMSIS_V1, owner=FREERTOS
+2026-11-30 20:57:29,738 [INFO] RtosManager:484 - Registered RTOS mode: class=RTOS, group=Core, mode=CMSIS_V2, owner=FREERTOS
+2026-11-30 20:57:29,738 [WARN] ModelIntegratedComponent:181 - Missing modes for component STMicroelectronics:FreeRTOS:0.0.1:STMicroelectronics:RTOS:FreeRTOS:Core:::10.2.0:
+2026-11-30 20:57:29,745 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,745 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,745 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,745 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,745 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,745 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,745 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,746 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,747 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,747 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,747 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,747 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,747 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,747 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,748 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,748 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,748 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,748 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,748 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,748 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,748 [WARN] ModelIntegratedComponent:60 - No mode defined for component null
+2026-11-30 20:57:29,769 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Instance) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,770 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Channel) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,771 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Direction) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,771 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphInc) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,771 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemInc) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphDataAlignment) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemDataAlignment) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Mode) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Priority) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (FIFOMode) has Id (USART1_RX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Instance) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Channel) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Direction) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphInc) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,772 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemInc) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,774 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (PeriphDataAlignment) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,774 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (MemDataAlignment) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,774 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Mode) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,774 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (Priority) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,774 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (DMA) : Parameter (FIFOMode) has Id (USART1_TX) currently not set
+2026-11-30 20:57:29,777 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (RCC) : Parameter (RTCHSEDivFreq_Value) has invalid value (4000000)
+2026-11-30 20:57:29,788 [INFO] ImportTextPane:167 - (OptionalMessage_ERROR) IP (USART1) : Invalid parameter (HardwareFlowControl)
+2026-11-30 20:57:30,437 [INFO] UtilMem:74 - End LoadConfig() Used Memory: 231081472 Bytes (310378496)
+2026-11-30 20:57:30,440 [INFO] DbMcusXml:100 - Load MCU database from D:\stm32cubemx\\db\/mcu/families.xml
+2026-11-30 20:57:31,179 [INFO] DbMcusJson:93 - JSON generation date=Mon Jun 07 16:53:21 CST 2021 (1623056001)
+2026-11-30 20:57:31,963 [INFO] DbMcus:175 - Found 1951 MCUs (1903 are supported by CubeMX, 1903 are visible in CubeMX)
+2026-11-30 20:57:31,964 [INFO] ApiDb:242 - User favorites file not found: C:\Users\Summer\Documents\Codex\2026-11-24\files-pasted-by-the-user-stm32f103\work\mx-home/.stm32cubemx/favorites.mcus.txt
+2026-11-30 20:57:31,964 [INFO] DbMcus:187 - Set 0 / 0 favorites MCUs
+2026-11-30 20:57:31,971 [WARN] ThirdParty:779 - waiting for thirdparty lock release [change project]
+2026-11-30 20:57:31,972 [INFO] ThirdParty:781 - entering critical section [change project]
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_HOST 2.0.0
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics FreeRTOS 0.0.1
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 1.0.0
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 3.0.0
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics HAL Drivers 0.0.0
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics MBEDTLS 2.16.2
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics ThreadX 0.0.2
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics lwIP 2.0.3
+2026-11-30 20:57:31,973 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics lwIP 2.1.2
+2026-11-30 20:57:31,974 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics MBEDTLS 2.14.1
+2026-11-30 20:57:31,974 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_HOST 1.0.0
+2026-11-30 20:57:31,974 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.1.0
+2026-11-30 20:57:31,974 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.2.0
+2026-11-30 20:57:31,974 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 2.0.0
+2026-11-30 20:57:31,974 [INFO] ThirdParty:967 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.3.0
+2026-11-30 20:57:31,974 [INFO] ThirdParty:787 - exiting critical section [change project]
+2026-11-30 20:57:32,068 [ERROR] ServerAccessManage:974 - Problem, file not found on Server
+2026-11-30 20:57:32,639 [INFO] PinOutPanel:1463 - setPackage(No Configuration,No Configuration)
+2026-11-30 20:57:32,644 [INFO] PinOutPanel:1463 - setPackage(STM32F407ZGTx,LQFP144)
+2026-11-30 20:57:33,236 [INFO] ServerAccessManage:362 - Download File wolfSSL.I-CUBE-wolfMQTT.pdsc
+2026-11-30 20:57:33,247 [INFO] UtilMem:74 - Before build in PCC Used Memory: 283507200 Bytes (478150656)
+2026-11-30 20:57:34,227 [INFO] UtilMem:74 - After build in PCC Used Memory: 195008080 Bytes (478150656)
+2026-11-30 20:57:34,262 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,263 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,263 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,263 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,263 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,264 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,264 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,264 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,264 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,264 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,265 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,265 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,265 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,265 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,265 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,265 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,266 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,266 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,266 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,266 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,266 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,267 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,267 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,268 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,268 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,268 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,269 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,269 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,269 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,269 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,270 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,270 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,270 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,271 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,271 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,271 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,271 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,272 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,272 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,272 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,272 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,273 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,273 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,274 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,274 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,274 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,275 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,275 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,275 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,276 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,276 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,276 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,277 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,278 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,279 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,279 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,279 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,280 [INFO] IPUIPlugin:74 - create IPUIPlugin
+2026-11-30 20:57:34,361 [INFO] ApiDbMcu:468 - Load IP Config File for PDM2PCM
+2026-11-30 20:57:34,783 [INFO] OpenFileManager:333 - Restore cursor
+OK
+waitclock 3
+OK
+project generate
+2026-11-30 20:57:40,691 [INFO] ServerAccessManage:362 - Download File wolfSSL.I-CUBE-wolfTPM.pdsc
+2026-11-30 20:58:02,335 [INFO] ServerAccessManage:362 - Download File wolfSSL.I-CUBE-wolfSSH.pdsc
+2026-11-30 20:58:11,852 [INFO] ServerAccessManage:362 - Download File RealThread.X-CUBE-RT-Thread_Nano.pdsc
+2026-11-30 20:58:13,524 [INFO] ServerAccessManage:362 - Download File SEGGER.I-CUBE-embOS.pdsc
+2026-11-30 20:58:15,425 [ERROR] MainUpdater:4731 - Open DownLoadLock File Error null
+OK
+exit
+Bye bye

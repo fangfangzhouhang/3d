@@ -476,14 +476,14 @@ module_ownership:
     tests: test/control_system/
   hardware_h1:
     role: 喷洗
-    source: firmware/pump/
-    tests: firmware/pump/tests/
+    source: firmware/STM32F103C8T6/pump/
+    tests: firmware/STM32F103C8T6/pump/tests/
   hardware_h2:
     role: 托盘运动
-    source: firmware/motion/
-    tests: firmware/motion/tests/
+    source: firmware/STM32F103C8T6/motion/
+    tests: firmware/STM32F103C8T6/motion/tests/
   hardware_common:
-    source: firmware/common/
+    source: firmware/STM32F103C8T6/common/
     ownership: "默认H1主改公共集成、H2复核，一次一位主改；协议须C参与确认。"
 
 software_loop:
@@ -543,16 +543,16 @@ hardware_boundary:
   real_hardware_armed: false
   stm32_board: STM32F103C8T6
   stm32_pump_pin_plan: "联合入口与旧兼容均PB0，低开高关；当前联合入口PUMP ON固定300ms，由共享状态机到时关闭；实物极性未验收。"
-  stm32_estop_pin_plan: "当前firmware/common/main.c初始化/读取PB12上拉，假设常闭接地、断开读高；旧PB2文字为历史。实际烧录与接线尚未确认，主机工作台不推断当前物理引脚。"
+  stm32_estop_pin_plan: "当前firmware/STM32F103C8T6/common/main.c初始化/读取PB12上拉，假设常闭接地、断开读高；旧PB2文字为历史。实际烧录与接线尚未确认，主机工作台不推断当前物理引脚。"
   stm32_pc_connection_plan: "人确认的 USB 转 TTL 或调试口；禁止扫口。Stage 2 步进协议见串口协议与参数.md"
   stm32_firmware_status: unified_xy_timed_pump_interlocks_offline_verified_not_flashed
-  stm32_firmware_path: firmware/common/
-  stm32_legacy_firmware_path: firmware/common/compat/stage1/
-  keil_projects_path: firmware/common/keil/
-  pump_module_path: firmware/pump/
-  motion_module_path: firmware/motion/
+  stm32_firmware_path: firmware/STM32F103C8T6/common/
+  stm32_legacy_firmware_path: firmware/STM32F103C8T6/common/compat/stage1/
+  keil_projects_path: firmware/STM32F103C8T6/common/keil/
+  pump_module_path: firmware/STM32F103C8T6/pump/
+  motion_module_path: firmware/STM32F103C8T6/motion/
   scope_to_nozzle_offset_status: signed_host_interface_implemented_real_value_unverified_nominal_7680_rejected
-  stage2_firmware_path: firmware/common/
+  stage2_firmware_path: firmware/STM32F103C8T6/common/
   stm32_host_protocol: microcleaning/control_system/serial/stm32_protocol.py
   stm32_controller: microcleaning/control_system/serial/stm32_serial.py
   stm32_probe_entry: scripts/probe_stm32_link.py
@@ -652,3 +652,15 @@ workbench_rewash_20261010:
   final_regression_errors: 0
   final_regression_skipped: 0
   acceptance_document: 说明文档/软件组/工作台复洗与位置管理验收_2026-10-10.md
+
+# Firmware source layout and acceptance boundaries (2026-12-01).
+firmware_layout:
+  f103: firmware/STM32F103C8T6/
+  f103_status: existing_host_platform
+  f407: firmware/STM32F407ZGT6/
+  f407_version: MCV-F407_v1.0.0-rc2
+  f407_status: software_candidate_hardware_pending
+  f407_contract: firmware/protocol/F407/Host_Integration_Contract_v1.0.0-rc2.md
+  f407_fluid_commissioned: false
+  commissioning: firmware/commissioning/
+  calibration: firmware/system_config/calibration/

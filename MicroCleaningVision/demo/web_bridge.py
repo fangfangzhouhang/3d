@@ -168,7 +168,7 @@ class Bridge:
                 or load_position(self.position_path).to_dict() != _position_with_z(saved.get("position"))):
             mark_unknown(self.position_path, run_id=self.session, reason="Web bridge restarted; establish a new human reference")
         self.controller = JogController(
-            stage2_calibration=PROJECT / "firmware" / "mm_per_px.json",
+            stage2_calibration=PROJECT / "firmware" / "system_config" / "calibration" / "mm_per_px.json",
             position_path=self.position_path, output_root=self.root / "jog",
             serial_port=serial_port if mode == "real" else None,
             serial_factory=serial_factory, confirm=partial(self._confirm_jog_motion, confirm_motion),
@@ -218,7 +218,7 @@ class Bridge:
             self.ledger_sequence = saved.get("ledger_sequence", 0)
             if self.state["adjustment"] is not None:
                 self.adjust_controller = JogController(
-                    stage2_calibration=PROJECT / "firmware" / "mm_per_px.json",
+                    stage2_calibration=PROJECT / "firmware" / "system_config" / "calibration" / "mm_per_px.json",
                     position_path=self.adjust_position_path, output_root=self.root / "adjustment_jog",
                     serial_factory=self.serial.factory, confirm=self.confirm.ask, confirm_canceller=self.confirm.cancel_all)
                 self.adjust_sink = ControllerJogSink(self.adjust_controller)
@@ -631,7 +631,7 @@ class Bridge:
         base = self.sink.position()
         self._copy_position(base, self.adjust_position_path)
         self.adjust_controller = JogController(
-            stage2_calibration=PROJECT / "firmware" / "mm_per_px.json",
+            stage2_calibration=PROJECT / "firmware" / "system_config" / "calibration" / "mm_per_px.json",
             position_path=self.adjust_position_path, output_root=self.root / "adjustment_jog",
             serial_factory=self.serial.factory, confirm=self.confirm.ask,
             confirm_canceller=self.confirm.cancel_all)
