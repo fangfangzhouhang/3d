@@ -1,0 +1,20 @@
+PASS initialization, UART service hook, all axes idle
+PASS single-axis start and no overwrite of a busy axis
+PASS active-low phase transitions and count only at pulse end
+PASS exact target count and timer disarm
+PASS in-motion frequency change at next complete pulse and latest request wins
+PASS XY joint start and atomic preflight
+PASS shorter axis finishes while the other remains active
+PASS STOP during LOW releases partial pulse, clears pending event, no extra pulses
+PASS XY preserves a skipped zero-count axis
+PASS Z UP same-direction limit completes LOW before stopping
+PASS Z DOWN limit blocks the next falling edge
+PASS both active limits reject matching starts and remain independently readable
+PASS opposite-direction endstop does not block motion
+PASS invalid axis, direction and pulse count boundaries
+PASS 10..20000 Hz boundaries and ARR extrema 49999/24
+PASS DIR precedes first PUL edge by a full 25-tick half-period in the model
+PASS emergency-stop gating and separate ARM input polarity
+PASS three independent axes each complete the 20000-pulse limit in the model
+PASS encoder unavailable and saved interrupt mask restored
+PASS hardware mismatch rejects all motion APIs

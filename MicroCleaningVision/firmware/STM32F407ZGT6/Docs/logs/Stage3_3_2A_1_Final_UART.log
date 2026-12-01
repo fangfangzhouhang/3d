@@ -1,0 +1,29 @@
+MCV_UART_BENCH_ENABLE=1
+PASS RX split/IDLE, CR, LF, CRLF and consecutive frames
+PASS RX 100 continuous lines
+PASS RX cross-wrap and duplicate event
+PASS RX 63-byte limit, oversize and binary-byte rejection
+PASS RX unread overflow and coalesced DMA interrupts
+PASS RX overwrite during consumer batch
+PASS RX ORE/FE/NE and async abort recovery
+PASS RX start retry and recovery to line boundary
+PASS TX copied frames, both queue limits, in-flight ownership, priority, wrap and automatic advance
+PASS TX HAL_BUSY defers and retries without losing data
+PASS TX DMA fault, async abort, line resync and no partial-frame replay
+PASS TX missing completion and tick wrap
+PASS app 100 continuous HELLO replies at 115200-equivalent input and output, LED alive
+PASS app split HELLO and exact ordered V1 replies
+MCV_UART_BENCH_ENABLE=0
+PASS RX split/IDLE, CR, LF, CRLF and consecutive frames
+PASS RX 100 continuous lines
+PASS RX cross-wrap and duplicate event
+PASS RX 63-byte limit, oversize and binary-byte rejection
+PASS RX unread overflow and coalesced DMA interrupts
+PASS RX overwrite during consumer batch
+PASS RX ORE/FE/NE and async abort recovery
+PASS RX start retry and recovery to line boundary
+PASS TX copied frames, both queue limits, in-flight ownership, priority, wrap and automatic advance
+PASS TX HAL_BUSY defers and retries without losing data
+PASS TX DMA fault, async abort, line resync and no partial-frame replay
+PASS TX missing completion and tick wrap
+PASS compile-time bench disabled, HELLO has no test reply

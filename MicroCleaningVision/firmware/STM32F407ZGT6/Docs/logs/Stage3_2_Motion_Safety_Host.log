@@ -1,0 +1,32 @@
+Host profile: mock verified feedback, two simulated Z sensors
+PASS initialization, UART service hook, all axes idle
+PASS single-axis start and no overwrite of a busy axis
+PASS active-low phase transitions and count only at pulse end
+PASS exact target count and timer disarm
+PASS in-motion frequency change at next complete pulse and latest request wins
+PASS XY joint start and atomic preflight
+PASS shorter axis finishes while the other remains active
+PASS STOP during LOW releases partial pulse, clears pending event, no extra pulses
+PASS XY preserves a skipped zero-count axis
+PASS Z UP same-direction limit completes LOW before stopping
+PASS Z DOWN limit blocks the next falling edge
+PASS both active limits reject matching starts and remain independently readable
+PASS opposite-direction endstop does not block motion
+PASS invalid axis, direction and pulse count boundaries
+PASS 10..20000 Hz boundaries and ARR extrema 49999/24
+PASS DIR precedes first PUL edge by a full 25-tick half-period in the model
+PASS ARM input polarity remains separate from motion authorization
+PASS three independent axes each complete the 20000-pulse limit in the model
+PASS encoder unavailable and saved interrupt mask restored
+PASS raw Z stop independent of diagnostic debounce, event count and tick wrap
+PASS live relay input latches in timer ISR and releases a partial pulse
+PASS feedback recovery cannot authorize movement or add an edge on another axis
+PASS safe actions stop all axes exactly once and CLEAR query cannot clear the latch
+PASS motion initialization mismatch rejects all motion APIs
+PASS invalid PB12 GPIO configuration latches startup failure
+PASS active chain fault at boot remains latched after feedback releases
+PASS foreground latches an idle chain fault and executes safe actions
+Host profile: mock verified feedback, physical installation declarations
+PASS site profile marks lower Z limit absent and forbids DOWN independently of its raw level
+Host profile: shipped configuration, unverified feedback
+PASS shipped configuration inhibits all motion on unverified PB12 despite either raw level

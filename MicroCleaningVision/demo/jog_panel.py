@@ -352,7 +352,7 @@ def build_jog_controller(args, *, confirm, confirm_canceller=None) -> JogControl
 
     Real 的串口/标定/账本来源与 closed_loop_station 的 Stage2 路径一致：
     显式 --serial-port、--stage2-calibration、--position-path，不扫口。
-    Mock 用项目替身串口与独立账本，并以仓库自带 firmware/mm_per_px.json
+    Mock 用项目替身串口与独立账本，并以仓库自带 firmware/system_config/calibration/mm_per_px.json
     过运动关卡的标定检查（串口是替身，不产生真实运动）。
     """
     mode = jog_mode(args)
@@ -367,7 +367,7 @@ def build_jog_controller(args, *, confirm, confirm_canceller=None) -> JogControl
         position_path.parent.mkdir(parents=True, exist_ok=True)
         if load_position(position_path).xy() is None:
             set_zero(position_path, include_z=False)
-        calibration = Path(__file__).resolve().parents[1] / "firmware" / "mm_per_px.json"
+        calibration = Path(__file__).resolve().parents[1] / "firmware" / "system_config" / "calibration" / "mm_per_px.json"
         return JogController(stage2_calibration=calibration, position_path=position_path,
             output_root=output_root / "runs", serial_timeout=float(getattr(args, "serial_timeout", 2.0)),
             serial_factory=serial.factory, confirm=confirm, confirm_canceller=confirm_canceller)

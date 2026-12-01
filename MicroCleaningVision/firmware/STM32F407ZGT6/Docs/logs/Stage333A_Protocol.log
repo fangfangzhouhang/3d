@@ -1,0 +1,36 @@
+PASS generated PB0 startup preloads low before push-pull
+PASS generated PB6 startup preloads low before push-pull and reserved inputs stay analog
+PASS shared driver distinguishes init, configuration, permission and latch errors
+PASS production shutdown reports each disabled output without command writes
+PASS HELLO and exact match
+PASS MCV1 PING and revised truthful STATUS
+PASS ARM is explicit and independent of PC3
+PASS SPEED clamping and unsigned overflow
+PASS MOVEXY, READXY, counts, zero and busy
+PASS PULSE, READ and STOP with preserved completed counts
+PASS bad arguments, range and malformed commands never latch
+PASS X-only, Y-only and XY busy reject Z in both directions
+PASS Z busy blocks every XY entry point and a replacement Z move
+PASS PULSEZ, READZ, Z fault, CLEAR and no automatic resume
+PASS offset commands, MCV1 STOP and overlong-line stop
+PASS pump validation, real disabled device hook and no success ACK
+PASS multiple complete lines in a single RX callback batch
+PASS normal backpressure rejects the first action, reports TX_BUSY and prioritizes STOP
+PASS both queues full: STOP still acts, retained replies are never overwritten and losses are counted
+PASS Boot ID pending, error, timeout, distinct modeled entropy and wire INFO
+PASS ARM expires across tick wrap; a running Z transaction finishes and consumes its grant
+PASS DISARM is idempotent, critical under backpressure and stops the executing transaction
+PASS UART receive fault revokes motion; recovery and CLEAR require a fresh ARM
+PASS TX DMA error counter revokes an unused ARM before the next command
+PASS uninitialized pump and valve reject activation without a write
+PASS fluid driver initialization and absent pressure feedback
+PASS independent pump and valve pins, repeated start and stop
+PASS legacy commands respect valve preparation and off-before-close timing
+PASS timeout across tick wrap, MCV1 ACK/DONE and duplicate ID behavior
+PASS MCV1 STOP disarms immediately and defers DONE until valve close
+PASS pump OFF failure holds the valve, rejects false DONE and requires recovery
+PASS valve close failure records a fault without PUMP_OFF or DONE
+PASS Safety fault shutdown and no action restart after CLEAR or ARM
+PASS unexpected pump latch during residual wait requests shutdown and holds the open valve
+PASS wrong GPIO mode rejects initialization without reconfiguration or a high output
+PASS initialization OFF readback failure blocks starts and preserves independent valve initialization
