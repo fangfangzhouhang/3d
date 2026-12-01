@@ -1,8 +1,9 @@
 # MicroCleaningVision 固件
 
-[STM32F103C8T6](STM32F103C8T6/README.md) 是现行主机程序所用的原平台。联合固件把泵、运动和安全逻辑编进同一工程，另保留 Stage 1 兼容工程。
+[项目首页](../../README.md) · [项目技术入口](../README.md)
 
-[STM32F407ZGT6](STM32F407ZGT6/README.md) 是新平台的软件候选版 **MCV-F407 v1.0.0-rc2**。本目录收录可构建源码与离线验证记录，RC2 尚待开发板和负载验收。生产泵阀仍禁用。
+- [STM32F407ZGT6](STM32F407ZGT6/README.md) 是当前新上位机唯一开发目标。**MCV-F407 v1.0.0-rc2** 已完成源码交付、离线测试和 Keil 编译。主分支尚未接入 F407 Host Adapter，实物验收待完成，生产泵阀仍禁用。
+- [STM32F103C8T6](STM32F103C8T6/README.md) 保存原平台的联合固件、Stage 1 兼容工程和测试，供历史复现。旧上位机代码仍可查阅，F103 已退出新上位机功能开发与维护范围。
 
 ~~~text
 firmware/

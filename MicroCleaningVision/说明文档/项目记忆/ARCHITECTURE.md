@@ -4,6 +4,8 @@
 
 F103 的 pump/motion/common 作为同一子树移到 `firmware/STM32F103C8T6/`。F407 RC2 的 Core/Drivers/USER 独立，板级为 M144Z-M4、USART3 DMA。共享校准输入与实物记录独立于固件编译目录。主机模块的业务和授权逻辑保持，仅校准路径同步。[双平台导航](../../firmware/README.md)
 
+Web UI → 本机 Web Bridge → F407 Host Adapter → USART3 是新上位机的接入目标。当前主分支可复现 Web Mock，Real 点动仍使用旧串口实现。下方 F103 部署图对应 11 月 28 日的记录。[现行技术入口](../../README.md)
+
 > ⚠️ 口径注记（2026-11-07）：本文件描述的是代码与接口现状，其中 `contamination` / 污染 / 清洗等词是现有代码的字段名与流程名，属事实记录；课题的任务定义已于 2026-11-07 更正为微纳 3D 打印聚焦显影（见 PROJECT.md 文首更正与 DECISIONS 的 D-017），不要把本文件的代码词汇当作任务目标。
 
 ## 2026-11-28：现行架构总览（本次翻新节，旧节冲突处以本节为准）
