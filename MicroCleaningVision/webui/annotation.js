@@ -26,12 +26,12 @@ export class Annotation extends View{
     this.innerHTML='<section class="loop-view annotation-view" aria-label="补标形状编辑器">'+
       '<div class="loop-modebar annotation-modebar">'+localButton('← 全图审核','cancel',{},'text-button')+
       '<strong>'+(draft.targetId?'改形状 · '+e(draft.targetId):'补标 · 新建轮廓')+'</strong>'+
-      '<span class="mode-description">沿污渍边缘画出轮廓</span><div class="annotation-reading"><small>当前面积</small><strong data-editor-area data-roll-decimals="3">0.000</strong><span>mm²</span></div></div>'+
+      '<div class="annotation-reading"><small>当前面积</small><strong data-editor-area data-roll-decimals="3">0.000</strong><span>mm²</span></div></div>'+
       '<div class="annotation-main"><aside class="card annotation-toolbar" aria-label="轮廓工具"><small class="muted">轮廓工具</small>'+
       tools.map(([tool,label])=>localButton(label,'tool',{tool})).join('')+
       '<div class="annotation-history">'+localButton('撤销','undo')+localButton('重做','redo')+'</div>'+
       localButton('闭合图形','close',{},'primary')+
-      '<p class="annotation-tool-hint muted">拖顶点改形状<br>点边中点加点<br>长按顶点删点</p></aside>'+
+      '<p class="annotation-tool-hint muted">拖顶点改形状，点边中点加点<br>长按顶点删点</p></aside>'+
       '<div class="annotation-viewport"><canvas data-editor-canvas tabindex="0" role="application" aria-label="补标形状画布，图像像素坐标"></canvas>'+
       '<div class="annotation-zoom" role="group" aria-label="画布缩放">'+localButton('−','zoom-out')+'<span data-editor-zoom>100%</span>'+localButton('＋','zoom-in')+localButton('全图','fit')+'</div>'+
       '<div class="annotation-empty" data-editor-empty><strong>'+(draft.legacy?'此目标尚未记录轮廓':'选择工具，画出污渍形状')+'</strong><p>'+(draft.legacy?'请重新描画；取消会保留原目标':'多边形逐点描边，或按住拖出圆、矩形和椭圆')+'</p></div>'+

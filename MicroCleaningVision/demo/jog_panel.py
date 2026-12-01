@@ -63,6 +63,7 @@ class JogIntent:
     steps: int
     # Optional unequal axis magnitudes. None keeps the original shared count.
     axis_steps: tuple[int, int] | None = None
+    from_knob: bool = False
 
     def __post_init__(self):
         for value in (self.dx, self.dy):
@@ -91,6 +92,7 @@ class ZJogIntent:
 
     direction: str
     steps: int
+    from_knob: bool = False
 
     def __post_init__(self):
         if self.direction not in ("UP", "DOWN"):
@@ -122,12 +124,12 @@ def intent_for_direction(name: str, steps: int) -> JogIntent:
 class JogIntentSink(Protocol):
     """意图接收端：输入适配器只依赖这四个动作 + 位置读取。
 
-    实现者负责把意图送进既有安全链（武装一次性、人工确认、motion_gate、
+    实现者负责把意图送进既有安全链（默认一次性武装或显式持续会话、人工确认、motion_gate、
     账本）；适配器不得因 sink 之外的原因自行发送任何运动命令。
     """
 
-    def arm(self) -> bool: ...
-    def disarm(self) -> None: ...
+    def arm(self, *, mode: str = "once") -> bool: ...
+    def disarm(self, reason: str = "DISARM") -> None: ...
     def jog(self, intent: JogIntent | ZJogIntent) -> bool: ...
     def stop(self) -> None: ...
     def set_zero(self, *, confirmed: bool = False) -> bool: ...
@@ -145,21 +147,19 @@ class ControllerJogSink:
         self._controller = controller
         self.last_result = None
 
-    def arm(self) -> bool:
-        return self._controller.arm()
+    def arm(self, *, mode: str = "once") -> bool:
+        return self._controller.arm(mode=mode)
 
-    def disarm(self) -> None:
-        self._controller.disarm()
+    def disarm(self, reason: str = "DISARM") -> None:
+        self._controller.disarm(reason)
 
     def jog(self, intent: JogIntent | ZJogIntent) -> bool:
         if isinstance(intent, ZJogIntent):
-            self.last_result = self._controller.jog_z(intent.direction, intent.steps)
+            self.last_result = self._controller.jog_z(intent.direction, intent.steps, from_knob=intent.from_knob)
         else:
             dx_dir, dy_dir = intent.dirs()
-            if intent.axis_steps is None:
-                self.last_result = self._controller.jog(dx_dir, dy_dir, intent.steps)
-            else:
-                self.last_result = self._controller.jog(dx_dir, dy_dir, intent.steps, axis_steps=intent.axis_steps)
+            self.last_result = self._controller.jog(dx_dir, dy_dir, intent.steps,
+                axis_steps=intent.axis_steps, from_knob=intent.from_knob)
         return self.last_result.status == "sent"
 
     def stop(self) -> None:

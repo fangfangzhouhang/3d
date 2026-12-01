@@ -289,7 +289,7 @@ class BridgeTests(unittest.TestCase):
         self.send("jog", dict(dx=1, dy=-1, steps=320)); self.answer()
         state = self.idle()
         log = state["logs"][-1]
-        self.assertEqual(log["operator_message"], "向 +X / −Y 点动 320 步 · 已完成")
+        self.assertEqual(log["operator_message"], "向 +X / −Y 点动 320 步（1.00 mm） · 已完成")
         self.assertTrue(log["message"])
         self.assertTrue(log["id"])
         self.assertNotIn(log["id"], log["operator_message"])

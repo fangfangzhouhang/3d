@@ -5,6 +5,29 @@
 F103 USART2 与旧回复继续由 [F103 串口协议](../硬件组/串口协议与参数.md) 定义。[F407 RC2 Host Contract](../../firmware/protocol/F407/Host_Integration_Contract_v1.0.0-rc2.md) 固定 USART3、Boot ID、一次性 ARM、状态及重启规则，供负责 Host 的成员适配。共同 STEP 回包、F407 增量和有意差异见 [协议索引](../../firmware/protocol/README.md)。
 
 新上位机只面向 F407。Adapter 尚未合入主分支。下方 F103 的协议与 Z 轴参数对应旧实现和当时的实测，不作为 F407 硬件参数或验收结论。
+## 2026-12-01：照明与照片归档接口（本地分支）
+
+- `light.probe {}` 检查灯板串口，`light.set {percent}` 要求整数并钳到 0–100，回执标明提交值、写出值与是否钳制。状态 `light` 发布可用性、最近写出的百分比或初始预设、D1 在位、开关记录及最近非零亮度。板子的 A0 无 ACK，回执表示主机已完整写出。既有模拟画面开关仍可用，状态迁移为 `preview_light`。
+- `camera.capture` 的默认路径与 PNG 回执保持原样。配置本机目录后写到该处，失败回退默认目录。状态 `capture` 发布实际目录、归档开关、首次对账和待归档计数。配置键、错误与验收条件见 [本地交付](../../../LIGHT-CAPTURE-DELIVERY.md)。
+
+## 2026-11-30：拍照存证意图
+
+`camera.capture` 接受空参数，经既有 `/api/intents` 和请求标识校验。桥从已发布的实时预览状态读取 PNG，成功响应含相对路径 `path` 与 `evidence`（`camera` 或 `mock`）。无实时预览返回 `NO_PREVIEW_FRAME`，本机输出写失败返回 `PHOTO_SAVE_FAILED`。快照写入与运动锁分开。导航仅呈现已有状态，仍由操作员在工作页打开相机。
+
+## 2026-11-30：独立旋钮请求和回执（本地分支）
+
+旋钮独立点动以 args.source="knob" 显式标记。桥日志 knob_jog 用 request_id 关联，包含 outcome、requested_steps、actual_steps。full/clipped 表示有成功回执，at_boundary 的实际步数为 0，rejected 的实际步数为 null。Z 0–20000 是计数边界。 见 [DELIVERY.md](../../../DELIVERY.md)。
+
+## 2026-11-28 晚：武装会话与旋钮合并笔（本分支）
+
+- Web `arm` 的 args 缺省或 `{}` 保持一次性；精确 `{"mode":"session"}` 进入持续会话；其他参数 `INVALID_ARGS`。位置已知前置保持。
+- state 的 `armed` 含义保持。新增 `arm_mode=null|"once"|"session"`；`arm_idle_remaining_s` 只在 session 为整数（剩余秒向下取整、最小 0），其余为 null。空闲时限 15 秒，从 arm 成功或 jog 成功启动计；state/意图入口惰性判定，不自动 arm。
+- 空闲超时后的 XY/Z 点动请求直接返回 JOG_NOT_ARMED，即使 state 已先观察到超时。旧的一次性 XY 未武装仍由 worker 报告。
+- 只有成功执行保留 session；失败、拒绝、未知位置、停止及既有 disarm 流程解除并记原因日志。XY 入口上限拒绝 `JOG_STEPS_OVER_FIRMWARE_CAP`，下游关卡上限码 `LEG_STEPS_OVER_CAP`；现行 XY 没有独立软行程拒绝码。Z 继续使用 `Z_RANGE` 与固件单笔上限。未改固件、线上协议或限位双开关/home_z 契约。
+- 旋钮合并步数 `min(有效档位 × 合并格数, 4 × 有效档位, 轴绝对上限)`；轴绝对上限 Z=10000、XY=6400，属于组件单笔上限，不能代替桥的 20000 步固件检查。snapshot 的 `pendingCappedSteps` 同口径。
+- `restoreLastEmitted()` 单次恢复最近发出笔的方向/格数；已有同向 pending 合并，反向返回 false；显式清队列或切轴使旧笔不可恢复。页面 `paused` 只暂停本地发送，不伪造桥的 armed/busy；网络结果不明且桥仍 armed 时不自动重发，由操作者解除武装取消待发后重新武装。两个武装按钮沿用原禁用条件。
+
+完整用例与未尽事项见根目录 [DELIVERY.md](../../../DELIVERY.md)。
 
 > ⚠️ 口径注记（2026-11-07）：本文件描述的是代码与接口现状，其中 `contamination` / 污染 / 清洗等词是现有代码的字段名与流程名，属事实记录；课题的任务定义已于 2026-11-07 更正为微纳 3D 打印聚焦显影（见 PROJECT.md 文首更正与 DECISIONS 的 D-017），不要把本文件的代码词汇当作任务目标。特别注意：文中「去除率」是现有 `verify_single_target` 代码里的单块复检规则，不是课题级合格标准；显影口径的合格判据（通畅、关键尺寸对设计文件的偏差、过显损伤）待指导老师确认后另行定义，确认前不得把去除率当作显影达标指标。
 
