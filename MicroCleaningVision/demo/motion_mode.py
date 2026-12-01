@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -98,6 +98,7 @@ def _stage2_move(
     serial_timeout: float,
     serial_factory: SerialFactory | None,
     on_link: Callable[[Stage2SerialLink | None], None] | None = None,
+    knob_session_check: Callable[[bool], None] | None = None,
 ) -> Stage2MotionOutcome:
     """运动关卡 → 人确认 → 武装 → 发送。打开 COM 前先落盘意图，发送后无论成败都落盘回执。"""
 
@@ -122,6 +123,14 @@ def _stage2_move(
         status = "denied"
     elif not arm_stage2_xy:
         status = "not_armed"
+    elif knob_session_check is not None:
+        knob_session_check(False)
+        # The operator's active knob session authorizes this request. Keep the
+        # normal per-request permit, hard gate and link-side digest/expiry checks.
+        decision = approve_motion_gate(request, gate_decision, confirmed=True)
+        status = "approved" if decision.outcome is SafetyOutcome.ALLOW else "denied"
+        if status == "approved":
+            decision = replace(decision, reason_codes=("KNOB_SESSION_AUTHORIZED",) + decision.reason_codes[1:])
     elif motion_confirm is None:
         status = "human_pending"
     else:
@@ -142,6 +151,7 @@ def _stage2_move(
             "gate_decision": asdict(gate_decision),
             "final_decision": asdict(decision),
             "human_confirmed": human_confirmed,
+            **({"authorization": "knob_session"} if knob_session_check is not None and status == "approved" else {}),
             "armed": arm_stage2_xy,
             "serial_port": serial_port,
             "calibration": None if calibration is None else calibration.to_dict(),
@@ -151,6 +161,8 @@ def _stage2_move(
     )
     if status != "approved":
         return Stage2MotionOutcome(status, request, plan, gate_decision, decision, human_confirmed, position, position)
+    if knob_session_check is not None:
+        knob_session_check(True)
 
     result: Stage2TransmitResult | None = None
     error: Stage2TransmitError | None = None

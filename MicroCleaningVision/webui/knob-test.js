@@ -1,27 +1,14 @@
-import { button, escape as e, mount } from './components.js';
-import { KNOB_AXES, TOUCH_KNOB_CONFIG, TouchKnobElement, gearsForAxis } from './touch-knob.js';
+import { button, mount } from './components.js';
+import { TOUCH_KNOB_CONFIG } from './touch-knob.js';
+import { KnobControls } from './knob-controls.js';
 
-const STEPS_PER_MM_XY = 320;
-const STEPS_PER_MM_Z = 1000;
-
-class KnobTestPage {
+class KnobTestPage extends KnobControls {
   constructor(root) {
-    this.root = root;
+    super(root);
     this.modal = document.querySelector('#modal');
     this.toast = document.querySelector('#toast');
-
-    this.state = null;
-    this.online = false;
-    this.axis = 'X';
-    this.gearIndexByAxis = { X: 2, Y: 2, Z: 0 };
-    this.confirmId = null;
-    this.sending = false;
-    this.rearming = false;
-    this.declinedInFlight = false;
-    this.intentLog = [];
-
     this._renderLayout();
-    this.knob = this.root.querySelector('mcv-touch-knob');
+    this.bindKnob();
     this._bindEvents();
     this._startConnection();
     this.clockTimer = setInterval(() => this._updateDeadlines(), 250);
@@ -53,6 +40,7 @@ class KnobTestPage {
           <div class="card stack">
             <h2>位置与桥状态（账本实时回读）</h2>
             <div class="knob-test-readings" data-readings></div>
+            <p class="muted">计数零点（人工）· 行程按计数判定，非物理限位</p>
             <div class="knob-test-status-grid" data-status-grid></div>
           </div>
         </section>
@@ -92,71 +80,6 @@ class KnobTestPage {
       }
     });
 
-    this.knob.addEventListener('knob-jog', async event => {
-      const job = event.detail;
-      this._recordLog(`旋钮发出意图：${job.axis} ${job.direction || (job.dx + ',' + job.dy)} · ${job.steps} 步 (${job.source}${job.boosted ? ', 快转升档' : ''})`);
-      this.declinedInFlight = false;
-      const ok = await this.send(job.bridgeIntent, job.bridgeArgs);
-      if (!ok) {
-        this.knob.clearQueue();
-      }
-    });
-
-    this.knob.addEventListener('knob-change', () => {
-      this._renderControls();
-    });
-  }
-
-  async _handleAction(action, args) {
-    if (action === 'axis') {
-      if (args.axis && args.axis !== this.axis) {
-        this.axis = args.axis;
-        this.knob.setAxis(this.axis);
-        this._recordLog(`切换轴 → ${this.axis}（队列已清空）`);
-        this._syncKnobState();
-        this._renderControls();
-      }
-      return;
-    }
-
-    if (action === 'gear') {
-      this.gearIndexByAxis[this.axis] = Number(args.index) || 0;
-      this._syncKnobState();
-      this._renderControls();
-      return;
-    }
-
-    if (action === 'stop') {
-      this.declinedInFlight = true;
-      this.knob.clearQueue();
-      await this.send('stop', {});
-      return;
-    }
-
-    if (action === 'reset') {
-      this.declinedInFlight = true;
-      this.knob.clearQueue();
-      await this.send('reset', {});
-      return;
-    }
-
-    if (action === 'disarm') {
-      this.declinedInFlight = true;
-      this.knob.clearQueue();
-      await this.send('disarm', {});
-      return;
-    }
-
-    if (action === 'confirm') {
-      if (args.answer === false) {
-        this.declinedInFlight = true;
-        this.knob.clearQueue();
-      }
-      await this.send('confirm', args);
-      return;
-    }
-
-    await this.send(action, args);
   }
 
   _startConnection() {
@@ -194,228 +117,7 @@ class KnobTestPage {
   }
 
   _accept(nextState) {
-    if (this.state?.session === nextState.session && this.state.revision > nextState.revision) {
-      return;
-    }
-    const prevBusy = Boolean(this.state?.busy);
-    this.state = nextState;
-    this.online = true;
-
-    this._syncKnobState();
-    this._renderControls();
-    this._renderConfirmation();
-
-    // 当上一笔已安全落定且有忙时排队待发量时，走桥的 arm 通道完成该合并笔的武装放行
-    if (
-      prevBusy
-      && !nextState.busy
-      && !nextState.stopped
-      && !nextState.armed
-      && nextState.position?.known
-      && !this.declinedInFlight
-      && this.knob.hasPending()
-      && !this.rearming
-      && !this.sending
-    ) {
-      this._rearmPendingFlush();
-    }
-  }
-
-  async _rearmPendingFlush() {
-    this.rearming = true;
-    this._syncKnobState();
-    try {
-      await this.send('arm', {});
-    } finally {
-      this.rearming = false;
-      this._syncKnobState();
-    }
-  }
-
-  _positionKnownForAxis(s) {
-    if (!s?.position?.known) return false;
-    if (this.axis === 'Z') {
-      return Number.isInteger(s.position.z_steps);
-    }
-    return true;
-  }
-
-  _syncKnobState() {
-    const s = this.state;
-    const online = this.online && Boolean(s);
-    const mode = online ? s.mode : 'offline';
-    const allowMock = online && s.mode === 'mock';
-    this.knob.data = {
-      axis: this.axis,
-      gearIndex: this.gearIndexByAxis[this.axis] ?? 0,
-      armed: online ? Boolean(s.armed) : false,
-      mode,
-      allowMock,
-      positionKnown: online ? this._positionKnownForAxis(s) : false,
-      estop: online ? Boolean(s.stopped) : false,
-      busy: online ? Boolean(s.busy || this.sending || this.rearming) : false,
-    };
-  }
-
-  async send(intent, args = {}) {
-    if (!this.online || !this.state) {
-      this._notify('桥未连接，未发送操作');
-      return false;
-    }
-    this.sending = true;
-    this._syncKnobState();
-    try {
-      const response = await fetch('/api/intents', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-MCV-Token': this.state.csrf_token,
-        },
-        body: JSON.stringify({
-          protocol: 'mcv-web-v1',
-          request_id: crypto.randomUUID(),
-          intent,
-          args,
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.message || result.error || '请求失败');
-      }
-      await this.load();
-      return true;
-    } catch (error) {
-      this._notify(error.message || '请求未完成');
-      this._recordLog(`桥拒绝 (${intent})：${error.message || '未知错误'}`);
-      return false;
-    } finally {
-      this.sending = false;
-      this._syncKnobState();
-    }
-  }
-
-  _renderControls() {
-    const s = this.state || {};
-    const snap = this.knob.data;
-    const modeTag = this.root.querySelector('[data-mode-tag]');
-    const connTag = this.root.querySelector('[data-conn-tag]');
-    const invertTag = this.root.querySelector('[data-invert-tag]');
-
-    if (modeTag) {
-      modeTag.textContent = !this.state
-        ? '未连接'
-        : s.mode === 'real'
-          ? 'REAL · 实机点动'
-          : 'MOCK · 仿真模式 (测试页 allowMock=true)';
-    }
-    if (connTag) {
-      connTag.textContent = this.online ? '本机在线' : '桥未连接';
-    }
-    if (invertTag) {
-      invertTag.textContent = `invert=${snap.invert} (${snap.invert ? '顺时针=负向' : '顺时针=正向'})`;
-    }
-
-    const axesHost = this.root.querySelector('[data-axes]');
-    if (axesHost) {
-      axesHost.innerHTML = KNOB_AXES.map(axis => {
-        const selected = axis === this.axis;
-        return button(`${axis} 轴`, 'axis', { axis }, selected ? 'selected' : '', false)
-          .replace(' type="button"', ` type="button" aria-pressed="${selected}"`);
-      }).join('');
-    }
-
-    const gearsHost = this.root.querySelector('[data-gears]');
-    if (gearsHost) {
-      const gears = gearsForAxis(this.axis);
-      const selectedIdx = this.gearIndexByAxis[this.axis] ?? 0;
-      gearsHost.innerHTML = gears.map((g, index) => {
-        const selected = index === selectedIdx;
-        return button(`${g.label} · ${g.detail}`, 'gear', { index }, selected ? 'selected' : '', false)
-          .replace(' type="button"', ` type="button" aria-pressed="${selected}"`);
-      }).join('');
-    }
-
-    const actionsHost = this.root.querySelector('[data-bridge-actions]');
-    if (actionsHost) {
-      const offline = !this.online || !this.state;
-      const busy = Boolean(s.busy);
-      const stopped = Boolean(s.stopped);
-      const posKnown = Boolean(s.position?.known);
-      actionsHost.innerHTML = [
-        button('人工归零', 'zero', {}, '', offline || busy),
-        button(s.armed ? '已武装' : '武装一次', 'arm', {}, s.armed ? 'selected' : 'primary', offline || busy || stopped || !posKnown || s.armed),
-        button('解除武装', 'disarm', {}, '', offline || busy || !s.armed),
-        button('复位', 'reset', {}, '', offline || busy || !stopped),
-      ].join('');
-    }
-
-    const readingsHost = this.root.querySelector('[data-readings]');
-    if (readingsHost) {
-      const p = s.position || {};
-      const xyKnown = Boolean(p.known);
-      const zKnown = xyKnown && Number.isInteger(p.z_steps) && Number.isFinite(p.z_mm);
-      const cards = [
-        {
-          axis: 'X',
-          mm: xyKnown ? `${(p.x_steps / STEPS_PER_MM_XY).toFixed(2)} mm` : '位置未知',
-          steps: xyKnown ? `${p.x_steps} 步` : '—',
-        },
-        {
-          axis: 'Y',
-          mm: xyKnown ? `${(p.y_steps / STEPS_PER_MM_XY).toFixed(2)} mm` : '位置未知',
-          steps: xyKnown ? `${p.y_steps} 步` : '—',
-        },
-        {
-          axis: 'Z',
-          mm: zKnown ? `${p.z_mm.toFixed(3)} mm` : '位置未知',
-          steps: zKnown ? `${p.z_steps} 步 (0–20.00mm)` : '—',
-        },
-      ];
-      readingsHost.innerHTML = cards.map(c => `
-        <div class="knob-test-reading ${c.axis === this.axis ? 'is-selected' : ''}" data-axis-reading="${c.axis}">
-          <span class="muted">${c.axis} 轴</span>
-          <strong>${e(c.mm)}</strong>
-          <small class="muted">${e(c.steps)}</small>
-        </div>
-      `).join('');
-    }
-
-    const statusGrid = this.root.querySelector('[data-status-grid]');
-    if (statusGrid) {
-      const items = [
-        ['桥模式 (mode)', s.mode || '—'],
-        ['武装 (armed)', s.armed ? 'true · 已武装' : 'false · 未 arm'],
-        ['位置参考 (known)', s.position?.known ? 'true · 已知' : 'false · 未知'],
-        ['急停/停止 (stopped)', s.stopped ? 'true · 急停触发中' : 'false · 正常'],
-        ['忙状态 (busy)', s.busy ? 'true · 运动/确认中' : 'false · 空闲'],
-        ['旋钮禁用态', snap.disabled ? snap.disabledReasonText : '可用 (就绪)'],
-      ];
-      statusGrid.innerHTML = items.map(([k, v]) => `
-        <div class="knob-test-status-item">
-          <span class="muted">${e(k)}</span>
-          <strong>${e(v)}</strong>
-        </div>
-      `).join('');
-    }
-
-    this._renderLogs();
-  }
-
-  _renderLogs() {
-    const host = this.root.querySelector('[data-intent-log]');
-    if (!host) return;
-    const bridgeLogs = (this.state?.logs || []).slice(-6).reverse().map(l => ({
-      time: new Date((l.time || Date.now() / 1000) * 1000).toLocaleTimeString('zh-CN', { hour12: false }),
-      text: l.operator_message || l.message,
-      kind: '桥',
-    }));
-    const combined = [
-      ...this.intentLog.slice(0, 8),
-      ...bridgeLogs,
-    ];
-    host.innerHTML = combined.length
-      ? combined.map(item => `<div class="knob-test-log-item"><strong>[${e(item.kind)}]</strong> ${e(item.time)} · ${e(item.text)}</div>`).join('')
-      : '<p class="muted">暂无记录</p>';
+    if (super._accept(nextState)) this._renderConfirmation();
   }
 
   _renderConfirmation() {
@@ -439,13 +141,6 @@ class KnobTestPage {
         node.closest('mcv-confirm')?.querySelectorAll('button').forEach(b => { b.disabled = true; });
       }
     });
-  }
-
-  _recordLog(text) {
-    const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-    this.intentLog.unshift({ kind: '旋钮', time, text });
-    this.intentLog = this.intentLog.slice(0, 20);
-    this._renderLogs();
   }
 
   _notify(message) {

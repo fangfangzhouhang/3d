@@ -1,1 +1,1 @@
-{"pin":null,"pin_setup":"Generate on deployment host in ignored kiosk.local.json; never store secrets in this template","port":8765,"heartbeat_seconds":2,"browser":null,"z_upper_limit_fitted":false,"z_lower_limit_fitted":false}
+{"pin":null,"pin_setup":"Generate on deployment host in ignored kiosk.local.json; never store secrets in this template","port":8765,"heartbeat_seconds":2,"browser":null,"z_upper_limit_fitted":false,"z_lower_limit_fitted":false,"light_port":"COM21","light_baud":38400,"light_default_percent":50,"capture_dir":null,"archive_dir":null}

@@ -1,6 +1,46 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
 updated_at: 2026-12-01
+ui_merge_20261130:
+  branch: feat/ui-merge-knob-camera
+  base_commit: d7f397aeed9070ea9744db8a66453622d257ac48
+  implementation_commit: 05c1f1ce7efe078494ed50bdca0f572f84cfb9c6
+  browser_routes_verified: 11
+  software_tests: {python: 872, python_subtests: 390, js: 94, browser: 32, new_failures: 0, skipped: 0}
+  hardware_status: awaiting_muse_and_ark
+  evidence: ../DELIVERY.md
+knob_fix_20261130:
+  branch: feat/knob-fix-confirm-clip
+  base_commit: 5acb928ee9df3fb68514ce71a092495bbeb25e86
+  implementation_commit: 04e0a54db0aea00156fe3b4aea592a3970abd2a8
+  confirmation: independent_knob_with_live_session
+  z_counted_range_steps: [0, 20000]
+  software_tests: {python: 872, python_subtests: 390, knob_components: 18, knob_browser: 12, old_console: 5, new_failures: 0}
+  hardware_status: awaiting_muse_and_ark
+  evidence: ../DELIVERY.md
+knob_session_20261128:
+  branch: feat/knob-session-arm
+  base_commit: 0033c6e0b3c78dcceabb26f406b562ed69dfc71f
+  scope: local_software_only_pending_muse_acceptance_and_deployment
+  operator_report: v1_deployed_and_hand_tested_one_shot_and_merge_cap_defects
+  arm_default: once
+  knob_arm_mode: session
+  session_idle_seconds: 15
+  session_timeout: lazy_state_and_intent_checks_no_new_timer_thread
+  merged_jog_cap: {gear_multiplier: 4, z_absolute_steps: 10000, xy_absolute_steps: 6400}
+  serial_transmit_arm_gate_changed: false
+  limits_or_home_z_semantics_changed: false
+  deployed_by_this_task: false
+  real_hardware_tested_by_this_task: false
+  evidence: ../DELIVERY.md
+  audit_20261129:
+    source_commit: df5f4eb1321a36874d2a6b1c95fb0ffb2bd5d972
+    tests: {python_passed: 855, python_subtests: 390, knob_js_passed: 14, knob_bridge_passed: 10, new_failures: 0}
+    baseline_cases_retained: 831
+    baseline_cases_missing: 0
+    production_or_test_sources_changed: false
+    baseline_rerun_this_audit: false
+    forbidden_paths_changed: false
 current_phase: "F407 RC2 源码已随 PR #42 合入，F407 是新上位机唯一开发目标。Web kiosk 为项目界面，主分支尚未接入 F407 Host Adapter。F103 固件、旧主机实现和旧测试供历史复现。Stage 3.4 实物验收待完成，生产泵阀禁用。2026-11-28 测试与实物记录见 refresh_20261128 和 PROJECT.md。"
 
 refresh_20261128:

@@ -80,10 +80,12 @@ test('legacy coordinates remain valid when only the original percentage position
  assert.match(legacyMarkersHTML(s),/left:26%;top:37%/);assert.doesNotMatch(legacyMarkersHTML(s),/NaN/);
 });
 
-test('five-step workflow contains exact routes, explicit review modes and a visible recheck reason',()=>{
- const html=flowHTML({}, {step:2}),links=actions(html,'flow.nav');
+test('five-step workflow preserves exact routes, review modes and visible reasons for unavailable steps',()=>{
+ const html=flowHTML({phase:'live'}),links=actions(html,'flow.nav');
  assert.deepEqual(links.map(x=>x.args),[{id:'work',step:1},{id:'review',mode:'review',step:2},{id:'work',step:3},{id:'review',mode:'recheck',step:4},{id:'report',step:5}]);
- assert.deepEqual(links.map(x=>x.disabled),[false,false,false,true,false]);
+ assert.deepEqual(links.map(x=>x.disabled),[false,true,true,true,true]);
+ const enteredReview=actions(flowHTML({phase:'review'}),'flow.nav');
+ assert.deepEqual(enteredReview.map(x=>x.disabled),[false,false,true,true,true]);
  assert.match(html,/aria-current="step"/);assert.match(html,/d8-flow-reason[^>]*>尚无复检数据/);
  assert.equal(actions(flowHTML(state()),'flow.nav').filter(x=>x.disabled).length,0);
 });
@@ -92,21 +94,21 @@ test('done review freezes inclusion editing and retains usable per-target treatm
  const s=state(),html=reviewHTML(s,{reviewMode:'review'});
  assert.equal(actions(html,'target.review').length,0);assert.equal(actions(html,'annotation.edit').length,0);
  assert.equal(actions(html,'treatment.open').length,3);assert.ok(actions(html,'treatment.open').every(x=>!x.disabled));
- assert.ok(actions(html,'nav').some(x=>x.args.id==='work'&&!x.disabled));assert.equal(actions(html,'flow.nav').length,5);
+ assert.ok(actions(html,'nav').some(x=>x.args.id==='work'&&!x.disabled));assert.equal(actions(html,'flow.nav').length,0,'workflow is rendered by the shell');
  assert.match(html,/只读清单/);assert.equal(actions(html,'target.select').filter(x=>x.args.id==='T6').length,1);
 });
 
 test('recheck has a work exit and explicit mode remains navigable after report generation',()=>{
  const s=state(),html=reviewHTML(s,{reviewMode:'recheck'});
- assert.match(html,/recheck-view/);assert.match(html,/← 工作页/);assert.equal(actions(html,'flow.nav').length,5);
+ assert.match(html,/recheck-view/);assert.match(html,/← 工作页/);assert.equal(actions(html,'flow.nav').length,0,'workflow is rendered by the shell');
  assert.ok(actions(html,'nav').some(x=>x.args.id==='work'&&!x.disabled));
  assert.deepEqual(actions(html,'treatment.open').map(x=>x.args),[{id:'T1',source:'review',mode:'recheck'},{id:'T6',source:'review',mode:'recheck'}]);
  assert.match(reviewHTML({...s,phase:'recheck_decision'},{reviewMode:'review'}),/panorama-review-view/);
 });
 
-test('empty review and recheck screens retain the same workflow and usable return',()=>{
+test('empty review and recheck screens retain a usable return with workflow in the shell',()=>{
  for(const html of [reviewHTML({}),recheckHTML({})]){
-  assert.equal(actions(html,'flow.nav').length,5);assert.ok(actions(html,'nav').some(x=>x.args.id==='work'&&!x.disabled));
+  assert.equal(actions(html,'flow.nav').length,0,'workflow is rendered by the shell');assert.ok(actions(html,'nav').some(x=>x.args.id==='work'&&!x.disabled));
  }
 });
 
@@ -117,7 +119,7 @@ test('report rows use the latest source and exact residual while scripted round 
  assert.match(page.innerHTML,/<tr data-target-id="T6" data-area-after="0\.6" data-rate="92\.5" data-rate-display="93" data-latest-source="单目标复检"/);
  assert.match(page.innerHTML,/0\.600 mm²/);assert.match(page.innerHTML,/data-below-count="1"/);
  assert.match(page.innerHTML,/class="round-mean-rate" data-mean-rate="75">75%/);
- assert.equal(JSON.stringify(s.report),snapshot);assert.equal(actions(page.innerHTML,'flow.nav').length,5);
+ assert.equal(JSON.stringify(s.report),snapshot);assert.equal(actions(page.innerHTML,'flow.nav').length,0,'the report body does not duplicate the shell workflow');
  const first=actions(page.innerHTML,'treatment.open')[0];assert.equal(first.args.source,'report');
 });
 
@@ -127,12 +129,12 @@ test('report actions select the first included unresolved target and disappear w
  for(const t of s.targets.filter(t=>t.included))t.latest={passed:true};assert.equal(reportActionsHTML(s),'');
 });
 
-test('work and existing adjustment keep the shared workflow and use the slide entry without a jog pad',()=>{
+test('work and existing adjustment use the shell workflow and keep the slide entry without a jog pad',()=>{
  const Work=registry.get('mcv-work'),work=new Work();work.data={state:state()};
- assert.equal(actions(work.innerHTML,'flow.nav').length,5);assert.match(work.slots.get('#markers').innerHTML,/data-shape-context="work"/);
- for(const step of [1,3]){work.data={state:state(),flowStep:step};assert.match(work.innerHTML,new RegExp('data-current-step="'+step+'"'))}
+ assert.equal(actions(work.innerHTML,'flow.nav').length,0);assert.match(work.slots.get('#markers').innerHTML,/data-shape-context="work"/);
+ for(const step of [1,3])assert.match(flowHTML(state(),{step}),new RegExp('data-current-step="'+step+'"'));
  const adjust=new Work();adjust.data={state:{...state(),adjustment:{active:true,base_position:{known:true,x_steps:0,y_steps:0},delta_steps:{x:0,y:0},delta_mm:{x:0,y:0}}}};
- assert.equal(actions(adjust.innerHTML,'flow.nav').length,5);assert.match(adjust.innerHTML,/data-action="slide\.open"/);
+ assert.equal(actions(adjust.innerHTML,'flow.nav').length,0);assert.match(adjust.innerHTML,/data-action="slide\.open"/);
  assert.doesNotMatch(adjust.innerHTML,/data-action="jog"|adjust-pad|treatment-pad/);
 });
 
