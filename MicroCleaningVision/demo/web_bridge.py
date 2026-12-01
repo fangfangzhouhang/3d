@@ -22,6 +22,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from demo.capture_store import CaptureStore
+from demo.light_controller import LightController
 from demo.run_package import DatasetError, RunPackageStore, export_image
 from tools.kiosk.config import load_config
 
@@ -101,7 +103,8 @@ class IntentError(ValueError):
 
 class Bridge:
     def __init__(self, output_root, *, mode="mock", timeout=20, tick=.45,
-                 config_path=None, control_path=None, serial_port=None, arm_clock=None):
+                 config_path=None, control_path=None, serial_port=None, arm_clock=None,
+                 light_serial_factory=None):
         if mode not in ("mock", "real"):
             raise IntentError("MODE_NOT_ALLOWED", "仅支持 Mock 和显式配置串口的 Real 点动", 403)
         self.config_path = Path(config_path or DEFAULT_CONFIG)
@@ -188,6 +191,7 @@ class Bridge:
         self.worker_busy = False
         self.seen = OrderedDict()
         self._camera_capture_lock = threading.Lock()
+        self._light_intent_lock = threading.Lock()
         self.instances = {}
         self.pin_attempts = []
         self.maintenance_until = 0
@@ -206,9 +210,29 @@ class Bridge:
         self.state = dict(protocol=VERSION, session=self.session, revision=0, mode=mode,
             phase="idle", step=-1, camera=False, pump=False, stopped=False,
             selected=None, targets=[], report=None, confirmation=None, frame=None,
-            focus=None, light=True, logs=[], error=None, adjustment=None, treatment=None,
+            focus=None, preview_light=True, logs=[], error=None, adjustment=None, treatment=None,
             adjustment_history=[], panorama=None, current_round=0, rounds=[], recheck=None,
             evidence="mock" if mode == "real" else "synthetic_ui_scenario", physical_effect_verified=False)
+        light_port = cfg.get("light_port", "COM21")
+        if mode == "real" and isinstance(light_port, str):
+            windows_prefix = chr(92) * 2 + "." + chr(92)
+            normalize = lambda port: port.strip().upper().removeprefix(windows_prefix)
+            if normalize(light_port) == normalize(serial_port):
+                logging.getLogger(__name__).warning("照明接口和位移台接口配置相同，照明已禁用")
+                light_port = None
+        self.light_controller = LightController(light_port, cfg.get("light_baud", 38400),
+            cfg.get("light_default_percent", 50), mock=mode == "mock",
+            serial_factory=light_serial_factory, on_change=self._publish)
+        default_capture_dir = self.root / "camera-captures"
+        capture_paths = {}
+        for key in ("capture_dir", "archive_dir"):
+            value = cfg.get(key)
+            candidate = Path(value) if isinstance(value, str) and value.strip() and "\0" not in value else None
+            capture_paths[key] = candidate if candidate is not None and candidate.is_absolute() else None
+            if value is not None and capture_paths[key] is None:
+                self._log(f"存证配置 {key} 不是有效绝对路径，已忽略")
+        self.capture_store = CaptureStore(default_capture_dir, **capture_paths,
+            on_change=self._publish, export=export_image)
         self.manual_contexts = {}
         self.manual_seen = OrderedDict()
         self.ledger_sequence = 0
@@ -594,6 +618,8 @@ class Bridge:
                 self._publish()
             self._last_arm_idle_remaining = remaining
             data = copy.deepcopy(self.state)
+            data["light"] = self.light_controller.snapshot()
+            data["capture"] = self.capture_store.snapshot()
             if data["adjustment"] is not None:
                 data["adjustment"]["provisional_position"] = copy.deepcopy(self.adjust_position_cache)
             from demo.jog_panel import Z_STEPS_PER_MM
@@ -1452,29 +1478,59 @@ class Bridge:
                 self.seen[request_id] = signature
 
             stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-            saved = Path("camera-captures") / f"{source}-{stamp}-{secrets.token_hex(5)}.png"
-            destination = self.root / saved
-            temporary = destination.with_suffix(".tmp")
+            name = f"{source}-{stamp}-{secrets.token_hex(5)}.png"
             try:
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                export_image(frame, temporary)
-                temporary.replace(destination)
+                destination, fallback = self.capture_store.save(frame, name)
             except (OSError, ValueError, DatasetError) as exc:
                 with self.lock:
                     if self.seen.get(request_id) == signature:
                         self.seen.pop(request_id)
-                try:
-                    temporary.unlink(missing_ok=True)
-                except OSError:
-                    pass
                 raise IntentError("PHOTO_SAVE_FAILED", "照片存证失败，请检查本机输出目录", 500) from exc
 
+            default_dir = self.root / "camera-captures"
+            saved = destination.relative_to(self.root) if destination.parent == default_dir else destination
             with self.lock:
                 while len(self.seen) > 512:
                     self.seen.popitem(last=False)
+                if fallback:
+                    self._log(f"照片目录不可写，已回退本机默认目录 · {default_dir}")
                 label = "真实相机帧" if source == "camera" else "Mock 预览帧"
                 self._log(f"已存证 · {label} · {saved.as_posix()}")
             return {"accepted": True, "duplicate": False, "path": saved.as_posix(), "evidence": source}
+
+    def _submit_light(self, action, args, request_id, signature):
+        if action == "light.probe":
+            if args:
+                raise IntentError("INVALID_ARGS", "检查照明连接不接受参数", 400)
+        elif set(args) != {"percent"} or type(args["percent"]) is not int:
+            raise IntentError("INVALID_ARGS", "照明亮度必须是整数百分比", 400)
+
+        # Serial I/O can wait for the light board. Keep it out of the shared
+        # bridge lock and serialize only illumination requests with each other.
+        with self._light_intent_lock:
+            with self.lock:
+                if request_id in self.seen:
+                    if self.seen[request_id] != signature:
+                        raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
+                    return {"accepted": True, "duplicate": True}
+                self.seen[request_id] = signature
+            if action == "light.probe":
+                result = {"available": self.light_controller.probe()}
+            else:
+                requested = args["percent"]
+                percent = min(100, max(0, requested))
+                if not self.light_controller.set_percent(percent):
+                    with self.lock:
+                        if self.seen.get(request_id) == signature:
+                            self.seen.pop(request_id)
+                    raise IntentError("LIGHT_UNAVAILABLE", "灯光不可用，请检查照明连接", 503)
+                result = {"percent": percent, "requested_percent": requested, "clamped": percent != requested}
+                if result["clamped"]:
+                    result["message"] = f"亮度超出范围，已限制为 {percent}%"
+            with self.lock:
+                while len(self.seen) > 512:
+                    self.seen.popitem(last=False)
+            return {"accepted": True, "duplicate": False, **result}
 
     def submit(self, payload):
         with self.lock:
@@ -1495,6 +1551,8 @@ class Bridge:
             if args:
                 raise IntentError("INVALID_ARGS", "拍照存证不接受参数", 400)
             return self._capture_preview(request_id, signature)
+        if action in ("light.set", "light.probe"):
+            return self._submit_light(action, args, request_id, signature)
         with self.lock:
             self._check_arm_session()
             if request_id in self.seen:
@@ -1723,7 +1781,7 @@ class Bridge:
                 elif action == "light":
                     if type(args.get("enabled")) is not bool:
                         raise IntentError("INVALID_ARGS", "开关值必须是布尔值", 400)
-                    self.state["light"] = args["enabled"]
+                    self.state["preview_light"] = args["enabled"]
                     self._publish()
                 else:
                     raise IntentError("UNKNOWN_INTENT", "未知意图", 400)
@@ -1744,6 +1802,8 @@ class Bridge:
         if self.worker:
             self.worker.join(3)
         self.poller.join(1)
+        self.light_controller.close()
+        self.capture_store.close()
         if self._camera_provider is not None:
             self._camera_provider.close()
         if self._camera_publisher is not None:

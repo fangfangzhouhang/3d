@@ -40,7 +40,7 @@ export function cameraFrameLabel(state) {
 export function cameraViewHTML(state, { workflow = false, online = true } = {}) {
   const frame = displayFrame(state, { workflow, online });
   if (frame) {
-    return '<img class="frame' + (state.light === false ? ' dim' : '') +
+    return '<img class="frame' + ((state.preview_light ?? state.light) === false ? ' dim' : '') +
       '" data-camera-frame data-camera-source="' + frame.source +
       '" src="' + e(frame.src) + '" alt="' + e(frame.label) + '">' +
       (workflow ? '' : '<span class="stage-caption" data-camera-caption>' + e(frame.label) + '</span>');
@@ -63,7 +63,7 @@ export function updateCameraView(host, state, { online = true } = {}) {
       host.querySelector('[data-camera-caption]').textContent = preview.label;
     }
     image.dataset.cameraSource = preview.source;
-    image.classList.toggle('dim', state.light === false);
+    image.classList.toggle('dim', (state.preview_light ?? state.light) === false);
     return;
   }
   const emptyLabel = host.querySelector('[data-camera-empty] strong');

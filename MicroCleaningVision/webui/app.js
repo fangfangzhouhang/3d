@@ -183,7 +183,7 @@ this.renderHeader();
 if(this.route==='home'&&this.querySelector('mcv-home'))return;
 const live=this.querySelector('mcv-live-view');
 if(live&&this.route==='detect'){
-  live.data={state:this.state||{},online:this.online};
+  live.data={state:this.state||{},online:this.online,send:live.data.send};
   this.renderPending();
   return;
 }
