@@ -1,5 +1,7 @@
 # STM32F103C8T6 · 原平台固件
 
+此平台的源码、工程与测试供历史复现。当前新上位机只面向 [F407 RC2](../STM32F407ZGT6/README.md)。
+
 Keil MDK 与 STM32F1 标准外设库。联合入口为 [common/main.c](common/main.c)，工程 [stage2-stepmotor.uvprojx](common/keil/stage2-stepmotor.uvprojx) 同时编译运动、泵、板级安全与 MCV1。历史 Stage 1 使用 [f103-stage1.uvprojx](common/keil/f103-stage1.uvprojx)，源码和测试位于 `common/compat/stage1/`。两套构建各有自己的入口。
 
 ~~~text

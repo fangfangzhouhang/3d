@@ -4,4 +4,4 @@
 
 记忆是共享事实与证据索引；具体任务须再核对当前 Git、相关源码和实验材料。已经在同一任务获准的修改继续执行；新的代码范围先给方案和文件清单。保存已有未提交修改，不自动提交/推送；真实硬件操作必须有当次人工授权并遵循项目关卡。
 
-当前状态（2026-11-28）：main 已合一（PR #40），唯一界面为 Web kiosk、Tk 工作台已退役删除；现行事实以 [PROJECT.md 当前状态总览](MicroCleaningVision/说明文档/项目记忆/PROJECT.md) 与 MicroCleaningVision/AGENTS.md 顶部「当前交接：2026-11-28」为准。本文件下方规则不变。
+当前状态见 [项目记忆](MicroCleaningVision/说明文档/项目记忆/PROJECT.md) 和 [项目协作规则](MicroCleaningVision/AGENTS.md)。Web kiosk 为项目界面，F407 RC2 为新上位机唯一开发目标。2026-11-28 主仓合一、Tk 退役记录保存在 [项目进度记录](MicroCleaningVision/说明文档/进度记录/实时进度记录.md)。
