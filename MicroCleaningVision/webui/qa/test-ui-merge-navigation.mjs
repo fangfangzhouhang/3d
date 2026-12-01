@@ -25,6 +25,9 @@ test('the cover has only a start exit and all other routes keep the global heade
   const header = page.locator('#header header');
   const logo = header.locator('button[data-logo]');
   const flow = header.locator('nav.d8-flow');
+  const flowHelp = flow.locator('details.d8-flow-help');
+  const flowHelpToggle = flowHelp.locator('summary');
+  const visibleFlowReasons = flowHelp.locator('.d8-flow-reason:visible');
   const flowButton = step => flow.locator('button[data-action="flow.nav"]').nth(step - 1);
   const tool = label => header.getByRole('button', { name: label, exact: true });
   const cover = page.locator('#content mcv-home');
@@ -40,6 +43,7 @@ test('the cover has only a start exit and all other routes keep the global heade
   });
   const exits = [];
   const phases = {};
+  const flowHelpChecks = {};
   const coverChecks = {};
   const headerChildren = page.locator('#header *');
 
@@ -82,9 +86,50 @@ test('the cover has only a start exit and all other routes keep the global heade
       args: JSON.parse(button.dataset.args),
       disabled: button.disabled,
       current: button.getAttribute('aria-current') === 'step',
-      reason: button.parentElement.querySelector('.d8-flow-reason')?.textContent.trim() || '',
-      visibleReason: Boolean(button.parentElement.querySelector('.d8-flow-reason')?.getClientRects().length),
+      label: button.textContent.trim(),
+      reason: button.title,
     })));
+  }
+
+  async function auditFlowHelp(disabledSteps) {
+    assert.equal(await flowHelp.count(), 1, 'a single disclosure explains unavailable steps');
+    assert.equal(await flowHelpToggle.getAttribute('aria-label'), '流程说明');
+    assert.equal(await flowHelp.getAttribute('open'), null);
+    assert.equal(await flow.locator('.d8-flow-reason:visible').count(), 0);
+    const closedHeight = (await header.boundingBox()).height;
+
+    await navigateOnly(async () => {
+      await flowHelpToggle.focus();
+      await page.keyboard.press('Enter');
+      await visibleFlowReasons.last().waitFor();
+      const reasons = await visibleFlowReasons.evaluateAll(nodes => nodes.map(node => ({
+        reason: node.textContent.trim(),
+        item: node.closest('li')?.textContent.trim(),
+      })));
+      assert.equal(reasons.length, disabledSteps.length);
+      for (const [index, step] of disabledSteps.entries()) {
+        const row = reasons[index];
+        assert.ok(row.reason.includes(step.reason), step.label);
+        assert.ok(row.item?.replace(/\s+/g, '').includes(step.label.replace(/\s+/g, '')), step.label);
+      }
+      assert.equal((await header.boundingBox()).height, closedHeight, 'opening help must not move the workspace');
+      const [panel, safety] = await Promise.all([
+        flow.locator('.d8-flow-help-panel').boundingBox(),
+        page.locator('mcv-work mcv-safety .safety-pill').boundingBox(),
+      ]);
+      assert.ok(panel && safety && panel.y >= safety.y + safety.height, 'workflow help must leave the safety notice visible');
+      await page.screenshot({ path: join(qa.output, 'workflow-help-open.png'), animations: 'disabled' });
+      await flowHelpToggle.click();
+      assert.equal(await visibleFlowReasons.count(), 0);
+      await flowHelpToggle.click();
+      await visibleFlowReasons.last().waitFor();
+      await page.keyboard.press('Space');
+      assert.equal(await visibleFlowReasons.count(), 0);
+    }, 'work');
+
+    flowHelpChecks.closedByDefault = true;
+    flowHelpChecks.keyboardAndPointer = true;
+    flowHelpChecks.lockedSteps = disabledSteps.map(({ label, reason }) => ({ label, reason }));
   }
 
   async function openMaintenance({ refreshWhileHeld = false } = {}) {
@@ -141,7 +186,8 @@ test('the cover has only a start exit and all other routes keep the global heade
   assert.deepEqual(phases.idle.map(step => step.args), workflow);
   assert.deepEqual(phases.idle.map(step => step.current), [true, false, false, false, false]);
   assert.deepEqual(phases.idle.map(step => step.disabled), [false, true, true, true, true]);
-  assert.ok(phases.idle.slice(1).every(step => step.reason && step.visibleReason));
+  assert.ok(phases.idle.slice(1).every(step => step.reason));
+  await auditFlowHelp(phases.idle.filter(step => step.disabled));
 
   await navigateOnly(() => tool('手动控制').click(), 'jog');
   await auditAndExit('jog');
@@ -216,7 +262,7 @@ test('the cover has only a start exit and all other routes keep the global heade
 
   assert.deepEqual([...exits].sort(), Object.keys(registry).sort(), 'every registered route needs an exercised exit');
   assert.deepEqual(qa.pageErrors, []);
-  await writeFile(join(qa.output, 'ui-merge-navigation.json'), JSON.stringify({ registry, exits, phases, coverChecks }, null, 2) + '\n');
+  await writeFile(join(qa.output, 'ui-merge-navigation.json'), JSON.stringify({ registry, exits, phases, coverChecks, flowHelpChecks }, null, 2) + '\n');
   t.diagnostic(`Exercised all ${exits.length} registered routes; artifacts in ${qa.output}`);
 });
 

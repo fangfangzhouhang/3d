@@ -26,7 +26,7 @@ export class Annotation extends View{
     this.innerHTML='<section class="loop-view annotation-view" aria-label="补标形状编辑器">'+
       '<div class="loop-modebar annotation-modebar">'+localButton('← 全图审核','cancel',{},'text-button')+
       '<strong>'+(draft.targetId?'改形状 · '+e(draft.targetId):'补标 · 新建轮廓')+'</strong>'+
-      '<span class="mode-description">沿污渍边缘画出轮廓</span><div class="annotation-reading"><small>当前面积</small><strong data-editor-area data-roll-decimals="3">0.000</strong><span>mm²</span></div></div>'+
+      '<div class="annotation-reading"><small>当前面积</small><strong data-editor-area data-roll-decimals="3">0.000</strong><span>mm²</span></div></div>'+
       '<div class="annotation-main"><aside class="card annotation-toolbar" aria-label="轮廓工具"><small class="muted">轮廓工具</small>'+
       tools.map(([tool,label])=>localButton(label,'tool',{tool})).join('')+
       '<div class="annotation-history">'+localButton('撤销','undo')+localButton('重做','redo')+'</div>'+

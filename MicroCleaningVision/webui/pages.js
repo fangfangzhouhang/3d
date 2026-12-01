@@ -1,5 +1,5 @@
 import './live-view.js';
-import {View,button,nav,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
+import {View,button,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
 import {cameraFrameLabel,cameraViewHTML} from './camera-view.js';
 import {reviewHTML,reportRoundsHTML,rollAttrs,targetGeometryArea} from './loop.js';
@@ -88,9 +88,10 @@ const warning=r.residual>0,completed=new Date(r.time*1000),validTime=Number.isFi
 this.innerHTML='<section class="page report-page">'+heading+
 '<section class="card stack report-conclusion '+(warning?'report-warning':'')+'" aria-labelledby="report-conclusion-title" data-mode="'+e(r.mode)+'" data-evidence="'+e(r.evidence)+'" data-physical-effect-verified="'+e(r.physical_effect_verified)+'"><span class="tag">MOCK · 本轮结果</span><h2 id="report-conclusion-title">'+e(r.conclusion)+'</h2><p class="report-evidence">Mock 合成场景 · 非物理去除率 · 物理效果未验证</p><p class="muted">完成时间：<time data-epoch="'+e(r.time)+'" datetime="'+(validTime?completed.toISOString():'')+'">'+(validTime?e(completed.toLocaleString('zh-CN',{hour12:false})):'时间不可用')+'</time> · 协议版本：<span class="report-protocol">'+e(r.protocol)+'</span></p></section>'+
 '<div class="report-metrics" id="report-metrics" role="group" aria-label="本轮计数"></div>'+
+reportActionsHTML(s)+
 (s.frame?'<figure class="card report-frame"><h2>复检画面</h2><img src="'+e(s.frame)+'" alt="Mock 合成复检画面"></figure>':'')+
 reportTargetsHTML(s)+
-'<section class="card stack report-log-section"><h2 class="d6-report-enter">本轮日志 <small>· 最近 '+logs.length+' 条</small></h2><div id="report-logs" class="d6-report-enter">'+(logs.length?'':'<p class="muted">本轮暂无日志</p>')+'</div></section>'+reportRoundsHTML(r)+reportActionsHTML(s)+'<div id="dataset-upload"></div></section>';
+'<section class="card stack report-log-section"><h2 class="d6-report-enter">本轮日志 <small>· 最近 '+logs.length+' 条</small></h2><div id="report-logs" class="d6-report-enter">'+(logs.length?'':'<p class="muted">本轮暂无日志</p>')+'</div></section>'+reportRoundsHTML(r)+'<div id="dataset-upload"></div></section>';
 [{label:'识别目标',value:r.before,tone:'a',status:'未被人工排除的目标'},
 {label:'已处理',value:r.processed,tone:'c',status:'Mock 处理标记'},
 {label:'复检残留',value:r.residual,tone:'b',state:warning?'mid':'',status:warning?'请核对纳入目标的未达标状态':'纳入目标全部达标'}]
@@ -99,10 +100,10 @@ logs.forEach(log=>fill(this,'#report-logs','mcv-log',{...log,details:false}));
 fill(this,'#dataset-upload','mcv-dataset-upload',{runId:r.run_id,csrfToken:s.csrf_token});
 }
 }
-class Empty extends View{render(){const page=pages.get(this.data.id);this.innerHTML='<section class="page"><div class="page-head brand-card"><h1>'+e(page?.title)+'</h1>'+nav(this.data.id)+portraitStatus(this.data.state)+'</div><div class="empty"><span class="tag">MOCK · FRAMEWORK</span><h2>建设中</h2><p class="muted">暂未开放。</p>'+button('返回工作页','nav',{id:'work'},'primary')+'</div></section>'}}
+class Empty extends View{render(){const page=pages.get(this.data.id);this.innerHTML='<section class="page"><div class="page-head brand-card"><h1>'+e(page?.title)+'</h1>'+portraitStatus(this.data.state)+'</div><div class="empty"><h2>监控暂未开放</h2>'+button('返回工作页','nav',{id:'work'},'primary')+'</div></section>'}}
 class Gallery extends View{
 render(){
-this.innerHTML='<section class="page"><div class="page-head brand-card"><h1>组件展示 · 16 件</h1>'+nav('gallery')+portraitStatus(this.data.state)+'</div><p class="muted">内部演示 · 不派发运动意图</p><div class="gallery"></div></section>';
+this.innerHTML='<section class="page"><div class="page-head brand-card"><h1>组件展示</h1>'+portraitStatus(this.data.state)+'</div><p class="muted">内部演示 · 不派发运动意图</p><div class="gallery"></div></section>';
 const grid=this.querySelector('.gallery');
 const section=(title)=>{const el=document.createElement('section');el.className='card stack';el.innerHTML='<h2>'+title+'</h2>';grid.append(el);return el};
 let p=section('01 · StatusDot');['ok','mid','near',''].forEach((state,i)=>{const row=document.createElement('div');row.className='row';mount(row,'mcv-dot',{state,label:['正常距离','接近限值','临界','无数据'][i]});row.append(document.createTextNode(['远离限值','接近限值','临界','无数据'][i]));p.append(row)});
