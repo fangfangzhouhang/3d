@@ -7,7 +7,7 @@ mcv-dataset-upload .dataset-dialog .dataset-success-title{font-size:var(--readin
 mcv-dataset-upload .dataset-dialog .btn{min-height:var(--tile);touch-action:pan-y}
 mcv-shell{touch-action:none}
 /* A scroll container ends touch-action ancestor intersection: keep vertical pans local. */
-.rail,.deck>.card,.page,.dialog,.drawer,.content,.adjust-console,.adjust-confirm-wrap,.adjust-main,.panorama-rail,.panorama-main,.recheck-main,.report-rounds{touch-action:pan-y;overscroll-behavior:none}
+.rail,.deck>.card,.page,.dialog,.drawer,.content,.adjust-console,.adjust-confirm-wrap,.adjust-main,.panorama-rail,.panorama-main,.recheck-main,.report-rounds,mcv-dataset-capture-panel{touch-action:pan-y;overscroll-behavior:none}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:var(--text)}
 button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.42}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
@@ -406,4 +406,37 @@ mcv-live-view{display:block;height:100%;min-height:0}
 @media (orientation:portrait){
   .live-view .live-controls{grid-template-columns:1fr}
   .live-actions .capture-status{flex-basis:100%}
+}
+
+.live-dataset-toggle{margin-inline-start:auto}
+mcv-dataset-capture-panel{display:block;min-width:0}
+mcv-dataset-capture-panel[hidden],.live-dataset [hidden]{display:none}
+.live-view:has(mcv-dataset-capture-panel:not([hidden])){grid-template-rows:auto minmax(12rem,1fr) auto auto}
+.live-dataset{display:grid;gap:.65rem}
+.live-dataset [data-dataset-group]{overflow-wrap:anywhere;font-weight:650}
+.dataset-form{display:grid;gap:.65rem;margin:0;padding:0;border:0;min-width:0}
+.dataset-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.dataset-form label{display:grid;gap:.25rem;min-width:0;font-size:var(--small)}
+.dataset-form label:has(textarea){grid-column:1/-1}
+.dataset-form :is(input,select,textarea){
+  width:100%;min-width:0;min-height:44px;padding:.4rem .5rem;border:1px solid var(--line);
+  border-radius:var(--tile-radius);background:var(--card2);color:var(--ink);font:inherit;
+}
+.dataset-form textarea{resize:vertical}
+.dataset-form :is(select,textarea,summary):focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.dataset-form select{color-scheme:dark}
+.dataset-form summary{min-height:44px;padding:.7rem .4rem;cursor:pointer;color:var(--paper)}
+.dataset-capture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:end}
+.live-dataset [data-dataset-focus]{font-size:var(--small);color:var(--ok)}
+.live-dataset [data-quality="blurry"]{color:var(--near)}
+@media (min-width:961px) and (orientation:landscape){
+  .live-view:has(mcv-dataset-capture-panel:not([hidden])){
+    grid-template-columns:minmax(0,1fr) minmax(19rem,min(33vw,27rem));grid-template-rows:auto minmax(12rem,1fr) auto;
+  }
+  .live-view:has(mcv-dataset-capture-panel:not([hidden])) .page-head{grid-column:1/-1}
+  .live-view:has(mcv-dataset-capture-panel:not([hidden])) .live-controls{grid-area:3/1}
+  mcv-dataset-capture-panel{grid-area:2/2/4/3;overflow:auto;padding:3px}
+}
+@media (max-width:1320px){
+  .live-view:has(mcv-dataset-capture-panel:not([hidden])) .live-controls{grid-template-columns:1fr}
 }

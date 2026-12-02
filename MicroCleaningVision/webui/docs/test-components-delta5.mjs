@@ -36,7 +36,7 @@ test('CSS disables overscroll and root gestures while every existing scroller ke
  function has(selector,declaration){return rules.some(([,selectors,body])=>selectors.trim().split(',').map(s=>s.trim()).includes(selector)&&new RegExp(declaration).test(body))}
  for(const selector of ['html','body'])assert.ok(has(selector,'overscroll-behavior\\s*:\\s*none'));
  assert.ok(has('mcv-shell','touch-action\\s*:\\s*none'));
- const scrollers=['.rail','.deck>.card','.page','.dialog','.drawer','.content','.adjust-console','.adjust-confirm-wrap','.adjust-main','.panorama-rail','.panorama-main','.recheck-main','.report-rounds'];
+ const scrollers=['.rail','.deck>.card','.page','.dialog','.drawer','.content','.adjust-console','.adjust-confirm-wrap','.adjust-main','.panorama-rail','.panorama-main','.recheck-main','.report-rounds','mcv-dataset-capture-panel'];
  for(const selector of scrollers){assert.ok(has(selector,'touch-action\\s*:\\s*pan-y'),selector);assert.ok(has(selector,'overscroll-behavior\\s*:\\s*none'),selector)}
  // Pin all existing overflow:auto selectors, including portrait wrappers.
  for(const [,selectors,body] of rules){

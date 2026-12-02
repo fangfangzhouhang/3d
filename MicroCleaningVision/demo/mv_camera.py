@@ -69,6 +69,7 @@ class MindVisionFrames:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._frame = None
+        self._capture_settings = (None, None)
         self._error = None
         self._closed = False
         self._worker = threading.Thread(target=self._run, name="MindVisionFrames", daemon=True)
@@ -83,6 +84,11 @@ class MindVisionFrames:
         """Read only cached state; never call the SDK or the encoder."""
         with self._lock:
             return self._frame
+
+    def capture_settings(self):
+        """Return the applied exposure (µs) and analog gain without an SDK call."""
+        with self._lock:
+            return self._capture_settings
 
     def close(self):
         with self._lock:
@@ -176,6 +182,8 @@ class MindVisionFrames:
                     self._check(sdk.CameraSetAnalogGain(camera, selected_gain), "set analog gain")
                     self._check(sdk.CameraPlay(camera), "start streaming")
                     playing = True
+                    with self._lock:
+                        self._capture_settings = (exposure, selected_gain)
                     self._capture(sdk, camera, width_max, height_max)
                 except Exception as exc:
                     if not self._stop.is_set():

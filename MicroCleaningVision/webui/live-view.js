@@ -1,6 +1,7 @@
 import {button, View} from './components.js';
 import {cameraPreview, updateCameraView} from './camera-view.js';
 import {captureStatus, makeLightQueue} from './light-controls.js';
+import './dataset-capture-panel.js';
 
 class LiveView extends View {
   setOffline() {
@@ -21,6 +22,8 @@ class LiveView extends View {
         <div class="page-head">
           ${button('← 返回流程', 'tool.back', {}, 'text-button')}
           <h1>实时画面</h1>
+          <button type="button" class="btn live-dataset-toggle" data-dataset-toggle
+            aria-controls="live-dataset-panel" aria-expanded="false">数据采集</button>
         </div>
         <div class="stage live-frame"></div>
         <div class="live-controls">
@@ -42,8 +45,15 @@ class LiveView extends View {
             ${button('开始扫描', 'flow.nav', {id: 'work', step: 1}, 'primary')}
           </div>
         </div>
+        <mcv-dataset-capture-panel id="live-dataset-panel" hidden></mcv-dataset-capture-panel>
       </section>`;
       this.bindLightControls();
+      this.querySelector('[data-dataset-toggle]').addEventListener('click', () => {
+        const panel = this.querySelector('mcv-dataset-capture-panel');
+        this.datasetPanelOpen = panel.hidden;
+        this.renderDataset();
+        if (!panel.hidden) panel.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      });
     }
     updateCameraView(this.querySelector('.live-frame'), state, {online});
     const photo = this.querySelector('[data-action="camera.capture"]');
@@ -54,9 +64,24 @@ class LiveView extends View {
     photo.disabled = disabled || pending;
     const note = this.querySelector('.capture-status'), text = captureStatus(state.capture);
     if (note.textContent !== text) note.textContent = text;
+    this.renderDataset();
     this.updateLightSession(state);
     this.renderLight();
     this.probeLight(state, online);
+  }
+
+  renderDataset() {
+    const {state, online, send} = this.data;
+    const active = Boolean(state?.dataset?.group);
+    const toggle = this.querySelector('[data-dataset-toggle]');
+    const panel = this.querySelector('mcv-dataset-capture-panel');
+    const shown = Boolean(state?.dataset && (this.datasetPanelOpen ?? active));
+    panel.hidden = !shown;
+    toggle.disabled = !state?.dataset;
+    toggle.setAttribute('aria-expanded', String(shown));
+    const label = active ? '数据采集 · 已开组' : '数据采集';
+    if (toggle.textContent !== label) toggle.textContent = label;
+    if (shown) panel.data = {state, online, send, preview: cameraPreview(state)};
   }
 
   bindLightControls() {
