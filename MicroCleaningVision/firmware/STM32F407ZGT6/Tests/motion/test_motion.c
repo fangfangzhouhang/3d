@@ -294,6 +294,7 @@ static void test_xy_and_stop(void)
   unsigned falls;
   assert(Safety_AuthorizeMotion());
   assert(Motion_StartAxis(MOTION_Y, 2u, MOTION_REV) == MOTION_OK);
+  assert(!output_high(directions[MOTION_Y]));
   assert(Motion_StartXY(1u, MOTION_FWD, 2u, MOTION_FWD) == MOTION_BUSY);
   assert(!Motion_IsBusy(MOTION_X) && Motion_IsBusy(MOTION_Y));
   Motion_StopAxis(MOTION_Y);
@@ -301,7 +302,7 @@ static void test_xy_and_stop(void)
   assert(Motion_StartXY(1u, MOTION_FWD, 3u, MOTION_REV) == MOTION_OK);
   assert(Motion_IsBusy(MOTION_X) && Motion_IsBusy(MOTION_Y));
   assert(registers[MOTION_X].CNT == 0u && registers[MOTION_Y].CNT == 0u);
-  assert(!output_high(directions[MOTION_X]) && output_high(directions[MOTION_Y]));
+  assert(!output_high(directions[MOTION_X]) && !output_high(directions[MOTION_Y]));
   assert(output_high(pulses[MOTION_X]) && output_high(pulses[MOTION_Y]));
   puts("PASS XY joint start and atomic preflight");
 
@@ -330,6 +331,7 @@ static void test_xy_and_stop(void)
 
   assert(Safety_AuthorizeMotion());
   assert(Motion_StartXY(0u, MOTION_REV, 2u, MOTION_FWD) == MOTION_OK);
+  assert(output_high(directions[MOTION_Y]));
   assert(!Motion_IsBusy(MOTION_X) && Motion_IsBusy(MOTION_Y));
   assert(snapshot(MOTION_X).completed_pulses == 1u);
   Motion_StopAll();

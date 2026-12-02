@@ -7,7 +7,7 @@
 | X PUL | PA6 / 42 | JP2-33、JP4-16 | 开漏，空闲释放。共用 DCMI_PCLK |
 | X DIR | PA7 / 43 | JP1-14 | 开漏，FWD 拉低、REV 释放 |
 | Y PUL | PC4 / 44 | JP1-13 | 开漏，空闲释放 |
-| Y DIR | PC5 / 45 | JP1-16 | 开漏，FWD 拉低、REV 释放 |
+| Y DIR | PC5 / 45 | JP1-16 | 开漏，FWD 释放、REV 拉低 |
 | Z PUL | PB13 / 74 | JP1-23 | 开漏，空闲释放 |
 | Z DIR | PB15 / 76 | JP1-49、JP5-11 | 开漏，UP 释放、DOWN 拉低。JP5 同网 LCD_BL |
 | Z 上限位 | PB11 / 70 | JP2-29 | 已安装。输入下拉，高电平触发，接线待核 |

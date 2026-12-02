@@ -77,8 +77,10 @@ static void prepare_axis(MotionAxis_t axis, uint32_t pulses, MotionDirection_t d
   bool high;
   if (axis == MOTION_Z) {
     high = direction == MOTION_UP ? BOARD_Z_DIR_UP_HIGH != 0u : BOARD_Z_DIR_DOWN_HIGH != 0u;
+  } else if (axis == MOTION_Y) {
+    high = direction == MOTION_FWD ? BOARD_Y_DIR_FWD_HIGH != 0u : BOARD_Y_DIR_REV_HIGH != 0u;
   } else {
-    high = direction == MOTION_FWD ? BOARD_XY_DIR_FWD_HIGH != 0u : BOARD_XY_DIR_REV_HIGH != 0u;
+    high = direction == MOTION_FWD ? BOARD_X_DIR_FWD_HIGH != 0u : BOARD_X_DIR_REV_HIGH != 0u;
   }
   StepperAxis_Prepare(&axes[axis], pulses, direction, high, direction_limit(axis, direction),
                       requested_timing);
