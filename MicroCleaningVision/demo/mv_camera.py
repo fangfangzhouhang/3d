@@ -1,4 +1,4 @@
-"""Read-only MindVision Basic SDK frame provider. No vendor files are copied."""
+"""MindVision Basic SDK frames and owner-thread capture settings."""
 from __future__ import annotations
 
 import contextlib
@@ -8,7 +8,9 @@ import math
 import os
 import threading
 import time
+from concurrent.futures import Future
 from contextlib import ExitStack
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Iterator
@@ -23,6 +25,20 @@ _TIMEOUT_MS = 250
 _MAX_CONSECUTIVE_TIMEOUTS = 4
 _CLOSE_WAIT = 2.0
 _MAX_AXIS = 1024
+
+
+@dataclass(frozen=True)
+class CaptureFrame:
+    frame: np.ndarray
+    exposure_us: float
+    gain: int
+    sequence: int
+
+
+@dataclass
+class _CaptureRequest:
+    settings: tuple[float, int] | None
+    result: Future[CaptureFrame] = field(default_factory=Future)
 
 
 def _root(sdk_dir: str | os.PathLike[str] | None) -> Path:
@@ -68,8 +84,11 @@ class MindVisionFrames:
         self._loader = sdk_loader or load_mvsdk
         self._lock = threading.Lock()
         self._stop = threading.Event()
-        self._frame = None
+        self._sample = None
+        self._sequence = 0
         self._capture_settings = (None, None)
+        self._limits = None
+        self._capture_request: _CaptureRequest | None = None
         self._error = None
         self._closed = False
         self._worker = threading.Thread(target=self._run, name="MindVisionFrames", daemon=True)
@@ -83,20 +102,73 @@ class MindVisionFrames:
     def preview(self):
         """Read only cached state; never call the SDK or the encoder."""
         with self._lock:
-            return self._frame
+            return self._sample.frame if self._sample is not None else None
 
     def capture_settings(self):
         """Return the applied exposure (µs) and analog gain without an SDK call."""
         with self._lock:
             return self._capture_settings
 
+    def capture_sample(self):
+        """Read pixels and the matching settings in a single snapshot."""
+        with self._lock:
+            return self._sample
+
+    def capture_limits(self):
+        """Return SDK limits cached by the camera owner thread."""
+        with self._lock:
+            return self._limits.copy() if self._limits is not None else None
+
+    def refresh_capture_frame(self, *, timeout=2.0):
+        """Flush buffered frames and sample again after an external change."""
+        return self._request_frame(None, timeout)
+
+    def apply_capture_settings(self, exposure_us, gain, *, timeout=2.0):
+        """Apply settings on the owner thread and return a verified fresh frame."""
+        return self._request_frame((exposure_us, gain), timeout)
+
+    @staticmethod
+    def _validate_settings(limits, exposure, gain):
+        low, high = limits["exposure_us"]
+        if type(exposure) not in (int, float) or not low <= exposure <= high:
+            raise ValueError(f"exposure must be within the SDK range {low}..{high} µs")
+        low, high = limits["gain"]
+        if type(gain) is not int or not low <= gain <= high:
+            raise ValueError(f"analog gain must be an integer within the SDK range {low}..{high}")
+
+    def _request_frame(self, settings, timeout):
+        if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("capture request timeout must be finite and positive")
+        request = _CaptureRequest(settings)
+        with self._lock:
+            if self._closed or self._limits is None or self._stop.is_set():
+                raise RuntimeError(self._error or "MindVision camera is unavailable")
+            if self._capture_request is not None:
+                raise RuntimeError("MindVision camera already has a capture request")
+            if settings is not None:
+                self._validate_settings(self._limits, *settings)
+            self._capture_request = request
+        try:
+            return request.result.result(timeout)
+        except TimeoutError:
+            with self._lock:
+                if request.result.done():
+                    return request.result.result()
+                if request.result.cancel():
+                    self._capture_request = None
+                else:
+                    # A native call may still be unwinding. Invalidate the
+                    # provider until its owner closes it, so no late setting
+                    # change can produce an apparently usable capture frame.
+                    self._invalidate_locked("MindVision capture request timed out")
+            raise
+
     def close(self):
         with self._lock:
             if self._closed:
                 return
             self._closed = True
-            self._frame = None
-        self._stop.set()
+            self._invalidate_locked("MindVision camera is closed", report_error=False)
         if threading.current_thread() is not self._worker:
             self._worker.join(_CLOSE_WAIT)
             if self._worker.is_alive():
@@ -104,11 +176,18 @@ class MindVisionFrames:
 
     def _fail(self, message):
         with self._lock:
-            self._frame = None
-            if self._error is not None:
-                return
+            self._invalidate_locked(message)
+
+    def _invalidate_locked(self, message, *, report_error=True):
+        self._stop.set()
+        self._sample = None
+        self._limits = None
+        request, self._capture_request = self._capture_request, None
+        if request is not None:
+            request.result.set_exception(RuntimeError(message))
+        if report_error and self._error is None:
             self._error = str(message)
-        _LOG.warning("MindVision frame provider: %s", message)
+            _LOG.warning("MindVision frame provider: %s", message)
 
     @staticmethod
     def _check(result, operation):
@@ -183,7 +262,9 @@ class MindVisionFrames:
                     self._check(sdk.CameraPlay(camera), "start streaming")
                     playing = True
                     with self._lock:
-                        self._capture_settings = (exposure, selected_gain)
+                        if not self._closed:
+                            self._capture_settings = (exposure, selected_gain)
+                            self._limits = {"exposure_us": (float(lo), float(hi)), "gain": (gain_min, gain_max)}
                     self._capture(sdk, camera, width_max, height_max)
                 except Exception as exc:
                     if not self._stop.is_set():
@@ -203,6 +284,41 @@ class MindVisionFrames:
             if not self._stop.is_set():
                 self._fail(f"{type(exc).__name__}: {getattr(exc, 'message', None) or exc}")
 
+    def _prepare_sample(self, sdk, camera, requested):
+        if requested is not None:
+            exposure, gain = requested
+            previous_exposure, previous_gain = self.capture_settings()
+            if exposure != previous_exposure:
+                self._check(sdk.CameraSetExposureTime(camera, exposure), "set exposure")
+            if gain != previous_gain and not self._stop.is_set():
+                self._check(sdk.CameraSetAnalogGain(camera, gain), "set analog gain")
+        if self._stop.is_set():
+            raise RuntimeError("MindVision camera stopped before frame refresh")
+        last_error = getattr(sdk, "GetLastError", lambda: 0)
+        exposure = sdk.CameraGetExposureTime(camera)
+        self._check(last_error(), "read exposure")
+        gain = sdk.CameraGetAnalogGain(camera)
+        self._check(last_error(), "read analog gain")
+        gain_ratio = sdk.CameraGetAnalogGainX(camera)
+        self._check(last_error(), "read analog gain ratio")
+        if (not math.isfinite(exposure) or exposure <= 0 or not math.isfinite(gain_ratio)
+                or gain_ratio <= 0 or type(gain) is not int or gain < 0):
+            raise RuntimeError("MindVision returned invalid capture settings")
+        # A frame started before a light or Z change can still be integrating.
+        # Let that exposure finish before discarding the completed SDK queue.
+        if self._stop.wait(exposure / 1_000_000):
+            raise RuntimeError("MindVision camera stopped before frame refresh")
+        self._check(sdk.CameraClearBuffer(camera), "flush capture queue")
+        return (exposure, gain), gain_ratio
+
+    @staticmethod
+    def _matches_capture_settings(head, exposure, gain_ratio):
+        # The frame header stores integer microseconds and single-precision gain.
+        frame_exposure = getattr(head, "uiExpTime", 0)
+        frame_gain_ratio = getattr(head, "fAnalogGain", 0)
+        return (frame_exposure > 0 and abs(frame_exposure - exposure) <= 1
+                and math.isclose(frame_gain_ratio, gain_ratio, rel_tol=1e-4))
+
     def _capture(self, sdk, camera, max_width, max_height):
         max_bytes = max_width * max_height
         output = sdk.CameraAlignMalloc(max_bytes, 16)
@@ -210,14 +326,22 @@ class MindVisionFrames:
             raise MemoryError(f"CameraAlignMalloc({max_bytes}) failed")
         consecutive_timeouts = 0
         next_at = time.monotonic()
+        request = None
         try:
             while not self._stop.is_set():
                 delay = max(0, next_at - time.monotonic())
                 if self._stop.wait(delay):
                     break
                 next_at = time.monotonic() + _PERIOD
+                if request is None:
+                    with self._lock:
+                        request = self._capture_request
+                        if request is not None:
+                            request.result.set_running_or_notify_cancel()
+                    if request is not None:
+                        settings, gain_ratio = self._prepare_sample(sdk, camera, request.settings)
                 try:
-                    frame = self._read_frame(sdk, camera, output, max_bytes)
+                    frame, head = self._read_frame(sdk, camera, output, max_bytes)
                 except Exception as exc:
                     if getattr(exc, "error_code", None) != getattr(sdk, "CAMERA_STATUS_TIME_OUT", -12):
                         raise
@@ -227,9 +351,19 @@ class MindVisionFrames:
                     continue
 
                 consecutive_timeouts = 0
+                if request is not None and not self._matches_capture_settings(head, settings[0], gain_ratio):
+                    continue
                 with self._lock:
-                    if not self._closed:
-                        self._frame = frame
+                    if self._stop.is_set():
+                        break
+                    if request is not None:
+                        self._capture_settings = settings
+                    self._sequence += 1
+                    self._sample = CaptureFrame(frame, *self._capture_settings, self._sequence)
+                    if request is not None:
+                        self._capture_request = None
+                        request.result.set_result(self._sample)
+                        request = None
         finally:
             sdk.CameraAlignFree(output)
 
@@ -257,4 +391,4 @@ class MindVisionFrames:
             mono = cv2.resize(mono, dimensions, interpolation=cv2.INTER_AREA)
         frame = cv2.cvtColor(mono, cv2.COLOR_GRAY2BGR)
         frame.setflags(write=False)
-        return frame
+        return frame, head

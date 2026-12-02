@@ -1,0 +1,32 @@
+{
+  "dataset_auto_exposure": {
+    "p95_min": 115,
+    "p95_max": 220,
+    "saturation_ratio_max": 0.01,
+    "contrast_min": 6,
+    "max_frames": 5,
+    "initial_light_percent": 50,
+    "light_step_percent": 50,
+    "light_min_percent": 0,
+    "light_max_percent": 100,
+    "exposure_min_us": 5000,
+    "exposure_max_us": 40000,
+    "exposure_step_us": 20000,
+    "gain_min": 0,
+    "gain_max": 64,
+    "gain_step": 8,
+    "fresh_frame_timeout_seconds": 2.0,
+    "mock_gray_per_percent": 2.0
+  },
+  "dataset_focus_stack": {
+    "step_um": 5,
+    "half_range_um": 50,
+    "settle_seconds": 0.15,
+    "z_pulses_per_mm": null,
+    "mock_z_pulses_per_mm": 1000,
+    "fresh_frame_timeout_seconds": 2.0,
+    "max_frames": 201,
+    "mock_exposure_us": 20000,
+    "mock_gain": 0
+  }
+}

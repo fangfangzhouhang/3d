@@ -31,6 +31,7 @@ OPTIONAL = {"operator", "calibration_id", "scale_um_per_px", "device", "notes"}
 SIDECAR_KEYS = {
     "file", "role", "captured_at", "stage_x", "stage_y", "stage_z",
     "focus_score", "exposure_us", "gain", "light_percent", "source",
+    "mean_gray", "p95_gray", "saturation_ratio",
 }
 
 
@@ -152,6 +153,9 @@ def test_four_roles_keep_contract_originals_and_local_info_after_archive_restart
         expected_focus = float(cv2.Laplacian(gray, cv2.CV_64F).var())
         assert record["focus_score"] == pytest.approx(expected_focus, abs=.05)
         assert record["focus_score"] == last["focus_score"]
+        assert record["mean_gray"] == pytest.approx(float(gray.mean()))
+        assert record["p95_gray"] == pytest.approx(float(np.percentile(gray, 95)))
+        assert record["saturation_ratio"] == pytest.approx(float((gray == 255).mean()))
 
     close = {"group_id": group_id, "calibration_id": "cal-05", "scale_um_per_px": .2854,
              "device": "test station", "notes": "synthetic fixture"}
@@ -160,7 +164,8 @@ def test_four_roles_keep_contract_originals_and_local_info_after_archive_restart
     assert send(bridge, "dataset.close", close, request_id=request_id)["duplicate"]
     assert bridge.snapshot()["dataset"]["group"] is None
     manifest = read_json(local / "group.json")
-    assert manifest.keys() == REQUIRED.keys() | OPTIONAL | {"group_id", "created_at"}
+    assert manifest.keys() == REQUIRED.keys() | OPTIONAL | {"group_id", "created_at", "group_type"}
+    assert manifest["group_type"] == "process"
     assert {name: manifest[name] for name in REQUIRED} == REQUIRED
     assert {name: manifest[name] for name in close} == close
     assert manifest["operator"] == "测试操作员"
@@ -261,6 +266,7 @@ def test_real_mode_keeps_camera_settings_separate_from_mock_fallback(
     assert (live["source"], live["exposure_us"], live["gain"], live["light_percent"]) == (
         "camera", 17250, 17, None)
     assert (live["stage_x"], live["stage_y"], live["stage_z"]) == (None, None, None)
+    assert {key for key in SIDECAR_KEYS if key not in live} == set()
 
     disconnected.set()
     wait_for(lambda: bridge.snapshot()["evidence"] == "mock")

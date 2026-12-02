@@ -24,8 +24,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo.capture_store import CaptureStore
+from demo.dataset_acquisition import AcquisitionError, SCAN_REPORT, focus_plan, prepare_exposure, start_scan, write_photo
 from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_threshold,
-                                  laplacian_variance, new_group, preview_focus)
+                                  laplacian_variance, new_group)
+from demo.dataset_exposure import acquisition_config
 from demo.light_controller import LightController
 from demo.run_package import DatasetError, RunPackageStore, export_image
 from tools.kiosk.config import load_config
@@ -195,12 +197,15 @@ class Bridge:
         self.seen = OrderedDict()
         self._camera_capture_lock = threading.Lock()
         self._dataset_intent_lock = threading.Lock()
+        self._dataset_scan_thread = None
         self._light_intent_lock = threading.Lock()
         self.instances = {}
         self.pin_attempts = []
         self.maintenance_until = 0
         self.control_path = Path(control_path).resolve() if control_path else None
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
+        self._dataset_exposure_config = cfg.get("dataset_auto_exposure")
+        self._dataset_focus_config = cfg.get("dataset_focus_stack")
         self.pin = cfg["pin"]
         self._serial_port = serial_port if mode == "real" else None
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
@@ -217,7 +222,7 @@ class Bridge:
             focus=None, preview_light=True, logs=[], error=None, adjustment=None, treatment=None,
             adjustment_history=[], panorama=None, current_round=0, rounds=[], recheck=None,
             evidence="mock" if mode == "real" else "synthetic_ui_scenario", physical_effect_verified=False)
-        self.state["dataset"] = dict(group=None, last_photo=None,
+        self.state["dataset"] = dict(group=None, last_photo=None, scan=None, exposure=None,
                                      focus_threshold=focus_threshold(cfg.get("dataset_focus_threshold")))
         light_port = cfg.get("light_port", "COM21")
         if mode == "real" and isinstance(light_port, str):
@@ -243,6 +248,11 @@ class Bridge:
         self._dataset_recovery_failed = False
         try:
             self._dataset_directory, self.state["dataset"]["group"] = self.capture_store.recover_open_dataset()
+            group = self.state["dataset"]["group"]
+            if group and group["group_type"] == "focus_stack":
+                report = self.capture_store.dataset_diagnostic(self._dataset_directory, SCAN_REPORT)
+                self.state["dataset"]["scan"] = report or dict(status="interrupted", captured=0, total=0,
+                                                            message="桥已重启，未完成组仅留本机")
         except (OSError, ValueError):
             self._dataset_recovery_failed = True
             self._log("无法读取本机采集会话 · 请检查采集目录后重启桥")
@@ -1413,6 +1423,8 @@ class Bridge:
                 if old_signature != signature:
                     raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同动作")
                 return copy.deepcopy(response)
+            if self._dataset_scan_running() and action != "state":
+                raise IntentError("FOCUS_SCAN_BUSY", "对焦扫描中，请等待或停止")
             if not self.worker_busy:
                 self._refresh_positions()
             if action == "state" and set(args) == {"all"}:
@@ -1512,7 +1524,14 @@ class Bridge:
                 self._log(f"已存证 · {label} · {saved.as_posix()}")
             return {"accepted": True, "duplicate": False, "path": saved.as_posix(), "evidence": source}
 
-    def _dataset_photo_context(self, role):
+    def _dataset_light_percent(self):
+        light = self.light_controller.snapshot()
+        return (light["percent"] if light["enabled"] else 0) if light["enabled"] is not None else None
+
+    def _dataset_scan_running(self):
+        return (self.state["dataset"]["scan"] or {}).get("status") == "running"
+
+    def _dataset_photo_context(self, role, *, scan=None):
         from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
 
         frame = self.state["frame"]
@@ -1526,16 +1545,34 @@ class Bridge:
         steps = (position["x_steps"], position["y_steps"], position["z_steps"])
         if not position["known"] or self.worker_busy:
             steps = (None, None, None)
-        x, y, z = (None if step is None else step / per_mm
-                   for step, per_mm in zip(steps, (STEPS_PER_MM, STEPS_PER_MM, Z_STEPS_PER_MM)))
-        light = self.light_controller.snapshot()
-        light_percent = (light["percent"] if light["enabled"] else 0) if light["enabled"] is not None else None
+        x, y, z = (None if step is None else step / per_mm for step, per_mm in zip(
+            steps, (STEPS_PER_MM, STEPS_PER_MM, scan.pulses_per_mm if scan else Z_STEPS_PER_MM)))
         now = datetime.now().astimezone()
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now.timestamp()))
         sidecar = dict(file=f"{source}-{stamp}-{secrets.token_hex(5)}.png", role=role,
                        captured_at=now.isoformat(timespec="milliseconds"), stage_x=x, stage_y=y, stage_z=z,
-                       exposure_us=exposure, gain=gain, light_percent=light_percent, source=source)
+                       exposure_us=exposure, gain=gain, light_percent=self._dataset_light_percent(), source=source)
         return frame, sidecar
+
+    def _start_dataset_scan(self, args, dataset):
+        if set(args) != {"group_id"} or dataset["group"].get("group_type") != "focus_stack":
+            raise IntentError("FOCUS_GROUP_REQUIRED", "只可在对焦扫描组内开始扫描", 400)
+        if dataset["scan"] is not None:
+            raise IntentError("FOCUS_ALREADY_STARTED", "本组已开始过扫描，请结束本组")
+        if (self.worker_busy or self.state["stopped"] or self.adjust_sink is not None
+                or (self.state["treatment"] or {}).get("active")):
+            raise IntentError("FOCUS_UNAVAILABLE", "当前任务或停止状态不支持对焦扫描")
+        if self.controller.arm_mode != "session" or not self.controller.armed:
+            raise IntentError("JOG_NOT_ARMED", "请先建立参考位置并通过已有点动界面持续武装")
+        _, sidecar = self._dataset_photo_context("focus_frame")
+        if self.mode == "real" and sidecar["source"] != "camera":
+            raise IntentError("FOCUS_CAMERA_REQUIRED", "实机对焦扫描需要真实相机帧")
+        try:
+            plan = focus_plan(acquisition_config("dataset_focus_stack", self._dataset_focus_config),
+                              self.mode, self.position_cache)
+        except ValueError as exc:
+            raise IntentError(getattr(exc, "code", "FOCUS_CONFIG_INVALID"), str(exc), 400) from exc
+        start_scan(self, self._dataset_directory, plan)
 
     def _submit_dataset(self, action, args, request_id, signature):
         # This lock orders dataset intents only. PNG decoding, local disk and
@@ -1555,11 +1592,23 @@ class Bridge:
                         raise IntentError("DATASET_ALREADY_OPEN", "请先关闭当前样本组")
                 elif group is None or args.get("group_id") != group["group_id"]:
                     raise IntentError("DATASET_GROUP_MISMATCH", "样本组已关闭或编号不匹配，请刷新当前组")
+                if self._dataset_scan_running():
+                    raise IntentError("FOCUS_SCAN_BUSY", "对焦扫描中，请等待或停止")
+                if action == "dataset.scan":
+                    self._start_dataset_scan(args, dataset)
+                    self.seen[request_id] = signature
+                    while len(self.seen) > 512:
+                        self.seen.popitem(last=False)
+                    return {"accepted": True, "duplicate": False, "group_id": group["group_id"]}
                 if action == "dataset.capture":
+                    if group.get("group_type", "process") != "process":
+                        raise IntentError("PROCESS_GROUP_REQUIRED", "请用开始扫描拍摄对焦扫描组")
                     role = args.get("role")
                     if set(args) != {"group_id", "role"} or not isinstance(role, str) or role not in ROLES:
                         raise IntentError("INVALID_ARGS", "请选择合同中的照片角色", 400)
                     frame, sidecar = self._dataset_photo_context(role)
+                    generation = self.generation
+                    ledger_sequence = self.ledger_sequence
                 self.seen[request_id] = signature
 
             try:
@@ -1577,17 +1626,28 @@ class Bridge:
                 if action == "dataset.open":
                     self._dataset_directory, fallback = self.capture_store.open_dataset(group)
                 elif action == "dataset.capture":
-                    sidecar["focus_score"] = preview_focus(frame)
-                    destination = self.capture_store.save_dataset_photo(self._dataset_directory, frame, sidecar)
-                    photo = {key: sidecar[key] for key in ("file", "role", "focus_score")}
-                    photo["qualified"] = photo["focus_score"] >= dataset["focus_threshold"]
+                    frame, gray, report = prepare_exposure(self, self._dataset_directory, frame, sidecar,
+                        alive=lambda: not self.closed.is_set() and self.generation == generation)
+                    if report["status"] != "qualified":
+                        raise AcquisitionError("EXPOSURE_FAILED", "自动调光未进入曝光合格带，本次采集未保存")
+                    with self.lock:
+                        if self.worker_busy or self.ledger_sequence != ledger_sequence or self.generation != generation:
+                            sidecar.update(stage_x=None, stage_y=None, stage_z=None)
+                    sidecar.update(report["settings"])
+                    destination, photo = write_photo(self, self._dataset_directory, frame, gray, sidecar)
                     result.update(last_photo=photo, path=destination.as_posix(), evidence=sidecar["source"])
                 else:
-                    self.capture_store.close_dataset(self._dataset_directory, group)
+                    if group.get("group_type") == "focus_stack" and (dataset["scan"] or {}).get("status") != "complete":
+                        retained = self.capture_store.retain_unfinished_dataset(self._dataset_directory, group)
+                        result["retained_locally"] = retained.as_posix()
+                    else:
+                        self.capture_store.close_dataset(self._dataset_directory, group)
                     self._dataset_directory = None
             except (OSError, ValueError) as exc:
                 with self.lock:
                     self.seen.pop(request_id, None)
+                if isinstance(exc, AcquisitionError):
+                    raise IntentError(exc.code, str(exc)) from exc
                 logging.getLogger(__name__).warning("Dataset capture failed (%s)", type(exc).__name__)
                 raise IntentError("DATASET_SAVE_FAILED", "采集资料写入失败，请检查本机采集目录", 500) from exc
 
@@ -1595,16 +1655,14 @@ class Bridge:
                 while len(self.seen) > 512:
                     self.seen.popitem(last=False)
                 if action == "dataset.open":
-                    dataset.update(group=group, last_photo=None)
+                    dataset.update(group=group, last_photo=None, scan=None, exposure=None)
                     if fallback:
                         self._log("采集目录不可写，已回退本机默认目录")
                     self._log(f"已开启样本组 · {group['group_id']}")
-                elif action == "dataset.capture":
-                    dataset["last_photo"] = photo
-                    self._log(f"已保存采集图 · {sidecar['file']} · {sidecar['role']}")
-                else:
+                elif action == "dataset.close":
                     dataset["group"] = None
-                    self._log(f"已关闭样本组 · {group['group_id']}")
+                    message = "未完成扫描组仅保留本机" if "retained_locally" in result else "已关闭样本组"
+                    self._log(f"{message} · {group['group_id']}")
             return {"accepted": True, "duplicate": False, **result}
 
     def _submit_light(self, action, args, request_id, signature):
@@ -1622,6 +1680,10 @@ class Bridge:
                     if self.seen[request_id] != signature:
                         raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
                     return {"accepted": True, "duplicate": True}
+                dataset = self.state["dataset"]
+                if (action == "light.set" and (dataset["group"] or {}).get("group_type") == "focus_stack"
+                        and dataset["scan"]):
+                    raise IntentError("FOCUS_LIGHT_LOCKED", "对焦扫描组的成像设置已锁定，请先关组")
                 self.seen[request_id] = signature
             if action == "light.probe":
                 result = {"available": self.light_controller.probe()}
@@ -1660,7 +1722,7 @@ class Bridge:
             if args:
                 raise IntentError("INVALID_ARGS", "拍照存证不接受参数", 400)
             return self._capture_preview(request_id, signature)
-        if action in ("dataset.open", "dataset.capture", "dataset.close"):
+        if action in ("dataset.open", "dataset.capture", "dataset.close", "dataset.scan"):
             return self._submit_dataset(action, args, request_id, signature)
         if action in ("light.set", "light.probe"):
             return self._submit_light(action, args, request_id, signature)
@@ -1670,6 +1732,9 @@ class Bridge:
                 if self.seen[request_id] != signature:
                     raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
                 return {"accepted": True, "duplicate": True}
+            if (self._dataset_scan_running() and threading.current_thread() is not self._dataset_scan_thread
+                    and action not in ("stop", "confirm", "disarm", "maintenance.unlock")):
+                raise IntentError("FOCUS_SCAN_BUSY", "对焦扫描中，请等待或停止")
             # Explicit session cancellation is immediate even if the existing
             # workflow/busy gate subsequently refuses reset or disarm itself.
             active_controller = self.adjust_controller or self.controller
@@ -1912,6 +1977,8 @@ class Bridge:
             self._publish()
         if self.worker:
             self.worker.join(3)
+        if self._dataset_scan_thread:
+            self._dataset_scan_thread.join(3)
         self.poller.join(1)
         self.light_controller.close()
         self.capture_store.close()

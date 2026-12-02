@@ -4,13 +4,13 @@ import base64
 from datetime import datetime
 import math
 import re
-import time
 import uuid
 
 
 DATASET_INBOX = "dataset_inbox"
 DEFAULT_FOCUS_THRESHOLD = 20.0  # Provisional; adjust against on-site images.
 ROLES = frozenset(("pre_develop", "golden_clean", "post_spray", "recheck"))
+GROUP_TYPES = ("process", "focus_stack")
 REQUIRED_FIELDS = ("part_id", "design_id", "batch_id", "resin_batch")
 OPTIONAL_FIELDS = ("operator", "calibration_id", "scale_um_per_px", "device", "notes")
 _PART_ID = re.compile(r"[\w-][\w.-]{0,47}")
@@ -44,14 +44,18 @@ def _registration_fields(args, fields):
 
 
 def new_group(args):
-    fields = _registration_fields(args, REQUIRED_FIELDS + OPTIONAL_FIELDS)
+    group_type = args.get("group_type", "process")
+    if group_type not in GROUP_TYPES:
+        raise ValueError("group_type 须为 process 或 focus_stack")
+    fields = _registration_fields({key: value for key, value in args.items() if key != "group_type"},
+                                  REQUIRED_FIELDS + OPTIONAL_FIELDS)
     part_id = fields["part_id"]
     if not _PART_ID.fullmatch(part_id):
         raise ValueError("零件编号限 1–48 个字母、数字、下划线、连字符或点，首位不能是点")
     now = datetime.now().astimezone()
     # A decimal identifier needs no shared counter across captures, stations or restarts.
     return dict(group_id=f"grp-{now:%Y%m%d}-{part_id}-{uuid.uuid4().int}",
-                created_at=now.isoformat(timespec="milliseconds"), **fields)
+                created_at=now.isoformat(timespec="milliseconds"), group_type=group_type, **fields)
 
 
 def complete_group(group, args):
@@ -65,7 +69,7 @@ def laplacian_variance(gray):
     return round(float(cv2.Laplacian(gray, cv2.CV_64F).var()), 1)
 
 
-def preview_focus(frame):
+def preview_gray(frame):
     import cv2
     import numpy as np
 
@@ -75,4 +79,4 @@ def preview_focus(frame):
     gray = cv2.imdecode(np.frombuffer(png, dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
     if gray is None:
         raise ValueError("无法解码实时预览帧")
-    return laplacian_variance(gray)
+    return gray

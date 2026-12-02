@@ -170,6 +170,7 @@ class CaptureStore:
                     continue  # Interrupted before open finished; no photos could have been accepted.
                 if not isinstance(group, dict) or group.get("group_id") != directory.name:
                     raise ValueError("本机样本组登记与目录编号不一致")
+                group.setdefault("group_type", "process")
                 groups.append((directory, group))
         if len(groups) > 1:
             raise ValueError("发现多个未关闭的本机样本组，请检查采集目录")
@@ -228,7 +229,13 @@ class CaptureStore:
             raise
 
     def close_dataset(self, directory, group):
-        _dataset_members(directory)
+        members = _dataset_members(directory)
+        if group.get("group_type") == "focus_stack":
+            report = self.dataset_diagnostic(directory, "focus-scan.json") or {}
+            total = report.get("total")
+            if (report.get("status") != "complete" or type(total) is not int or total <= 0
+                    or report.get("captured") != total or len(members) != 1 + 2 * total):
+                raise ValueError("扫描报告张数与本机入线文件不一致")
         for sidecar in directory.glob("*.json"):
             photo = sidecar.with_suffix(".png")
             if _CAPTURE_NAME.fullmatch(photo.name) and not photo.is_file():
@@ -241,6 +248,27 @@ class CaptureStore:
                 self._dataset_pending[directory.name] = directory
             self._wake.set()
             self._notify()
+
+    @staticmethod
+    def dataset_diagnostic(directory, name, data=None):
+        path = directory.parent.parent / "dataset_reports" / directory.name / name
+        if data is None:
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                return None
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _write_json(path, data)
+
+    def retain_unfinished_dataset(self, directory, group):
+        """Close an incomplete scan locally without making it an inbox group."""
+        retained = directory.parent.parent / "dataset_aborted" / directory.name
+        retained.parent.mkdir(exist_ok=True)
+        _write_json(directory / "group.json", group)
+        directory.rename(retained)
+        with suppress(OSError):
+            _open_marker(directory).unlink()
+        return retained
 
     def _startup_datasets(self):
         found = {}
