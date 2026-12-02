@@ -429,6 +429,12 @@ mcv-dataset-capture-panel[hidden],.live-dataset [hidden]{display:none}
 .dataset-capture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:end}
 .dataset-focus-stack{display:grid;gap:.6rem}
 .dataset-focus-stack h2{font-size:var(--type-base)}
+.dataset-autofocus-inputs,.dataset-autofocus-results{display:grid;gap:.55rem;overflow-wrap:anywhere}
+.dataset-autofocus-results{margin:0;padding:0;list-style:none;font-size:var(--small)}
+.dataset-autofocus-results li{display:grid;gap:.2rem;padding:.45rem .55rem;border:1px solid var(--line);border-radius:var(--tile-radius)}
+.live-dataset [data-dataset-autofocus-status]{font-size:var(--small)}
+.live-dataset [data-dataset-autofocus-status]:is([data-status="failed"],[data-status="cancelled"]),
+.live-dataset [data-dataset-autofocus-error]{color:var(--near);font-size:var(--small)}
 .live-dataset [data-dataset-scan-status]{font-size:var(--small);overflow-wrap:anywhere}
 .live-dataset :is([data-dataset-scan-status],[data-dataset-exposure])[data-status="exposure_failed"],
 .live-dataset [data-dataset-scan-status]:is([data-status="failed"],[data-status="cancelled"],[data-status="interrupted"]){color:var(--near)}

@@ -23,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from demo.autofocus_bridge import start_autofocus
 from demo.capture_store import CaptureStore
 from demo.dataset_acquisition import AcquisitionError, SCAN_REPORT, focus_plan, prepare_exposure, start_scan, write_photo
 from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_threshold,
@@ -109,7 +110,7 @@ class IntentError(ValueError):
 class Bridge:
     def __init__(self, output_root, *, mode="mock", timeout=20, tick=.45,
                  config_path=None, control_path=None, serial_port=None, arm_clock=None,
-                 light_serial_factory=None):
+                 light_serial_factory=None, autofocus_recognizer=None):
         if mode not in ("mock", "real"):
             raise IntentError("MODE_NOT_ALLOWED", "仅支持 Mock 和显式配置串口的 Real 点动", 403)
         self.config_path = Path(config_path or DEFAULT_CONFIG)
@@ -198,6 +199,8 @@ class Bridge:
         self._camera_capture_lock = threading.Lock()
         self._dataset_intent_lock = threading.Lock()
         self._dataset_scan_thread = None
+        self._autofocus_thread = None
+        self._autofocus_recognizer = autofocus_recognizer
         self._light_intent_lock = threading.Lock()
         self.instances = {}
         self.pin_attempts = []
@@ -206,6 +209,7 @@ class Bridge:
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
         self._dataset_exposure_config = cfg.get("dataset_auto_exposure")
         self._dataset_focus_config = cfg.get("dataset_focus_stack")
+        self._autofocus_config = cfg.get("autofocus")
         self.pin = cfg["pin"]
         self._serial_port = serial_port if mode == "real" else None
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
@@ -222,7 +226,7 @@ class Bridge:
             focus=None, preview_light=True, logs=[], error=None, adjustment=None, treatment=None,
             adjustment_history=[], panorama=None, current_round=0, rounds=[], recheck=None,
             evidence="mock" if mode == "real" else "synthetic_ui_scenario", physical_effect_verified=False)
-        self.state["dataset"] = dict(group=None, last_photo=None, scan=None, exposure=None,
+        self.state["dataset"] = dict(group=None, last_photo=None, scan=None, exposure=None, autofocus=None,
                                      focus_threshold=focus_threshold(cfg.get("dataset_focus_threshold")))
         light_port = cfg.get("light_port", "COM21")
         if mode == "real" and isinstance(light_port, str):
@@ -1423,8 +1427,8 @@ class Bridge:
                 if old_signature != signature:
                     raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同动作")
                 return copy.deepcopy(response)
-            if self._dataset_scan_running() and action != "state":
-                raise IntentError("FOCUS_SCAN_BUSY", "对焦扫描中，请等待或停止")
+            if self._dataset_motion_owner() is not None and action != "state":
+                raise IntentError("FOCUS_SCAN_BUSY", "对焦采集中，请等待或停止")
             if not self.worker_busy:
                 self._refresh_positions()
             if action == "state" and set(args) == {"all"}:
@@ -1531,6 +1535,16 @@ class Bridge:
     def _dataset_scan_running(self):
         return (self.state["dataset"]["scan"] or {}).get("status") == "running"
 
+    def _autofocus_running(self):
+        return (self.state["dataset"]["autofocus"] or {}).get("status") == "running"
+
+    def _dataset_motion_owner(self):
+        if self._dataset_scan_running():
+            return self._dataset_scan_thread
+        if self._autofocus_running():
+            return self._autofocus_thread
+        return None
+
     def _dataset_photo_context(self, role, *, scan=None):
         from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
 
@@ -1574,6 +1588,21 @@ class Bridge:
             raise IntentError(getattr(exc, "code", "FOCUS_CONFIG_INVALID"), str(exc), 400) from exc
         start_scan(self, self._dataset_directory, plan)
 
+    def _start_autofocus(self, args, group):
+        if group.get("group_type", "process") != "process":
+            raise IntentError("PROCESS_GROUP_REQUIRED", "请在工艺组内执行自动对焦")
+        if (self.worker_busy or self.state["stopped"] or self.adjust_sink is not None
+                or (self.state["treatment"] or {}).get("active")):
+            raise IntentError("AUTOFOCUS_UNAVAILABLE", "当前任务或停止状态不支持自动对焦")
+        if self.controller.arm_mode != "session" or not self.controller.armed:
+            raise IntentError("JOG_NOT_ARMED", "请确认参考位置并通过已有点动界面持续武装")
+        try:
+            return start_autofocus(self, self._dataset_directory, args)
+        except ValueError as exc:
+            if isinstance(exc, IntentError):
+                raise
+            raise IntentError(getattr(exc, "code", "AUTOFOCUS_INVALID"), str(exc), 400) from exc
+
     def _submit_dataset(self, action, args, request_id, signature):
         # This lock orders dataset intents only. PNG decoding, local disk and
         # the archive worker never hold the bridge lock used by STOP or jog.
@@ -1592,14 +1621,18 @@ class Bridge:
                         raise IntentError("DATASET_ALREADY_OPEN", "请先关闭当前样本组")
                 elif group is None or args.get("group_id") != group["group_id"]:
                     raise IntentError("DATASET_GROUP_MISMATCH", "样本组已关闭或编号不匹配，请刷新当前组")
-                if self._dataset_scan_running():
-                    raise IntentError("FOCUS_SCAN_BUSY", "对焦扫描中，请等待或停止")
-                if action == "dataset.scan":
-                    self._start_dataset_scan(args, dataset)
+                if self._dataset_motion_owner() is not None:
+                    raise IntentError("FOCUS_SCAN_BUSY", "对焦采集中，请等待或停止")
+                if action in ("dataset.scan", "dataset.autofocus"):
+                    result = {"accepted": True, "duplicate": False, "group_id": group["group_id"]}
+                    if action == "dataset.scan":
+                        self._start_dataset_scan(args, dataset)
+                    else:
+                        result["batch_id"] = self._start_autofocus(args, group)
                     self.seen[request_id] = signature
                     while len(self.seen) > 512:
                         self.seen.popitem(last=False)
-                    return {"accepted": True, "duplicate": False, "group_id": group["group_id"]}
+                    return result
                 if action == "dataset.capture":
                     if group.get("group_type", "process") != "process":
                         raise IntentError("PROCESS_GROUP_REQUIRED", "请用开始扫描拍摄对焦扫描组")
@@ -1655,7 +1688,7 @@ class Bridge:
                 while len(self.seen) > 512:
                     self.seen.popitem(last=False)
                 if action == "dataset.open":
-                    dataset.update(group=group, last_photo=None, scan=None, exposure=None)
+                    dataset.update(group=group, last_photo=None, scan=None, exposure=None, autofocus=None)
                     if fallback:
                         self._log("采集目录不可写，已回退本机默认目录")
                     self._log(f"已开启样本组 · {group['group_id']}")
@@ -1681,9 +1714,10 @@ class Bridge:
                         raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
                     return {"accepted": True, "duplicate": True}
                 dataset = self.state["dataset"]
-                if (action == "light.set" and (dataset["group"] or {}).get("group_type") == "focus_stack"
-                        and dataset["scan"]):
-                    raise IntentError("FOCUS_LIGHT_LOCKED", "对焦扫描组的成像设置已锁定，请先关组")
+                lock_scan = (dataset["group"] or {}).get("group_type") == "focus_stack" and dataset["scan"]
+                if action == "light.set" and (lock_scan or self._autofocus_running()):
+                    message = "对焦扫描组的成像设置已锁定，请先关组" if lock_scan else "自动对焦运行中，成像设置由当前视野控制"
+                    raise IntentError("FOCUS_LIGHT_LOCKED", message)
                 self.seen[request_id] = signature
             if action == "light.probe":
                 result = {"available": self.light_controller.probe()}
@@ -1722,7 +1756,7 @@ class Bridge:
             if args:
                 raise IntentError("INVALID_ARGS", "拍照存证不接受参数", 400)
             return self._capture_preview(request_id, signature)
-        if action in ("dataset.open", "dataset.capture", "dataset.close", "dataset.scan"):
+        if action in ("dataset.open", "dataset.capture", "dataset.close", "dataset.scan", "dataset.autofocus"):
             return self._submit_dataset(action, args, request_id, signature)
         if action in ("light.set", "light.probe"):
             return self._submit_light(action, args, request_id, signature)
@@ -1732,9 +1766,10 @@ class Bridge:
                 if self.seen[request_id] != signature:
                     raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
                 return {"accepted": True, "duplicate": True}
-            if (self._dataset_scan_running() and threading.current_thread() is not self._dataset_scan_thread
+            motion_owner = self._dataset_motion_owner()
+            if (motion_owner is not None and threading.current_thread() is not motion_owner
                     and action not in ("stop", "confirm", "disarm", "maintenance.unlock")):
-                raise IntentError("FOCUS_SCAN_BUSY", "对焦扫描中，请等待或停止")
+                raise IntentError("FOCUS_SCAN_BUSY", "对焦采集中，请等待或停止")
             # Explicit session cancellation is immediate even if the existing
             # workflow/busy gate subsequently refuses reset or disarm itself.
             active_controller = self.adjust_controller or self.controller
@@ -1979,6 +2014,8 @@ class Bridge:
             self.worker.join(3)
         if self._dataset_scan_thread:
             self._dataset_scan_thread.join(3)
+        if self._autofocus_thread:
+            self._autofocus_thread.join(3)
         self.poller.join(1)
         self.light_controller.close()
         self.capture_store.close()

@@ -1,4 +1,4 @@
-import {View} from './components.js';
+import {escape, View} from './components.js';
 
 const required = {
   part_id: '零件编号',
@@ -32,6 +32,25 @@ const exposureLabels = {
   qualified: '自动调光合格',
   exposure_failed: '自动调光失败 · 曝光未进合格带',
 };
+const autofocusLabels = {
+  running: '自动对焦运行中',
+  complete: '自动对焦批次结束',
+  cancelled: '自动对焦已停止',
+  failed: '自动对焦中断',
+};
+const autofocusViewLabels = {
+  focused: '已拍正式图',
+  exposure_failed: '曝光失败，已跳过',
+  low_confidence: '对焦置信不足，已跳过',
+  cancelled: '已停止',
+  failed: '执行失败',
+  not_run: '未执行',
+};
+const recognitionLabels = {
+  not_connected: '识别模型未连接',
+  connected: '已调用识别模型',
+  error: '识别调用失败',
+};
 
 function field([name, label]) {
   const requiredAttribute = Object.hasOwn(required, name) ? ' required' : '';
@@ -53,6 +72,41 @@ function scanBlock(state, preview, scan) {
   if (state.arm_mode !== 'session' || !state.armed) return '请到手动控制启用持续武装';
   if (!preview || (state.mode === 'real' && preview.source !== 'camera')) return '请等待有效实时相机画面';
   return '';
+}
+
+function autofocusCoordinates(text) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new Error('请输入有效的 JSON 视野列表或网格');
+  }
+  if (Array.isArray(value)) {
+    if (!value.length || value.some(entry => !entry || typeof entry.id !== 'string' || !entry.id.trim()
+        || !Number.isSafeInteger(entry.x_pulses) || !Number.isSafeInteger(entry.y_pulses))) {
+      throw new Error('每个视野需要 id 和整数脉冲坐标 x_pulses、y_pulses');
+    }
+    return {targets: value};
+  }
+  if (!value || ![value.x_pulses, value.y_pulses].every(axis =>
+    Array.isArray(axis) && axis.length && axis.every(Number.isSafeInteger))) {
+    throw new Error('网格需要两个非空整数数组 x_pulses、y_pulses');
+  }
+  return {grid: value};
+}
+
+function autofocusItems(views) {
+  return (views || []).map(view => {
+    const status = autofocusViewLabels[view.status] || view.status;
+    const details = [
+      view.exposure_status === 'qualified' ? '曝光合格' : '',
+      Number.isFinite(view.z_focus_um) ? `焦点 Z ${view.z_focus_um} μm` : '',
+      Number.isFinite(view.peak_score) ? `峰分 ${view.peak_score.toFixed(2)}` : '',
+      Number.isFinite(view.confidence) ? `置信 ${view.confidence.toFixed(3)}` : '',
+      recognitionLabels[view.recognition], view.reason, view.photo,
+    ].filter(Boolean).join(' · ');
+    return `<li><strong>${escape(view.id)} · ${escape(status)}</strong>${details ? `<small>${escape(details)}</small>` : ''}</li>`;
+  }).join('');
 }
 
 class DatasetCapturePanel extends View {
@@ -79,6 +133,21 @@ class DatasetCapturePanel extends View {
             </label>
             <button type="button" class="btn primary" data-dataset-capture>拍数据图</button>
           </div>
+          <details data-dataset-autofocus hidden>
+            <summary>自动对焦</summary>
+            <div class="dataset-autofocus-inputs">
+              <label>目标 XY（绝对账本脉冲）
+                <textarea name="autofocus_coordinates" rows="3" spellcheck="false"
+                  aria-describedby="dataset-autofocus-format dataset-autofocus-error" placeholder='[{"id":"V1","x_pulses":0,"y_pulses":0}]'></textarea>
+              </label>
+              <small id="dataset-autofocus-format">可填 JSON 视野列表，或填网格 <code>{"x_pulses":[0,10],"y_pulses":[0,10]}</code>。网格逐行蛇形走位。</small>
+              <p class="muted" data-dataset-autofocus-ready></p>
+              <p id="dataset-autofocus-error" data-dataset-autofocus-error role="alert" hidden></p>
+              <button type="button" class="btn primary" data-dataset-autofocus-start>开始自动对焦</button>
+            </div>
+          </details>
+          <p data-dataset-autofocus-status role="status" hidden></p>
+          <ul class="dataset-autofocus-results" data-dataset-autofocus-views aria-label="逐视野结果" hidden></ul>
           <div class="dataset-focus-stack" data-dataset-focus-stack role="group" aria-labelledby="dataset-focus-stack-title" hidden>
             <h2 id="dataset-focus-stack-title">对焦扫描组</h2>
             <p class="muted" data-dataset-scan-ready></p>
@@ -107,6 +176,10 @@ class DatasetCapturePanel extends View {
     this.capture = this.form.querySelector('[data-dataset-capture]');
     this.scanButton = this.form.querySelector('[data-dataset-scan]');
     this.closeButton = this.form.querySelector('[data-dataset-close]');
+    this.autofocusFold = this.form.querySelector('[data-dataset-autofocus]');
+    this.autofocusButton = this.form.querySelector('[data-dataset-autofocus-start]');
+    this.autofocusInput = this.form.elements.namedItem('autofocus_coordinates');
+    this.autofocusError = this.form.querySelector('[data-dataset-autofocus-error]');
     this.scale = this.form.elements.namedItem('scale_um_per_px');
     this.scale.addEventListener('input', () => this.scale.setCustomValidity(''));
     this.form.addEventListener('submit', event => {
@@ -121,6 +194,19 @@ class DatasetCapturePanel extends View {
     this.roleSelect.addEventListener('change', () => this.render());
     this.capture.addEventListener('click', () => {
       void this.request('dataset.capture', {group_id: this.groupId, role: this.roleSelect.value});
+    });
+    this.autofocusInput.addEventListener('input', () => { this.autofocusError.hidden = true; });
+    this.autofocusButton.addEventListener('click', () => {
+      let coordinates;
+      try {
+        coordinates = autofocusCoordinates(this.autofocusInput.value);
+      } catch (error) {
+        this.autofocusError.textContent = error.message;
+        this.autofocusError.hidden = false;
+        this.autofocusInput.focus();
+        return;
+      }
+      void this.request('dataset.autofocus', {group_id: this.groupId, role: this.roleSelect.value, ...coordinates});
     });
     this.scanButton.addEventListener('click', () => {
       void this.request('dataset.scan', {group_id: this.groupId});
@@ -160,10 +246,11 @@ class DatasetCapturePanel extends View {
     const {state, online, preview} = this.data;
     const {group, last_photo: lastPhoto, focus_threshold: threshold,
       archive_enabled: archiveEnabled, archive_ready: archiveReady, archive_pending: archivePending,
-      scan, exposure} = state?.dataset || {};
+      scan, exposure, autofocus} = state?.dataset || {};
     const groupId = group?.group_id ?? null;
     const focusStack = group?.group_type === 'focus_stack';
     const scanning = scan?.status === 'running';
+    const focusing = autofocus?.status === 'running';
     const autoLighting = exposure?.status === 'running';
     const incomplete = focusStack && scan?.status !== 'complete';
     if (this.groupId !== groupId) {
@@ -171,6 +258,8 @@ class DatasetCapturePanel extends View {
       this.form.reset();
       this.scale.setCustomValidity('');
       this.form.querySelector('[data-dataset-metadata]').open = false;
+      this.autofocusFold.open = false;
+      this.autofocusError.hidden = true;
       for (const name of [...Object.keys(required), ...Object.keys(optional)]) {
         this.form.elements.namedItem(name).value = group?.[name] ?? '';
       }
@@ -182,7 +271,7 @@ class DatasetCapturePanel extends View {
     this.form.querySelector('[data-dataset-open]').hidden = Boolean(groupId);
     this.form.querySelector('[data-dataset-active]').hidden = !groupId || focusStack;
     this.closeButton.hidden = !groupId;
-    this.closeButton.disabled = scanning || autoLighting;
+    this.closeButton.disabled = scanning || focusing || autoLighting;
     const closeLabel = incomplete ? '结束未完成组' : '关组';
     if (this.closeButton.textContent !== closeLabel) this.closeButton.textContent = closeLabel;
     this.form.querySelector('[data-dataset-close-note]').hidden = !incomplete || scanning;
@@ -190,9 +279,11 @@ class DatasetCapturePanel extends View {
     const summaryLabel = groupId ? '补充登记（关组时保存）' : '补充登记（选填）';
     if (summary.textContent !== summaryLabel) summary.textContent = summaryLabel;
 
-    this.capture.disabled = !preview || !this.roleSelect.value || autoLighting;
+    this.roleSelect.disabled = focusing;
+    this.capture.disabled = !preview || !this.roleSelect.value || focusing || autoLighting;
     this.capture.title = !preview ? '暂无实时帧' : !this.roleSelect.value ? '请选择照片角色' : '';
     this.renderScan(state, preview, focusStack, scan, exposure);
+    this.renderAutofocus(state, preview, Boolean(groupId) && !focusStack, autofocus, autoLighting);
     const groupStatus = this.querySelector('[data-dataset-group]');
     const groupLabel = groupId || '新建样本组';
     if (groupStatus.textContent !== groupLabel) groupStatus.textContent = groupLabel;
@@ -220,6 +311,41 @@ class DatasetCapturePanel extends View {
       focus.title = `暂定阈值 ${threshold} · ${lastPhoto.file}`;
       if (focus.textContent !== text) focus.textContent = text;
     }
+  }
+
+  renderAutofocus(state, preview, processGroup, batch, autoLighting) {
+    this.autofocusFold.hidden = !processGroup;
+    if (processGroup) {
+      const focusing = batch?.status === 'running';
+      const position = state.position;
+      const validXY = Number.isInteger(position?.x_steps) && Number.isInteger(position?.y_steps);
+      const reason = focusing || autoLighting ? '请等待当前采集结束'
+        : !this.roleSelect.value ? '请先选择正式照片角色'
+          : !validXY ? '请到手动控制人工归零，并粗定位至对焦范围'
+            : scanBlock(state, preview, null);
+      this.autofocusButton.disabled = Boolean(reason);
+      this.autofocusInput.disabled = focusing;
+      const ready = this.autofocusFold.querySelector('[data-dataset-autofocus-ready]');
+      const text = reason || `当前 XY ${position.x_steps} / ${position.y_steps} 脉冲。运动逐次确认。`;
+      if (ready.textContent !== text) ready.textContent = text;
+      if (focusing && this.visibleBatchId !== batch.batch_id) this.autofocusFold.open = false;
+      this.visibleBatchId = batch?.batch_id;
+    }
+
+    const status = this.querySelector('[data-dataset-autofocus-status]');
+    const label = autofocusLabels[batch?.status];
+    const text = label ? `${label} · 已处理 ${batch.processed}/${batch.total} · 成功 ${batch.completed}` : '';
+    if (status.textContent !== text) status.textContent = text;
+    status.hidden = !text;
+    status.dataset.status = batch?.status ?? '';
+
+    const results = this.querySelector('[data-dataset-autofocus-views]');
+    const html = autofocusItems(batch?.views);
+    if (this.autofocusResults !== html) {
+      results.innerHTML = html;
+      this.autofocusResults = html;
+    }
+    results.hidden = !html;
   }
 
   renderScan(state, preview, focusStack, scan, exposure) {
