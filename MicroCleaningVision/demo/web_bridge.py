@@ -12,17 +12,22 @@ import logging
 import math
 import mimetypes
 import os
+import re
 import secrets
+import shutil
 import threading
 import time
 from collections import OrderedDict
 from contextlib import nullcontext
+from datetime import datetime
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo.capture_store import CaptureStore
+from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_threshold,
+                                  dataset_filename, laplacian_variance, new_group, preview_focus)
 from demo.light_controller import LightController
 from demo.run_package import DatasetError, RunPackageStore, export_image
 from tools.kiosk.config import load_config
@@ -101,10 +106,16 @@ class IntentError(ValueError):
         self.code, self.status = code, status
         super().__init__(message)
 
+
+class EmptyTargetProvider:
+    def detect(self, panorama, manifest):
+        return []
+
+
 class Bridge:
     def __init__(self, output_root, *, mode="mock", timeout=20, tick=.45,
                  config_path=None, control_path=None, serial_port=None, arm_clock=None,
-                 light_serial_factory=None):
+                 light_serial_factory=None, target_provider=None):
         if mode not in ("mock", "real"):
             raise IntentError("MODE_NOT_ALLOWED", "仅支持 Mock 和显式配置串口的 Real 点动", 403)
         self.config_path = Path(config_path or DEFAULT_CONFIG)
@@ -138,6 +149,7 @@ class Bridge:
         self._arm_clock = arm_clock or time.monotonic
         self._last_arm_idle_remaining = None
         self.mode = mode
+        self.target_provider = target_provider if target_provider is not None else EmptyTargetProvider()
         self.confirm = JogConfirmBridge(timeout=timeout)
         self.frames = MockFrames("success")
         self.segmenter = FrozenSegmenter(use_tuned_policy=False)
@@ -193,6 +205,7 @@ class Bridge:
         self.worker_busy = False
         self.seen = OrderedDict()
         self._camera_capture_lock = threading.Lock()
+        self._dataset_intent_lock = threading.Lock()
         self._light_intent_lock = threading.Lock()
         self.instances = {}
         self.pin_attempts = []
@@ -200,6 +213,7 @@ class Bridge:
         self.control_path = Path(control_path).resolve() if control_path else None
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
         self.pin = cfg["pin"]
+        self._scan_config = cfg.get("scan", {})
         self._serial_port = serial_port if mode == "real" else None
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
         self.z_lower_limit_fitted = cfg.get("z_lower_limit_fitted") is True
@@ -215,6 +229,9 @@ class Bridge:
             focus=None, preview_light=True, logs=[], error=None, adjustment=None, treatment=None,
             adjustment_history=[], panorama=None, current_round=0, rounds=[], recheck=None,
             evidence="mock" if mode == "real" else "synthetic_ui_scenario", physical_effect_verified=False)
+        self.state["dataset"] = dict(group=None, last_photo=None,
+                                     focus_threshold=focus_threshold(cfg.get("dataset_focus_threshold")))
+        self.state["scan"] = None
         light_port = cfg.get("light_port", "COM21")
         if mode == "real" and isinstance(light_port, str):
             windows_prefix = chr(92) * 2 + "." + chr(92)
@@ -235,6 +252,13 @@ class Bridge:
                 self._log(f"存证配置 {key} 不是有效绝对路径，已忽略")
         self.capture_store = CaptureStore(default_capture_dir, **capture_paths,
             on_change=self._publish, export=export_image)
+        self._dataset_directory = None
+        self._dataset_recovery_failed = False
+        try:
+            self._dataset_directory, self.state["dataset"]["group"] = self.capture_store.recover_open_dataset()
+        except (OSError, ValueError):
+            self._dataset_recovery_failed = True
+            self._log("无法读取本机采集会话 · 请检查采集目录后重启桥")
         self.manual_contexts = {}
         self.manual_seen = OrderedDict()
         self.ledger_sequence = 0
@@ -263,7 +287,12 @@ class Bridge:
                 if self.adjust_position_cache != _position_with_z(saved.get("adjust_position")):
                     self.state["adjustment"]["invalidated"] = True
             if self.state["panorama"]:
-                self._panorama_frame("MOCK · 恢复已保存状态")
+                panorama = self.state["panorama"]
+                if panorama.get("evidence") == "mock_scan" and panorama.get("artifact_id"):
+                    panorama["frame"] = self._scan_frame_url(panorama["artifact_id"])
+                    self.state["frame"] = panorama["frame"]
+                else:
+                    self._panorama_frame("MOCK · 恢复已保存状态")
         if mode == "mock":
             self._log("Web Kiosk 已启动 · Mock · 未连接真实设备")
         else:
@@ -622,6 +651,7 @@ class Bridge:
             data = copy.deepcopy(self.state)
             data["light"] = self.light_controller.snapshot()
             data["capture"] = self.capture_store.snapshot()
+            data["dataset"].update(self.capture_store.dataset_snapshot())
             if data["adjustment"] is not None:
                 data["adjustment"]["provisional_position"] = copy.deepcopy(self.adjust_position_cache)
             from demo.jog_panel import Z_STEPS_PER_MM
@@ -854,7 +884,7 @@ class Bridge:
         if not ok:
             raise RuntimeError("Preview frame encoding failed")
         frame = "data:image/png;base64," + base64.b64encode(encoded).decode("ascii")
-        return frame, round(float(cv2.Laplacian(gray, cv2.CV_64F).var()), 1)
+        return frame, laplacian_variance(gray)
 
     def _frame(self):
         self.state["frame"], self.state["focus"] = self._encode_frame(self.frames.preview())
@@ -1207,9 +1237,14 @@ class Bridge:
             operation = "人工目标改形状"
         self._initial_history(target)
         self.state["selected"] = target["id"]
+        evidence = self.state["panorama"].get("evidence")
+        coordinate_label = "Mock 全景坐标换算，非实测标定"
+        if evidence in {"real_scan", "mock_scan"}:
+            target["coordinate_evidence"] = evidence
+            coordinate_label = "按实拍拼图尺度换算" if evidence == "real_scan" else "按模拟拼图尺度换算"
         self._save_session()
         self._log(f"{operation} {target['id']} · {target['shape']} · "
-            f"面积 {target['area_before']:.6f} mm² · Mock 全景坐标换算，非实测标定")
+            f"面积 {target['area_before']:.6f} mm² · {coordinate_label}")
 
     def _panorama_frame(self, caption):
         """Deterministic illustration, not stitched camera pixels or inference.
@@ -1245,7 +1280,7 @@ class Bridge:
                 return
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
-                adjustment_history=[], treatment=None)
+                adjustment_history=[], treatment=None, scan=None)
             if self.mode == "real":
                 self.state["evidence"] = "mock"
             self.manual_contexts.clear()
@@ -1271,6 +1306,121 @@ class Bridge:
             self.state.update(phase="review", step=2)
             self._save_session()
             self._log("Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集")
+
+    @staticmethod
+    def _scan_frame_url(scan_id):
+        return f"/api/scans/{scan_id}/panorama_preview.png"
+
+    def _request_scan(self, args):
+        from demo.xy_scan import plan_scan
+
+        size = args.get("size_mm", 3)
+        if set(args) - {"size_mm"} or type(size) is not int or size not in (3, 5):
+            raise IntentError("SCAN_RANGE", "请选择 3×3 mm 或 5×5 mm", 400)
+        if self.sink.position().xy() is None:
+            raise IntentError("POSITION_UNKNOWN", "扫描前请先人工对位并归零")
+        if not self.controller.armed or self.controller.arm_mode != "session":
+            raise IntentError("SCAN_NOT_ARMED", "扫描前请启用持续武装，并确认每段运动")
+        if self.mode == "real" and (self._camera_provider is None or self._camera_provider.preview() is None):
+            raise IntentError("SCAN_CAMERA_REQUIRED", "扫描需要真实相机新帧，请检查相机连接和实时画面")
+        try:
+            config = self._scan_config
+            if not isinstance(config, dict):
+                raise ValueError("scan 必须为对象")
+            signs = (config.get("x_direction", 1), config.get("y_direction", -1))
+            if any(type(sign) is not int or sign not in (-1, 1) for sign in signs):
+                raise ValueError("扫描的轴方向必须是 +1 或 -1")
+            plan = plan_scan(size, size, overlap=config.get("overlap", 0.2),
+                             steps_per_mm=config.get("xy_steps_per_mm", 320))
+        except (TypeError, ValueError) as exc:
+            raise IntentError("SCAN_CONFIG", str(exc), 400) from exc
+        self._launch(lambda generation: self._scan(generation, plan, signs))
+
+    def _scan(self, generation, plan, signs):
+        import cv2
+
+        from demo.jog_panel import JogIntent
+        from demo.mv_camera import MindVisionFrames
+        from demo.xy_scan import MockScanCamera, execute_scan
+
+        scan_id = secrets.token_hex(12)
+        directory = self.root / "scans" / scan_id
+        evidence = "real_scan" if self.mode == "real" else "mock_scan"
+        camera = self._camera_provider
+        mock_camera = MockScanCamera(plan) if self.mode == "mock" else None
+        origin = self.sink.position().xy()
+        with self.lock:
+            if not self._alive(generation) or origin is None:
+                return
+            self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
+                panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
+                adjustment_history=[], treatment=None, error=None,
+                scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning"))
+            self.manual_contexts.clear()
+            self._publish()
+
+        def cancelled():
+            with self.lock:
+                return not self._alive(generation) or not self.controller.armed
+
+        def move_to(tile):
+            current = self.sink.position().xy()
+            if current is None or cancelled():
+                return False
+            target = (origin[0] + signs[0] * tile.x_steps, origin[1] + signs[1] * tile.y_steps)
+            x, y = (value - before for value, before in zip(target, current))
+            if not (x or y):
+                return True
+            self._jog(generation, JogIntent((x > 0) - (x < 0), (y > 0) - (y < 0),
+                                            max(abs(x), abs(y)), axis_steps=(abs(x), abs(y))))
+            return (not cancelled() and self.sink.last_result is not None
+                    and self.sink.last_result.status == "sent" and self.sink.position().xy() == target)
+
+        def capture(tile):
+            if mock_camera is not None:
+                return mock_camera.capture(tile)
+            sample = camera.refresh_capture_frame(timeout=min(self.timeout, 3.0), full_resolution=True)
+            frame = sample.frame
+            if frame.shape[:2] != (plan.frame_height_px, plan.frame_width_px):
+                raise ValueError(f"实机帧尺寸 {frame.shape[1]}×{frame.shape[0]} 与标定不一致")
+            return frame if frame.ndim == 2 else cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+        def progress(record):
+            with self.lock:
+                self.state["scan"].update(record, done=record["completed"], successful=record["captured"])
+                self._publish()
+
+        result = execute_scan(plan, directory, move_to=move_to, capture=capture,
+                              cancelled=cancelled, on_progress=progress, evidence=evidence,
+                              physical_effect_verified=isinstance(camera, MindVisionFrames))
+        manifest = result.manifest
+        manifest.update(scan_id=scan_id, stage_origin_steps=dict(x=origin[0], y=origin[1]),
+                        stage_directions=dict(x=signs[0], y=signs[1]))
+        temporary = result.manifest_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.replace(result.manifest_path)
+        with self.lock:
+            if manifest["frame_count"]:
+                keys = ("range_mm", "width_px", "height_px", "coordinate_system", "frame_count",
+                        "evidence", "physical_effect_verified")
+                panorama = {name: manifest[name] for name in keys}
+                panorama.update(frame=self._scan_frame_url(scan_id), artifact_id=scan_id,
+                                stage_origin_steps=manifest["stage_origin_steps"],
+                                stage_directions=manifest["stage_directions"],
+                                canvas_origin_mm=manifest["canvas_origin_mm"],
+                                tile_size_px=dict(width=plan.frame_width_px, height=plan.frame_height_px),
+                                steps_per_mm=plan.steps_per_mm)
+                self.state.update(panorama=panorama, frame=panorama["frame"], evidence=evidence)
+                self.dataset_sources = {"panorama_before": str(result.panorama_path), "panorama_after": None}
+                if self._alive(generation) and not manifest["stopped"]:
+                    self.state["targets"] = self.target_provider.detect(panorama, manifest)
+                    self.state.update(phase="review", step=2)
+            if self._alive(generation) and (manifest["stopped"] or not manifest["frame_count"]):
+                self.state.update(phase="live", step=1,
+                    error="扫描已中断，请核对位置和武装后重新扫描" if manifest["stopped"] else "扫描未取得有效图像，请检查相机")
+            self.state["scan"]["artifact_id"] = scan_id
+            self._save_session()
+            self._log(f"扫描已记录 · {manifest['frame_count']}/{plan.total} 格取图 · {evidence}")
 
     def _clean(self, generation, target_ids):
         with self.lock:
@@ -1558,6 +1708,102 @@ class Bridge:
                 self._log(f"已存证 · {label} · {saved.as_posix()}")
             return {"accepted": True, "duplicate": False, "path": saved.as_posix(), "evidence": source}
 
+    def _dataset_photo_context(self, role):
+        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
+
+        frame = self.state["frame"]
+        if not self._preview_active() or not isinstance(frame, str) or not frame.startswith(PNG_PREFIX):
+            raise IntentError("NO_PREVIEW_FRAME", "没有可保存的实时预览帧")
+        source = "camera" if self.mode == "real" and self.state["evidence"] == "camera" else "mock"
+        exposure, gain = None, None
+        if source == "camera" and self._camera_provider is not None:
+            exposure, gain = self._camera_provider.capture_settings()
+        position = self.adjust_position_cache or self.position_cache
+        steps = (position["x_steps"], position["y_steps"], position["z_steps"])
+        if not position["known"] or self.worker_busy:
+            steps = (None, None, None)
+        x, y, z = (None if step is None else step / per_mm
+                   for step, per_mm in zip(steps, (STEPS_PER_MM, STEPS_PER_MM, Z_STEPS_PER_MM)))
+        light = self.light_controller.snapshot()
+        light_percent = (light["percent"] if light["enabled"] else 0) if light["enabled"] is not None else None
+        now = datetime.now().astimezone()
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now.timestamp()))
+        sidecar = dict(file=f"{source}-{stamp}-{secrets.token_hex(5)}.png", role=role,
+                       captured_at=now.isoformat(timespec="milliseconds"), stage_x=x, stage_y=y, stage_z=z,
+                       exposure_us=exposure, gain=gain, light_percent=light_percent, source=source)
+        return frame, sidecar
+
+    def _submit_dataset(self, action, args, request_id, signature):
+        # This lock orders dataset intents only. PNG decoding, local disk and
+        # the archive worker never hold the bridge lock used by STOP or jog.
+        with self._dataset_intent_lock:
+            with self.lock:
+                if request_id in self.seen:
+                    if self.seen[request_id] != signature:
+                        raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
+                    return {"accepted": True, "duplicate": True}
+                if self.closed.is_set() or self._dataset_recovery_failed:
+                    raise IntentError("DATASET_UNAVAILABLE", "采集会话不可用，请检查本机采集目录后重启桥", 503)
+                dataset = self.state["dataset"]
+                group = dataset["group"]
+                if action == "dataset.open":
+                    if group is not None:
+                        raise IntentError("DATASET_ALREADY_OPEN", "请先关闭当前样本组")
+                elif group is None or args.get("group_id") != group["group_id"]:
+                    raise IntentError("DATASET_GROUP_MISMATCH", "样本组已关闭或编号不匹配，请刷新当前组")
+                if action == "dataset.capture":
+                    role = args.get("role")
+                    if set(args) != {"group_id", "role"} or not isinstance(role, str) or role not in ROLES:
+                        raise IntentError("INVALID_ARGS", "请选择合同中的照片角色", 400)
+                    frame, sidecar = self._dataset_photo_context(role)
+                    sidecar["file"] = dataset_filename(group, sidecar["file"])
+                self.seen[request_id] = signature
+
+            try:
+                if action == "dataset.open":
+                    group = new_group(args)
+                elif action == "dataset.close":
+                    group = complete_group(group, {key: value for key, value in args.items() if key != "group_id"})
+            except ValueError as exc:
+                with self.lock:
+                    self.seen.pop(request_id, None)
+                raise IntentError("INVALID_ARGS", str(exc), 400) from exc
+
+            result = {"group_id": group["group_id"]}
+            try:
+                if action == "dataset.open":
+                    self._dataset_directory, fallback = self.capture_store.open_dataset(group)
+                elif action == "dataset.capture":
+                    sidecar["focus_score"] = preview_focus(frame)
+                    destination = self.capture_store.save_dataset_photo(self._dataset_directory, frame, sidecar)
+                    photo = {key: sidecar[key] for key in ("file", "role", "focus_score")}
+                    photo["qualified"] = photo["focus_score"] >= dataset["focus_threshold"]
+                    result.update(last_photo=photo, path=destination.as_posix(), evidence=sidecar["source"])
+                else:
+                    self.capture_store.close_dataset(self._dataset_directory, group)
+                    self._dataset_directory = None
+            except (OSError, ValueError) as exc:
+                with self.lock:
+                    self.seen.pop(request_id, None)
+                logging.getLogger(__name__).warning("Dataset capture failed (%s)", type(exc).__name__)
+                raise IntentError("DATASET_SAVE_FAILED", "采集资料写入失败，请检查本机采集目录", 500) from exc
+
+            with self.lock:
+                while len(self.seen) > 512:
+                    self.seen.popitem(last=False)
+                if action == "dataset.open":
+                    dataset.update(group=group, last_photo=None)
+                    if fallback:
+                        self._log("采集目录不可写，已回退本机默认目录")
+                    self._log(f"已开启样本组 · {group['group_id']}")
+                elif action == "dataset.capture":
+                    dataset["last_photo"] = photo
+                    self._log(f"已保存采集图 · {sidecar['file']} · {sidecar['role']}")
+                else:
+                    dataset["group"] = None
+                    self._log(f"已关闭样本组 · {group['group_id']}")
+            return {"accepted": True, "duplicate": False, **result}
+
     def _submit_light(self, action, args, request_id, signature):
         if action == "light.probe":
             if args:
@@ -1611,6 +1857,8 @@ class Bridge:
             if args:
                 raise IntentError("INVALID_ARGS", "拍照存证不接受参数", 400)
             return self._capture_preview(request_id, signature)
+        if action in ("dataset.open", "dataset.capture", "dataset.close"):
+            return self._submit_dataset(action, args, request_id, signature)
         if action in ("light.set", "light.probe"):
             return self._submit_light(action, args, request_id, signature)
         with self.lock:
@@ -1725,7 +1973,7 @@ class Bridge:
                     self.state["error"] = None
                     self.state.update(phase="idle", camera=False, pump=False, stopped=False,
                         step=-1, selected=None, targets=[], report=None, frame=None, focus=None,
-                        panorama=None, current_round=0, rounds=[], recheck=None, adjustment_history=[], treatment=None)
+                        panorama=None, scan=None, current_round=0, rounds=[], recheck=None, adjustment_history=[], treatment=None)
                     if self.mode == "real":
                         self.state["evidence"] = "mock"
                     self._log("工作流已复位；点动仍需有效参考点")
@@ -1782,13 +2030,19 @@ class Bridge:
                         self._log("Mock 合成画面已打开")
                 elif action == "detect":
                     if self.state["phase"] != "live":
-                        raise IntentError("INVALID_PHASE", "请先打开 Mock 摄像头")
-                    self._launch(self._detect)
+                        raise IntentError("INVALID_PHASE", "请先打开摄像头")
+                    if self.mode == "mock" and not args:
+                        self._launch(self._detect)
+                    else:
+                        self._request_scan(args)
                 elif action == "rescan":
                     if self.state["phase"] != "review":
                         raise IntentError("INVALID_PHASE", "仅全图审核时允许重新扫描")
-                    self.sink.disarm()
-                    self._launch(self._detect)
+                    if self.mode == "mock" and not args:
+                        self.sink.disarm()
+                        self._launch(self._detect)
+                    else:
+                        self._request_scan(args)
                 elif action in ("target.select", "target.review"):
                     if self.state["phase"] != "review" and not (
                             action == "target.select" and self.state["phase"] in ("recheck_decision", "done")):
@@ -1809,6 +2063,8 @@ class Bridge:
                 elif action == "target.add":
                     if self.state["phase"] != "review":
                         raise IntentError("INVALID_PHASE", "仅全图审核阶段允许人工补标")
+                    if self.mode == "real":
+                        raise IntentError("SHAPE_REQUIRED", "请在全图上画出目标形状后保存")
                     gx, gy = args.get("gx"), args.get("gy")
                     if any(isinstance(v, bool) or not isinstance(v, (int, float))
                             for v in (gx, gy)) or not (0 <= gx <= 30 and 0 <= gy <= 20):
@@ -1920,6 +2176,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self._allowed()
             path = unquote(urlsplit(self.path).path)
+            scan = re.fullmatch(r"/api/scans/([a-f0-9]{24})/(panorama(?:_preview)?\.png)", path)
+            if scan:
+                root = (self.server.bridge.root / "scans").resolve()
+                artifact = (root / scan[1] / scan[2]).resolve()
+                if not artifact.is_relative_to(root) or not artifact.is_file():
+                    raise IntentError("NOT_FOUND", "扫描全图不存在", 404)
+                with artifact.open("rb") as image:
+                    self._headers(200, "image/png")
+                    shutil.copyfileobj(image, self.wfile)
+                return
             if path == "/api/dataset/status":
                 query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
                 if set(query) != {"run_id"} or len(query["run_id"]) != 1:

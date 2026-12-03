@@ -1056,8 +1056,14 @@ class RealBridgeTests(unittest.TestCase):
         self.enterContext(patch("demo.mv_camera.load_mvsdk", side_effect=FileNotFoundError("SDK unavailable in this test")))
         self.start(mode="real", serial_port=self.port)
         self.send("camera.open")
-        self.send("detect")
+        self.send("zero")
+        self.confirm()
         self.wait_for(lambda state: not state["busy"])
+        self.send("arm", {"mode": "session"})
+        with self.assertRaises(IntentError) as scan_error:
+            self.send("detect", {"size_mm": 3})
+        self.assertEqual(scan_error.exception.code, "SCAN_CAMERA_REQUIRED")
+        self.assertIsNone(self.bridge.snapshot()["panorama"])
         with self.assertRaises(IntentError) as error:
             self.send("clean")
         self.assertEqual(error.exception.code, "REAL_CLEAN_NOT_SUPPORTED")

@@ -93,6 +93,21 @@ FakeF407 的 T1 微调通过 X、Y 正反与 Z 向上，确认后净位移为 `(
 
 负责人已明确批准从原 B1 移植采集链，并复用 `a281dc4` 的冻结对焦执行器。两者分别进入第三、第四部分，沿用主单 v2 的基线与分支。
 
+### 扫描与采集实现
+
+真实扫描的首格中心取当前已确认参考位置。按蛇形逐格计算绝对脉冲目标，候选位移仍由现有 JogIntent、人工确认、ARM 和脉冲回执链执行。扫描工作台同屏显示武装、相机、灯光和进度。默认轴号映射采用 X 向右、Y 向上与图像 Y 向下的约定，可通过 `scan.x_direction`、`scan.y_direction` 校核换向。预览流最长边仍为 1024，真实逐格采拍使用 SDK 所属线程刷新的原分辨率帧。完整全图、原格文件和 manifest 保存在 `scans/<扫描编号>/`。浏览器读取缩小的同源全图，补标按原图像素尺寸换算。
+
+| 软件替身验收 | 观测 |
+| --- | --- |
+| 3×3 mm 蛇形 | 5 列×7 行，35 格。12,964×11,973 px，五个合成标记最大质心误差 0.000 px。 |
+| 5×5 mm 蛇形 | 8 列×11 行，88 格。20,377×18,576 px，合成拼接 25.19 秒，Python 进程峰值工作集 82.12 MiB。 |
+| 缺格与停止 | 缺格无覆盖的像素透明，邻格已观察覆盖按原像素融合。STOP 保留已拍全图和各格缺失原因。 |
+| 审核 | 真拼图路径以空清单进入审核，同一形状编辑器补入多边形和矩形。两者的位置误差均在 0.05 mm 阈值内，纳入及排除通过。 |
+
+Mock 普通界面保留脚本工作例和旧无参数意图。显式范围的 Mock 扫描使用同一蛇形执行器和合成大地，接上相同的形状审核。real 路径无 T1–T5 预置，原默认识别器返回空表。 [拼接算法](MicroCleaningVision/demo/xy_scan.py) · [模拟扫描清单样例](MicroCleaningVision/webui/docs/scan-manifest.mock.example.json) · [扫描与审核验收](MicroCleaningVision/test/test_scan_workflow.py)
+
+B1 仍按本机采集、关组后整组发布。类别必选，值为「已固化的标准件」或「未固化」，游戏本端组目录下分别使用 `cured_standard` 和 `uncured`。样本原分类落进组清单。零件、设备、设置编号均可省略。三个编号都省略时照片 `mock-<时间>-<标识>.png`、同名侧车和 `group.json` 沿用原字节命名。有值时按字段顺序前缀，例如 `part-P1__device-D2__setup-S3__group.json`。历史目录保持原平铺结构。三种开组组合、往返完整 SHA、历史组和共享恢复用本机临时目录验收。 [采集命名与分类](MicroCleaningVision/demo/dataset_capture.py) · [归档测试](MicroCleaningVision/test/test_capture_categories.py)
+
 ## 第四部分依赖预核对
 
 `f8251df` 仅有焦距标定组件 `microcleaning/data_learning/focus_calibration.py`。主流程需要的 `demo/autofocus.py`、`demo/autofocus_bridge.py` 和 `demo/autofocus_defaults.json` 位于队友分支的 `a281dc417c1b0f3e485e2b5ce0e9672ce237d926`。原接口为 `run_focus(FrameSource, FocusConfig, cancelled=...)`，使用按绝对 Z 位置移动与取灰度帧的适配器，结果记录选定焦面及成功或失败原因。

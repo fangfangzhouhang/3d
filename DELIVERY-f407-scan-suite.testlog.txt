@@ -99,6 +99,23 @@ Part 2 | 实机微调软件验收
   ea969188a5396ff0d04fcb624f29d17c4e05ed5e352486c1e9aca9b2e2d34563  v2-part2-retest.txt
   7310b9782eb0bd65f88daf5f0969ae5689ceef607fb4bc65591b6d344f21ef1f  %TEMP%/mcv-f407-adjust-2d631b7819bc4dafad61ac17bff6ac32/pytest.log
 
+Part 3 | 扫描、审核与 B1 软件验收
+  35/88 格，3×3 的五个合成标记最大误差 0.000 px，缺失区透明，停止时保留已拍格。
+  最终引擎 8 项通过；5×5 整图增加预览前后 SHA-256 一致，预览 3072×2800，454612 字节。
+  B1 / 相机替身回归 38 项通过。实机桥替身联调三种分类组、扫后补标和 STOP。
+  Python 全量首跑 935 通过、396 子测试通过。原实机用例期望无依赖仍生成假图，改为断言真实相机缺失时不生成全图。另一项 Mock 会话首跑未成功完成，两项及新增桥用例一起复跑 5 通过，17.89 秒。
+  原基线 Node 串行 46/46。第三部分初跑 43 通过、2 失败、1 取消。冻结前的触控断言显示源哈希变化，66 个场景零违规。两处原线序测试更新为包含只读查询，Mock 归零检查等位置状态发布后再断言。
+  冻结源码后串行复跑三项全部通过，68.14 秒，触控复核 66 视图、285 控件、0 违规。
+  Edge 1024×600 和 1280×720 均核对扫描、停止在卡片可见范围。Real 页面与 B1 三组输入的浏览器交互用替身完成。
+  7104ff5a31e6643bef100eb1f486ad943853e4be9fb1288575463f8e01ea372a  v2-baseline-node-serial.txt
+  772154a3815be449f5da46e0e30f98e8edc440cf84bb1d29582c833b550c8ba5  v2-part3-pytest.txt
+  c151c61c79fb7175e1c41018d74328d9c264e0957744fc396258da8653332814  v2-part3-focused-retest.txt
+  ff5553ea66614830fb2b64482946ce5fec3594dffeb2a6aded1f54f884a38f73  v2-part3-node-serial.txt
+  055605ea7e2cd1c29c941cf21e25979d4a74bdec737dda2023815395688e950b  v2-part3-node-frozen-retest.txt
+  efb9b4cf5fda29b5a2aae0c6c9e25bb980689fedae6a444713eb4f6a4ffbef06  p3-capture-and-native-camera-final-pytest.txt
+  30fd3f4f76a0726762d2fbefae3dc2ab5f236f5d9007162e1ff18cb99598bd02  p3-ui-frontend-contract.json
+  db8076cb61c47fa542965dae680f9c1cb63262f4397ba95fff2ef7db3d106490  p3-ui-workbench-layout.json
+
 第一部分定版完整 Python 回归
   PYTHONPATH 指向检出的 MicroCleaningVision 目录。
   python -u -m pytest MicroCleaningVision/test -q --basetemp <独占路径> --junitxml <临时目录日志>

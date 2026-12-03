@@ -255,8 +255,8 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
   assert.deepEqual(posts[startIndex+1].args,{dx:0,dy:1,steps:160,source:'knob'},'per-axis selection must survive bridge state updates');
   assert.match(await reading('X').innerText(),/位置未知/);
   const second=(await wire()).filter(row=>row.port===2);
-  assert.deepEqual(second.slice(0,5).map(row=>row.command||row.event),
-    ['open','HELLO','MOVEXY 0 FWD 160 FWD','waiting_for_move_reply','STOP']);
+   assert.deepEqual(second.slice(0,7).map(row=>row.command||row.event),
+     ['open','HELLO','MCV1|INFO','MCV1|STATUS','MOVEXY 0 FWD 160 FWD','waiting_for_move_reply','STOP']);
   const receiptDir=join(root,'bridge','jog');
   const receipts=[];
   const runs=await readdir(receiptDir);
@@ -412,7 +412,7 @@ test('Real Z shares sustained arm and ledger across rotary and buttons, with con
   assert.deepEqual(posts[startIndex+1].args,{direction:'UP',steps:10,source:'knob'});
   assert.match(await reading('Z').innerText(),/0\.010 mm[\s\S]*10 步/);
   const first=(await wire()).filter(row=>row.event==='write').map(row=>row.command);
-  assert.deepEqual(first.slice(0,2),['HELLO','PULSEZ 10 UP']);
+   assert.deepEqual(first.slice(0,4),['HELLO','MCV1|INFO','MCV1|STATUS','PULSEZ 10 UP']);
   assert.ok(first.includes('READZ'));
   assert.ok(first.every(command=>!command.startsWith('MOVEXY')));
 
