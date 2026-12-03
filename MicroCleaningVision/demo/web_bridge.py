@@ -132,6 +132,7 @@ class Bridge:
                     f"{available_ports_message()}", 403)
             serial_port = serial_port.strip()
         from demo.jog_panel import JogConfirmBridge, ControllerJogSink
+        from demo.autofocus import FocusConfig
         from demo.manual_jog import JogController
         from demo.closed_loop_fixture import MockF103Serial, MockFrames
         from demo.image_ops import FrozenSegmenter
@@ -150,6 +151,7 @@ class Bridge:
         self._last_arm_idle_remaining = None
         self.mode = mode
         self.target_provider = target_provider if target_provider is not None else EmptyTargetProvider()
+        self._focus_config = FocusConfig.from_config()
         self.confirm = JogConfirmBridge(timeout=timeout)
         self.frames = MockFrames("success")
         self.segmenter = FrozenSegmenter(use_tuned_policy=False)
@@ -232,6 +234,7 @@ class Bridge:
         self.state["dataset"] = dict(group=None, last_photo=None,
                                      focus_threshold=focus_threshold(cfg.get("dataset_focus_threshold")))
         self.state["scan"] = None
+        self.state["target_focus"] = None
         light_port = cfg.get("light_port", "COM21")
         if mode == "real" and isinstance(light_port, str):
             windows_prefix = chr(92) * 2 + "." + chr(92)
@@ -652,6 +655,7 @@ class Bridge:
             data["light"] = self.light_controller.snapshot()
             data["capture"] = self.capture_store.snapshot()
             data["dataset"].update(self.capture_store.dataset_snapshot())
+            data["focus_requirements"] = self._focus_requirements()
             if data["adjustment"] is not None:
                 data["adjustment"]["provisional_position"] = copy.deepcopy(self.adjust_position_cache)
             from demo.jog_panel import Z_STEPS_PER_MM
@@ -895,24 +899,45 @@ class Bridge:
         from demo.mv_camera import MindVisionFrames
 
         self._camera_provider = MindVisionFrames(**self._camera_settings)
-        self._camera_publisher = threading.Thread(target=self._publish_camera_preview,
-            name="web-camera-preview", daemon=True)
-        self._camera_publisher.start()
+        if self._camera_publisher is None or not self._camera_publisher.is_alive():
+            self._camera_publisher = threading.Thread(target=self._publish_camera_preview,
+                name="web-camera-preview", daemon=True)
+            self._camera_publisher.start()
+
+    def _restart_camera(self, generation):
+        with self.lock:
+            previous = self._camera_provider
+            self._camera_provider = None
+        if previous is not None:
+            previous.close()
+            owner = getattr(previous, "_worker", None)
+            if owner is not None and owner.is_alive():
+                with self.lock:
+                    self._camera_provider = previous
+                raise RuntimeError("原相机仍在释放设备，请稍后再试")
+        with self.lock:
+            if self._alive(generation):
+                self.state["camera"] = True
+                self._start_camera_preview()
+                self._log("相机已请求重新取流；保留当前全图和审核目标")
 
     def _preview_active(self):
         return (not self.closed.is_set() and self.state["camera"]
             and self.state["phase"] in ("idle", "live", "stopped") and self.state["panorama"] is None)
 
     def _publish_camera_preview(self):
-        provider = self._camera_provider
+        last_provider = None
         last_image = None
         last_error = None
         while not self.closed.wait(.08):
             with self.lock:
-                if not self._preview_active():
+                provider = self._camera_provider
+                if provider is None or not self._preview_active():
                     continue
                 fallback = self.frames
                 has_frame = self.state["frame"] is not None
+            if provider is not last_provider:
+                last_provider, last_image, last_error = provider, None, None
 
             image = provider.preview()
             source = "camera" if image is not None else "mock"
@@ -921,7 +946,8 @@ class Bridge:
             if key is last_image and has_frame:
                 if error and error != last_error:
                     with self.lock:
-                        if self._preview_active() and fallback is self.frames:
+                        if (self._preview_active() and fallback is self.frames
+                                and provider is self._camera_provider):
                             self._log(f"MindVision 相机不可用，当前使用 Mock 替代帧：{error}")
                     last_error = error
                 continue
@@ -929,7 +955,8 @@ class Bridge:
             # Acquisition and PNG encoding never hold the bridge state lock.
             frame, focus = self._encode_frame(image if image is not None else fallback.preview())
             with self.lock:
-                if not self._preview_active() or fallback is not self.frames:
+                if (not self._preview_active() or fallback is not self.frames
+                        or provider is not self._camera_provider):
                     continue
                 if source == "camera" and provider.preview() is None:
                     continue  # Discard a frame superseded by a stream failure during encoding.
@@ -1231,6 +1258,11 @@ class Bridge:
             self.state["targets"].append(target)
             operation = "人工补标"
         else:
+            if (target["gx"], target["gy"]) != (fields["gx"], fields["gy"]) and target.get("focus"):
+                target.pop("focus")
+                target["Z_focus"] = None
+                if (self.state["target_focus"] or {}).get("target_id") == target["id"]:
+                    self.state["target_focus"] = None
             for key in ("shape", "points", "cx", "cy", "r"):
                 target.pop(key, None)
             target.update(fields)
@@ -1280,7 +1312,7 @@ class Bridge:
                 return
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
-                adjustment_history=[], treatment=None, scan=None)
+                adjustment_history=[], treatment=None, scan=None, target_focus=None)
             if self.mode == "real":
                 self.state["evidence"] = "mock"
             self.manual_contexts.clear()
@@ -1354,7 +1386,7 @@ class Bridge:
                 return
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
-                adjustment_history=[], treatment=None, error=None,
+                adjustment_history=[], treatment=None, error=None, target_focus=None,
                 scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning"))
             self.manual_contexts.clear()
             self._publish()
@@ -1421,6 +1453,151 @@ class Bridge:
             self.state["scan"]["artifact_id"] = scan_id
             self._save_session()
             self._log(f"扫描已记录 · {manifest['frame_count']}/{plan.total} 格取图 · {evidence}")
+
+    def _focus_requirements(self):
+        from demo.jog_panel import Z_STEPS_PER_MM
+        from microcleaning.control_system.planning.stage2_position import Z_MIN_STEPS, Z_MAX_STEPS
+
+        panorama = self.state["panorama"] or {}
+        z_steps = self.position_cache.get("z_steps")
+        z_um = None if z_steps is None else z_steps * 1000 / Z_STEPS_PER_MM
+        half = self._focus_config.search_half_window_um
+        lower = Z_MIN_STEPS * 1000 / Z_STEPS_PER_MM + half
+        upper = Z_MAX_STEPS * 1000 / Z_STEPS_PER_MM - half
+        camera = self._camera_provider
+        return dict(scan_ready=bool(panorama.get("stage_origin_steps") and panorama.get("canvas_origin_mm")),
+                    camera_ready=self.mode == "mock" or camera is not None and camera.preview() is not None,
+                    lower_limit_fitted=self.mode == "mock" or self.z_lower_limit_fitted,
+                    z_window_ready=z_um is not None and lower <= z_um <= upper,
+                    min_z_um=lower, max_z_um=upper,
+                    armed_session=self.controller.armed and self.controller.arm_mode == "session")
+
+    def _request_target_focus(self, args):
+        if set(args) != {"id"} or not isinstance(args["id"], str):
+            raise IntentError("INVALID_ARGS", "需要已纳入的目标编号", 400)
+        if self.state["phase"] != "review" or self.state["selected"] != args["id"]:
+            raise IntentError("FOCUS_TARGET_REQUIRED", "请先选中一个已纳入的审核目标")
+        target = self._treatment_target(args)
+        if not target["included"]:
+            raise IntentError("FOCUS_TARGET_EXCLUDED", "目标已排除，请先纳入审核清单")
+        requirements = self._focus_requirements()
+        if not requirements["scan_ready"]:
+            raise IntentError("FOCUS_SCAN_REQUIRED", "请先从扫描拼接获得目标位坐标")
+        if not requirements["lower_limit_fitted"]:
+            raise IntentError("FOCUS_Z_LOWER_LIMIT", "对焦需 Z 双向运动，当前未确认安装 Z 下限位")
+        if not requirements["camera_ready"]:
+            raise IntentError("FOCUS_CAMERA_REQUIRED", "对焦需要真实相机新帧")
+        if self.sink.position().xy() is None or self.sink.position().z_steps is None:
+            raise IntentError("POSITION_UNKNOWN", "请人工归零，建立 XYZ 参考点")
+        if not requirements["z_window_ready"]:
+            raise IntentError("FOCUS_Z_WINDOW", f"请粗调 Z 到 {requirements['min_z_um']:g}–{requirements['max_z_um']:g} µm")
+        if not requirements["armed_session"]:
+            raise IntentError("JOG_NOT_ARMED", "请先持续武装，再移到目标并对焦")
+        panorama = self.state["panorama"]
+        scale = panorama["steps_per_mm"]
+        stage = panorama["stage_origin_steps"]
+        directions = panorama["stage_directions"]
+        offset = panorama["canvas_origin_mm"]
+        destination = (stage["x"] + directions["x"] * round((target["gx"] + offset["x"]) * scale),
+                       stage["y"] + directions["y"] * round((target["gy"] + offset["y"]) * scale))
+        current = self.sink.position().xy()
+        if sum(abs(wanted - actual) for wanted, actual in zip(destination, current)) > self._focus_config.max_xy_travel_pulses:
+            raise IntentError("FOCUS_XY_TRAVEL", "目标超过本次移位预算，请先用点动移近再对焦")
+        self._publish_target_focus(target, "positioning", "移到目标，等待各段运动确认")
+        self._launch(lambda generation: self._focus_target(generation, target, destination))
+
+    def _publish_target_focus(self, target, status, message, **details):
+        focus = dict(target_id=target["id"], status=status, message=message, Z_focus=None, **details)
+        if status == "focused":
+            focus["Z_focus"] = details["z_focus_um"]
+        target["focus"] = focus
+        target["Z_focus"] = focus["Z_focus"]
+        self.state["target_focus"] = focus
+        self._publish()
+
+    def _focus_target(self, generation, target, destination):
+        from demo.autofocus import FocusSourceError, run_focus
+        from demo.jog_panel import JogIntent, ZJogIntent, Z_STEPS_PER_MM
+        from demo.workflow_focus import WorkflowFocusSource
+
+        config = self._focus_config
+        evidence = "camera_focus" if self.mode == "real" else "mock_focus"
+        sample_settings = None
+        camera = self._camera_provider
+        light = self.light_controller.snapshot()
+        start_light = (light["enabled"], light["percent"])
+
+        def cancelled():
+            with self.lock:
+                return generation != self.generation or self.closed.is_set()
+
+        def move(intent):
+            if cancelled() or not self.controller.armed:
+                raise FocusSourceError("JOG_NOT_ARMED", "运动已停止或武装已解除")
+            self._jog(generation, intent)
+            result = self.sink.last_result
+            if result is None or result.status != "sent":
+                reason = result.reason_codes[0] if result is not None and result.reason_codes else "FOCUS_MOVE_FAILED"
+                raise FocusSourceError(reason, result.message if result is not None else "没有运动回执")
+
+        def capture():
+            nonlocal sample_settings
+            shot = camera.refresh_capture_frame(timeout=config.frame_timeout_seconds)
+            if sample_settings is None:
+                sample_settings = (shot.exposure_us, shot.gain)
+            light = self.light_controller.snapshot()
+            if ((shot.exposure_us, shot.gain) != sample_settings
+                    or (light["enabled"], light["percent"]) != start_light):
+                raise FocusSourceError("FOCUS_SETTINGS_CHANGED", "对焦期间曝光、增益或照明已变化，请重试")
+            return shot.frame
+
+        def jog_z(direction, steps):
+            move(ZJogIntent(direction, steps))
+
+        try:
+            for axis, target_steps in enumerate(destination):
+                current = self.sink.position().xy()
+                if current is None:
+                    raise FocusSourceError("POSITION_UNKNOWN", "无法确认 XY 位置")
+                remaining = target_steps - current[axis]
+                while remaining:
+                    signed = max(-config.max_xy_step_pulses, min(config.max_xy_step_pulses, remaining))
+                    direction = 1 if signed > 0 else -1
+                    move(JogIntent(direction if axis == 0 else 0, direction if axis == 1 else 0, abs(signed)))
+                    after = self.sink.position().xy()
+                    if after is None or after[axis] != current[axis] + signed:
+                        raise FocusSourceError("FOCUS_XY_INCOMPLETE", "已确认 XY 脉冲与目标位置不一致")
+                    current, remaining = after, target_steps - after[axis]
+            with self.lock:
+                self._publish_target_focus(target, "focusing", "XY 已到位，正在采集 Z 焦栈")
+            source = WorkflowFocusSource(config, get_z_steps=lambda: self.sink.position().z_steps,
+                jog_z=jog_z, capture=capture, cancelled=cancelled, steps_per_mm=Z_STEPS_PER_MM,
+                mock_frame=self.frames.preview() if self.mode == "mock" else None)
+            result = run_focus(source, config, cancelled=cancelled)
+        except (FocusSourceError, OSError, TimeoutError, ValueError) as exc:
+            result = dict(status="cancelled" if cancelled() else "failed", z_focus_um=None,
+                          reason=getattr(exc, "reason", "source_error"), detail=str(exc), samples=[], moves=[])
+
+        result.update(target_id=target["id"], xy_target_steps=list(destination), evidence=evidence,
+                      physical_effect_verified=False)
+        record = self.root / "focus" / f"{secrets.token_hex(12)}.json"
+        try:
+            record.parent.mkdir(parents=True, exist_ok=True)
+            temporary = record.with_suffix(".tmp")
+            temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            temporary.replace(record)
+            record_path = record.relative_to(self.root).as_posix()
+        except OSError as exc:
+            record_path = None
+            result["record_error"] = str(exc)
+        with self.lock:
+            status = result["status"]
+            message = ("已对焦" if status == "focused"
+                       else result.get("detail") or result.get("reason") or "未取得有效焦点")
+            self._publish_target_focus(target, status, message, reason=result.get("reason"),
+                z_focus_um=result["z_focus_um"], confidence=result.get("confidence"),
+                evidence=evidence, record=record_path, record_error=result.get("record_error"))
+            self._log(f"目标 {target['id']} · {message}")
 
     def _clean(self, generation, target_ids):
         with self.lock:
@@ -1973,7 +2150,8 @@ class Bridge:
                     self.state["error"] = None
                     self.state.update(phase="idle", camera=False, pump=False, stopped=False,
                         step=-1, selected=None, targets=[], report=None, frame=None, focus=None,
-                        panorama=None, scan=None, current_round=0, rounds=[], recheck=None, adjustment_history=[], treatment=None)
+                        panorama=None, scan=None, target_focus=None, current_round=0, rounds=[], recheck=None,
+                        adjustment_history=[], treatment=None)
                     if self.mode == "real":
                         self.state["evidence"] = "mock"
                     self._log("工作流已复位；点动仍需有效参考点")
@@ -2028,6 +2206,10 @@ class Bridge:
                     else:
                         self._frame()
                         self._log("Mock 合成画面已打开")
+                elif action == "camera.restart":
+                    if args or self.mode != "real" or self.state["phase"] not in ("idle", "live", "review"):
+                        raise IntentError("CAMERA_RESTART_UNAVAILABLE", "当前流程不能重新请求实机相机")
+                    self._launch(self._restart_camera)
                 elif action == "detect":
                     if self.state["phase"] != "live":
                         raise IntentError("INVALID_PHASE", "请先打开摄像头")
@@ -2060,6 +2242,8 @@ class Bridge:
                     self._publish()
                 elif action == "target.annotate":
                     self._annotate_target(args)
+                elif action == "target.focus":
+                    self._request_target_focus(args)
                 elif action == "target.add":
                     if self.state["phase"] != "review":
                         raise IntentError("INVALID_PHASE", "仅全图审核阶段允许人工补标")

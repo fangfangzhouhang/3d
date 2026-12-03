@@ -2,7 +2,7 @@ import './live-view.js';
 import {View,button,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
 import {cameraFrameLabel,cameraViewHTML,scanSafetyHTML} from './camera-view.js';
-import {reviewHTML,reportRoundsHTML,rollAttrs,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea} from './loop.js';
+import {reviewHTML,reportRoundsHTML,rollAttrs,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesRealReviewWorkspace} from './loop.js';
 import {latestTarget,targetJudgment,workTargetMarkers} from './target-shapes.js';
 import './annotation.js';
 import './dataset-upload.js';
@@ -64,7 +64,15 @@ class Work extends View{
 render(){
 const s=this.data.state||{}, ts=s.targets||[], active=!!s.busy, phase=s.phase||'idle', p=s.position||{};
 const real=s.mode==='real',online=this.data.online!==false;
-if(s.adjustment?.active){renderAdjustment(this,this.data);return}
+if(s.adjustment?.active){
+  renderAdjustment(this,this.data);
+  if(real)this.querySelector('.adjust-console')?.insertAdjacentHTML('beforeend',workLightHTML(s,online));
+  return;
+}
+if(usesRealReviewWorkspace(s)){
+  this.innerHTML=reviewHTML(s,{...this.data,reviewMode:'review',workspace:true,deviceControls:workLightHTML(s,online)});
+  return;
+}
 const modeStatus=real?'<p class="tag">REAL · 采像与运动</p>':portraitStatus(s);
 this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' work-real':'')+'"><aside class="rail"><div class="card brand-card"><h1>清洗工作台</h1>'+modeStatus+
   '</div>'+positionCard(s,{entry:true})+(real?workLightHTML(s,online):'')+

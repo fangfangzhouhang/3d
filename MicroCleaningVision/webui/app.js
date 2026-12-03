@@ -2,7 +2,7 @@ import {button,escape as e,mount} from './components.js';
 import {pages,registerPage} from './pages.js';
 import './treatment.js';
 import './slide-align.js';
-import {loopRoute} from './loop.js';
+import {loopRoute,usesRealReviewWorkspace} from './loop.js';
 import {flowHTML,workStep} from './flow.js';
 import {cameraStatus} from './camera-view.js';
 import {createDraft,draftDirty} from './annotation.js';
@@ -164,13 +164,15 @@ renderHeader(){
   }
   decorateHoldTargets(header);
 }
+reviewRoute(){return usesRealReviewWorkspace(this.state)?'work':'review'}
 async navigate(id,mode=null,{discardTreatment=false,step=null}={}){
+if(id==='review'&&mode!=='recheck'&&usesRealReviewWorkspace(this.state))id='work';
 const destination={id,mode,...(step===null?{}:{step})};
 if(this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return}
 if(tools.has(id)&&!tools.has(this.route))this.rememberToolOrigin();
 if(this.annotationDraft&&this.route==='annotation'&&id!=='annotation'){this.pendingNavigation=destination;this.cancelAnnotation();return}
 if(this.state?.adjustment?.active&&!['work','slide-align'].includes(id)){this.pendingNavigation=destination;this.route='work';history.replaceState(null,'','#work');this.renderPage();this.overlay='adjust-navigation';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true"><h2>微调尚未完成</h2><p>离开前需核对并完成当前偏移；不会静默丢弃位移账本。</p><div class="row">'+button('继续微调','overlay.close')+button('核对偏移后离开','adjust.navigation',{},'primary')+'</div></section>');return}
-if(!pages.has(id))id='home';if(id==='annotation'&&!this.annotationDraft)id='review';if(id==='treatment'&&!this.state?.treatment?.active)id='review';
+ if(!pages.has(id))id='home';if(id==='annotation'&&!this.annotationDraft)id=this.reviewRoute();if(id==='treatment'&&!this.state?.treatment?.active)id=this.reviewRoute();
 if(id==='slide-align'&&!this.state?.treatment?.active){await this.openSlide(null);return}
 if(id==='gallery'&&!this.state?.maintenance){this.notify('请先解锁维护菜单');return}
 this.reviewMode=mode;this.flowStep=step;history.replaceState(null,'','#'+id);this.route=id;this.renderPage();
@@ -197,7 +199,7 @@ const slide=this.querySelector('mcv-slide-align');
 if(this.route==='slide-align'&&!this.state)return;
 if(slide&&this.route==='slide-align'&&this.state?.treatment?.active){slide.updateState(this.state,{online:this.online});this.renderPending();this.clock();return}
 if(slide){slide.remove();this.querySelector('#content').inert=false}
-if(this.route==='annotation'&&!this.annotationDraft){this.route='review';history.replaceState(null,'','#review')}
+if(this.route==='annotation'&&!this.annotationDraft){this.route=this.reviewRoute();history.replaceState(null,'','#'+this.route)}
 const existingEditor=this.querySelector('mcv-annotation');
 if(this.route==='annotation'&&this.renderedRoute==='annotation'&&existingEditor){existingEditor.updateState(this.state);this.renderPending();this.clock();return}
 const previousNumbers=snapshotNumbers(this.querySelector('#content'));
@@ -209,7 +211,12 @@ const upload=this.route==='report'&&!routeChanged&&this.querySelector('mcv-datas
 const retainedUpload=upload&&upload.runId===this.state?.report?.run_id?upload:null;
 const page=pages.get(this.route)||pages.get('home'),s=this.state||{};
 const adjustScroll=this.querySelector('.adjust-console')?.scrollTop;
+const workReviewScroll=usesRealReviewWorkspace(s)?this.querySelector('.real-review-workspace .panorama-rail')?.scrollTop:undefined;
 const content=this.querySelector('#content');content.replaceChildren();mount(content,page.component,{state:s,gear:this.gear,gearMm:this.adjustGearMm,gearGroup:this.gearGroup,markMode:this.markMode,reviewMode:this.reviewMode,editor:this.annotationDraft,treatmentGearMm:this.treatmentGearMm,treatmentSource:this.treatmentSource,treatmentHistory:this.treatmentHistory,id:page.id,online:this.online,send:(...args)=>this.send(...args)});if(adjustScroll!==undefined&&this.querySelector('.adjust-console'))this.querySelector('.adjust-console').scrollTop=adjustScroll;
+if(workReviewScroll!==undefined){
+  const rail=this.querySelector('.real-review-workspace .panorama-rail');
+  if(rail)rail.scrollTop=workReviewScroll;
+}
 if(page.id==='home')decorateHoldTargets(content);
 if(retainedUpload){retainedUpload.data={runId:s.report.run_id,csrfToken:s.csrf_token};content.querySelector('mcv-dataset-upload')?.replaceWith(retainedUpload)}
 content.firstElementChild?.classList.toggle('d6-view-enter',routeChanged);
@@ -259,7 +266,8 @@ const down=this.tapDown;this.tapDown=null;if(!down||down.pointerId!==event.point
 const target=event.target.closest('[data-target-id][data-action="target.select"]'),now=performance.now();
 if(!target||target.dataset.targetId!==down.id||now-down.time>TAP_MAX_DURATION_MS||Math.hypot(event.clientX-down.x,event.clientY-down.y)>TAP_MOVE_PX||Math.abs(document.scrollingElement.scrollTop-down.scroll)>1){this.lastTap=null;return}
 const previous=this.lastTap;this.lastTap={id:down.id,x:event.clientX,y:event.clientY,time:now,type:event.pointerType};
-if(previous&&previous.id===down.id&&previous.type===event.pointerType&&now-previous.time<=DOUBLE_TAP_WINDOW_MS&&Math.hypot(event.clientX-previous.x,event.clientY-previous.y)<=DOUBLE_TAP_DISTANCE_PX){this.lastTap=null;await this.openSlide(down.id)}else await this.send('target.select',{id:down.id});
+if(usesRealReviewWorkspace(this.state)){this.lastTap=null;await this.send('target.select',{id:down.id});return}
+ if(previous&&previous.id===down.id&&previous.type===event.pointerType&&now-previous.time<=DOUBLE_TAP_WINDOW_MS&&Math.hypot(event.clientX-previous.x,event.clientY-previous.y)<=DOUBLE_TAP_DISTANCE_PX){this.lastTap=null;await this.openSlide(down.id)}else await this.send('target.select',{id:down.id});
 }
 closeModal(restore=true){closeOverlay(this.querySelector('#modal'),()=>{if(restore)this.lastFocus?.focus()})}
 async click(event){
@@ -269,7 +277,7 @@ if(this.logoHoldTriggered&&event.target.closest('[data-logo]')){this.logoHoldTri
 const actionNode=event.target.closest('[data-action]');
 if(!actionNode||actionNode.disabled)return;
 const action=actionNode.dataset.action,args=JSON.parse(actionNode.dataset.args||'{}');
-if(action==='target.select'&&this.route==='work'&&event.detail!==0){event.preventDefault();return}
+if(action==='target.select'&&this.route==='work'&&event.detail!==0&&actionNode.hasAttribute('data-target-id')){event.preventDefault();return}
 if(action==='slide.open'){await this.openSlide(Object.hasOwn(args,'id')?args.id:this.state?.adjustment?.target_id??this.state?.treatment?.target_id??null);return}
 if(action==='slide.close'){if(this.querySelector('mcv-slide-align')?.hasPending||this.state?.busy){this.notify('位置未落账：请先确认或撤销');return}await this.navigate(this.slideSource||'work');return}
 if(action==='treatment.select'){await this.send('target.enter',{id:args.id});return}
@@ -290,7 +298,7 @@ if(action==='adjust.gear'){this.adjustGearMm=args.mm;this.renderPage();return}
 if(action==='adjust.gear-group'){this.gearGroup=args.group;this.adjustGearMm=args.group==='coarse'?5:.5;this.renderPage();return}
 if(action==='panorama.mark-toggle'){this.openAnnotation();return}
 if(action==='annotation.edit'){this.openAnnotation(args.id);return}
-if(action==='annotation.discard'){this.annotationDraft=null;this.overlay=null;this.closeModal(false);const next=this.pendingNavigation||{id:'review'};this.pendingNavigation=null;this.navigate(next.id,next.mode,{step:next.step??null});return}
+if(action==='annotation.discard'){this.annotationDraft=null;this.overlay=null;this.closeModal(false);const next=this.pendingNavigation||{id:this.reviewRoute()};this.pendingNavigation=null;this.navigate(next.id,next.mode,{step:next.step??null});return}
 if(action==='panorama.add'){
 this.openAnnotation();return}
 if(action==='demo'){this.notify('组件演示 · 未派发控制意图');return}
@@ -323,14 +331,14 @@ cancelAnnotation(){
 if(!this.annotationDraft||this.annotationSaving)return;
 this.querySelector('mcv-annotation')?.finishInteraction();
 if(draftDirty(this.annotationDraft)){this.overlay='annotation-discard';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="annotation-discard-title"><h2 id="annotation-discard-title">放弃未保存的轮廓？</h2><p>本次绘制与改点尚未写入目标账本。</p><div class="row">'+button('继续编辑','overlay.close')+button('放弃更改','annotation.discard',{},'danger')+'</div></section>');return}
-this.annotationDraft=null;const next=this.pendingNavigation||{id:'review'};this.pendingNavigation=null;this.navigate(next.id,next.mode,{step:next.step??null});
+this.annotationDraft=null;const next=this.pendingNavigation||{id:this.reviewRoute()};this.pendingNavigation=null;this.navigate(next.id,next.mode,{step:next.step??null});
 }
 async saveAnnotation(event){
 const view=event.target.closest('mcv-annotation'),draft=this.annotationDraft;
 if(!view||!draft||this.annotationSaving||this.route!=='annotation'||this.state?.phase!=='review')return;
 const geometry=view.getGeometry();if(!geometry)return;
 this.annotationSaving=true;view.setSaving(true);
-try{if(await this.send('target.annotate',{...(draft.targetId?{id:draft.targetId}:{}),geometry})&&this.annotationDraft===draft&&this.route==='annotation'&&this.state?.phase==='review'){this.annotationDraft=null;this.navigate('review')}}
+try{if(await this.send('target.annotate',{...(draft.targetId?{id:draft.targetId}:{}),geometry})&&this.annotationDraft===draft&&this.route==='annotation'&&this.state?.phase==='review'){this.annotationDraft=null;this.navigate(this.reviewRoute())}}
 finally{this.annotationSaving=false;view.setSaving(false)}
 }
 holdStart(event){

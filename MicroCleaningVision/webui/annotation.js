@@ -23,6 +23,7 @@ export class Annotation extends View{
     if(!this._data?.editor)this._data={...this.data,editor:createDraft()};
     if(this.canvas){this.updateState(this.data.state);return}
     const draft=this.editor;
+    const real=this.data.state?.panorama?.evidence==='real_scan';
     this.innerHTML='<section class="loop-view annotation-view" aria-label="补标形状编辑器">'+
       '<div class="loop-modebar annotation-modebar">'+localButton('← 全图审核','cancel',{},'text-button')+
       '<strong>'+(draft.targetId?'改形状 · '+e(draft.targetId):'补标 · 新建轮廓')+'</strong>'+
@@ -36,7 +37,7 @@ export class Annotation extends View{
       '<div class="annotation-zoom" role="group" aria-label="画布缩放">'+localButton('−','zoom-out')+'<span data-editor-zoom>100%</span>'+localButton('＋','zoom-in')+localButton('全图','fit')+'</div>'+
       '<div class="annotation-empty" data-editor-empty><strong>'+(draft.legacy?'此目标尚未记录轮廓':'选择工具，画出污渍形状')+'</strong><p>'+(draft.legacy?'请重新描画；取消会保留原目标':'多边形逐点描边，或按住拖出圆、矩形和椭圆')+'</p></div>'+
       '<canvas class="annotation-lens" data-editor-lens aria-hidden="true" hidden></canvas>'+
-      '<div class="annotation-canvas-caption"><span>MOCK · 同一张全景图</span><span>双指平移 / 缩放 · 改点时拖空白平移</span></div></div></div>'+
+      '<div class="annotation-canvas-caption"><span>'+(real?'REAL · 相机拼接全图':'MOCK · 同一张全景图')+'</span><span>双指平移 / 缩放 · 改点时拖空白平移</span></div></div></div>'+
       '<div class="loop-actionbar annotation-actionbar"><p data-editor-status role="status"></p><span class="grow"></span>'+localButton('取消','cancel')+localButton('完成 → 全图审核','save',{},'primary',true)+'</div></section>';
     this.canvas=this.querySelector('[data-editor-canvas]');this.lens=this.querySelector('[data-editor-lens]');
     this.viewport=this.querySelector('.annotation-viewport');this.pointers=new Map();

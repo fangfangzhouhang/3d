@@ -116,6 +116,18 @@ Part 3 | 扫描、审核与 B1 软件验收
   30fd3f4f76a0726762d2fbefae3dc2ab5f236f5d9007162e1ff18cb99598bd02  p3-ui-frontend-contract.json
   db8076cb61c47fa542965dae680f9c1cb63262f4397ba95fff2ef7db3d106490  p3-ui-workbench-layout.json
 
+Part 4 | 自动对焦目标位
+  从 a281dc417c1b0f3e485e2b5ce0e9672ce237d926 逐字节移植。
+  89f76be2cd1c3787d8761d5f6e58e7c8ed27cfb5b9280a0d9abb0091d55f00ab  MicroCleaningVision/demo/autofocus.py
+  874743329d0bd1c2b2d99380e4e47a2d2d21ebf2403052e5ec7a2c453ebda7cd  MicroCleaningVision/demo/autofocus_defaults.json
+  冻结算法回放 21 项通过。目标位 E2E 2 项通过，XY (252, -225) 步先到位。
+  Mock 焦面与 Z 账本一致；Real 替身 Z_LIMIT 留空焦面并保留已有 Z=300 步。
+  冻结算法、目标位、相邻微调和扫描合跑 30/30，13.79 秒。
+  相机替身与目标中心修改回归 16 通过、69 未选中，10.33 秒。
+  93bd21e875247f49e75c8c15484e5b9ab6117448d90b7676657d28459b357cad  v2-part4-pytest.txt
+  561f2ea2db1a3fb3cf62450d64ddd8d7e14d7385e8e356211555c876dfc37c40  p4-workflow-focus-e2e-pytest.txt
+  证据为 v2-part4-pytest.txt、p4-workflow-focus-e2e-pytest.txt 与冻结回放日志。
+
 第一部分定版完整 Python 回归
   PYTHONPATH 指向检出的 MicroCleaningVision 目录。
   python -u -m pytest MicroCleaningVision/test -q --basetemp <独占路径> --junitxml <临时目录日志>

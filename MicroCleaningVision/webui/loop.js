@@ -26,8 +26,13 @@ export function rollSpan(key,value,text,options){
   return attributes?'<span'+attributes+'>'+e(text)+'</span>':e(text);
 }
 
+export function usesRealReviewWorkspace(state){
+  return state?.mode==='real' && state.phase==='review' && Boolean(state.panorama);
+}
+
 export function loopRoute(state,previous,route){
   if(state?.adjustment?.active)return route==='slide-align'?'slide-align':'work';
+  if(usesRealReviewWorkspace(state)&&(route==='review'||route!=='annotation'&&previous?.phase!==state.phase))return 'work';
   if(previous?.phase===state?.phase&&!previous?.adjustment?.active)return route;
   if(['review','recheck_decision'].includes(state?.phase))return 'review';
   if(['scanning','cleaning','rechecking'].includes(state?.phase))return 'work';
@@ -84,12 +89,93 @@ export function panoramaScene(s,{decision=false,markMode=false}={}){
     (!decision&&markMode?'<span class="panorama-mark-hint">点全图空白处 · 补标记入桥账本</span>':'')+'</div>';
 }
 
-export function reviewHTML(s,{markMode=false,reviewMode=null,online=true}={}){
+const FOCUS_STATUS_LABELS={
+  positioning:'移到目标',focusing:'对焦中',focused:'已对焦',
+  failed:'对焦失败',low_confidence:'焦点置信度不足',cancelled:'对焦已取消'
+};
+
+function knownXYZ(s){
+  const p=s.position;
+  return p?.known && Number.isInteger(p.x_steps) && Number.isInteger(p.y_steps) && Number.isInteger(p.z_steps);
+}
+
+function focusRecovery(s,online){
+  if(!online)return '等待桥连接';
+  if(s.stopped)return '请在工作台复位';
+  if(s.confirmation)return '等待确认';
+  if(s.busy)return '正在处理当前操作';
+  return '';
+}
+
+function targetFocusHTML(s,target,online){
+  const requirements=s.focus_requirements||{};
+  const position=s.position||{};
+  const xyz=knownXYZ(s);
+  const blocked=focusRecovery(s,online);
+  const current=s.target_focus;
+  const focus=target && (current?.target_id===target.id ? current : target.focus);
+  const focusing=focus?.status==='positioning'||focus?.status==='focusing';
+  const focused=focus?.status==='focused' && Number.isFinite(focus.Z_focus);
+  const readyToAdjust=focused&&current?.target_id===target.id&&xyz;
+  const status=focusing&&s.confirmation?'等待确认':FOCUS_STATUS_LABELS[focus?.status];
+  const prereq=!requirements.scan_ready?'需要已拼接的扫描全图'
+    : !xyz?'请人工对位并归零，建立 XYZ 参考点'
+    : !requirements.lower_limit_fitted?'对焦需要已安装并配置的 Z 下限位'
+    : !requirements.camera_ready?'等待相机新帧，可重新连接相机'
+    : !requirements.armed_session?'请启用持续武装'
+    : !requirements.z_window_ready?'请粗调 Z，使起始位置留出完整对焦窗口'
+    : '';
+  const focusReason=blocked||(!target?.included?'请选中已纳入的目标':prereq);
+  const coarseBlocked=blocked||!xyz||!requirements.armed_session;
+  const zUm=Number.isFinite(position.z_mm)?position.z_mm*1000:null;
+  const measuredZ=zUm===null?'':fixed(zUm)+' µm · ';
+  const hasWindow=Number.isFinite(requirements.min_z_um)&&Number.isFinite(requirements.max_z_um);
+  const coarseButton=(label,direction,steps)=>{
+    const awayFromWindow=hasWindow&&zUm!==null&&(direction==='DOWN'?zUm<requirements.min_z_um:zUm>requirements.max_z_um);
+    return button(label,'jog',{direction,steps},'',coarseBlocked||awayFromWindow);
+  };
+  const setup=(s.mode==='real'&&!requirements.camera_ready
+    ? button('重新连接相机','camera.restart',{},'',Boolean(blocked)) : '')+
+    (!xyz?button('人工归零','zero',{},'',Boolean(blocked)): '')+
+    (!requirements.armed_session?button('持续武装','arm',{mode:'session'},'',
+      Boolean(blocked)||!xyz):'');
+  const detail=focused?(readyToAdjust?'Z 焦点 ':'上次 Z 焦点 ')+fixed(focus.Z_focus)+' µm'
+    : focus?.message||focus?.reason||'';
+  return '<section class="card target-focus" aria-label="目标对焦">'+
+    '<h3>Z 自动对焦'+(target?' · '+e(target.id):'')+'</h3>'+
+    (status?'<p data-focus-status="'+e(focus.status)+'" role="status"><strong>'+status+'</strong>'+
+      (detail?' · '+e(detail):'')+'</p>':'')+
+    (focusReason&&!(focusing&&s.confirmation)?'<p class="muted">'+e(focusReason)+'</p>':'')+
+    '<div class="row">'+button('移到目标并对焦','target.focus',{id:target?.id},'primary',Boolean(focusReason),focusReason)+
+    button('微调当前目标','adjust.enter',{},'',Boolean(blocked)||!readyToAdjust||!target?.included,
+      blocked||(!readyToAdjust?'请先完成当前目标对焦':''))+'</div>'+
+    (setup?'<div class="row focus-recovery" aria-label="连接与定位">'+setup+'</div>':'')+
+    (xyz&&!requirements.z_window_ready&&requirements.lower_limit_fitted?
+      '<details class="focus-coarse" open><summary>Z 粗调 · '+measuredZ+e(position.z_steps)+' 脉冲</summary>'+
+      (hasWindow?'<p class="muted">对焦起始 Z 范围 '+fixed(requirements.min_z_um)+'–'+fixed(requirements.max_z_um)+' µm</p>':'')+
+      '<div class="row" aria-label="Z 粗调">'+coarseButton('Z−500','DOWN',500)+coarseButton('Z−100','DOWN',100)+
+      coarseButton('Z+100','UP',100)+coarseButton('Z+500','UP',500)+'</div></details>':'')+
+    '<div data-post-focus-actions></div></section>';
+}
+
+function focusTargetRow(target,selected,panorama,disabled){
+  const active=selected?.id===target.id;
+  const state=target.included?'纳入':'排除';
+  const name=button(target.id+' '+source(target),'target.select',{id:target.id},active?'selected':'',disabled)
+    .replace('data-action=', 'aria-pressed="'+active+'" data-action=');
+  const include=button(state,'target.review',{id:target.id,included:!target.included},'',disabled)
+    .replace('data-action=','aria-label="'+e(target.id+' 纳入清单')+'" aria-pressed="'+!!target.included+'" data-action=');
+  return '<div class="focus-target-row" data-review-target="'+e(target.id)+'">'+name+include+'</div>'+
+    manualEntry(target,panorama,disabled,'ledger');
+}
+
+export function reviewHTML(s,{markMode=false,reviewMode=null,online=true,workspace=false,deviceControls=''}={}){
   if(!s.panorama)return '<section class="page panorama-review-view"><div class="page-head"><h1>全图审核</h1></div><div class="empty">'+(s.mode==='real'?'<h2>实机尚未扫描</h2>':'<span class="tag">MOCK</span><h2>还没有扫描全图</h2>')+'<p class="muted">在工作页打开相机后扫描。</p>'+button('前往工作页','nav',{id:'work'},'primary')+'</div></section>';
   if(reviewMode==='recheck'||!reviewMode&&s.phase==='recheck_decision')return recheckHTML(s);
   const pano=s.panorama,range=pano.range_mm||{},targets=s.targets||[],selected=targets.find(t=>t.id===s.selected);
-  const disabled=s.busy||s.stopped||s.phase!=='review',readonly=s.phase!=='review';
+  const disabled=s.busy||s.stopped||s.phase!=='review'||(workspace&&!online),readonly=s.phase!=='review';
   const real=s.mode==='real';
+  const focusFlow=!readonly&&(real||pano.evidence==='mock_scan');
   const scanTiming=pano.evidence==='synthetic_ui_scenario'?'<p>脚本时长 '+reading(pano.duration_seconds)+' 秒 · 非实际耗时</p>'
     : pano.evidence==='real_scan'?'<p class="tag">REAL · 相机拼接</p>'
     : pano.evidence==='mock_scan'?'<p class="tag">MOCK · 模拟拼接</p>'
@@ -97,18 +183,14 @@ export function reviewHTML(s,{markMode=false,reviewMode=null,online=true}={}){
   const markButton=button(real?'添加人工形状':('点图补标：'+(markMode?'开':'关')),
     'panorama.mark-toggle',{},markMode?'selected':'ghost',disabled);
   const realRescanReason=real?scanReadiness(s,'rescan',online):'';
-  const rescanRecovery=realRescanReason==='请启用持续武装'
-    ? button('持续武装','arm',{mode:'session'},'ghost',disabled)
-    : realRescanReason==='请建立人工零点' ? button('人工归零','zero',{},'ghost',disabled) : '';
-  const rescan=real ? rescanRecovery + scanPresetButtons(s,'rescan',{online})
+  const rescan=real ? scanPresetButtons(s,'rescan',{online})
     : button('重新扫描','rescan',{},'ghost',disabled);
   const scanHint=real && !readonly && realRescanReason
     ? '<p class="muted" role="status">'+e(realRescanReason)+'</p>' : '';
-  const next=real
-    ? button('微调当前目标','adjust.enter',{},'primary',disabled||!selected?.included)
-    : button('开始清洗 · '+reading(s.included_count)+' 个目标 →','clean',{},'primary',disabled||!s.included_count);
-  return '<section class="loop-view panorama-review-view"><div class="loop-modebar">'+button('← 工作页','nav',{id:'work'},'text-button review-back')+'<strong>全图 · 目标审核</strong><span class="mode-description">'+(readonly?'只读清单 · 纳入名单已冻结':'点目标看详情，点空白处补标')+'</span></div><div class="loop-main panorama-main"><aside class="panorama-rail">'+
-    '<section class="card review-target-list"><h3>目标清单 · '+(readonly?'只读查看':'点选纳入 / 排除')+'</h3>'+(!targets.length&&(real||pano.evidence==='mock_scan')?'<p class="muted">暂无识别结果，请在全图上添加人工形状。</p>':'')+targets.map(t=>readonly?'<div class="d8-review-readonly" data-target-id="'+e(t.id)+'"><button class="review-target '+(t.included?'included':'excluded')+'" data-action="target.select" data-args="'+e(JSON.stringify({id:t.id}))+'"><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+button('详情 / 处理这个 →','treatment.open',{id:t.id,source:'review',mode:'review'},'d8-target-entry')+'</div>':'<button class="review-target '+(t.included?'included':'excluded')+'" data-target-id="'+e(t.id)+'" data-action="target.review" data-args="'+e(JSON.stringify({id:t.id,included:!t.included}))+'" aria-pressed="'+!!t.included+'" '+(disabled?'disabled':'')+'><span class="review-checkbox" aria-hidden="true">'+(t.included?'✓':'')+'</span><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+manualEntry(t,pano,disabled,'ledger')).join('')+'</section>'+
+  const next=focusFlow?'':button('开始清洗 · '+reading(s.included_count)+' 个目标 →','clean',{},'primary',disabled||!s.included_count);
+  return '<section class="loop-view panorama-review-view'+(workspace?' real-review-workspace':'')+'"><div class="loop-modebar">'+(workspace?'':button('← 工作页','nav',{id:'work'},'text-button review-back'))+'<strong>全图 · 目标审核</strong><span class="mode-description">'+(readonly?'只读清单 · 纳入名单已冻结':'点目标看详情，点空白处补标')+'</span></div><div class="loop-main panorama-main"><aside class="panorama-rail">'+
+    (focusFlow?targetFocusHTML(s,selected,online):'')+deviceControls+
+    '<section class="card review-target-list"><h3>目标清单 · '+(readonly?'只读查看':'点选纳入 / 排除')+'</h3>'+(!targets.length&&(real||pano.evidence==='mock_scan')?'<p class="muted">暂无识别结果，请在全图上添加人工形状。</p>':'')+targets.map(t=>focusFlow?focusTargetRow(t,selected,pano,disabled):readonly?'<div class="d8-review-readonly" data-target-id="'+e(t.id)+'"><button class="review-target '+(t.included?'included':'excluded')+'" data-action="target.select" data-args="'+e(JSON.stringify({id:t.id}))+'"><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+button('详情 / 处理这个 →','treatment.open',{id:t.id,source:'review',mode:'review'},'d8-target-entry')+'</div>':'<button class="review-target '+(t.included?'included':'excluded')+'" data-target-id="'+e(t.id)+'" data-action="target.review" data-args="'+e(JSON.stringify({id:t.id,included:!t.included}))+'" aria-pressed="'+!!t.included+'" '+(disabled?'disabled':'')+'><span class="review-checkbox" aria-hidden="true">'+(t.included?'✓':'')+'</span><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+manualEntry(t,pano,disabled,'ledger')).join('')+'</section>'+
     '<section class="card review-target-detail"><h3>选中目标</h3>'+(selected?'<strong>'+e(selected.id)+'</strong><p>全图坐标 X '+fixed(selected.gx)+' mm · Y '+fixed(selected.gy)+' mm</p><p class="muted">来源：'+source(selected)+' · 状态：'+(selected.included?'已纳入':'已排除')+'</p>'+(readonly?'':manualEntry(selected,pano,disabled,'detail')):'<p class="muted">点全图目标环查看坐标与来源</p>')+'</section>'+
     '<section class="card scan-information"><h3>本轮扫描</h3><p>范围 '+reading(range.width)+' × '+reading(range.height)+' mm · 拼图 '+reading(pano.frame_count)+' 帧</p>'+scanTiming+'<p class="muted">'+e(pano.coordinate_system)+'</p>'+scanHint+'</section>'+'</aside>'+panoramaScene(s,{markMode:markMode&&!disabled})+'</div><div class="loop-actionbar review-actionbar">'+
     (readonly?button('查看报告 →','nav',{id:'report'},'primary'):rescan+markButton+'<span class="grow"></span><span class="review-count"'+rollAttrs('review-included',s.included_count,{prefix:'已纳入 ',suffix:' / '+reading(s.target_count)+' 个目标'})+'>已纳入 '+reading(s.included_count)+' / '+reading(s.target_count)+' 个目标</span>'+next)+'</div></section>';

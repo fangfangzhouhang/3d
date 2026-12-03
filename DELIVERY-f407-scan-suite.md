@@ -108,8 +108,14 @@ Mock 普通界面保留脚本工作例和旧无参数意图。显式范围的 Mo
 
 B1 仍按本机采集、关组后整组发布。类别必选，值为「已固化的标准件」或「未固化」，游戏本端组目录下分别使用 `cured_standard` 和 `uncured`。样本原分类落进组清单。零件、设备、设置编号均可省略。三个编号都省略时照片 `mock-<时间>-<标识>.png`、同名侧车和 `group.json` 沿用原字节命名。有值时按字段顺序前缀，例如 `part-P1__device-D2__setup-S3__group.json`。历史目录保持原平铺结构。三种开组组合、往返完整 SHA、历史组和共享恢复用本机临时目录验收。 [采集命名与分类](MicroCleaningVision/demo/dataset_capture.py) · [归档测试](MicroCleaningVision/test/test_capture_categories.py)
 
-## 第四部分依赖预核对
+## 第四部分 · 目标位自动对焦
 
 `f8251df` 仅有焦距标定组件 `microcleaning/data_learning/focus_calibration.py`。主流程需要的 `demo/autofocus.py`、`demo/autofocus_bridge.py` 和 `demo/autofocus_defaults.json` 位于队友分支的 `a281dc417c1b0f3e485e2b5ce0e9672ce237d926`。原接口为 `run_focus(FrameSource, FocusConfig, cancelled=...)`，使用按绝对 Z 位置移动与取灰度帧的适配器，结果记录选定焦面及成功或失败原因。
 
 已知配置下，下限位缺失会令现役 F407 拒绝 `PULSEZ DOWN`。默认对焦窗口从当前 Z 两侧取样，并含同向逼近的重新定位。因此软件替身上的双向焦栈通过不能证明此配置上的真实对焦可以完成。真实配置触发拒绝时必须保持错误状态，后续由台架确认实际双向条件。
+
+负责人批准后，定版评分程序和默认配置逐字节移植。桥按原图坐标把纳入目标换算成台面脉冲，沿原点动链确认 XY 到位后才取 Z 焦栈。灯光和曝光用操作者当前设定，焦栈中途发现改动即记录失败。每个目标有独立尝试状态、停止原因、采样和焦面记录。焦面字段 `Z_focus` 单位为 µm，来自受控 Z 脉冲账本，未完成时为空。当前相机与 Z 搜索窗的准备状态由同一工作台展示。
+
+原算法回放 21 项通过。目标级 Mock 桥验收先确认 XY 到达 `(252, -225)` 步，再沿既有 Z 路径选焦，最终账本与 `Z_focus` 一致。Real 桥替身在 XY 到位后对第一次 Z 下行返回 `Z_LIMIT`，目标仍在审核台，Z 账本保持 300 步，焦面为空。独立适配器合成焦栈从 400 µm 选到 415 µm。这是软件样本结果。 [冻结算法](MicroCleaningVision/demo/autofocus.py) · [桥接适配](MicroCleaningVision/demo/workflow_focus.py) · [目标位验收](MicroCleaningVision/test/test_workflow_focus.py)
+
+工作台保留扫描全图、审核、对焦准备项、粗调及微调入口。人工改图导致目标中心移动时，原焦面失效。在审核中相机断开可以从当前工作台发起重新取流，全图与标注保留。
