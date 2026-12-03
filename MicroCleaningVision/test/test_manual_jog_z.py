@@ -8,6 +8,9 @@ from demo.manual_jog import JogController
 from microcleaning.control_system.planning.stage2_position import load_position
 
 
+F103_HANDSHAKE = ["HELLO", "MCV1|INFO", "MCV1|STATUS"]
+
+
 class ZBoard:
     def __init__(self):
         self.commands = []
@@ -30,6 +33,10 @@ class ZBoard:
         self.commands.append(command)
         if command == "HELLO":
             self.replies.put(b"STEP_OK v0.3\r\n")
+        elif command == "MCV1|INFO":
+            self.replies.put(b"MCV1|ERR|SYSTEM|BAD_FORMAT\r\n")
+        elif command == "MCV1|STATUS":
+            self.replies.put(b"MCV1|STATUS|ESTOP=0|PUMP=0\r\n")
         elif command.startswith("PULSEZ "):
             self.before_pulse()
             _, count, direction = command.split()
@@ -106,7 +113,7 @@ def test_z_commits_full_segment_only_and_keeps_xy(tmp_path):
     down = controller.jog_z("DOWN", 10)
     assert down.status == "sent"
     assert (down.position.xy(), load_position(path).z_steps) == ((0, 0), 4990)
-    assert board.commands == ["HELLO", "PULSEZ 5000 UP", "READZ", "HELLO", "PULSEZ 10 DOWN", "READZ"]
+    assert board.commands == [*F103_HANDSHAKE, "PULSEZ 5000 UP", "READZ", *F103_HANDSHAKE, "PULSEZ 10 DOWN", "READZ"]
 
 
 def test_z_short_segment_is_never_recorded(tmp_path):
@@ -123,7 +130,7 @@ def test_z_short_segment_is_never_recorded(tmp_path):
     assert output["sent_lines"] == []
     assert output["error"]["stopped"] is True
     assert "Z UP=1 DOWN=0 SENT=3 BUSY=0" in output["replies"]
-    assert board.commands == ["HELLO", "PULSEZ 10 UP", "READZ", "STOP"]
+    assert board.commands == [*F103_HANDSHAKE, "PULSEZ 10 UP", "READZ", "STOP"]
 
 
 def test_z_rejects_entire_move_beyond_either_boundary(tmp_path):
@@ -142,7 +149,7 @@ def test_z_rejects_entire_move_beyond_either_boundary(tmp_path):
     assert controller.get_position().z_steps == 20000
     assert not controller.armed
     assert len(confirmations) == 1
-    assert board.commands == ["HELLO", "PULSEZ 20000 UP", "READZ"]
+    assert board.commands == [*F103_HANDSHAKE, "PULSEZ 20000 UP", "READZ"]
 
 
 def test_z_requires_arming_and_a_known_z_reference(tmp_path):
@@ -186,7 +193,7 @@ def test_z_firmware_limit_is_recorded_without_repeating_the_command(tmp_path):
     assert move.reason_codes == ("Z_LIMIT",)
     assert load_position(path).z_steps == 0
     assert receipt(move)["replies"][-1] == "ERR: Z_LIMIT"
-    assert board.commands == ["HELLO", "PULSEZ 10 UP"]
+    assert board.commands == [*F103_HANDSHAKE, "PULSEZ 10 UP"]
 
 
 def test_z_firmware_estop_invalidates_shared_reference(tmp_path):
@@ -199,7 +206,7 @@ def test_z_firmware_estop_invalidates_shared_reference(tmp_path):
     assert move.reason_codes == ("ESTOP",)
     assert load_position(path).z_steps is None
     assert load_position(path).xy() is None
-    assert board.commands == ["HELLO", "PULSEZ 10 UP", "STOP"]
+    assert board.commands == [*F103_HANDSHAKE, "PULSEZ 10 UP", "STOP"]
 
 
 def test_z_stop_uses_same_connection_while_reading_and_blocks_xy(tmp_path):
@@ -227,4 +234,4 @@ def test_z_stop_uses_same_connection_while_reading_and_blocks_xy(tmp_path):
     assert receipt(move)["error"]["stopped"] is True
     assert load_position(path).z_steps is None
     assert board.opens == 1
-    assert board.commands == ["HELLO", "PULSEZ 10 UP", "READZ", "STOP"]
+    assert board.commands == [*F103_HANDSHAKE, "PULSEZ 10 UP", "READZ", "STOP"]

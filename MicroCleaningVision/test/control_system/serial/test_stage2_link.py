@@ -39,6 +39,8 @@ class ScriptedStage2:
         text = data.decode("ascii").strip()
         if text == "HELLO":
             self._queue.append((self.hello + "\r\n").encode("ascii"))
+        elif text == "MCV1|STATUS":
+            self._queue.append(b"MCV1|STATUS|ESTOP=0|PUMP=0\r\n")
         elif text.startswith("MOVEXY "):
             _cmd, nx, dx, ny, dy = text.split()
             old_x, old_y = getattr(self, "_counts", (0, 0))
@@ -178,7 +180,9 @@ class Stage2LinkTests(unittest.TestCase):
         self.assertTrue(written.startswith(b"HELLO\r\n"))
         self.assertIn(b"MOVEXY 640 FWD 320 FWD\r\n", written)
         self.assertIn(b"READXY\r\n", written)
-        self.assertNotIn(b"MCV1", written)
+        self.assertEqual([b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n"],
+                         [line for line in port.writes if line.startswith(b"MCV1|")])
+        self.assertNotIn(b"ARM\r\n", port.writes)
         self.assertNotIn(b"PULSE ", written)
         self.assertGreater(len(result.sent_lines), 0)
         self.assertTrue(port.closed)

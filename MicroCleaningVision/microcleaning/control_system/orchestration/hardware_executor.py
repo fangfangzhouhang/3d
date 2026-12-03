@@ -583,6 +583,8 @@ def execute_z_jog(
         hello = link._exchange(encode_hello())
         if hello.kind != "STEP_OK":
             raise Stage2ProtocolError("NO_HELLO", hello.raw)
+        f407 = link._identify_firmware()
+        link._authorize_firmware(f407)
         start = link._exchange(payload)
         if start.raw == "ERR: Z_LIMIT":
             firmware_rejected = True

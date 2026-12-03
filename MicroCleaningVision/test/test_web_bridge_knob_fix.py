@@ -92,7 +92,11 @@ def test_non_knob_or_one_shot_keeps_individual_confirmation(station, arm, args):
     assert opener.call_count == 0
     send(bridge, "confirm", {"id": pending["id"], "answer": True})
     state = idle(bridge)
-    assert len(raw.writes) == 3
+    motion = (
+        [b"PULSEZ 1000 UP\r\n", b"READZ\r\n"] if "direction" in args
+        else [b"MOVEXY 320 FWD 0 FWD\r\n", b"READXY\r\n"]
+    )
+    assert raw.writes == [b"HELLO\r\n", b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n", *motion]
     assert "会话内免确认" not in state["logs"][-1]["operator_message"]
     if "source" in args:
         assert_receipt(receipt(state, request_id), "full", 320, 320)

@@ -12,19 +12,25 @@ import logging
 import math
 import mimetypes
 import os
+import re
 import secrets
+import shutil
 import threading
 import time
 from collections import OrderedDict
 from contextlib import nullcontext
+from datetime import datetime
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo.capture_store import CaptureStore
+from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_threshold,
+                                  dataset_filename, laplacian_variance, new_group, preview_focus)
 from demo.light_controller import LightController
 from demo.run_package import DatasetError, RunPackageStore, export_image
+from demo.workflow_archive import WorkflowArchive
 from tools.kiosk.config import load_config
 
 VERSION = "mcv-web-v1"
@@ -32,6 +38,7 @@ TREATMENT_VERSION = "mcv-treatment-v1"
 PROJECT = Path(__file__).resolve().parents[1]
 WEBROOT = PROJECT / "webui"
 DEFAULT_CONFIG = PROJECT / "tools" / "kiosk" / "kiosk.json"
+DEFAULT_RUN_ARCHIVE_DIR = r"D:\ArkData\大创\实测数据"
 PASS_RATE = 90  # Percent, compared with the unrounded per-target rate.
 SPRAY_COVERAGE_RADIUS_MM = 1.2  # Mock nominal footprint; replace after physical measurement.
 # Script areas only: no measured pixels or physical removal evidence.
@@ -101,10 +108,16 @@ class IntentError(ValueError):
         self.code, self.status = code, status
         super().__init__(message)
 
+
+class EmptyTargetProvider:
+    def detect(self, panorama, manifest):
+        return []
+
+
 class Bridge:
     def __init__(self, output_root, *, mode="mock", timeout=20, tick=.45,
                  config_path=None, control_path=None, serial_port=None, arm_clock=None,
-                 light_serial_factory=None):
+                 light_serial_factory=None, target_provider=None):
         if mode not in ("mock", "real"):
             raise IntentError("MODE_NOT_ALLOWED", "仅支持 Mock 和显式配置串口的 Real 点动", 403)
         self.config_path = Path(config_path or DEFAULT_CONFIG)
@@ -121,6 +134,7 @@ class Bridge:
                     f"{available_ports_message()}", 403)
             serial_port = serial_port.strip()
         from demo.jog_panel import JogConfirmBridge, ControllerJogSink
+        from demo.autofocus import FocusConfig
         from demo.manual_jog import JogController
         from demo.closed_loop_fixture import MockF103Serial, MockFrames
         from demo.image_ops import FrozenSegmenter
@@ -138,6 +152,8 @@ class Bridge:
         self._arm_clock = arm_clock or time.monotonic
         self._last_arm_idle_remaining = None
         self.mode = mode
+        self.target_provider = target_provider if target_provider is not None else EmptyTargetProvider()
+        self._focus_config = FocusConfig.from_config()
         self.confirm = JogConfirmBridge(timeout=timeout)
         self.frames = MockFrames("success")
         self.segmenter = FrozenSegmenter(use_tuned_policy=False)
@@ -180,6 +196,8 @@ class Bridge:
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
             on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
         self.sink = ControllerJogSink(self.controller)
+        self._serial_factory = serial_factory
+        self._jog_confirm = confirm_motion
         self.adjust_sink = None
         self.adjust_controller = None
         self.adjust_position_path = self.root / "adjustment_position.json"
@@ -191,6 +209,7 @@ class Bridge:
         self.worker_busy = False
         self.seen = OrderedDict()
         self._camera_capture_lock = threading.Lock()
+        self._dataset_intent_lock = threading.Lock()
         self._light_intent_lock = threading.Lock()
         self.instances = {}
         self.pin_attempts = []
@@ -198,6 +217,7 @@ class Bridge:
         self.control_path = Path(control_path).resolve() if control_path else None
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
         self.pin = cfg["pin"]
+        self._scan_config = cfg.get("scan", {})
         self._serial_port = serial_port if mode == "real" else None
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
         self.z_lower_limit_fitted = cfg.get("z_lower_limit_fitted") is True
@@ -213,6 +233,11 @@ class Bridge:
             focus=None, preview_light=True, logs=[], error=None, adjustment=None, treatment=None,
             adjustment_history=[], panorama=None, current_round=0, rounds=[], recheck=None,
             evidence="mock" if mode == "real" else "synthetic_ui_scenario", physical_effect_verified=False)
+        self.state["dataset"] = dict(group=None, last_photo=None,
+                                     focus_threshold=focus_threshold(cfg.get("dataset_focus_threshold")))
+        self.state["scan"] = None
+        self.state["target_focus"] = None
+        self.state["workflow"] = None
         light_port = cfg.get("light_port", "COM21")
         if mode == "real" and isinstance(light_port, str):
             windows_prefix = chr(92) * 2 + "." + chr(92)
@@ -233,6 +258,24 @@ class Bridge:
                 self._log(f"存证配置 {key} 不是有效绝对路径，已忽略")
         self.capture_store = CaptureStore(default_capture_dir, **capture_paths,
             on_change=self._publish, export=export_image)
+        archive_setting = "run_archive_dir" if mode == "real" else "mock_run_archive_dir"
+        default_destination = DEFAULT_RUN_ARCHIVE_DIR if mode == "real" else None
+        path_value = cfg.get(archive_setting, default_destination)
+        destination = (Path(path_value) if isinstance(path_value, str)
+                       and path_value.strip() and "\0" not in path_value else None)
+        if destination is not None and not destination.is_absolute():
+            destination = None
+        if path_value is not None and destination is None:
+            self._log("报告共享目录不是有效绝对路径；报告会保留在本机待同步")
+        self.workflow_archive = WorkflowArchive(self.root / "workflow-runs", destination,
+                                                on_change=self._workflow_archive_changed)
+        self._dataset_directory = None
+        self._dataset_recovery_failed = False
+        try:
+            self._dataset_directory, self.state["dataset"]["group"] = self.capture_store.recover_open_dataset()
+        except (OSError, ValueError):
+            self._dataset_recovery_failed = True
+            self._log("无法读取本机采集会话 · 请检查采集目录后重启桥")
         self.manual_contexts = {}
         self.manual_seen = OrderedDict()
         self.ledger_sequence = 0
@@ -261,7 +304,20 @@ class Bridge:
                 if self.adjust_position_cache != _position_with_z(saved.get("adjust_position")):
                     self.state["adjustment"]["invalidated"] = True
             if self.state["panorama"]:
-                self._panorama_frame("MOCK · 恢复已保存状态")
+                panorama = self.state["panorama"]
+                if panorama.get("evidence") == "mock_scan" and panorama.get("artifact_id"):
+                    panorama["frame"] = self._scan_frame_url(panorama["artifact_id"])
+                    self.state["frame"] = panorama["frame"]
+                else:
+                    self._panorama_frame("MOCK · 恢复已保存状态")
+            if saved.get("workflow") and saved.get("scan"):
+                self.state["workflow"] = saved["workflow"]
+                self.state["scan"] = saved["scan"]
+                public = self.workflow_archive.status(saved["workflow"]["run_id"])
+                if public:
+                    self.state["workflow"].update(stage="done", report=public)
+                elif self.state["workflow"]["stage"] in ("simulating", "reporting", "done"):
+                    self.state["workflow"].update(stage="report_failed", error="运行中断；可生成当前记录")
         if mode == "mock":
             self._log("Web Kiosk 已启动 · Mock · 未连接真实设备")
         else:
@@ -330,6 +386,8 @@ class Bridge:
             evidence="synthetic_ui_scenario", physical_effect_verified=False,
             panorama={key: value for key, value in (self.state["panorama"] or {}).items() if key != "frame"},
             dataset_sources=copy.deepcopy(self.dataset_sources))
+        if self.state["workflow"] is not None:
+            archive.update(workflow=self.state["workflow"], scan=self.state["scan"])
         destination = self.root / "session_state.json"
         temporary = destination.with_name(".session_state." + secrets.token_hex(8) + ".tmp")
         try:
@@ -618,8 +676,13 @@ class Bridge:
                 self._publish()
             self._last_arm_idle_remaining = remaining
             data = copy.deepcopy(self.state)
+            if data["workflow"] is not None:
+                blocked = self._workflow_blocked()
+                data["workflow"].update(ready=not blocked, blocked_reason=blocked)
             data["light"] = self.light_controller.snapshot()
             data["capture"] = self.capture_store.snapshot()
+            data["dataset"].update(self.capture_store.dataset_snapshot())
+            data["focus_requirements"] = self._focus_requirements()
             if data["adjustment"] is not None:
                 data["adjustment"]["provisional_position"] = copy.deepcopy(self.adjust_position_cache)
             from demo.jog_panel import Z_STEPS_PER_MM
@@ -667,7 +730,7 @@ class Bridge:
 
         Fine adjustment has its own provisional ledger, still owned by the
         unchanged JogController. Only explicit commit publishes that completed
-        snapshot as the workflow ledger. This bridge is Mock-only.
+        snapshot as the workflow ledger.
         """
         temporary = destination.with_name("." + destination.name + "." + secrets.token_hex(8) + ".tmp")
         try:
@@ -697,9 +760,10 @@ class Bridge:
         self.adjust_controller = JogController(
             stage2_calibration=PROJECT / "firmware" / "system_config" / "calibration" / "mm_per_px.json",
             position_path=self.adjust_position_path, output_root=self.root / "adjustment_jog",
-            serial_factory=self.serial.factory, confirm=self.confirm.ask,
+            serial_port=self._serial_port, serial_factory=self._serial_factory,
+            confirm=partial(self._confirm_jog_motion, self._jog_confirm) if self.mode == "real" else self.confirm.ask,
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
-            on_session_disarm=self._session_disarmed)
+            on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
         self.adjust_sink = ControllerJogSink(self.adjust_controller)
         self.adjust_moves = []
         target_id = self.state["selected"]
@@ -711,21 +775,34 @@ class Bridge:
             cancelling=False, remaining_moves=0, invalidated=False,
             view=dict(width_mm=12.5, height_mm=9.375, x_positive="right", y_positive="up",
                 evidence="synthetic_ui_scenario"))
+        if self.mode == "real":
+            adjustment = self.state["adjustment"]
+            adjustment["delta_steps"]["z"] = 0
+            adjustment["delta_mm"]["z"] = 0
+            adjustment.update(last_move=None, moves=[], rollback_blocked=None)
+            adjustment["view"]["evidence"] = "firmware_pulse_ledger"
         if self.state["panorama"] is not None:
             view = self.state["panorama"]["range_mm"]
             self.state["adjustment"]["view"].update(width_mm=view["width"], height_mm=view["height"])
         self._log("进入人工微调 · 自动定位已暂停 · 主账本等待确认")
 
-    def _adjust_delta(self, dx, dy):
+    def _adjust_delta(self, dx, dy, dz=0):
+        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
+
         adjustment = self.state["adjustment"]
         delta = adjustment["delta_steps"]
         delta["x"] += dx
         delta["y"] += dy
-        adjustment["delta_mm"] = {axis: value / 320 for axis, value in delta.items()}
+        if "z" in delta:
+            delta["z"] += dz
+        adjustment["delta_mm"] = {
+            axis: value / (Z_STEPS_PER_MM if axis == "z" else STEPS_PER_MM)
+            for axis, value in delta.items()
+        }
 
     def _adjust_finish(self, outcome):
         adjustment = self.state["adjustment"]
-        self.state["adjustment_history"].append(dict(outcome=outcome, time=time.time(),
+        record = dict(outcome=outcome, time=time.time(),
             base_position=copy.deepcopy(adjustment["base_position"]),
             delta_steps=copy.deepcopy(adjustment["delta_steps"]),
             cancelled_delta_steps=(copy.deepcopy(adjustment.get("cancel_delta_steps"))
@@ -733,7 +810,16 @@ class Bridge:
             reversed_intents=(adjustment.get("cancel_move_count", 0) - len(self.adjust_moves)
                 if adjustment["cancelling"] else 0),
             position=self.sink.position().to_dict(), evidence="synthetic_ui_scenario",
-            physical_effect_verified=False))
+            physical_effect_verified=False)
+        if self.mode == "real" or self.state["workflow"] is not None:
+            evidence = "firmware_pulse_ledger" if self.mode == "real" else "mock_pulse_ledger"
+            record.update(target_id=adjustment["target_id"], evidence=evidence,
+                          moves=copy.deepcopy(adjustment.get("moves", [])))
+            target = next((item for item in self.state["targets"] if item["id"] == record["target_id"]), None)
+            if target is not None:
+                record["focus_attempt"] = (target.get("focus") or {}).get("attempt_id")
+                target.setdefault("manual_adjustments", []).append(copy.deepcopy(record))
+        self.state["adjustment_history"].append(record)
         self.adjust_sink.disarm()
         self.adjust_sink = self.adjust_controller = None
         self.adjust_moves = []
@@ -752,7 +838,7 @@ class Bridge:
         if adjustment is None:
             raise IntentError("ADJUSTMENT_REQUIRED", "请先进入人工微调")
         delta = adjustment["delta_steps"]
-        moved = bool(delta["x"] or delta["y"])
+        moved = any(delta.values())
         if action == "adjust.exit":
             self._active_sink().disarm()
             if moved or adjustment["invalidated"]:
@@ -780,12 +866,16 @@ class Bridge:
             base = adjustment["base_position"]
             current, provisional = self.sink.position(), self.adjust_sink.position()
             expected = None if not base["known"] else (base["x_steps"] + delta["x"], base["y_steps"] + delta["y"])
+            expected_z = None if base["z_steps"] is None else base["z_steps"] + delta.get("z", 0)
             if (current.to_dict() != base or expected is None or provisional.xy() != expected
+                    or self.mode == "real" and provisional.z_steps != expected_z
                     or provisional.reference_epoch != current.reference_epoch):
                 raise IntentError("ADJUSTMENT_POSITION_CHANGED", "账本或参考点已变化，不能提交微调")
             self._copy_position(provisional, self.position_path)
             message = (f"人工微调修正 ΔX {delta['x'] / 320:+.2f} mm（{delta['x']:+d} 步） / "
                        f"ΔY {delta['y'] / 320:+.2f} mm（{delta['y']:+d} 步）")
+            if "z" in delta:
+                message += f" / ΔZ {delta['z']:+d} 步"
             self._adjust_finish("committed")
             self._log(message)
             return
@@ -800,13 +890,18 @@ class Bridge:
                 self.adjust_sink.disarm()
                 adjustment.update(cancelling=True, remaining_moves=len(self.adjust_moves),
                     cancel_delta_steps=copy.deepcopy(delta), cancel_move_count=len(self.adjust_moves))
+                if self.mode == "real":
+                    adjustment["rollback_blocked"] = None
                 self._log("撤销移动已准备 · 每个反向意图均须武装一次并人工确认")
                 return
             if not self.adjust_controller.armed:
                 raise IntentError("JOG_NOT_ARMED", "请先武装一次，再执行下一步撤销")
-            from demo.jog_panel import JogIntent
+            from demo.jog_panel import JogIntent, ZJogIntent
             original = self.adjust_moves[-1]
-            inverse = JogIntent(-original.dx, -original.dy, original.steps, axis_steps=original.axis_steps)
+            if isinstance(original, ZJogIntent):
+                inverse = ZJogIntent("DOWN" if original.direction == "UP" else "UP", original.steps)
+            else:
+                inverse = JogIntent(-original.dx, -original.dy, original.steps, axis_steps=original.axis_steps)
             self._launch(lambda gen: self._jog(gen, inverse, rollback=True))
             return
         else:
@@ -822,7 +917,7 @@ class Bridge:
         if not ok:
             raise RuntimeError("Preview frame encoding failed")
         frame = "data:image/png;base64," + base64.b64encode(encoded).decode("ascii")
-        return frame, round(float(cv2.Laplacian(gray, cv2.CV_64F).var()), 1)
+        return frame, laplacian_variance(gray)
 
     def _frame(self):
         self.state["frame"], self.state["focus"] = self._encode_frame(self.frames.preview())
@@ -833,24 +928,45 @@ class Bridge:
         from demo.mv_camera import MindVisionFrames
 
         self._camera_provider = MindVisionFrames(**self._camera_settings)
-        self._camera_publisher = threading.Thread(target=self._publish_camera_preview,
-            name="web-camera-preview", daemon=True)
-        self._camera_publisher.start()
+        if self._camera_publisher is None or not self._camera_publisher.is_alive():
+            self._camera_publisher = threading.Thread(target=self._publish_camera_preview,
+                name="web-camera-preview", daemon=True)
+            self._camera_publisher.start()
+
+    def _restart_camera(self, generation):
+        with self.lock:
+            previous = self._camera_provider
+            self._camera_provider = None
+        if previous is not None:
+            previous.close()
+            owner = getattr(previous, "_worker", None)
+            if owner is not None and owner.is_alive():
+                with self.lock:
+                    self._camera_provider = previous
+                raise RuntimeError("原相机仍在释放设备，请稍后再试")
+        with self.lock:
+            if self._alive(generation):
+                self.state["camera"] = True
+                self._start_camera_preview()
+                self._log("相机已请求重新取流；保留当前全图和审核目标")
 
     def _preview_active(self):
         return (not self.closed.is_set() and self.state["camera"]
             and self.state["phase"] in ("idle", "live", "stopped") and self.state["panorama"] is None)
 
     def _publish_camera_preview(self):
-        provider = self._camera_provider
+        last_provider = None
         last_image = None
         last_error = None
         while not self.closed.wait(.08):
             with self.lock:
-                if not self._preview_active():
+                provider = self._camera_provider
+                if provider is None or not self._preview_active():
                     continue
                 fallback = self.frames
                 has_frame = self.state["frame"] is not None
+            if provider is not last_provider:
+                last_provider, last_image, last_error = provider, None, None
 
             image = provider.preview()
             source = "camera" if image is not None else "mock"
@@ -859,7 +975,8 @@ class Bridge:
             if key is last_image and has_frame:
                 if error and error != last_error:
                     with self.lock:
-                        if self._preview_active() and fallback is self.frames:
+                        if (self._preview_active() and fallback is self.frames
+                                and provider is self._camera_provider):
                             self._log(f"MindVision 相机不可用，当前使用 Mock 替代帧：{error}")
                     last_error = error
                 continue
@@ -867,7 +984,8 @@ class Bridge:
             # Acquisition and PNG encoding never hold the bridge state lock.
             frame, focus = self._encode_frame(image if image is not None else fallback.preview())
             with self.lock:
-                if not self._preview_active() or fallback is not self.frames:
+                if (not self._preview_active() or fallback is not self.frames
+                        or provider is not self._camera_provider):
                     continue
                 if source == "camera" and provider.preview() is None:
                     continue  # Discard a frame superseded by a stream failure during encoding.
@@ -928,11 +1046,13 @@ class Bridge:
         with self.lock:
             # The worker is about to invalidate the ledger for motion. The
             # snapshot uses a cache so it cannot read the file during writes.
-            self.position_cache["z_steps"] = None
+            cache = self.adjust_position_cache if self.adjust_sink else self.position_cache
+            if cache is not None:
+                cache["z_steps"] = None
             self._publish()
 
     def _zero(self, generation):
-        include_z = self.adjust_sink is None and not (self.state["treatment"] or {}).get("active")
+        include_z = (self.adjust_sink is None or self.mode == "real") and not (self.state["treatment"] or {}).get("active")
         answer = self.confirm.ask_zero(include_z=include_z)
         with self.lock:
             if answer and generation == self.generation and not self.closed.is_set():
@@ -945,6 +1065,9 @@ class Bridge:
                         adjustment.update(base_position=reference.to_dict(), delta_steps=dict(x=0, y=0),
                             delta_mm=dict(x=0, y=0), step="align", cancelling=False,
                             remaining_moves=0, invalidated=False)
+                        if self.mode == "real":
+                            adjustment["delta_steps"]["z"] = adjustment["delta_mm"]["z"] = 0
+                            adjustment.update(last_move=None, moves=[], rollback_blocked=None)
                         if self.state["stopped"]:
                             adjustment.update(return_phase="idle", return_step=-1)
                     self.state["stopped"] = False
@@ -967,19 +1090,25 @@ class Bridge:
         from microcleaning.control_system.planning.stage2_axes import MAX_PULSE_STEPS
         from microcleaning.control_system.planning.stage2_position import Z_MAX_STEPS, Z_MIN_STEPS
 
-        if self.adjust_sink is not None or (self.state["treatment"] or {}).get("active"):
+        adjustment = self.state["adjustment"]
+        if (adjustment is not None and self.mode != "real") or (self.state["treatment"] or {}).get("active"):
             raise IntentError("Z_INDEPENDENT_JOG_ONLY", "Z 轴仅支持独立点动，请先退出微调或人工处理")
+        sink = self._active_sink()
+        controller = self.adjust_controller or self.controller
+        if adjustment is not None and (adjustment["step"] != "align" or adjustment["cancelling"]):
+            sink.disarm("ADJUSTMENT_ALIGNMENT_REQUIRED")
+            raise IntentError("ADJUSTMENT_ALIGNMENT_REQUIRED", "仅对位步骤允许新的点动")
         try:
             if set(args) != {"direction", "steps"}:
                 raise ValueError("Z 点动仅接受 direction 和 steps")
             intent = ZJogIntent(args["direction"], args["steps"], from_knob=knob_request_id is not None)
         except ValueError as exc:
-            self.sink.disarm("INVALID_JOG")
+            sink.disarm("INVALID_JOG")
             self._publish()
             raise IntentError("INVALID_JOG", str(exc), 400) from exc
-        if not self.controller.armed:
+        if not controller.armed:
             raise IntentError("JOG_NOT_ARMED", "请先武装一次，再申请 Z 点动")
-        position = self.sink.position()
+        position = sink.position()
         error = None
         if intent.steps > MAX_PULSE_STEPS:
             error = IntentError("JOG_STEPS_OVER_FIRMWARE_CAP", f"单条 PULSEZ 固件上限 {MAX_PULSE_STEPS} 步")
@@ -989,7 +1118,7 @@ class Bridge:
                 or intent.from_knob and not Z_MIN_STEPS <= position.z_steps <= Z_MAX_STEPS):
             error = IntentError("Z_RANGE", f"目标超出 Z 行程 {Z_MIN_STEPS}–{Z_MAX_STEPS} 步，整条拒绝")
         if error is not None:
-            self.sink.disarm(error.code)
+            sink.disarm(error.code)
             self._publish()
             raise error
         self._launch(lambda gen: self._jog(gen, intent, knob_request_id=knob_request_id))
@@ -1006,7 +1135,7 @@ class Bridge:
         from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM, ZJogIntent
 
         is_z = isinstance(intent, ZJogIntent)
-        sink = self.sink if is_z else self._active_sink()
+        sink = self._active_sink()
         sent = sink.jog(intent)
         with self.lock:
             if generation != self.generation:
@@ -1042,23 +1171,40 @@ class Bridge:
                 action = f"向 {direction} 点动 {intent.steps} 步"
                 if completed:
                     action += f"（{intent.steps / STEPS_PER_MM:.2f} mm）"
-            controller = self.controller if is_z else (self.adjust_controller or self.controller)
+            controller = self.adjust_controller or self.controller
             if not completed and not at_boundary and controller.arm_mode == "session":
                 sink.disarm(", ".join(result.reason_codes) if result else "JOG_EXECUTION_FAILED")
             adjustment = self.state["adjustment"]
             if adjustment is not None:
-                if sink.position().xy() is None:
+                if self.mode == "real" and result is not None:
+                    move = dict(status=result.status, reason_code=next(iter(result.reason_codes), None),
+                                message=result.message, requested_steps=intent.steps,
+                                actual_steps=actual_steps if completed or result.status == "failed" else 0)
+                    if is_z:
+                        move.update(axis="z", direction=intent.direction)
+                    else:
+                        counts = intent.axis_steps or (intent.steps, intent.steps)
+                        move.update(dx=intent.dx * counts[0], dy=intent.dy * counts[1])
+                    adjustment["last_move"] = move
+                    adjustment["moves"].append(move)
+                    if rollback and getattr(result.motion, "firmware_rejected", False):
+                        adjustment.update(cancelling=False, remaining_moves=0, rollback_blocked=result.message)
+                position = sink.position()
+                if position.xy() is None or (is_z and position.z_steps is None):
                     from microcleaning.control_system.planning.stage2_position import mark_unknown
                     mark_unknown(self.position_path, run_id=self.session, reason="Adjustment position uncertain")
                     adjustment["invalidated"] = True
                 elif completed:
-                    counts = intent.axis_steps or (intent.steps, intent.steps)
-                    self._adjust_delta(intent.dx * counts[0], intent.dy * counts[1])
+                    if is_z:
+                        self._adjust_delta(0, 0, actual_steps if intent.direction == "UP" else -actual_steps)
+                    else:
+                        counts = intent.axis_steps or (intent.steps, intent.steps)
+                        self._adjust_delta(intent.dx * counts[0], intent.dy * counts[1])
                     if rollback:
                         self.adjust_moves.pop()
                         adjustment["remaining_moves"] = len(self.adjust_moves)
                     else:
-                        self.adjust_moves.append(intent)
+                        self.adjust_moves.append(ZJogIntent(intent.direction, actual_steps) if is_z else intent)
             self._refresh_positions()
             if self._z_limits_enabled() and is_z and result and getattr(result, "motion", None):
                 from microcleaning.control_system.serial.stage2_protocol import Stage2ProtocolError, parse_stage2_reply
@@ -1141,15 +1287,25 @@ class Bridge:
             self.state["targets"].append(target)
             operation = "人工补标"
         else:
+            if (target["gx"], target["gy"]) != (fields["gx"], fields["gy"]) and target.get("focus"):
+                target.pop("focus")
+                target["Z_focus"] = None
+                if (self.state["target_focus"] or {}).get("target_id") == target["id"]:
+                    self.state["target_focus"] = None
             for key in ("shape", "points", "cx", "cy", "r"):
                 target.pop(key, None)
             target.update(fields)
             operation = "人工目标改形状"
         self._initial_history(target)
         self.state["selected"] = target["id"]
+        evidence = self.state["panorama"].get("evidence")
+        coordinate_label = "Mock 全景坐标换算，非实测标定"
+        if evidence in {"real_scan", "mock_scan"}:
+            target["coordinate_evidence"] = evidence
+            coordinate_label = "按实拍拼图尺度换算" if evidence == "real_scan" else "按模拟拼图尺度换算"
         self._save_session()
         self._log(f"{operation} {target['id']} · {target['shape']} · "
-            f"面积 {target['area_before']:.6f} mm² · Mock 全景坐标换算，非实测标定")
+            f"面积 {target['area_before']:.6f} mm² · {coordinate_label}")
 
     def _panorama_frame(self, caption):
         """Deterministic illustration, not stitched camera pixels or inference.
@@ -1185,7 +1341,7 @@ class Bridge:
                 return
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
-                adjustment_history=[], treatment=None)
+                adjustment_history=[], treatment=None, scan=None, target_focus=None, workflow=None)
             if self.mode == "real":
                 self.state["evidence"] = "mock"
             self.manual_contexts.clear()
@@ -1212,15 +1368,406 @@ class Bridge:
             self._save_session()
             self._log("Mock 扫描脚本登记 T1–T5 · 255 帧 / 约 4 分钟是合成场景元数据，非实测采集")
 
-    def _clean(self, generation, target_ids):
+    @staticmethod
+    def _scan_frame_url(scan_id):
+        return f"/api/scans/{scan_id}/panorama_preview.png"
+
+    def _request_scan(self, args):
+        from demo.xy_scan import plan_scan
+
+        size = args.get("size_mm", 3)
+        if set(args) - {"size_mm"} or type(size) is not int or size not in (3, 5):
+            raise IntentError("SCAN_RANGE", "请选择 3×3 mm 或 5×5 mm", 400)
+        if self.sink.position().xy() is None:
+            raise IntentError("POSITION_UNKNOWN", "扫描前请先人工对位并归零")
+        if not self.controller.armed or self.controller.arm_mode != "session":
+            raise IntentError("SCAN_NOT_ARMED", "扫描前请启用持续武装，并确认每段运动")
+        if self.mode == "real" and (self._camera_provider is None or self._camera_provider.preview() is None):
+            raise IntentError("SCAN_CAMERA_REQUIRED", "扫描需要真实相机新帧，请检查相机连接和实时画面")
+        try:
+            config = self._scan_config
+            if not isinstance(config, dict):
+                raise ValueError("scan 必须为对象")
+            signs = (config.get("x_direction", 1), config.get("y_direction", -1))
+            if any(type(sign) is not int or sign not in (-1, 1) for sign in signs):
+                raise ValueError("扫描的轴方向必须是 +1 或 -1")
+            plan = plan_scan(size, size, overlap=config.get("overlap", 0.2),
+                             steps_per_mm=config.get("xy_steps_per_mm", 320))
+        except (TypeError, ValueError) as exc:
+            raise IntentError("SCAN_CONFIG", str(exc), 400) from exc
+        self._launch(lambda generation: self._scan(generation, plan, signs))
+
+    def _scan(self, generation, plan, signs):
+        import cv2
+
+        from demo.jog_panel import JogIntent
+        from demo.mv_camera import MindVisionFrames
+        from demo.xy_scan import MockScanCamera, execute_scan
+
+        scan_id = secrets.token_hex(12)
+        directory = self.root / "scans" / scan_id
+        evidence = "real_scan" if self.mode == "real" else "mock_scan"
+        camera = self._camera_provider
+        mock_camera = MockScanCamera(plan) if self.mode == "mock" else None
+        origin = self.sink.position().xy()
+        with self.lock:
+            if not self._alive(generation) or origin is None:
+                return
+            self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
+                panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
+                adjustment_history=[], treatment=None, error=None, target_focus=None,
+                workflow=dict(run_id=scan_id, started_at=time.time(), stage="ready", report=None, error=None),
+                scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning"))
+            self.manual_contexts.clear()
+            self._publish()
+
+        def cancelled():
+            with self.lock:
+                return not self._alive(generation) or not self.controller.armed
+
+        def move_to(tile):
+            current = self.sink.position().xy()
+            if current is None or cancelled():
+                return False
+            target = (origin[0] + signs[0] * tile.x_steps, origin[1] + signs[1] * tile.y_steps)
+            x, y = (value - before for value, before in zip(target, current))
+            if not (x or y):
+                return True
+            self._jog(generation, JogIntent((x > 0) - (x < 0), (y > 0) - (y < 0),
+                                            max(abs(x), abs(y)), axis_steps=(abs(x), abs(y))))
+            return (not cancelled() and self.sink.last_result is not None
+                    and self.sink.last_result.status == "sent" and self.sink.position().xy() == target)
+
+        def capture(tile):
+            if mock_camera is not None:
+                return mock_camera.capture(tile)
+            sample = camera.refresh_capture_frame(timeout=min(self.timeout, 3.0), full_resolution=True)
+            frame = sample.frame
+            if frame.shape[:2] != (plan.frame_height_px, plan.frame_width_px):
+                raise ValueError(f"实机帧尺寸 {frame.shape[1]}×{frame.shape[0]} 与标定不一致")
+            return frame if frame.ndim == 2 else cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+        def progress(record):
+            with self.lock:
+                self.state["scan"].update(record, done=record["completed"], successful=record["captured"])
+                self._publish()
+
+        result = execute_scan(plan, directory, move_to=move_to, capture=capture,
+                              cancelled=cancelled, on_progress=progress, evidence=evidence,
+                              physical_effect_verified=isinstance(camera, MindVisionFrames))
+        manifest = result.manifest
+        manifest.update(scan_id=scan_id, stage_origin_steps=dict(x=origin[0], y=origin[1]),
+                        stage_directions=dict(x=signs[0], y=signs[1]))
+        temporary = result.manifest_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.replace(result.manifest_path)
+        with self.lock:
+            if manifest["frame_count"]:
+                keys = ("range_mm", "width_px", "height_px", "coordinate_system", "frame_count",
+                        "evidence", "physical_effect_verified")
+                panorama = {name: manifest[name] for name in keys}
+                panorama.update(frame=self._scan_frame_url(scan_id), artifact_id=scan_id,
+                                stage_origin_steps=manifest["stage_origin_steps"],
+                                stage_directions=manifest["stage_directions"],
+                                canvas_origin_mm=manifest["canvas_origin_mm"],
+                                tile_size_px=dict(width=plan.frame_width_px, height=plan.frame_height_px),
+                                steps_per_mm=plan.steps_per_mm)
+                self.state.update(panorama=panorama, frame=panorama["frame"], evidence=evidence)
+                self.dataset_sources = {"panorama_before": str(result.panorama_path), "panorama_after": None}
+                if self._alive(generation) and not manifest["stopped"]:
+                    self.state["targets"] = self.target_provider.detect(panorama, manifest)
+                    self.state.update(phase="review", step=2)
+            if self._alive(generation) and (manifest["stopped"] or not manifest["frame_count"]):
+                self.state.update(phase="live", step=1,
+                    error="扫描已中断，请核对位置和武装后重新扫描" if manifest["stopped"] else "扫描未取得有效图像，请检查相机")
+            self.state["scan"]["artifact_id"] = scan_id
+            self._save_session()
+            self._log(f"扫描已记录 · {manifest['frame_count']}/{plan.total} 格取图 · {evidence}")
+
+    def _focus_requirements(self):
+        from demo.jog_panel import Z_STEPS_PER_MM
+        from microcleaning.control_system.planning.stage2_position import Z_MIN_STEPS, Z_MAX_STEPS
+
+        panorama = self.state["panorama"] or {}
+        z_steps = self.position_cache.get("z_steps")
+        z_um = None if z_steps is None else z_steps * 1000 / Z_STEPS_PER_MM
+        half = self._focus_config.search_half_window_um
+        lower = Z_MIN_STEPS * 1000 / Z_STEPS_PER_MM + half
+        upper = Z_MAX_STEPS * 1000 / Z_STEPS_PER_MM - half
+        camera = self._camera_provider
+        return dict(scan_ready=bool(panorama.get("stage_origin_steps") and panorama.get("canvas_origin_mm")),
+                    camera_ready=self.mode == "mock" or camera is not None and camera.preview() is not None,
+                    lower_limit_fitted=self.mode == "mock" or self.z_lower_limit_fitted,
+                    z_window_ready=z_um is not None and lower <= z_um <= upper,
+                    min_z_um=lower, max_z_um=upper,
+                    armed_session=self.controller.armed and self.controller.arm_mode == "session")
+
+    def _request_target_focus(self, args):
+        if set(args) != {"id"} or not isinstance(args["id"], str):
+            raise IntentError("INVALID_ARGS", "需要已纳入的目标编号", 400)
+        if self.state["phase"] != "review" or self.state["selected"] != args["id"]:
+            raise IntentError("FOCUS_TARGET_REQUIRED", "请先选中一个已纳入的审核目标")
+        target = self._treatment_target(args)
+        if not target["included"]:
+            raise IntentError("FOCUS_TARGET_EXCLUDED", "目标已排除，请先纳入审核清单")
+        requirements = self._focus_requirements()
+        if not requirements["scan_ready"]:
+            raise IntentError("FOCUS_SCAN_REQUIRED", "请先从扫描拼接获得目标位坐标")
+        if not requirements["lower_limit_fitted"]:
+            raise IntentError("FOCUS_Z_LOWER_LIMIT", "对焦需 Z 双向运动，当前未确认安装 Z 下限位")
+        if not requirements["camera_ready"]:
+            raise IntentError("FOCUS_CAMERA_REQUIRED", "对焦需要真实相机新帧")
+        if self.sink.position().xy() is None or self.sink.position().z_steps is None:
+            raise IntentError("POSITION_UNKNOWN", "请人工归零，建立 XYZ 参考点")
+        if not requirements["z_window_ready"]:
+            raise IntentError("FOCUS_Z_WINDOW", f"请粗调 Z 到 {requirements['min_z_um']:g}–{requirements['max_z_um']:g} µm")
+        if not requirements["armed_session"]:
+            raise IntentError("JOG_NOT_ARMED", "请先持续武装，再移到目标并对焦")
+        panorama = self.state["panorama"]
+        scale = panorama["steps_per_mm"]
+        stage = panorama["stage_origin_steps"]
+        directions = panorama["stage_directions"]
+        offset = panorama["canvas_origin_mm"]
+        destination = (stage["x"] + directions["x"] * round((target["gx"] + offset["x"]) * scale),
+                       stage["y"] + directions["y"] * round((target["gy"] + offset["y"]) * scale))
+        current = self.sink.position().xy()
+        if sum(abs(wanted - actual) for wanted, actual in zip(destination, current)) > self._focus_config.max_xy_travel_pulses:
+            raise IntentError("FOCUS_XY_TRAVEL", "目标超过本次移位预算，请先用点动移近再对焦")
+        self._publish_target_focus(target, "positioning", "移到目标，等待各段运动确认")
+        self._launch(lambda generation: self._focus_target(generation, target, destination))
+
+    def _publish_target_focus(self, target, status, message, **details):
+        focus = dict(target_id=target["id"], status=status, message=message, Z_focus=None, **details)
+        if status == "focused":
+            focus["Z_focus"] = details["z_focus_um"]
+        target["focus"] = focus
+        target["Z_focus"] = focus["Z_focus"]
+        self.state["target_focus"] = focus
+        self._publish()
+
+    def _focus_target(self, generation, target, destination):
+        from demo.autofocus import FocusSourceError, run_focus
+        from demo.jog_panel import JogIntent, ZJogIntent, Z_STEPS_PER_MM
+        from demo.workflow_focus import WorkflowFocusSource
+
+        config = self._focus_config
+        evidence = "camera_focus" if self.mode == "real" else "mock_focus"
+        sample_settings = None
+        camera = self._camera_provider
+        light = self.light_controller.snapshot()
+        start_light = (light["enabled"], light["percent"])
+
+        def cancelled():
+            with self.lock:
+                return generation != self.generation or self.closed.is_set()
+
+        def move(intent):
+            if cancelled() or not self.controller.armed:
+                raise FocusSourceError("JOG_NOT_ARMED", "运动已停止或武装已解除")
+            self._jog(generation, intent)
+            result = self.sink.last_result
+            if result is None or result.status != "sent":
+                reason = result.reason_codes[0] if result is not None and result.reason_codes else "FOCUS_MOVE_FAILED"
+                raise FocusSourceError(reason, result.message if result is not None else "没有运动回执")
+
+        def capture():
+            nonlocal sample_settings
+            shot = camera.refresh_capture_frame(timeout=config.frame_timeout_seconds)
+            if sample_settings is None:
+                sample_settings = (shot.exposure_us, shot.gain)
+            light = self.light_controller.snapshot()
+            if ((shot.exposure_us, shot.gain) != sample_settings
+                    or (light["enabled"], light["percent"]) != start_light):
+                raise FocusSourceError("FOCUS_SETTINGS_CHANGED", "对焦期间曝光、增益或照明已变化，请重试")
+            return shot.frame
+
+        def jog_z(direction, steps):
+            move(ZJogIntent(direction, steps))
+
+        try:
+            for axis, target_steps in enumerate(destination):
+                current = self.sink.position().xy()
+                if current is None:
+                    raise FocusSourceError("POSITION_UNKNOWN", "无法确认 XY 位置")
+                remaining = target_steps - current[axis]
+                while remaining:
+                    signed = max(-config.max_xy_step_pulses, min(config.max_xy_step_pulses, remaining))
+                    direction = 1 if signed > 0 else -1
+                    move(JogIntent(direction if axis == 0 else 0, direction if axis == 1 else 0, abs(signed)))
+                    after = self.sink.position().xy()
+                    if after is None or after[axis] != current[axis] + signed:
+                        raise FocusSourceError("FOCUS_XY_INCOMPLETE", "已确认 XY 脉冲与目标位置不一致")
+                    current, remaining = after, target_steps - after[axis]
+            with self.lock:
+                self._publish_target_focus(target, "focusing", "XY 已到位，正在采集 Z 焦栈")
+            source = WorkflowFocusSource(config, get_z_steps=lambda: self.sink.position().z_steps,
+                jog_z=jog_z, capture=capture, cancelled=cancelled, steps_per_mm=Z_STEPS_PER_MM,
+                mock_frame=self.frames.preview() if self.mode == "mock" else None)
+            result = run_focus(source, config, cancelled=cancelled)
+        except (FocusSourceError, OSError, TimeoutError, ValueError) as exc:
+            result = dict(status="cancelled" if cancelled() else "failed", z_focus_um=None,
+                          reason=getattr(exc, "reason", "source_error"), detail=str(exc), samples=[], moves=[])
+
+        attempt_id = secrets.token_hex(12)
+        result.update(target_id=target["id"], xy_target_steps=list(destination), evidence=evidence,
+                      attempt_id=attempt_id, light=dict(enabled=start_light[0], percent=start_light[1]),
+                      exposure_us=sample_settings[0] if sample_settings else None,
+                      gain=sample_settings[1] if sample_settings else None,
+                      physical_effect_verified=False)
+        record = self.root / "focus" / f"{attempt_id}.json"
+        try:
+            record.parent.mkdir(parents=True, exist_ok=True)
+            temporary = record.with_suffix(".tmp")
+            temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            temporary.replace(record)
+            record_path = record.relative_to(self.root).as_posix()
+        except OSError as exc:
+            record_path = None
+            result["record_error"] = str(exc)
+        with self.lock:
+            status = result["status"]
+            message = ("已对焦" if status == "focused"
+                       else result.get("detail") or result.get("reason") or "未取得有效焦点")
+            self._publish_target_focus(target, status, message, reason=result.get("reason"),
+                z_focus_um=result["z_focus_um"], confidence=result.get("confidence"),
+                evidence=evidence, record=record_path, record_error=result.get("record_error"),
+                attempt_id=attempt_id)
+            self._save_session()
+            self._log(f"目标 {target['id']} · {message}")
+
+    def _workflow_blocked(self):
+        if self.state["workflow"]["stage"] != "ready" or self.worker_busy:
+            return "当前运行已有操作或报告"
+        if self.state["phase"] != "review" or self.state["adjustment"] is not None:
+            return "请先完成扫描、审核和微调"
+        included = [target for target in self.state["targets"] if target["included"]]
+        if not included:
+            return "请先纳入待清洗目标"
+        for target in included:
+            if target.get("Z_focus") is None:
+                return f"请先给 {target['id']} 自动对焦"
+            attempt_id = (target.get("focus") or {}).get("attempt_id")
+            if not attempt_id or not any(record.get("focus_attempt") == attempt_id
+                       for record in target.get("manual_adjustments", [])):
+                return f"请完成 {target['id']} 的微调检查；无需修正时可直接退出微调"
+        return ""
+
+    def _workflow_action(self, action, args):
+        if args:
+            raise IntentError("INVALID_ARGS", "运行报告和模拟处理不接受参数", 400)
+        workflow = self.state["workflow"]
+        if workflow is None or not (self.state["scan"] or {}).get("artifact_id"):
+            raise IntentError("SCAN_REQUIRED", "请先完成扫描或等待中断扫描保存")
+        if action == "workflow.finish" and workflow["stage"] == "done":
+            return
+        if action == "workflow.simulate":
+            reason = self._workflow_blocked()
+            if reason:
+                raise IntentError("WORKFLOW_NOT_READY", reason)
+            targets = [target["id"] for target in self.state["targets"] if target["included"]]
+            self.sink.disarm()
+            workflow.update(stage="simulating", error=None)
+            self._launch(lambda generation: self._simulate_and_report(generation, targets))
+        else:
+            self.sink.disarm()
+            workflow.update(stage="reporting", error=None)
+            self._launch(lambda _generation: self._write_workflow_report())
+
+    def _simulate_and_report(self, generation, targets):
+        try:
+            self._clean(generation, targets, workflow=True)
+        finally:
+            with self.lock:
+                if not self._alive(generation) or self.state["phase"] != "recheck_decision":
+                    self.state["workflow"]["stage"] = "ready"
+                    self._publish()
+        with self.lock:
+            if self.state["workflow"]["stage"] != "simulating":
+                return
+            self.state["workflow"]["stage"] = "reporting"
+            self._publish()
+        self._write_workflow_report()
+
+    def _workflow_report_payload(self):
+        with self.lock:
+            workflow = self.state["workflow"]
+            targets = copy.deepcopy(self.state["targets"])
+            rounds = copy.deepcopy(self.state["rounds"])
+            scan = copy.deepcopy(self.state["scan"])
+            stopped = self.state["stopped"]
+            sprayed = [target["id"] for target in targets if target["cleaned"]]
+            light = self.light_controller.snapshot()
+            for target in targets:
+                target.setdefault("Z_focus", None)
+                target.setdefault("focus", None)
+                target.setdefault("manual_adjustments", [])
+            return dict(schema="mcv-workflow-report-v1", run_id=workflow["run_id"], mode=self.mode,
+                started_at=workflow["started_at"], ended_at=workflow.setdefault("ended_at", time.time()),
+                status="stopped" if stopped else "completed" if rounds else "incomplete",
+                scan=scan, targets=targets,
+                spray=dict(status="completed" if rounds else "partial" if sprayed else "missing",
+                    source="mock", evidence="synthetic_ui_scenario", target_ids=sprayed),
+                recheck=dict(status="completed" if rounds else "missing", source="mock",
+                    evidence="synthetic_ui_scenario", rounds=rounds),
+                active_adjustment=copy.deepcopy(self.state["adjustment"]),
+                light_at_finish={key: light.get(key) for key in ("enabled", "percent", "evidence")},
+                operator_error=self.state["error"], physical_effect_verified=False)
+
+    def _write_workflow_report(self):
+        report = self._workflow_report_payload()
+        try:
+            directory = self.root / "scans" / report["scan"]["artifact_id"]
+            manifest = json.loads((directory / "scan_manifest.json").read_text(encoding="utf-8"))
+            parameters = ("requested_range_mm", "range_mm", "grid", "calibration", "stage_origin_steps",
+                          "stage_directions", "duration_seconds", "started_at", "completed_at")
+            report["scan"].update(evidence=manifest["evidence"], frame_count=manifest["frame_count"],
+                status="completed" if not manifest["missing_count"] and not manifest["stopped"] else "partial",
+                parameters={key: manifest[key] for key in parameters},
+                panorama="panorama.png", manifest="scan_manifest.json")
+            for target in report["targets"]:
+                focus = target["focus"]
+                attempt = focus.get("attempt_id") if focus else None
+                if attempt and focus.get("record"):
+                    try:
+                        record = (self.root / "focus" / f"{attempt}.json").read_text(encoding="utf-8")
+                        focus["result"] = json.loads(record)
+                    except (OSError, ValueError) as exc:
+                        focus["record_error"] = str(exc)
+            public = self.workflow_archive.create(report, directory)
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            logging.getLogger(__name__).exception("Workflow report %s failed", report["run_id"])
+            with self.lock:
+                self.state["workflow"].update(stage="report_failed", error=str(exc))
+                if not self.state["stopped"]:
+                    self.state.update(phase="done", step=7, pump=False)
+                self._log("运行已结束，报告生成失败，可重试：" + str(exc))
+                self._save_session()
+            return
+        with self.lock:
+            latest = self.workflow_archive.status(report["run_id"]) or public
+            self.state["workflow"].update(stage="done", report=latest, error=None)
+            if not self.state["stopped"]:
+                self.state.update(phase="done", step=7, pump=False)
+            self._log("运行报告已写入本机")
+            self._save_session()
+
+    def _workflow_archive_changed(self, report):
+        with self.lock:
+            workflow = self.state["workflow"]
+            if workflow is not None and workflow["run_id"] == report["run_id"]:
+                workflow["report"] = report
+                self._publish()
+
+    def _clean(self, generation, target_ids, *, workflow=False):
         with self.lock:
             if not self._alive(generation):
                 return
             return_phase, return_step = self.state["phase"], self.state["step"]
             round_number = len(self.state["rounds"]) + 1
+        description = ("喷洗和复检均为模拟。使用当前目标清单，不驱动喷嘴，不拍摄复检照片。" if workflow
+                       else "本期工作页只模拟处理结果，不连接真实设备；点动页单独复用安全运动链。")
         approved = self.confirm._ask("clean", [
-            f"第 {round_number} 轮将对名单进行 Mock 流转演示：" + "、".join(target_ids),
-            "本期工作页只模拟处理结果，不连接真实设备；点动页单独复用安全运动链。"])
+            f"第 {round_number} 轮将对名单进行 Mock 流转演示：" + "、".join(target_ids), description])
         with self.lock:
             if not approved or not self._alive(generation):
                 if self._alive(generation):
@@ -1236,7 +1783,7 @@ class Bridge:
             with self.lock:
                 if not self._alive(generation):
                     return
-                self.state.update(phase="cleaning", step=4, pump=True, selected=target_id)
+                self.state.update(phase="cleaning", step=4, pump=not workflow, selected=target_id)
                 self._publish()
             if not self._pause(generation):
                 return
@@ -1276,6 +1823,9 @@ class Bridge:
                 target["verdicts"].append(dict(round=round_number, **result,
                     verdict="cleared" if result["passed"] else "residual", gx=target["gx"], gy=target["gy"]))
                 self._append_history(target, after, "脚本轮次", kind="script_round")
+                if workflow and self.mode == "real":
+                    target["latest"]["area_evidence"] = "实拍全图标注面积；残余面积为模拟结果"
+                    target["history"][-1]["area_evidence"] = target["latest"]["area_evidence"]
                 per_target.append(dict(id=target_id, **result))
                 (cleared if result["passed"] else below).append(target_id)
             mean_rate = sum(item["rate"] for item in per_target) / len(per_target)
@@ -1285,8 +1835,12 @@ class Bridge:
                 included_count=len(target_ids), cleared_count=len(cleared), residual_count=len(below),
                 evidence="synthetic_ui_scenario", physical_effect_verified=False)
             self.state["rounds"].append(copy.deepcopy(record))
-            self.state["panorama"]["frame"] = self._panorama_frame("MOCK 复检全图 · 与清洗前同坐标对照 · 非实物效果")
-            self.dataset_sources["panorama_after"] = self.state["panorama"]["frame"]
+            if workflow:
+                # Draw the simulated target verdicts over the original scan coordinates.
+                self.state["panorama"]["recheck_frame"] = self.state["panorama"]["frame"]
+            else:
+                self.state["panorama"]["frame"] = self._panorama_frame("MOCK 复检全图 · 与清洗前同坐标对照 · 非实物效果")
+                self.dataset_sources["panorama_after"] = self.state["panorama"]["frame"]
             self.state.update(phase="recheck_decision", step=6, recheck=record,
                 frame=self.state["panorama"]["frame"])
             self._save_session()
@@ -1391,7 +1945,7 @@ class Bridge:
         if action not in ("enter", "move", "spray", "recheck", "state"):
             raise IntentError("UNKNOWN_ACTION", "人工处理仅接受五个动作", 400)
         if self.mode == "real":
-            raise IntentError("REAL_JOG_ONLY", "Real 模式仅接通独立点动；处理台流程仅支持 Mock")
+            raise IntentError("REAL_JOG_ONLY", "此处理台入口使用模拟流程；实机移动请在人工微调中执行")
         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
         with self.lock:
             if request_id in self.manual_seen:
@@ -1498,6 +2052,102 @@ class Bridge:
                 self._log(f"已存证 · {label} · {saved.as_posix()}")
             return {"accepted": True, "duplicate": False, "path": saved.as_posix(), "evidence": source}
 
+    def _dataset_photo_context(self, role):
+        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
+
+        frame = self.state["frame"]
+        if not self._preview_active() or not isinstance(frame, str) or not frame.startswith(PNG_PREFIX):
+            raise IntentError("NO_PREVIEW_FRAME", "没有可保存的实时预览帧")
+        source = "camera" if self.mode == "real" and self.state["evidence"] == "camera" else "mock"
+        exposure, gain = None, None
+        if source == "camera" and self._camera_provider is not None:
+            exposure, gain = self._camera_provider.capture_settings()
+        position = self.adjust_position_cache or self.position_cache
+        steps = (position["x_steps"], position["y_steps"], position["z_steps"])
+        if not position["known"] or self.worker_busy:
+            steps = (None, None, None)
+        x, y, z = (None if step is None else step / per_mm
+                   for step, per_mm in zip(steps, (STEPS_PER_MM, STEPS_PER_MM, Z_STEPS_PER_MM)))
+        light = self.light_controller.snapshot()
+        light_percent = (light["percent"] if light["enabled"] else 0) if light["enabled"] is not None else None
+        now = datetime.now().astimezone()
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now.timestamp()))
+        sidecar = dict(file=f"{source}-{stamp}-{secrets.token_hex(5)}.png", role=role,
+                       captured_at=now.isoformat(timespec="milliseconds"), stage_x=x, stage_y=y, stage_z=z,
+                       exposure_us=exposure, gain=gain, light_percent=light_percent, source=source)
+        return frame, sidecar
+
+    def _submit_dataset(self, action, args, request_id, signature):
+        # This lock orders dataset intents only. PNG decoding, local disk and
+        # the archive worker never hold the bridge lock used by STOP or jog.
+        with self._dataset_intent_lock:
+            with self.lock:
+                if request_id in self.seen:
+                    if self.seen[request_id] != signature:
+                        raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
+                    return {"accepted": True, "duplicate": True}
+                if self.closed.is_set() or self._dataset_recovery_failed:
+                    raise IntentError("DATASET_UNAVAILABLE", "采集会话不可用，请检查本机采集目录后重启桥", 503)
+                dataset = self.state["dataset"]
+                group = dataset["group"]
+                if action == "dataset.open":
+                    if group is not None:
+                        raise IntentError("DATASET_ALREADY_OPEN", "请先关闭当前样本组")
+                elif group is None or args.get("group_id") != group["group_id"]:
+                    raise IntentError("DATASET_GROUP_MISMATCH", "样本组已关闭或编号不匹配，请刷新当前组")
+                if action == "dataset.capture":
+                    role = args.get("role")
+                    if set(args) != {"group_id", "role"} or not isinstance(role, str) or role not in ROLES:
+                        raise IntentError("INVALID_ARGS", "请选择合同中的照片角色", 400)
+                    frame, sidecar = self._dataset_photo_context(role)
+                    sidecar["file"] = dataset_filename(group, sidecar["file"])
+                self.seen[request_id] = signature
+
+            try:
+                if action == "dataset.open":
+                    group = new_group(args)
+                elif action == "dataset.close":
+                    group = complete_group(group, {key: value for key, value in args.items() if key != "group_id"})
+            except ValueError as exc:
+                with self.lock:
+                    self.seen.pop(request_id, None)
+                raise IntentError("INVALID_ARGS", str(exc), 400) from exc
+
+            result = {"group_id": group["group_id"]}
+            try:
+                if action == "dataset.open":
+                    self._dataset_directory, fallback = self.capture_store.open_dataset(group)
+                elif action == "dataset.capture":
+                    sidecar["focus_score"] = preview_focus(frame)
+                    destination = self.capture_store.save_dataset_photo(self._dataset_directory, frame, sidecar)
+                    photo = {key: sidecar[key] for key in ("file", "role", "focus_score")}
+                    photo["qualified"] = photo["focus_score"] >= dataset["focus_threshold"]
+                    result.update(last_photo=photo, path=destination.as_posix(), evidence=sidecar["source"])
+                else:
+                    self.capture_store.close_dataset(self._dataset_directory, group)
+                    self._dataset_directory = None
+            except (OSError, ValueError) as exc:
+                with self.lock:
+                    self.seen.pop(request_id, None)
+                logging.getLogger(__name__).warning("Dataset capture failed (%s)", type(exc).__name__)
+                raise IntentError("DATASET_SAVE_FAILED", "采集资料写入失败，请检查本机采集目录", 500) from exc
+
+            with self.lock:
+                while len(self.seen) > 512:
+                    self.seen.popitem(last=False)
+                if action == "dataset.open":
+                    dataset.update(group=group, last_photo=None)
+                    if fallback:
+                        self._log("采集目录不可写，已回退本机默认目录")
+                    self._log(f"已开启样本组 · {group['group_id']}")
+                elif action == "dataset.capture":
+                    dataset["last_photo"] = photo
+                    self._log(f"已保存采集图 · {sidecar['file']} · {sidecar['role']}")
+                else:
+                    dataset["group"] = None
+                    self._log(f"已关闭样本组 · {group['group_id']}")
+            return {"accepted": True, "duplicate": False, **result}
+
     def _submit_light(self, action, args, request_id, signature):
         if action == "light.probe":
             if args:
@@ -1551,6 +2201,8 @@ class Bridge:
             if args:
                 raise IntentError("INVALID_ARGS", "拍照存证不接受参数", 400)
             return self._capture_preview(request_id, signature)
+        if action in ("dataset.open", "dataset.capture", "dataset.close"):
+            return self._submit_dataset(action, args, request_id, signature)
         if action in ("light.set", "light.probe"):
             return self._submit_light(action, args, request_id, signature)
         with self.lock:
@@ -1629,17 +2281,18 @@ class Bridge:
                 if self.mode == "real":
                     if action in ("clean", "recheck.rewash", "recheck.finish"):
                         raise IntentError("REAL_CLEAN_NOT_SUPPORTED", "Real 模式仅接通点动，当前桥未接入实机清洗")
-                    if (action in ("target.enter", "target.leave", "target.spray", "target.recheck")
-                            or isinstance(action, str) and action.startswith("adjust.")):
-                        raise IntentError("REAL_JOG_ONLY", "Real 模式仅接通独立点动；处理台和微调仅支持 Mock")
+                    if action in ("target.enter", "target.leave", "target.spray", "target.recheck"):
+                        raise IntentError("REAL_JOG_ONLY", "此动作当前使用模拟处理台；实机移动请进入人工微调")
                 adjustment = self.state["adjustment"]
                 if adjustment is not None and action not in (
                         "zero", "arm", "disarm", "jog", "light", "adjust.enter", "adjust.next", "adjust.back",
-                        "adjust.exit", "adjust.commit", "adjust.cancel"):
+                        "adjust.exit", "adjust.commit", "adjust.cancel") and not (
+                        action == "workflow.finish" and self.state["stopped"]):
                     raise IntentError("ADJUSTMENT_ACTIVE", "请先完成或撤销人工微调")
                 knob_request_id = None
                 if action == "jog" and "source" in args:
-                    if adjustment is not None or (self.state["treatment"] or {}).get("active"):
+                    if ((adjustment is not None and self.mode != "real")
+                            or (self.state["treatment"] or {}).get("active")):
                         raise IntentError("INVALID_JOG", "旋钮仅支持独立点动", 400)
                     fields = {"direction", "steps", "source"} if "direction" in args else {"dx", "dy", "steps", "source"}
                     if args["source"] != "knob" or set(args) != fields:
@@ -1665,12 +2318,13 @@ class Bridge:
                     self.state["error"] = None
                     self.state.update(phase="idle", camera=False, pump=False, stopped=False,
                         step=-1, selected=None, targets=[], report=None, frame=None, focus=None,
-                        panorama=None, current_round=0, rounds=[], recheck=None, adjustment_history=[], treatment=None)
+                        panorama=None, scan=None, target_focus=None, current_round=0, rounds=[], recheck=None,
+                        adjustment_history=[], treatment=None, workflow=None)
                     if self.mode == "real":
                         self.state["evidence"] = "mock"
                     self._log("工作流已复位；点动仍需有效参考点")
                     self._save_session()
-                elif self.state["stopped"] and action not in ("target.leave", "recheck.finish"):
+                elif self.state["stopped"] and action not in ("target.leave", "recheck.finish", "workflow.finish"):
                     raise IntentError("STOPPED", "停止后请先复位或归零")
                 elif action == "arm":
                     if self._active_sink().position().xy() is None:
@@ -1720,15 +2374,25 @@ class Bridge:
                     else:
                         self._frame()
                         self._log("Mock 合成画面已打开")
+                elif action == "camera.restart":
+                    if args or self.mode != "real" or self.state["phase"] not in ("idle", "live", "review"):
+                        raise IntentError("CAMERA_RESTART_UNAVAILABLE", "当前流程不能重新请求实机相机")
+                    self._launch(self._restart_camera)
                 elif action == "detect":
                     if self.state["phase"] != "live":
-                        raise IntentError("INVALID_PHASE", "请先打开 Mock 摄像头")
-                    self._launch(self._detect)
+                        raise IntentError("INVALID_PHASE", "请先打开摄像头")
+                    if self.mode == "mock" and not args:
+                        self._launch(self._detect)
+                    else:
+                        self._request_scan(args)
                 elif action == "rescan":
                     if self.state["phase"] != "review":
                         raise IntentError("INVALID_PHASE", "仅全图审核时允许重新扫描")
-                    self.sink.disarm()
-                    self._launch(self._detect)
+                    if self.mode == "mock" and not args:
+                        self.sink.disarm()
+                        self._launch(self._detect)
+                    else:
+                        self._request_scan(args)
                 elif action in ("target.select", "target.review"):
                     if self.state["phase"] != "review" and not (
                             action == "target.select" and self.state["phase"] in ("recheck_decision", "done")):
@@ -1746,9 +2410,15 @@ class Bridge:
                     self._publish()
                 elif action == "target.annotate":
                     self._annotate_target(args)
+                elif action == "target.focus":
+                    self._request_target_focus(args)
+                elif action in ("workflow.simulate", "workflow.finish"):
+                    self._workflow_action(action, args)
                 elif action == "target.add":
                     if self.state["phase"] != "review":
                         raise IntentError("INVALID_PHASE", "仅全图审核阶段允许人工补标")
+                    if self.mode == "real":
+                        raise IntentError("SHAPE_REQUIRED", "请在全图上画出目标形状后保存")
                     gx, gy = args.get("gx"), args.get("gy")
                     if any(isinstance(v, bool) or not isinstance(v, (int, float))
                             for v in (gx, gy)) or not (0 <= gx <= 30 and 0 <= gy <= 20):
@@ -1762,12 +2432,16 @@ class Bridge:
                     self.state["selected"] = None
                     self._publish()
                 elif action == "clean":
+                    if self.state["workflow"] is not None:
+                        raise IntentError("WORKFLOW_ACTION_REQUIRED", "请在扫描工作台开始模拟喷洗与复检")
                     targets = [t["id"] for t in self.state["targets"] if t["included"]]
                     if self.state["phase"] != "review" or not targets:
                         raise IntentError("NO_APPROVED_TARGETS", "请先识别并审核至少一个目标")
                     self.sink.disarm()
                     self._launch(lambda gen: self._clean(gen, targets))
                 elif action == "recheck.rewash":
+                    if self.state["workflow"] is not None:
+                        raise IntentError("WORKFLOW_ACTION_REQUIRED", "本次模拟结果和报告可在扫描工作台查看")
                     if self.state["phase"] not in ("recheck_decision", "done") or not self.state["recheck"]:
                         raise IntentError("RECHECK_REQUIRED", "请先完成本轮复检")
                     targets = list(self.state["recheck"]["below_ids"])
@@ -1776,6 +2450,8 @@ class Bridge:
                     self.sink.disarm()
                     self._launch(lambda gen: self._clean(gen, targets))
                 elif action == "recheck.finish":
+                    if self.state["workflow"] is not None:
+                        raise IntentError("WORKFLOW_ACTION_REQUIRED", "请在扫描工作台查看或生成运行报告")
                     self.sink.disarm()
                     self._finish_report()
                 elif action == "light":
@@ -1804,6 +2480,7 @@ class Bridge:
         self.poller.join(1)
         self.light_controller.close()
         self.capture_store.close()
+        self.workflow_archive.close()
         if self._camera_provider is not None:
             self._camera_provider.close()
         if self._camera_publisher is not None:
@@ -1860,6 +2537,37 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self._allowed()
             path = unquote(urlsplit(self.path).path)
+            status = re.fullmatch(r"/workflow-runs/([a-f0-9]{24})/status\.json", path)
+            if status:
+                report = self.server.bridge.workflow_archive.status(status[1])
+                if report is None:
+                    raise IntentError("NOT_FOUND", "运行报告状态不存在", 404)
+                return self._json(200, report)
+            workflow = re.fullmatch(
+                r"/workflow-runs/([a-f0-9]{24})/(report\.(?:html|json)|(?:scan_manifest|sha256)\.json|panorama(?:_preview)?\.png)",
+                path,
+            )
+            if workflow:
+                root = self.server.bridge.root / "workflow-runs"
+                directory = root / workflow[1]
+                artifact = (directory / workflow[2]).resolve()
+                if artifact.parent != directory or not artifact.is_file():
+                    raise IntentError("NOT_FOUND", "运行报告文件不存在", 404)
+                media = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png"}
+                with artifact.open("rb") as file:
+                    self._headers(200, media[artifact.suffix])
+                    shutil.copyfileobj(file, self.wfile)
+                return
+            scan = re.fullmatch(r"/api/scans/([a-f0-9]{24})/(panorama(?:_preview)?\.png)", path)
+            if scan:
+                root = (self.server.bridge.root / "scans").resolve()
+                artifact = (root / scan[1] / scan[2]).resolve()
+                if not artifact.is_relative_to(root) or not artifact.is_file():
+                    raise IntentError("NOT_FOUND", "扫描全图不存在", 404)
+                with artifact.open("rb") as image:
+                    self._headers(200, "image/png")
+                    shutil.copyfileobj(image, self.wfile)
+                return
             if path == "/api/dataset/status":
                 query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
                 if set(query) != {"run_id"} or len(query["run_id"]) != 1:

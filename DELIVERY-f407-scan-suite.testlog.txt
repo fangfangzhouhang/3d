@@ -1,0 +1,235 @@
+F407 授权握手与 XY 扫描全图施工记录
+2026-12-03 | 原基线与第一部分软件验收
+
+Git 基线
+  git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+  origin/main  48519df -> f8251df
+  本地施工分支 feat/f407-arm-scan-suite
+  开工 HEAD f8251df7589cb075e3144b3bb68f1d98cce51f14
+  开工时 GitHub 中未发现同名远端分支
+  开工时 git diff --stat f8251df 的标准输出为空
+
+P1-S1 仓内固件断言核对
+  F407 的现有授权和正在执行都会返回 ERR: ARM_REJECTED。
+  来源 MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/test_protocol.c，第 134–151 行。
+  受 Z_LIMIT 拒绝的 DOWN 可以保留授权，同一授权下随后 UP 启动。
+  来源同文件第 546–550 行。
+  F103 联合入口 HELLO 同为 STEP_OK v0.3，ARM 交给 pump_controller.core。
+  来源 MicroCleaningVision/firmware/STM32F103C8T6/common/main.c，第 180、283–290 行。
+  来源 MicroCleaningVision/firmware/STM32F103C8T6/common/safety/control_core.c，第 180–206 行。
+  以上为源码与既有断言核对，本轮未运行 C 固件替身或连接台架。
+
+Node 原基线 | v24.15.0 | MicroCleaningVision/webui/qa 下九份 test-*.mjs
+  沙箱内子进程启动返回 spawn EPERM。原生重跑能启动，但默认临时目录没有 Playwright。
+  指向本机已有 Playwright、Edge 和 Python 后重跑全部九套。
+  node --test <九份 webui/qa/test-*.mjs>
+  46 项，45 通过，1 失败，0 跳过，88.643 秒。
+  基线超时项 test-real-jog-console.mjs:278
+  Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog
+  zero() 等待状态前置条件，page.waitForFunction 超时 10000 ms。
+  使用相同运行时单独复跑该项，1 通过，0 失败，6.668 秒。
+  node --test --test-name-pattern 'Mock console keeps its slide entry' MicroCleaningVision/webui/qa/test-real-jog-console.mjs
+  浏览器用例在独立工作树重写了四张 report-upload-*-delta12.png，运行结束后按基线恢复对应四个文件，并核对已跟踪文件无差异。
+
+Python 原基线 | Python 3.12.4 | pytest 9.2.0
+  沙箱内原命令 python -m pytest MicroCleaningVision/test -q 未产出摘要，已结束该次试跑。
+  原生环境从仓库根运行同一测试目录，收集时 66 项报错，包括无法导入 demo、microcleaning。
+  工作进程设置 PYTHONPATH 为检出的 MicroCleaningVision 目录后复跑同一测试目录，未修改对应测试。
+  python -u -m pytest MicroCleaningVision/test -q -o faulthandler_timeout=30 --junitxml <临时目录日志>
+  JUnit 905 主用例、396 子测试，0 失败、0 错误、0 跳过，181.424 秒。
+  用例达到 100%，JUnit 写出后 pytest 在清理共享临时路径 pytest-current 时发生 WinError 5，因此进程返回 1。
+  指定 SHA 的测试目录内没有施工单列出的两个 JogPageTkTests 用例。
+  另一次用源码导出树和独占 --basetemp 运行，904 通过、393 个子测试通过。
+  导出树没有 .git，使仓库内目标目录保护用例失败。另有三个并行运行时的串口取消子测试超时。
+  此次导出树结果与正式 Git 工作树条件不同，保留作运行环境记录。
+
+第一部分专项结果
+  负责人批准只读身份识别在先、F407 条件 ARM、F103 零 ARM。
+  python -u -m pytest MicroCleaningVision/test/test_f407_arm.py -q -p no:cacheprovider
+  10 通过，1.33 秒。通过真实桥的提交和确认入口注入 FakeF407。
+  X +32、X -16、Y +24、Y -12、Z +100 全部完成。Z -25 返回 Z_LIMIT 且零位置变化。
+  串口、点动、闭环及编排的既有用例 203 通过、99 子测试，107.21 秒。
+  原桥接发送和同连接 STOP 的定向用例 6 通过、63 未选中，2.31 秒。
+  更宽回归首跑 387 通过、175 子测试通过，3 个旧确认用例仍期望只有 3 条报文。
+  改为逐条断言且保留原确认条件后，python -u -m pytest MicroCleaningVision/test/test_web_bridge_knob_fix.py MicroCleaningVision/test/test_f407_arm.py -q --basetemp <独占路径>，27 通过，2.12 秒。
+  本部分浏览器源码未改。浏览器回归随第二部分同步对齐其两处完整线序断言。
+
+证据路径与 SHA-256
+  施工单 SHA-256
+  5bd63a4a7748782e2981482c04c43c456a39ca81964534b390cbd5eb098b6f58  大创-实机运动与扫描全图合并施工单-20261203.md
+  第一部分施工记录快照 SHA-256
+  cab52bceb632691e8fc19934338f40b581d71ba6b3e766f1e51cf2b449f4aa66  DELIVERY-f407-scan-suite.md
+  原始基线日志目录 C:\Users\ASUS\AppData\Local\Temp\mcv-f407-scan-suite-20261203
+  1c7a92e8fa35b811af8cb7220533b7378cff1c0df203ecc91245d55165ab450b  baseline-node-playwright.txt
+  628d31bd3c51144c971e00e7ac349837bf6b3c426533e39b342acfdf68a6bad6  baseline-node-focus.txt
+  94d23386e207a9ced30966d046e4551c326539defaee52fe05537f2ea91e495a  baseline-pytest-project-path.txt
+  4a9c0917d6fde3272256e08bb7e9820b6a55af43de6a889b77ab94e446b5a23c  baseline-python-project-path.xml
+  cd3693e8271b808482fd674afda4f9c4150594455a8a3d644351536650fafcb2  p1-existing-fixtures-pytest.txt
+  69728e2ff37a9a43059be9ce028f2196815493883b2851807d12e751432085e0  p1-existing-bridge-wire-pytest.txt
+  e29aade101a781689f24b0c1930a27b89302a217c611dcd1633120a1b16e8269  baseline-pytest-isolated.txt
+  91630ca978edf0172fc1ce9b63a6560fd0eb9e7405055f73204df76f0624a1cf  baseline-python-isolated.xml
+  ee2a87927e7ab2973a3da66002174760fe619976dc58351c6083e3f25ec54d50  part1-pytest.txt
+  2c75f6ad3a06c277f3b4c6d085ef85941933b9336a07b564ced3c101ddaea2c5  p1-confirmation-retest.txt
+
+验收进度
+  P1-S1 停点经负责人批准解除。P1-S2～P1-S5 替身验收通过。
+  证据为基线和第一部分的离线软件回归。实机复测与部署由现场负责人安排。
+
+第三部分 · 原 P2-S0 / v2 P3-S0 缺失复核
+  Git 树 f8251df 中缺少 demo/dataset_capture.py 与 webui/dataset-capture-panel.js。
+  桥内无 dataset.open / dataset.capture / dataset.close。单张拍照存证与结果页 run_id 上传均存在，分别是不同链路。
+  在另一工作树中只读核对原 B1 提交 68e1e3200434e598d80eb3892a7b8cc5baefde1d，面板和开组链均存在。
+  v2 P3-S1 起各项先等第二部分验收。负责人在本轮明确批准移植两套依赖。
+
+Part 1 supplement | e6a6de867b6b00ba6dbe1c63ec1ce92196b8a7ed
+  python -u -m pytest MicroCleaningVision/test/test_f407_arm_supplement.py -s -q -p no:cacheprovider --basetemp <独占路径>
+  1 通过，1.15 秒。每次使用真实 Bridge Intent 和 FakeF407。
+  20/20，序号 1–20，轮末 XYZ 脉冲 (0, 0, 100)。
+  解武装、确认人工归零、重新持续武装，5/5，序号 21–25，轮末 (0, 0, 15)。
+  25 ARM / 25 运动，未武装或等待归零确认阶段零串口流量。
+  7fa38fb7b90d0dcc9a203581e5349bbcffb2d21bd75c3602bcdb99e6143a838f  MicroCleaningVision/test/test_f407_arm_supplement.py
+  df67aec487571ffeee680dfccb83e097533b880a0987dd5f96fd45506aa8824f  %TEMP%/mcv-f407-supplement-3f0ab32accb1477d8e577128f1a9a9cf/pytest.log
+
+Part 2 | 实机微调软件验收
+  4 项 Real Bridge/FakeF407 微调全通过。与 Mock 邻近用例合跑 15 通过、4 子测试通过，6.19 秒。
+  整套相邻回归首次 107 通过、60 子测试通过；一项短超时 Mock 归零准备返回 POSITION_UNKNOWN。
+  单独复跑该用例、另一条 Mock 撤销用例和 4 项 Real 微调，共 6 通过、4 子测试通过，6.73 秒。
+  模拟喷洗、复检、结果方法的 AST 逐项一致，Mock 微调 10 种渲染 HTML 逐字节一致。
+  e29415ace3f0937d2d882f7b5ce99846c538f9c22dae12d83aafc433b8c977ce  v2-part2-pytest.txt
+  ea969188a5396ff0d04fcb624f29d17c4e05ed5e352486c1e9aca9b2e2d34563  v2-part2-retest.txt
+  7310b9782eb0bd65f88daf5f0969ae5689ceef607fb4bc65591b6d344f21ef1f  %TEMP%/mcv-f407-adjust-2d631b7819bc4dafad61ac17bff6ac32/pytest.log
+
+Part 3 | 扫描、审核与 B1 软件验收
+  35/88 格，3×3 的五个合成标记最大误差 0.000 px，缺失区透明，停止时保留已拍格。
+  最终引擎 8 项通过；5×5 整图增加预览前后 SHA-256 一致，预览 3072×2800，454612 字节。
+  B1 / 相机替身回归 38 项通过。实机桥替身联调三种分类组、扫后补标和 STOP。
+  Python 全量首跑 935 通过、396 子测试通过。原实机用例期望无依赖仍生成假图，改为断言真实相机缺失时不生成全图。另一项 Mock 会话首跑未成功完成，两项及新增桥用例一起复跑 5 通过，17.89 秒。
+  原基线 Node 串行 46/46。第三部分初跑 43 通过、2 失败、1 取消。冻结前的触控断言显示源哈希变化，66 个场景零违规。两处原线序测试更新为包含只读查询，Mock 归零检查等位置状态发布后再断言。
+  冻结源码后串行复跑三项全部通过，68.14 秒，触控复核 66 视图、285 控件、0 违规。
+  Edge 1024×600 和 1280×720 均核对扫描、停止在卡片可见范围。Real 页面与 B1 三组输入的浏览器交互用替身完成。
+  7104ff5a31e6643bef100eb1f486ad943853e4be9fb1288575463f8e01ea372a  v2-baseline-node-serial.txt
+  772154a3815be449f5da46e0e30f98e8edc440cf84bb1d29582c833b550c8ba5  v2-part3-pytest.txt
+  c151c61c79fb7175e1c41018d74328d9c264e0957744fc396258da8653332814  v2-part3-focused-retest.txt
+  ff5553ea66614830fb2b64482946ce5fec3594dffeb2a6aded1f54f884a38f73  v2-part3-node-serial.txt
+  055605ea7e2cd1c29c941cf21e25979d4a74bdec737dda2023815395688e950b  v2-part3-node-frozen-retest.txt
+  efb9b4cf5fda29b5a2aae0c6c9e25bb980689fedae6a444713eb4f6a4ffbef06  p3-capture-and-native-camera-final-pytest.txt
+  30fd3f4f76a0726762d2fbefae3dc2ab5f236f5d9007162e1ff18cb99598bd02  p3-ui-frontend-contract.json
+  db8076cb61c47fa542965dae680f9c1cb63262f4397ba95fff2ef7db3d106490  p3-ui-workbench-layout.json
+
+Part 4 | 自动对焦目标位
+  从 a281dc417c1b0f3e485e2b5ce0e9672ce237d926 逐字节移植。
+  89f76be2cd1c3787d8761d5f6e58e7c8ed27cfb5b9280a0d9abb0091d55f00ab  MicroCleaningVision/demo/autofocus.py
+  874743329d0bd1c2b2d99380e4e47a2d2d21ebf2403052e5ec7a2c453ebda7cd  MicroCleaningVision/demo/autofocus_defaults.json
+  冻结算法回放 21 项通过。目标位 E2E 2 项通过，XY (252, -225) 步先到位。
+  Mock 焦面与 Z 账本一致；Real 替身 Z_LIMIT 留空焦面并保留已有 Z=300 步。
+  冻结算法、目标位、相邻微调和扫描合跑 30/30，13.79 秒。
+  相机替身与目标中心修改回归 16 通过、69 未选中，10.33 秒。
+  93bd21e875247f49e75c8c15484e5b9ab6117448d90b7676657d28459b357cad  v2-part4-pytest.txt
+  561f2ea2db1a3fb3cf62450d64ddd8d7e14d7385e8e356211555c876dfc37c40  p4-workflow-focus-e2e-pytest.txt
+  证据为 v2-part4-pytest.txt、p4-workflow-focus-e2e-pytest.txt 与冻结回放日志。
+
+第一部分定版完整 Python 回归
+  PYTHONPATH 指向检出的 MicroCleaningVision 目录。
+  python -u -m pytest MicroCleaningVision/test -q --basetemp <独占路径> --junitxml <临时目录日志>
+  915 通过，396 子测试通过，0 失败，0 跳过，180.49 秒，退出码 0。
+  与原工作树基线 JUnit 相比新增 10 项，子测试数相同，失败用例集合均为空。
+  4a906f95c5e2a556b400dc14c0b619ae8e07ce3c1c95144c71e19598323a062a  part1-full-pytest.txt
+  5565e698fd5ad3687b99cfc43f8b31df6a10885a33ea22593c8d19311b7433b8  part1-full-python.xml
+
+第一部分提交 319adae2ca377c0af5594aa66159609f6fcbc78c 的改动量
+  生产代码 3 文件，+116/-4，无新增文件。
+  测试及替身 12 文件，+504/-22。新增 MicroCleaningVision/test/fake_f407.py 和 MicroCleaningVision/test/test_f407_arm.py。
+  文档 2 文件，+131/-0。新增 DELIVERY-f407-scan-suite.md 与 DELIVERY-f407-scan-suite.testlog.txt。
+  git diff --stat f8251df HEAD 原始输出
+ DELIVERY-f407-scan-suite.md                        |  55 ++++
+ DELIVERY-f407-scan-suite.testlog.txt               |  76 ++++++
+ MicroCleaningVision/demo/closed_loop_fixture.py    |   4 +-
+ .../orchestration/hardware_executor.py             |   2 +
+ .../control_system/serial/stage2_link.py           |  68 ++++-
+ .../control_system/serial/stage2_protocol.py       |  50 +++-
+ .../control_system/serial/test_f103_session.py     |  11 +-
+ .../test/control_system/serial/test_stage2_link.py |   6 +-
+ MicroCleaningVision/test/fake_f407.py              | 144 ++++++++++
+ .../test/integration/test_closed_loop_dry_run.py   |   4 +-
+ MicroCleaningVision/test/test_demo_pipeline.py     |   8 +-
+ MicroCleaningVision/test/test_f407_arm.py          | 297 +++++++++++++++++++++
+ MicroCleaningVision/test/test_jog_stop.py          |  13 +-
+ MicroCleaningVision/test/test_manual_jog.py        |   4 +-
+ MicroCleaningVision/test/test_manual_jog_z.py      |  19 +-
+ MicroCleaningVision/test/test_web_bridge.py        |  10 +-
+ .../test/test_web_bridge_knob_fix.py               |   6 +-
+ 17 files changed, 751 insertions(+), 26 deletions(-)
+
+第一部分提交 319adae2ca377c0af5594aa66159609f6fcbc78c 的 Git blob SHA-256
+cab52bceb632691e8fc19934338f40b581d71ba6b3e766f1e51cf2b449f4aa66  DELIVERY-f407-scan-suite.md
+26223a9251fa7cdbbbcd6f78f88bf1d5f5865f8ed47cbd9554fd73a050bb60b9  DELIVERY-f407-scan-suite.testlog.txt
+063c07c94ddc9068a73af8ef69ed3a695c0fe41e66cb42121aa1df5a6bbc1a81  MicroCleaningVision/demo/closed_loop_fixture.py
+a3f6c344c2e2f1535d421ecfd5c4f8a25a3671ca6937da7b7a3d9196b4df139e  MicroCleaningVision/microcleaning/control_system/orchestration/hardware_executor.py
+34c1bd78912d9286059f69bba2ee7ff77aab827ea97b8dee7e6cc155b7943fc3  MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py
+5ae3af08c6ae09fcee8f5a3636f57c40d06c774bf95f77d67c6f68ddfb8e11da  MicroCleaningVision/microcleaning/control_system/serial/stage2_protocol.py
+58712633f789dc220c0d2fd65c3293ebb8311d440133db87eddfa1bb646bc7ca  MicroCleaningVision/test/control_system/serial/test_f103_session.py
+b380f6aee5a3f7ebea0cb6587cd1db5e5b95348e2b950adee8cb713cc5785575  MicroCleaningVision/test/control_system/serial/test_stage2_link.py
+05ae2c6d4c0bf5c243e90da93c86468cffc481b0bdef654db7526267148ccca0  MicroCleaningVision/test/fake_f407.py
+515783565a6db0d32ec478ba3c045463f1350920b38320a19aa119a27bb054e4  MicroCleaningVision/test/integration/test_closed_loop_dry_run.py
+f9d884479803c48f0841c69d6fd951e04ea3ee275f767a71c73834be15eedde8  MicroCleaningVision/test/test_demo_pipeline.py
+147557e8ea980941f6a65a5f4d7c00466460bb82193f49c54a31c86b8c87a499  MicroCleaningVision/test/test_f407_arm.py
+4e45b7133cc21e5dfee4af0699aec3f41df641a27663805fadb453af610c23e4  MicroCleaningVision/test/test_jog_stop.py
+0177638434d0ce88e90545ddb7b5ca1a09b91e4ea981fae0053a5eb5793a9b43  MicroCleaningVision/test/test_manual_jog.py
+4117e4d6624d5e66b70ab7d0b96d11040ce67b68eef863c35c9f72c2118be436  MicroCleaningVision/test/test_manual_jog_z.py
+5e278eb1c5e615f7375fa06f33afc18b3919451c0ead6b5a6cdaa47ec8aefb13  MicroCleaningVision/test/test_web_bridge.py
+0288358245ae98a51fe7aab2e4162fb9d03042411066c5ef2ab8f48a3b8724f0  MicroCleaningVision/test/test_web_bridge_knob_fix.py
+
+第四部分 · 工作台浏览器验收
+  e3adff3 提交前，22 项前端契约断言与 6 项 Edge 交互检查通过。
+  Real 形状的桥替身覆盖同页补标、归零后对焦、运动确认、焦面显示、微调返回及相机恢复。
+  1024×600 和 1280×720 未发生横向溢出。历史 Delta 3 专项复跑维持既有 9 项失败，失败名无新增。此专项在 qa/test-*.mjs 的定版范围之外。
+  15ea3811f270c5b8a30fb29e9e7f5c54da4e9ee8786f2a16be8a2ce107a8ed8e  p4-ui-browser.json
+
+第五部分 · 专项和七步端到端
+  报告归档专项最终 5 通过，0.54 秒，含可达整夹哈希比对、不可达排队、重启恢复、同名冲突、并行重复和路径检查。
+  99d799c461387931c9ca8ee071da49c8f19e018cb2c01feff00247deae3c88a9  p5-workflow-archive-final-pytest.txt
+  首次完整 E2E 的提前结束与写入错误重试通过。另一项断言首次期待通用模拟来源，实际返回的微调账本来源为 mock_pulse_ledger，按状态字段改正断言。
+  七步完整复跑 1 通过，13.99 秒。35 格、2 个标注、1 个纳入目标、Z=315 µm、X+32 步、41 个文件哈希一致。
+  376d1b287dfab0587b8ac805b0b031c85e595b4199c460ce16aafc801b188693  该次全流程原始 panorama.png
+  025bbc968877adfe4eb93472a897069b17d3a22b6027ba3c9f186378df4b9503  %TEMP%/mcv-workflow-e2e-full-ff7db567ae5a469c9489bde236256c12/pytest.log
+  60739c2fbef5381507c7ee508e5cd7ed61a950787e56e51e5f59e69ceae6bf61  %TEMP%/mcv-workflow-e2e-2f339146621e4b37911353513185fce4/pytest.log
+  该完整专项后进一步隔离 Mock 和 Real 的归档配置，最终完整 Python 套件再次执行两条端到端用例，并检查 Mock 运行不会写入 Real 目录。
+
+第五部分 · Edge 工作台回放
+  三组回放通过。Real 形状的桥替身覆盖模拟确认、同一原图叠加模拟判定、HTML/JSON、共享三态。STOP 后无拼图可显示的中断场景仍能就地生成或重试报告。Mock 旧路线与选择显式三轴参考点、持续武装、尺寸扫描入口分别验证。此组不发送实机命令。
+  最终 1024×600 和 1280×720 无横向溢出，待同步状态完全位于面板可见区，正常滚动位置为零。STOP 按钮 56 px。
+  22f9289cfc1aeeaa461b7ac535396efa97c222d0ccd75fc24b3c8c25c7911944  p5-ui-browser.json
+  5f6f91a9ccc6ad7abb8b4260fee7abf4cad4f77a3fb7517c4c608927368c91af  p5-workbench-pending-1024.png
+  74a84336028310b73241901dc9ab12c94d9c7521a3db99af0b466ee52bbfbf5c  p5-workbench-pending-1280.png
+
+第五部分 · 本机 HTTP 工作台读回
+  以已生成的七步替身产物启动回环服务器。report.html、report.json、原生与预览 PNG、scan_manifest.json、sha256.json 共 6 项 HTTP 200，响应与对应文件 SHA-256 相同。status.json HTTP 200，回读到同一运行编号和待同步状态。
+  deb5d7abb2638e923209265138853f813a7e52f70e7b37220ba26ae68d2b4475  p5-report-http-smoke.txt
+
+最终回归准备
+  P5 初次全量 Python 968 项、396 子测试全部通过，238.97 秒。后续增加 Mock 与 Real 独立归档配置。
+  配置隔离后的单进程安静复验长时间停在 45%，未产出 JUnit。只结束了该 pytest 进程，保留 release-pytest.txt，继续串行浏览器回归，并改用分组、逐用例输出复验 Python。
+  分组定位到旧 Mock 报告在 demo/run_package.py 等待 Edge 的 SVG 截图子进程回收。同机 Edge 的两个运动浏览器套件已记录最终账本和截图，但卡在浏览器退出。测试夹具改为先结束桥状态流，再关闭浏览器。后续使用本机 Chrome 跑 UI 和 SVG 截图。
+  Chrome 首轮 45/46 通过，发现 1280×800 的旧 Mock 工作台中，新增入口独占一行，导致「扫描合成全图」被邻近操作面板挡住。把入口收进已有操作行。原浏览器导航套件复跑 2/2 通过，覆盖 11 条注册路由及该按钮点击。证据为 release-chrome-node.txt 与 release-chrome-navigation-retest.txt。
+  0319be5c729bb2a83468fd58c82a6fa97ba40503bc5433d56e22f3c72e3d95b9  release-chrome-navigation-retest.txt
+
+定版 Python 分组完整回归
+  `PYTHONPATH=MicroCleaningVision`。以同一 pytest 收集规则覆盖测试目录下 28 个顶层文件、data_learning、control_system、integration 与 vision。每组使用独占 basetemp 和 JUnit。旧版 SVG 截图指定已安装 Chrome。四组均退出 0。
+  顶层与桥接 349 主用例、110 子测试，75.43 秒。含当前 Mock/Real 归档隔离、七步报告、提前结束重试、冻结焦栈与拼图。
+  数据 111 主用例、23 子测试，11.49 秒。控制 388 主用例、208 子测试，26.28 秒。集成与视觉 120 主用例、55 子测试，11.36 秒。
+  合计 968 主用例、396 子测试。JUnit 共 1364 个记录，0 失败、0 错误、0 跳过。指定基线为 905 主用例、396 子测试通过。
+  c406b1013109a5f52c5e49620c1a390aff9e7f9f7a73442208d2cd2770ac0338  release-chrome-python-bridge.xml
+  e8dac78387efbb11e9cc8dd5d76d66e3103dc51c684372c3249586ab1e5374ac  release-chrome-python-bridge.txt
+  ff24f4f96b47340ae39e23cf56beac4e682797aca7b987a0fd359450dcf64d1d  release-chrome-python-data.xml
+  84453fafcfd6d49d0c1e344a2bd3e9b9d674feda7e6f978bfe33e128be7f9f2a  release-chrome-python-data.txt
+  f13fd7f958beb6cc649b86678a0cf075d2c47e4115fcbfa2c7ac07286ae74967  release-chrome-python-controls.xml
+  0498f9b7c0f56f44ac4ad037d36138b3a5f0e6843fb39779ff6e3c6a197a3184  release-chrome-python-controls.txt
+  122e630a590f4b647b9f830cc6e08290865f579c8f3fab51ba1c2536c1f702f0  release-chrome-python-integration.xml
+  b75b5e904a4773fb11ac31dc9469a72f8c995abe8d0ccd2c9f0e665fdd5156ec  release-chrome-python-integration.txt
+
+定版浏览器完整回归
+  `node --test --test-concurrency=1`，逐一执行 MicroCleaningVision/webui/qa 的九份 test-*.mjs，Playwright 使用本机 Chrome。
+  46 项，46 通过，0 失败，0 取消，0 跳过，205.141 秒，退出码 0。定版与 v2-baseline-node-serial.txt 的 46 个用例名逐项一致。
+  11 条注册路由全覆盖。触屏布局 66 组、285 个候选元素、0 违规。默认 Mock 扫描按钮按普通可见定位器成功点击。
+  ccfbe53809910ad283fc50159cb16f4bab9736c13ad28b66f69dc4b0740f1a88  release-chrome-node-final.txt
+  布局、导航与测试截图见 %TEMP%/mcv-f407-scan-suite-20261203 与 D:/ShareCache/孙佳俊/delta12-evidence/runtime。QA 自动改写的四张历史报告截图已按原索引内容恢复。

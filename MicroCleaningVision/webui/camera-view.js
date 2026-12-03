@@ -3,9 +3,12 @@ import { button, escape as e } from './components.js';
 const previewPhases = new Set(['idle', 'live', 'stopped']);
 const sourceLabels = {
   camera: '相机实时画面',
-  fallback: '模拟替代画面',
+  fallback: 'MOCK · 模拟替代画面',
   mock: '模拟显微画面',
   panorama: '模拟扫描全图',
+  real_scan: 'REAL · 实机拼接全图',
+  mock_scan: 'MOCK · 模拟拼接全图',
+  real_still: 'REAL · 保留相机帧',
   still: '预览暂停 · 保留画面',
 };
 
@@ -29,8 +32,18 @@ function displayFrame(state, { workflow, online }) {
   const preview = cameraPreview(state);
   if (!workflow) return online ? preview : null;
   if (preview || !state.frame) return preview;
-  const source = state.panorama ? 'panorama' : 'still';
+  const evidence = state.panorama?.evidence;
+  const source = evidence === 'real_scan' || evidence === 'mock_scan' ? evidence
+    : state.panorama ? 'panorama'
+    : state.mode === 'real' && state.evidence === 'camera' ? 'real_still'
+    : state.mode === 'real' && (state.evidence === 'mock' || state.evidence === 'fallback') ? 'fallback' : 'still';
   return { src: state.frame, source, label: sourceLabels[source] };
+}
+
+export function scanSafetyHTML(state) {
+  return state.mode === 'real'
+    ? '<div class="safety-pill"><mcv-dot state="near" label="物理急停待现场验收"></mcv-dot>物理急停待现场验收</div>'
+    : '<mcv-safety></mcv-safety>';
 }
 
 export function cameraFrameLabel(state) {

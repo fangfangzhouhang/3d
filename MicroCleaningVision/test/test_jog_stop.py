@@ -72,6 +72,10 @@ class EventSerial:
             self._queue.append(self.stop_reply)
         elif command == "HELLO":
             self._queue.append(b"STEP_OK v0.3\r\n")
+        elif command == "MCV1|INFO":
+            self._queue.append(b"MCV1|ERR|SYSTEM|BAD_FORMAT\r\n")
+        elif command == "MCV1|STATUS":
+            self._queue.append(b"MCV1|STATUS|ESTOP=0|PUMP=0\r\n")
         elif command.startswith("MOVEXY "):
             _, nx, dx, ny, dy = command.split()
             self._counts = int(nx), int(ny)
@@ -447,11 +451,14 @@ class JogStopTests(unittest.TestCase):
         events = []
         link.on_progress = events.append
         self.assertEqual(1, len(self.send(link).sent_lines))
-        self.assertEqual(6, sum(event["message"].startswith("MCV1|") for event in events))
+        foreign = {"MCV1|ERR|old|STOPPED", "MCV1|DONE|old"}
+        self.assertEqual(6, sum(event["message"] in foreign for event in events))
         with self.assertRaises(Stage2ProtocolError) as caught:
             parse_stage2_reply(b"MCV1|DONE|old\r\n")
         self.assertEqual("WRONG_PROTOCOL", caught.exception.reason_code)
-        self.assertFalse(any(b"MCV1" in line or b"PUMP" in line for line in self.raw.writes))
+        self.assertEqual([b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n"],
+                         [line for line in self.raw.writes if b"MCV1" in line or b"PUMP" in line])
+        self.assertNotIn(b"ARM\r\n", self.raw.writes)
 
     def test_stop_confirmation_tolerates_mcv1_and_queued_step_replies(self):
         controller, thread, box = self.blocked_jog("MOVEXY")
@@ -477,7 +484,7 @@ class JogStopTests(unittest.TestCase):
         controller.stop()
         result = self.stopped_result(controller, thread, box)
         self.assertFalse(result.motion.error.stopped)
-        self.assertEqual(42, self.raw.reads)  # HELLO, interrupted START, 40 STOP lines.
+        self.assertEqual(44, self.raw.reads)  # HELLO, two probes, interrupted START, 40 STOP lines.
 
     def test_closed_link_stop_does_not_reconnect_or_write(self):
         link = Stage2SerialLink(armed=True, serial_factory=self.raw.factory)

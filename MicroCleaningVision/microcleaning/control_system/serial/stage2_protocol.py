@@ -1,4 +1,4 @@
-"""Stage 2 步进口的文本协议 v0.3。不编码 MCV1/PUMP。
+"""Stage 2 步进口的文本协议 v0.3 与 F407 只读身份/状态查询。
 
 共用约定：说明文档/硬件组/串口协议与参数.md
 
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Literal
 
 
 class Stage2ProtocolError(ValueError):
@@ -58,6 +59,16 @@ _XY_START_REPLY = re.compile(r"^STEP2_START X=(\d+) (FWD|REV) Y=(\d+) (FWD|REV)$
 _XY_READ_REPLY = re.compile(r"^STEP2 X=(\d+) BX=([01]) Y=(\d+) BY=([01])$")
 _Z_START_REPLY = re.compile(r"^STEPZ_START N=([0-9]+) (UP|DOWN)$")
 _Z_READ_REPLY = re.compile(r"^Z UP=([01]) DOWN=([01]) SENT=([0-9]+) BUSY=([01])$")
+_F407_INFO = re.compile(
+    r"MCV1\|INFO\|FW=3\.3\.3\|BOOT=[0-9A-F]{32}\|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+)
+_F103_STATUS = re.compile(r"MCV1\|STATUS\|ESTOP=[01]\|PUMP=[01]")
+_F407_STATUS = re.compile(
+    r"MCV1\|STATUS\|ESTOP=UNKNOWN\|PUMP=(?:NOT_ENABLED|UNKNOWN|OFF|ON|FAULT)"
+    r"\|SAFETY=([A-Z_]+)\|FAULTS=([0-9A-F]{8})"
+    r"\|VALVE=(?:NOT_ENABLED|UNKNOWN|CLOSED|OPEN|FAULT)"
+    r"\|FLUID=(?:IDLE|PREPARE|RUNNING|STOPPING|FAULT)\|LAST=[0-9A-F]{8}"
+)
 
 _DIRECTIONS = {"FWD", "REV"}
 
@@ -79,6 +90,41 @@ def _no_unsafe(line: str, *, reason_detail: str) -> None:
 
 def encode_hello() -> bytes:
     return b"HELLO\r\n"
+
+
+def encode_arm() -> bytes:
+    return b"ARM\r\n"
+
+
+def encode_firmware_info() -> bytes:
+    return b"MCV1|INFO\r\n"
+
+
+def encode_firmware_status() -> bytes:
+    return b"MCV1|STATUS\r\n"
+
+
+def classify_arm_reply(text: str) -> Literal["armed", "ambiguous", "unsupported", "rejected"]:
+    if text == "ARMED":
+        return "armed"
+    if text == "ERR: ARM_REJECTED":
+        return "ambiguous"
+    if text == "ERR: BAD_CMD":
+        return "unsupported"
+    return "rejected"
+
+
+def is_f407_info(text: str) -> bool:
+    return _F407_INFO.fullmatch(text) is not None
+
+
+def is_f103_status(text: str) -> bool:
+    return _F103_STATUS.fullmatch(text) is not None
+
+
+def has_f407_motion_grant(text: str) -> bool:
+    match = _F407_STATUS.fullmatch(text)
+    return match is not None and match.groups() == ("AUTHORIZED", "00000000")
 
 
 def encode_read() -> bytes:
@@ -149,6 +195,8 @@ def parse_stage2_reply(raw: bytes | str) -> Stage2Reply:
         )
     if text == "STEP_STOPPED":
         return Stage2Reply("STEP_STOPPED", text)
+    if text == "ARMED":
+        return Stage2Reply("ARMED", text)
     if text.startswith("ERR"):
         return Stage2Reply("ERR", text)
 

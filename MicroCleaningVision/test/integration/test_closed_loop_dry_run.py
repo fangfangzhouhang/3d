@@ -146,7 +146,9 @@ class ScriptSerial:
         elif text.startswith("MCV1|"):
             parts = text.split("|")
             kind = parts[1] if len(parts) > 1 else ""
-            if kind == "STATUS":
+            if kind == "INFO":
+                self._queue.append(b"MCV1|ERR|SYSTEM|BAD_FORMAT\r\n")
+            elif kind == "STATUS":
                 self._queue.append(b"MCV1|STATUS|ESTOP=0|PUMP=0\n")
             elif kind == "STOP":
                 self._queue.append(b"MCV1|ACK|STOP\n")

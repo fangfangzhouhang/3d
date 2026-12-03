@@ -79,19 +79,17 @@ async function start(t, mode, viewport = { width: 1280, height: 800 }) {
   const closed = once(proc, 'close');
   closed.catch(() => {});
   t.after(async () => {
+    // End the bridge's event stream before closing the browser transport.
+    if (proc.exitCode === null && proc.stdin.writable) proc.stdin.end();
+    const timer = setTimeout(() => proc.kill(), 5000);
+    let result;
     try {
-      await browser?.close();
+      result = await closed;
     } finally {
-      if (proc.exitCode === null && proc.stdin.writable) proc.stdin.end();
-      const timer = setTimeout(() => proc.kill(), 5000);
-      let result;
-      try {
-        result = await closed;
-      } finally {
-        clearTimeout(timer);
-      }
-      assert.equal(result[0], 0, stderr || 'bridge fixture failed');
+      clearTimeout(timer);
+      await browser?.close();
     }
+    assert.equal(result[0], 0, stderr || 'bridge fixture failed');
   });
 
   const lines = createInterface({ input: proc.stdout });
@@ -175,6 +173,7 @@ test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、
   // 2) 人工归零：位置已知，但仍未 arm -> 禁用态仅剩 NOT_ARMED
   await page.getByRole('button', { name: '人工归零', exact: true }).click();
   await confirmDialog(page);
+  await page.waitForFunction(() => window.knobTestApp.state.position?.known === true);
   s = await snap('2-归零后(未arm)');
   assert.equal(s.pos.known, true);
   assert.equal(s.pos.x_steps, 0);
