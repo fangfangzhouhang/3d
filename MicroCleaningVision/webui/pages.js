@@ -2,7 +2,7 @@ import './live-view.js';
 import {View,button,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
 import {cameraFrameLabel,cameraViewHTML,scanSafetyHTML} from './camera-view.js';
-import {reviewHTML,reportRoundsHTML,rollAttrs,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesRealReviewWorkspace} from './loop.js';
+import {reviewHTML,reportRoundsHTML,rollAttrs,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesWorkflowWorkspace,workflowActionsHTML} from './loop.js';
 import {latestTarget,targetJudgment,workTargetMarkers} from './target-shapes.js';
 import './annotation.js';
 import './dataset-upload.js';
@@ -30,7 +30,7 @@ function workLightHTML(state, online) {
     '</div></section>';
 }
 
-function workControlsHTML(s, phase, active, online) {
+function workControlsHTML(s, phase, active, online, explicitMock) {
   const partial = s.mode==='real' && phase==='stopped' && Boolean(s.panorama) && !s.report;
   const finish = button(s.report?'再来一轮':partial?'查看已保存的全图':phase==='recheck_decision'?'继续复检决策':'进入全图审核',
     s.report?'reset':'nav',s.report?{}:{id:'review'},'primary',
@@ -38,9 +38,19 @@ function workControlsHTML(s, phase, active, online) {
   const stop = button('停止','stop',{},'danger') + (s.stopped?button('复位重开','reset',{},'',active):'');
   const camera = button('打开摄像头','camera.open',{},'',active||s.camera||s.stopped||(s.mode==='real'&&!online));
   if (s.mode !== 'real') {
-    return '<div class="card controls"><div class="row">'+camera+
-      button('扫描合成全图','detect',{},'primary',active||phase!=='live')+
-      '</div><div class="row">'+finish+stop+'</div></div>';
+    const explicit=explicitMock;
+    const workflowChoice=button(explicit?'返回脚本演示':'MOCK 全流程','workflow.mock-entry',{},'',active||!online||s.stopped);
+    const sessionArmed=s.armed&&s.arm_mode==='session';
+    const reason=scanReadiness(s,'detect',online);
+    const scanControls=explicit&&phase!=='scanning'?
+      '<div class="row">'+button('人工归零','zero',{},'',active||!online||s.stopped)+
+      button('持续武装','arm',{mode:'session'},'',active||!online||s.stopped||sessionArmed||!s.position?.known)+'</div>'+
+      '<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>'+
+      (reason?'<p class="muted">'+e(reason)+'</p>':''):scanProgressHTML(s.scan);
+    return '<div class="card controls'+(explicit?' work-scanning-controls':'')+'"><div class="row">'+camera+
+      (explicit?'':button('扫描合成全图','detect',{},'primary',active||phase!=='live'))+
+      '</div>'+scanControls+'<div class="row">'+finish+stop+(explicit?'':workflowChoice)+'</div>'+
+      (explicit?'<div class="row">'+workflowChoice+'</div>':'')+'</div>';
   }
 
   const scanning = phase === 'scanning';
@@ -64,24 +74,30 @@ class Work extends View{
 render(){
 const s=this.data.state||{}, ts=s.targets||[], active=!!s.busy, phase=s.phase||'idle', p=s.position||{};
 const real=s.mode==='real',online=this.data.online!==false;
+const explicitMock=s.mode==='mock'&&(this.data.mockWorkflowEntry||phase==='scanning'&&Boolean(s.workflow));
 if(s.adjustment?.active){
   renderAdjustment(this,this.data);
   if(real)this.querySelector('.adjust-console')?.insertAdjacentHTML('beforeend',workLightHTML(s,online));
   return;
 }
-if(usesRealReviewWorkspace(s)){
-  this.innerHTML=reviewHTML(s,{...this.data,reviewMode:'review',workspace:true,deviceControls:workLightHTML(s,online)});
+if(usesWorkflowWorkspace(s)){
+  const showLight=real&&phase==='review'&&(!s.workflow||s.workflow.stage==='ready');
+  this.innerHTML=s.panorama
+    ? reviewHTML(s,{...this.data,reviewMode:'review',workspace:true,deviceControls:showLight?workLightHTML(s,online):''})
+    : '<section class="page workflow-partial"><div class="page-head"><h1>运行工作台</h1></div><div class="card"><h2>扫描未完成</h2>'+
+      scanProgressHTML(s.scan)+'<p>本轮保留已采集的扫描记录。</p>'+button('新一轮','reset',{},'',!online||s.busy)+'</div>'+
+      workflowActionsHTML(s,{online})+'</section>';
   return;
 }
 const modeStatus=real?'<p class="tag">REAL · 采像与运动</p>':portraitStatus(s);
-this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' work-real':'')+'"><aside class="rail"><div class="card brand-card"><h1>清洗工作台</h1>'+modeStatus+
+this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' work-real':explicitMock?' work-mock-scan':'')+'"><aside class="rail"><div class="card brand-card"><h1>清洗工作台</h1>'+modeStatus+
   '</div>'+positionCard(s,{entry:true})+(real?workLightHTML(s,online):'')+
   '<div class="metrics" id="metrics"></div><div class="card"><div id="status"></div><div class="meta-grid"><div><small>泵 / 阀</small><span>'+
   (s.pump?'模拟运行':'未运行')+'</span></div></div></div><div class="card"><h3>闭环进度</h3><div id="steps"></div></div><div class="card" id="hints"><h3>操作提示</h3></div></aside><div class="stage">'+
   scanSafetyHTML(s)+cameraViewHTML(s,{workflow:true,online})+
   '<div id="markers"></div><div id="target-detail"></div><div class="stage-caption">'+e([cameraFrameLabel(s),PHASES[phase]||phase].filter(Boolean).join(' · '))+
   '</div></div><div class="deck"><div class="card audit"><h3>'+(s.report?'本轮结果':'目标审核')+'</h3><div id="targets"></div></div>'+
-  workControlsHTML(s,phase,active,online)+'</div></section></section>';
+  workControlsHTML(s,phase,active,online,explicitMock)+'</div></section></section>';
 fill(this,'#status','mcv-big-status',{label:PHASES[phase],state:phase==='stopped'?'near':phase==='done'?'ok':active?'mid':''});
 fill(this,'#steps','mcv-steps',{step:s.step??-1});
 const metrics=this.querySelector('#metrics');

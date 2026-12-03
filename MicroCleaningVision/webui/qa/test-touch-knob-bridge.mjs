@@ -79,19 +79,17 @@ async function start(t, mode, viewport = { width: 1280, height: 800 }) {
   const closed = once(proc, 'close');
   closed.catch(() => {});
   t.after(async () => {
+    // End the bridge's event stream before closing the browser transport.
+    if (proc.exitCode === null && proc.stdin.writable) proc.stdin.end();
+    const timer = setTimeout(() => proc.kill(), 5000);
+    let result;
     try {
-      await browser?.close();
+      result = await closed;
     } finally {
-      if (proc.exitCode === null && proc.stdin.writable) proc.stdin.end();
-      const timer = setTimeout(() => proc.kill(), 5000);
-      let result;
-      try {
-        result = await closed;
-      } finally {
-        clearTimeout(timer);
-      }
-      assert.equal(result[0], 0, stderr || 'bridge fixture failed');
+      clearTimeout(timer);
+      await browser?.close();
     }
+    assert.equal(result[0], 0, stderr || 'bridge fixture failed');
   });
 
   const lines = createInterface({ input: proc.stdout });

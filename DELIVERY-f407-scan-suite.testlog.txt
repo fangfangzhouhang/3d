@@ -178,3 +178,58 @@ f9d884479803c48f0841c69d6fd951e04ea3ee275f767a71c73834be15eedde8  MicroCleaningV
 4117e4d6624d5e66b70ab7d0b96d11040ce67b68eef863c35c9f72c2118be436  MicroCleaningVision/test/test_manual_jog_z.py
 5e278eb1c5e615f7375fa06f33afc18b3919451c0ead6b5a6cdaa47ec8aefb13  MicroCleaningVision/test/test_web_bridge.py
 0288358245ae98a51fe7aab2e4162fb9d03042411066c5ef2ab8f48a3b8724f0  MicroCleaningVision/test/test_web_bridge_knob_fix.py
+
+第四部分 · 工作台浏览器验收
+  e3adff3 提交前，22 项前端契约断言与 6 项 Edge 交互检查通过。
+  Real 形状的桥替身覆盖同页补标、归零后对焦、运动确认、焦面显示、微调返回及相机恢复。
+  1024×600 和 1280×720 未发生横向溢出。历史 Delta 3 专项复跑维持既有 9 项失败，失败名无新增。此专项在 qa/test-*.mjs 的定版范围之外。
+  15ea3811f270c5b8a30fb29e9e7f5c54da4e9ee8786f2a16be8a2ce107a8ed8e  p4-ui-browser.json
+
+第五部分 · 专项和七步端到端
+  报告归档专项最终 5 通过，0.54 秒，含可达整夹哈希比对、不可达排队、重启恢复、同名冲突、并行重复和路径检查。
+  99d799c461387931c9ca8ee071da49c8f19e018cb2c01feff00247deae3c88a9  p5-workflow-archive-final-pytest.txt
+  首次完整 E2E 的提前结束与写入错误重试通过。另一项断言首次期待通用模拟来源，实际返回的微调账本来源为 mock_pulse_ledger，按状态字段改正断言。
+  七步完整复跑 1 通过，13.99 秒。35 格、2 个标注、1 个纳入目标、Z=315 µm、X+32 步、41 个文件哈希一致。
+  376d1b287dfab0587b8ac805b0b031c85e595b4199c460ce16aafc801b188693  该次全流程原始 panorama.png
+  025bbc968877adfe4eb93472a897069b17d3a22b6027ba3c9f186378df4b9503  %TEMP%/mcv-workflow-e2e-full-ff7db567ae5a469c9489bde236256c12/pytest.log
+  60739c2fbef5381507c7ee508e5cd7ed61a950787e56e51e5f59e69ceae6bf61  %TEMP%/mcv-workflow-e2e-2f339146621e4b37911353513185fce4/pytest.log
+  该完整专项后进一步隔离 Mock 和 Real 的归档配置，最终完整 Python 套件再次执行两条端到端用例，并检查 Mock 运行不会写入 Real 目录。
+
+第五部分 · Edge 工作台回放
+  三组回放通过。Real 形状的桥替身覆盖模拟确认、同一原图叠加模拟判定、HTML/JSON、共享三态。STOP 后无拼图可显示的中断场景仍能就地生成或重试报告。Mock 旧路线与选择显式三轴参考点、持续武装、尺寸扫描入口分别验证。此组不发送实机命令。
+  最终 1024×600 和 1280×720 无横向溢出，待同步状态完全位于面板可见区，正常滚动位置为零。STOP 按钮 56 px。
+  22f9289cfc1aeeaa461b7ac535396efa97c222d0ccd75fc24b3c8c25c7911944  p5-ui-browser.json
+  5f6f91a9ccc6ad7abb8b4260fee7abf4cad4f77a3fb7517c4c608927368c91af  p5-workbench-pending-1024.png
+  74a84336028310b73241901dc9ab12c94d9c7521a3db99af0b466ee52bbfbf5c  p5-workbench-pending-1280.png
+
+第五部分 · 本机 HTTP 工作台读回
+  以已生成的七步替身产物启动回环服务器。report.html、report.json、原生与预览 PNG、scan_manifest.json、sha256.json 共 6 项 HTTP 200，响应与对应文件 SHA-256 相同。status.json HTTP 200，回读到同一运行编号和待同步状态。
+  deb5d7abb2638e923209265138853f813a7e52f70e7b37220ba26ae68d2b4475  p5-report-http-smoke.txt
+
+最终回归准备
+  P5 初次全量 Python 968 项、396 子测试全部通过，238.97 秒。后续增加 Mock 与 Real 独立归档配置。
+  配置隔离后的单进程安静复验长时间停在 45%，未产出 JUnit。只结束了该 pytest 进程，保留 release-pytest.txt，继续串行浏览器回归，并改用分组、逐用例输出复验 Python。
+  分组定位到旧 Mock 报告在 demo/run_package.py 等待 Edge 的 SVG 截图子进程回收。同机 Edge 的两个运动浏览器套件已记录最终账本和截图，但卡在浏览器退出。测试夹具改为先结束桥状态流，再关闭浏览器。后续使用本机 Chrome 跑 UI 和 SVG 截图。
+  Chrome 首轮 45/46 通过，发现 1280×800 的旧 Mock 工作台中，新增入口独占一行，导致「扫描合成全图」被邻近操作面板挡住。把入口收进已有操作行。原浏览器导航套件复跑 2/2 通过，覆盖 11 条注册路由及该按钮点击。证据为 release-chrome-node.txt 与 release-chrome-navigation-retest.txt。
+  0319be5c729bb2a83468fd58c82a6fa97ba40503bc5433d56e22f3c72e3d95b9  release-chrome-navigation-retest.txt
+
+定版 Python 分组完整回归
+  `PYTHONPATH=MicroCleaningVision`。以同一 pytest 收集规则覆盖测试目录下 28 个顶层文件、data_learning、control_system、integration 与 vision。每组使用独占 basetemp 和 JUnit。旧版 SVG 截图指定已安装 Chrome。四组均退出 0。
+  顶层与桥接 349 主用例、110 子测试，75.43 秒。含当前 Mock/Real 归档隔离、七步报告、提前结束重试、冻结焦栈与拼图。
+  数据 111 主用例、23 子测试，11.49 秒。控制 388 主用例、208 子测试，26.28 秒。集成与视觉 120 主用例、55 子测试，11.36 秒。
+  合计 968 主用例、396 子测试。JUnit 共 1364 个记录，0 失败、0 错误、0 跳过。指定基线为 905 主用例、396 子测试通过。
+  c406b1013109a5f52c5e49620c1a390aff9e7f9f7a73442208d2cd2770ac0338  release-chrome-python-bridge.xml
+  e8dac78387efbb11e9cc8dd5d76d66e3103dc51c684372c3249586ab1e5374ac  release-chrome-python-bridge.txt
+  ff24f4f96b47340ae39e23cf56beac4e682797aca7b987a0fd359450dcf64d1d  release-chrome-python-data.xml
+  84453fafcfd6d49d0c1e344a2bd3e9b9d674feda7e6f978bfe33e128be7f9f2a  release-chrome-python-data.txt
+  f13fd7f958beb6cc649b86678a0cf075d2c47e4115fcbfa2c7ac07286ae74967  release-chrome-python-controls.xml
+  0498f9b7c0f56f44ac4ad037d36138b3a5f0e6843fb39779ff6e3c6a197a3184  release-chrome-python-controls.txt
+  122e630a590f4b647b9f830cc6e08290865f579c8f3fab51ba1c2536c1f702f0  release-chrome-python-integration.xml
+  b75b5e904a4773fb11ac31dc9469a72f8c995abe8d0ccd2c9f0e665fdd5156ec  release-chrome-python-integration.txt
+
+定版浏览器完整回归
+  `node --test --test-concurrency=1`，逐一执行 MicroCleaningVision/webui/qa 的九份 test-*.mjs，Playwright 使用本机 Chrome。
+  46 项，46 通过，0 失败，0 取消，0 跳过，205.141 秒，退出码 0。定版与 v2-baseline-node-serial.txt 的 46 个用例名逐项一致。
+  11 条注册路由全覆盖。触屏布局 66 组、285 个候选元素、0 违规。默认 Mock 扫描按钮按普通可见定位器成功点击。
+  ccfbe53809910ad283fc50159cb16f4bab9736c13ad28b66f69dc4b0740f1a88  release-chrome-node-final.txt
+  布局、导航与测试截图见 %TEMP%/mcv-f407-scan-suite-20261203 与 D:/ShareCache/孙佳俊/delta12-evidence/runtime。QA 自动改写的四张历史报告截图已按原索引内容恢复。

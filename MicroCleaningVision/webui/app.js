@@ -2,7 +2,7 @@ import {button,escape as e,mount} from './components.js';
 import {pages,registerPage} from './pages.js';
 import './treatment.js';
 import './slide-align.js';
-import {loopRoute,usesRealReviewWorkspace} from './loop.js';
+import {loopRoute,usesWorkflowWorkspace,workflowStepsHTML} from './loop.js';
 import {flowHTML,workStep} from './flow.js';
 import {cameraStatus} from './camera-view.js';
 import {createDraft,draftDirty} from './annotation.js';
@@ -25,6 +25,8 @@ this.pendingActions=new Set();
 this.annotationDraft=null;
 this.treatmentGearMm=.05;this.treatmentSource={id:'report'};this.treatmentHistory=null;this.reviewMode=null;this.pendingNavigation=null;
 this.flowStep=null;this.toolOrigin=null;this.workflowHTML=null;
+this.workspaceFrame=null;
+this.mockWorkflowEntry=false;
 this.stopInteraction=()=>{this.tapDown=null;this.holdActive=false;clearTimeout(this.holdTimer);stopHoldVisual(this.holdTarget)};
 this.visibilityStop=()=>{if(document.hidden)this.stopInteraction()};
 window.addEventListener('blur',this.stopInteraction);
@@ -83,6 +85,7 @@ async load(){try{const r=await fetch('/api/state');if(!r.ok)throw Error();this.a
 accept(s){
   const previous=this.state;
   if(previous?.session===s.session&&previous.revision>s.revision)return;
+  if(previous?.session!==s.session||previous?.panorama?.frame!==s.panorama?.frame)this.workspaceFrame=null;
   if(previous&&previous.session!==s.session){
     this.overlay=null;this.confirmId=null;
     this.querySelector('#modal').replaceChildren();
@@ -151,7 +154,9 @@ renderHeader(){
   const cameraLabel=cameraStatus(this.state,this.online);
   if(mode.textContent!==modeLabel)mode.textContent=modeLabel;
   if(camera.textContent!==cameraLabel)camera.textContent=cameraLabel;
-  const workflow=flowHTML(state,{step:this.currentFlowStep(),compact:true});
+  const workflow=(state.mode==='real'||usesWorkflowWorkspace(state))
+    ? workflowStepsHTML(state)
+    : flowHTML(state,{step:this.currentFlowStep(),compact:true});
   if(this.workflowHTML!==workflow){
     header.querySelector('.topbar-workflow').innerHTML=workflow;
     this.workflowHTML=workflow;
@@ -164,9 +169,9 @@ renderHeader(){
   }
   decorateHoldTargets(header);
 }
-reviewRoute(){return usesRealReviewWorkspace(this.state)?'work':'review'}
+reviewRoute(){return usesWorkflowWorkspace(this.state)?'work':'review'}
 async navigate(id,mode=null,{discardTreatment=false,step=null}={}){
-if(id==='review'&&mode!=='recheck'&&usesRealReviewWorkspace(this.state))id='work';
+if(['review','report'].includes(id)&&usesWorkflowWorkspace(this.state))id='work';
 const destination={id,mode,...(step===null?{}:{step})};
 if(this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return}
 if(tools.has(id)&&!tools.has(this.route))this.rememberToolOrigin();
@@ -211,8 +216,8 @@ const upload=this.route==='report'&&!routeChanged&&this.querySelector('mcv-datas
 const retainedUpload=upload&&upload.runId===this.state?.report?.run_id?upload:null;
 const page=pages.get(this.route)||pages.get('home'),s=this.state||{};
 const adjustScroll=this.querySelector('.adjust-console')?.scrollTop;
-const workReviewScroll=usesRealReviewWorkspace(s)?this.querySelector('.real-review-workspace .panorama-rail')?.scrollTop:undefined;
-const content=this.querySelector('#content');content.replaceChildren();mount(content,page.component,{state:s,gear:this.gear,gearMm:this.adjustGearMm,gearGroup:this.gearGroup,markMode:this.markMode,reviewMode:this.reviewMode,editor:this.annotationDraft,treatmentGearMm:this.treatmentGearMm,treatmentSource:this.treatmentSource,treatmentHistory:this.treatmentHistory,id:page.id,online:this.online,send:(...args)=>this.send(...args)});if(adjustScroll!==undefined&&this.querySelector('.adjust-console'))this.querySelector('.adjust-console').scrollTop=adjustScroll;
+const workReviewScroll=usesWorkflowWorkspace(s)?this.querySelector('.real-review-workspace .panorama-rail')?.scrollTop:undefined;
+const content=this.querySelector('#content');content.replaceChildren();mount(content,page.component,{state:s,gear:this.gear,gearMm:this.adjustGearMm,gearGroup:this.gearGroup,markMode:this.markMode,reviewMode:this.reviewMode,workspaceFrame:this.workspaceFrame,mockWorkflowEntry:this.mockWorkflowEntry,editor:this.annotationDraft,treatmentGearMm:this.treatmentGearMm,treatmentSource:this.treatmentSource,treatmentHistory:this.treatmentHistory,id:page.id,online:this.online,send:(...args)=>this.send(...args)});if(adjustScroll!==undefined&&this.querySelector('.adjust-console'))this.querySelector('.adjust-console').scrollTop=adjustScroll;
 if(workReviewScroll!==undefined){
   const rail=this.querySelector('.real-review-workspace .panorama-rail');
   if(rail)rail.scrollTop=workReviewScroll;
@@ -266,7 +271,7 @@ const down=this.tapDown;this.tapDown=null;if(!down||down.pointerId!==event.point
 const target=event.target.closest('[data-target-id][data-action="target.select"]'),now=performance.now();
 if(!target||target.dataset.targetId!==down.id||now-down.time>TAP_MAX_DURATION_MS||Math.hypot(event.clientX-down.x,event.clientY-down.y)>TAP_MOVE_PX||Math.abs(document.scrollingElement.scrollTop-down.scroll)>1){this.lastTap=null;return}
 const previous=this.lastTap;this.lastTap={id:down.id,x:event.clientX,y:event.clientY,time:now,type:event.pointerType};
-if(usesRealReviewWorkspace(this.state)){this.lastTap=null;await this.send('target.select',{id:down.id});return}
+if(usesWorkflowWorkspace(this.state)){this.lastTap=null;if(!this.state.stopped)await this.send('target.select',{id:down.id});return}
  if(previous&&previous.id===down.id&&previous.type===event.pointerType&&now-previous.time<=DOUBLE_TAP_WINDOW_MS&&Math.hypot(event.clientX-previous.x,event.clientY-previous.y)<=DOUBLE_TAP_DISTANCE_PX){this.lastTap=null;await this.openSlide(down.id)}else await this.send('target.select',{id:down.id});
 }
 closeModal(restore=true){closeOverlay(this.querySelector('#modal'),()=>{if(restore)this.lastFocus?.focus()})}
@@ -278,6 +283,8 @@ const actionNode=event.target.closest('[data-action]');
 if(!actionNode||actionNode.disabled)return;
 const action=actionNode.dataset.action,args=JSON.parse(actionNode.dataset.args||'{}');
 if(action==='target.select'&&this.route==='work'&&event.detail!==0&&actionNode.hasAttribute('data-target-id')){event.preventDefault();return}
+if(action==='workflow.image'){this.workspaceFrame=args.kind;this.renderPage();return}
+if(action==='workflow.mock-entry'){this.mockWorkflowEntry=!this.mockWorkflowEntry;this.renderPage();return}
 if(action==='slide.open'){await this.openSlide(Object.hasOwn(args,'id')?args.id:this.state?.adjustment?.target_id??this.state?.treatment?.target_id??null);return}
 if(action==='slide.close'){if(this.querySelector('mcv-slide-align')?.hasPending||this.state?.busy){this.notify('位置未落账：请先确认或撤销');return}await this.navigate(this.slideSource||'work');return}
 if(action==='treatment.select'){await this.send('target.enter',{id:args.id});return}

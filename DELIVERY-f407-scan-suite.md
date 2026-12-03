@@ -119,3 +119,143 @@ B1 仍按本机采集、关组后整组发布。类别必选，值为「已固�
 原算法回放 21 项通过。目标级 Mock 桥验收先确认 XY 到达 `(252, -225)` 步，再沿既有 Z 路径选焦，最终账本与 `Z_focus` 一致。Real 桥替身在 XY 到位后对第一次 Z 下行返回 `Z_LIMIT`，目标仍在审核台，Z 账本保持 300 步，焦面为空。独立适配器合成焦栈从 400 µm 选到 415 µm。这是软件样本结果。 [冻结算法](MicroCleaningVision/demo/autofocus.py) · [桥接适配](MicroCleaningVision/demo/workflow_focus.py) · [目标位验收](MicroCleaningVision/test/test_workflow_focus.py)
 
 工作台保留扫描全图、审核、对焦准备项、粗调及微调入口。人工改图导致目标中心移动时，原焦面失效。在审核中相机断开可以从当前工作台发起重新取流，全图与标注保留。
+
+第四部分定版提交为 `e3adff3`。22 项前端契约断言与 6 项 Edge 交互检查通过，1024×600 和 1280×720 均未出现横向溢出。Edge 注入的是 Real 形状的桥状态，用于验证同页交互。 [验收日志](DELIVERY-f407-scan-suite.testlog.txt)
+
+## 第五部分 · 一次运行的报告和归档
+
+P5-S0 核对发现，旧 Mock 流程在 `recheck.finish` 中用 `RunPackageStore` 生成 ZIP，由结果页独立操作上传。B1 照片和组采集使用 `CaptureStore`，把本机文件复制到 `kiosk.local.json` 的 `archive_dir` 指向的共享，失败时后台重试。新报告沿用 B1 的文件系统共享和校验方式。报告目标根目录独立配置，避免把报告放入 B1 的照片分类。 [旧上传](MicroCleaningVision/demo/run_package.py) · [B1 共享发布](MicroCleaningVision/demo/capture_store.py) · [运行归档](MicroCleaningVision/demo/workflow_archive.py)
+
+### 操作顺序
+
+Real 入口为项目目录下的 `python -m demo.web_bridge --real --config tools/kiosk/kiosk.json`，使用部署机本地 `serial_port` 和相机、灯控配置。现有自启 launcher 默认运行 Mock。Mock 工作台可通过「MOCK 全流程」选用 3×3 mm 或 5×5 mm 扫描来演练七步。实机部署配置和上电检查由现场负责人安排。
+
+1. 在工作台确认相机实时帧，人工调整照明，人工建立参考点。选择 3×3 mm 或 5×5 mm，按现有持续武装和逐段确认完成扫描。
+2. 在同页全图上画出待清洗点，按实际需要纳入或排除。图像放大和缩小不改变标注使用的原图坐标。
+3. 选中一个已纳入目标。核对相机、Z 窗和武装状态，点击「移到目标并对焦」。等 XY 到位及 Z 采样完成后查看 `Z_focus`。需要时先用同页点动粗调 Z。
+4. 在同页进入该目标的 XY/Z 微调，确认需要的偏移。无需修正时退出微调即可留下检查记录。切换到其他待处理目标后，依次完成其对焦和微调检查。
+5. 确认「模拟喷洗 + 复检」。两个动作都显示 `MOCK`。复检在扫描原坐标上标记模拟判定，原始拼图保持为报告的扫描证据。
+6. 模拟复检结束自动生成 HTML 与 JSON。设备条件不足、中途停止，也可在扫描产物保存后选「结束并生成报告」。报告注明未完成的环节。生成失败会保留运行结束状态和错误，并可重试。
+7. 在同页打开本机 HTML 或 JSON，并核对游戏本归档状态。只有共享副本整夹哈希核验通过后才显示已同步。
+
+### 保存与部署配置
+
+| 项目 | 行为 |
+| --- | --- |
+| 本地运行目录 | `--output-root` 下的 `workflow-runs/<运行编号>/`，Web Kiosk 默认为 `MicroCleaningVision/output/web_kiosk/workflow-runs/`。运行编号与扫描编号相同。 |
+| 每份报告 | `report.html` 供操作员阅读，`report.json` 记录形状、坐标、面积、纳入状态、焦面及焦栈、微调、模拟喷洗和复检。原生 `panorama.png`、同源预览、`scan_manifest.json` 及清单引用的原格随包保存。`sha256.json` 提供载荷哈希。 |
+| 游戏本目录 | 游戏本上的正式目标为 `D:\ArkData\大创\实测数据\<运行编号>\`。由 Muse 先准备共享和目录。微型电脑的 `MicroCleaningVision/tools/kiosk/kiosk.local.json` 用 `run_archive_dir` 填写映射到该目录的 SMB UNC 绝对路径。已有 `archive_dir` 继续接收 B1 照片。 |
+| 状态回读 | 工作台显示本地链接及已同步、待同步或同步失败。桥运行时也可通过 `127.0.0.1` 上 `/workflow-runs/<运行编号>/status.json` 回读。`workflow-runs/.sync/` 保留同步错误记录，重启后按本机报告重新建立队列。 |
+| 共享恢复 | 先复制到游戏本同级暂存目录并核对 SHA-256，再原子发布整夹。对于已存在的同名目录，先核对其文件名和哈希。不可达时待同步，可达后自动补送。内容冲突会显示失败并保留原件。 |
+
+Real 模式直接运行在游戏本时，可使用默认本机 D 盘路径。在微型电脑上按上表配置共享地址。Mock 演练只读取独立的 `mock_run_archive_dir`，未配置时保留本机报告，避免演练文件进入正式实测数据。真实设备连接、共享实际写入和物理位移在部署台架验收。安装并核验 Z 下限位后才将本机 `z_lower_limit_fitted` 设置为 `true`；当前无下限位的记录触发 `FOCUS_Z_LOWER_LIMIT`，固件实际拒绝下行仍保留 `Z_LIMIT`。
+
+### 七步贯通验收
+
+软件替身使用 35 格扫描创建全图，人工建立两处标注并仅纳入 T1。T1 的模拟焦栈选到 315 µm，确认提交 X+32 步微调。喷洗与复检走模拟分支，位置账本未发生后续移动。报告保存原全图和清单，游戏本替身目录中的 41 个文件逐一核对 SHA-256，与本机一致。原扫描 PNG 哈希全过程一致。
+
+另用 5 个归档测试覆盖已可达时的整夹校验、离线和重启后补送、同名冲突留痕、并发重复提交和源文件路径边界。注入报告写入异常时，页面能结束运行，重试沿用扫描编号，对焦、喷洗和复检的缺失如实保留。 [七步端到端用例](MicroCleaningVision/test/test_workflow_end_to_end.py) · [归档专项用例](MicroCleaningVision/test/test_workflow_archive.py)
+
+## 定版回归
+
+| 范围 | 结果 |
+| --- | --- |
+| 全量 Python | 968 主用例、396 子测试通过，0 失败、0 错误、0 跳过。分组用例合计与单进程完整收集数量一致。 |
+| 浏览器回归 | 九套共 46 项，全部通过。与指定基线的用例名称逐项一致。 |
+| 布局 | 覆盖 11 条注册路由和 66 个布局组合，285 个候选元素，0 违规。 |
+| 七步验收 | 验收包含 35 格扫描、两处标注、单个目标对焦和微调、模拟处理、双份报告和归档。41 个文件的 SHA-256 一致。 |
+
+定版通用浏览器用例用本机 Chrome 回归。另以 Edge 检查了 1024×600 与 1280×720 的工作台，其中本机报告和游戏本归档状态均可在首屏查看。用例细目、首次卡住的旧浏览器进程、重复跑法和原始文件 SHA-256 见 [测试日志](DELIVERY-f407-scan-suite.testlog.txt)。
+
+## 改动统计与完整性
+
+工程量以指定基线 `f8251df` 至本次提交的 Git 索引为准。
+
+| 类别 | 文件数 | 新增行 | 删除行 |
+| --- | ---: | ---: | ---: |
+| 生产代码 | 22 | +3582 | −118 |
+| 测试 | 22 | +2376 | −41 |
+| 文档与样例 | 4 | +1738 | −0 |
+
+### 新增文件
+
+- `DELIVERY-f407-scan-suite.md`
+- `DELIVERY-f407-scan-suite.sha256`
+- `DELIVERY-f407-scan-suite.testlog.txt`
+- `MicroCleaningVision/demo/autofocus.py`
+- `MicroCleaningVision/demo/autofocus_defaults.json`
+- `MicroCleaningVision/demo/dataset_capture.py`
+- `MicroCleaningVision/demo/workflow_archive.py`
+- `MicroCleaningVision/demo/workflow_focus.py`
+- `MicroCleaningVision/demo/xy_scan.py`
+- `MicroCleaningVision/test/fake_f407.py`
+- `MicroCleaningVision/test/test_autofocus_frozen.py`
+- `MicroCleaningVision/test/test_capture_categories.py`
+- `MicroCleaningVision/test/test_f407_arm.py`
+- `MicroCleaningVision/test/test_f407_arm_supplement.py`
+- `MicroCleaningVision/test/test_real_adjust.py`
+- `MicroCleaningVision/test/test_scan_workflow.py`
+- `MicroCleaningVision/test/test_workflow_archive.py`
+- `MicroCleaningVision/test/test_workflow_end_to_end.py`
+- `MicroCleaningVision/test/test_workflow_focus.py`
+- `MicroCleaningVision/test/test_xy_scan.py`
+- `MicroCleaningVision/webui/dataset-capture-panel.js`
+- `MicroCleaningVision/webui/docs/scan-manifest.mock.example.json`
+
+### Git 原始统计
+
+`git diff --stat f8251df` 的定版输出。
+
+```text
+ DELIVERY-f407-scan-suite.md                        |  261 +++++
+ DELIVERY-f407-scan-suite.sha256                    |   47 +
+ DELIVERY-f407-scan-suite.testlog.txt               |  235 ++++
+ MicroCleaningVision/demo/autofocus.py              |  424 +++++++
+ MicroCleaningVision/demo/autofocus_defaults.json   |   26 +
+ MicroCleaningVision/demo/capture_store.py          |  286 ++++-
+ MicroCleaningVision/demo/closed_loop_fixture.py    |    4 +-
+ MicroCleaningVision/demo/dataset_capture.py        |  100 ++
+ MicroCleaningVision/demo/mv_camera.py              |  199 +++-
+ MicroCleaningVision/demo/web_bridge.py             |  814 ++++++++++++-
+ MicroCleaningVision/demo/workflow_archive.py       |  406 +++++++
+ MicroCleaningVision/demo/workflow_focus.py         |  142 +++
+ MicroCleaningVision/demo/xy_scan.py                |  443 ++++++++
+ .../orchestration/hardware_executor.py             |    2 +
+ .../control_system/serial/stage2_link.py           |   68 +-
+ .../control_system/serial/stage2_protocol.py       |   50 +-
+ .../control_system/serial/test_f103_session.py     |   11 +-
+ .../test/control_system/serial/test_stage2_link.py |    6 +-
+ MicroCleaningVision/test/fake_f407.py              |  144 +++
+ .../test/integration/test_closed_loop_dry_run.py   |    4 +-
+ MicroCleaningVision/test/test_autofocus_frozen.py  |  212 ++++
+ .../test/test_capture_categories.py                |  196 ++++
+ MicroCleaningVision/test/test_demo_pipeline.py     |    8 +-
+ MicroCleaningVision/test/test_f407_arm.py          |  297 +++++
+ .../test/test_f407_arm_supplement.py               |  154 +++
+ MicroCleaningVision/test/test_jog_stop.py          |   13 +-
+ MicroCleaningVision/test/test_manual_jog.py        |    4 +-
+ MicroCleaningVision/test/test_manual_jog_z.py      |   19 +-
+ MicroCleaningVision/test/test_real_adjust.py       |  284 +++++
+ MicroCleaningVision/test/test_scan_workflow.py     |  175 +++
+ MicroCleaningVision/test/test_web_bridge.py        |   18 +-
+ .../test/test_web_bridge_knob_fix.py               |    6 +-
+ MicroCleaningVision/test/test_workflow_archive.py  |  191 ++++
+ .../test/test_workflow_end_to_end.py               |  267 +++++
+ MicroCleaningVision/test/test_workflow_focus.py    |  153 +++
+ MicroCleaningVision/test/test_xy_scan.py           |  214 ++++
+ MicroCleaningVision/webui/adjust.js                |  101 +-
+ MicroCleaningVision/webui/annotation.js            |    3 +-
+ MicroCleaningVision/webui/app.js                   |   35 +-
+ MicroCleaningVision/webui/camera-view.js           |   17 +-
+ MicroCleaningVision/webui/dataset-capture-panel.js |  166 +++
+ .../webui/docs/scan-manifest.mock.example.json     | 1195 ++++++++++++++++++++
+ MicroCleaningVision/webui/live-view.js             |   25 +
+ MicroCleaningVision/webui/loop.js                  |  221 +++-
+ MicroCleaningVision/webui/pages.js                 |   98 +-
+ .../webui/qa/test-real-jog-console.mjs             |   22 +-
+ .../webui/qa/test-touch-knob-bridge.mjs            |   19 +-
+ MicroCleaningVision/webui/styles.css               |   70 +-
+ 48 files changed, 7696 insertions(+), 159 deletions(-)
+```
+
+[交付文件 SHA-256 清单](DELIVERY-f407-scan-suite.sha256) 对应提交中的 blob 字节。清单自身的完整性由 Git 提交核对。

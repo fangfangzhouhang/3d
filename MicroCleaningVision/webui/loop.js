@@ -26,13 +26,28 @@ export function rollSpan(key,value,text,options){
   return attributes?'<span'+attributes+'>'+e(text)+'</span>':e(text);
 }
 
-export function usesRealReviewWorkspace(state){
-  return state?.mode==='real' && state.phase==='review' && Boolean(state.panorama);
+export function usesWorkflowWorkspace(state){
+  if(!state)return false;
+  if(state.panorama){
+    return (state.mode==='real'||state.panorama.evidence==='mock_scan')&&
+      ['review','cleaning','rechecking','recheck_decision','done','stopped'].includes(state.phase);
+  }
+  return Boolean(state.scan?.artifact_id&&(state.mode==='real'||state.workflow)&&['done','stopped'].includes(state.phase));
+}
+
+export function workflowStepsHTML(state){
+  const stage=state.workflow?.stage;
+  const active=stage==='done'?7:stage==='reporting'||stage==='report_failed'?6:stage==='simulating'||state.workflow?.ready?5:
+    state.adjustment?.active||state.target_focus?.status==='focused'?4:
+    (state.targets||[]).some(target=>target.included)?3:state.panorama?2:1;
+  const steps=[state.mode==='real'?'实机扫描':'MOCK 扫描','人工标注','Z 对焦','人工微调','MOCK 喷洗与复检','报告','归档'];
+  return '<ol class="workflow-steps" aria-label="运行流程">'+steps.map((step,index)=>
+    '<li'+(index+1===active?' aria-current="step"':'')+'>'+step+'</li>').join('')+'</ol>';
 }
 
 export function loopRoute(state,previous,route){
   if(state?.adjustment?.active)return route==='slide-align'?'slide-align':'work';
-  if(usesRealReviewWorkspace(state)&&(route==='review'||route!=='annotation'&&previous?.phase!==state.phase))return 'work';
+  if(usesWorkflowWorkspace(state)&&(['review','report'].includes(route)||route!=='annotation'&&previous?.phase!==state.phase))return 'work';
   if(previous?.phase===state?.phase&&!previous?.adjustment?.active)return route;
   if(['review','recheck_decision'].includes(state?.phase))return 'review';
   if(['scanning','cleaning','rechecking'].includes(state?.phase))return 'work';
@@ -54,7 +69,7 @@ export function scanReadiness(s, action, online=true) {
   if (s.busy) return '正在处理当前操作';
   if (!s.camera) return '请打开相机';
   if (action === 'detect' && s.phase !== 'live') return '请回到待扫描状态';
-  if (action === 'detect' && s.evidence !== 'camera') return '等待真实相机画面';
+  if (action === 'detect' && s.mode==='real' && s.evidence !== 'camera') return '等待真实相机画面';
   if (!s.position?.known) return '请建立人工零点';
   if (!s.armed || s.arm_mode !== 'session') return '请启用持续武装';
   return '';
@@ -76,15 +91,18 @@ export function scanProgressHTML(scan) {
     +'"></progress><p role="status">'+e(text)+'</p></div>';
 }
 
-export function panoramaScene(s,{decision=false,markMode=false}={}){
+export function panoramaScene(s,{decision=false,markMode=false,recheckFrame=null}={}){
   const pano=s.panorama||{};
-  const alt = decision ? 'Mock 复检全图，同坐标合成判定'
+  const alt = recheckFrame?'扫描原图与模拟复检判定叠加':decision ? 'Mock 复检全图，同坐标合成判定'
     : pano.evidence==='real_scan' ? '实机相机拼接全图'
     : pano.evidence==='mock_scan' ? 'MOCK 模拟拼接全图'
     : 'Mock 拼接全图，非实物效果';
-  return '<div class="panorama-plane '+(markMode&&!decision?'mark-enabled':'')+'" data-panorama-plane data-action="panorama.add" data-evidence="'+e(pano.evidence)+'" data-physical-effect-verified="'+e(pano.physical_effect_verified)+'">'+
-    '<img class="panorama-image" src="'+e(decision?(s.recheck_frame||pano.frame):pano.frame)+'" alt="'+alt+'" draggable="false">'+
-    (decision ? '<mcv-safety></mcv-safety>' : scanSafetyHTML(s))+
+  return '<div class="panorama-plane '+(markMode&&!decision?'mark-enabled':'')+'" data-panorama-plane data-action="panorama.add" data-evidence="'+e(recheckFrame?'mock_recheck':pano.evidence)+'" data-physical-effect-verified="'+e(recheckFrame?false:pano.physical_effect_verified)+'">'+
+    '<img class="panorama-image" src="'+e(recheckFrame|| (decision?(s.recheck_frame||pano.frame):pano.frame))+'" alt="'+alt+'" draggable="false">'+
+    (recheckFrame?'<span class="workflow-image-source tag">MOCK · 原图叠加模拟复检判定</span>'
+       :pano.evidence==='real_scan'?'<span class="workflow-image-source tag">REAL · 相机拼接原图</span>'
+       :pano.evidence==='mock_scan'?'<span class="workflow-image-source tag">MOCK · 模拟拼接原图</span>':'')+
+    (decision&&!recheckFrame?'<mcv-safety></mcv-safety>':scanSafetyHTML(s))+
     shapeOverlay(s,{decision,context:decision?'recheck':'review'})+legacyMarkersHTML(s,{decision})+
     (!decision&&markMode?'<span class="panorama-mark-hint">点全图空白处 · 补标记入桥账本</span>':'')+'</div>';
 }
@@ -142,7 +160,7 @@ function targetFocusHTML(s,target,online){
   const detail=focused?(readyToAdjust?'Z 焦点 ':'上次 Z 焦点 ')+fixed(focus.Z_focus)+' µm'
     : focus?.message||focus?.reason||'';
   return '<section class="card target-focus" aria-label="目标对焦">'+
-    '<h3>Z 自动对焦'+(target?' · '+e(target.id):'')+'</h3>'+
+    '<div class="workflow-heading"><span class="tag">'+(s.mode==='real'?'REAL':'MOCK')+'</span><h3>Z 自动对焦'+(target?' · '+e(target.id):'')+'</h3></div>'+
     (status?'<p data-focus-status="'+e(focus.status)+'" role="status"><strong>'+status+'</strong>'+
       (detail?' · '+e(detail):'')+'</p>':'')+
     (focusReason&&!(focusing&&s.confirmation)?'<p class="muted">'+e(focusReason)+'</p>':'')+
@@ -155,7 +173,7 @@ function targetFocusHTML(s,target,online){
       (hasWindow?'<p class="muted">对焦起始 Z 范围 '+fixed(requirements.min_z_um)+'–'+fixed(requirements.max_z_um)+' µm</p>':'')+
       '<div class="row" aria-label="Z 粗调">'+coarseButton('Z−500','DOWN',500)+coarseButton('Z−100','DOWN',100)+
       coarseButton('Z+100','UP',100)+coarseButton('Z+500','UP',500)+'</div></details>':'')+
-    '<div data-post-focus-actions></div></section>';
+    '</section>';
 }
 
 function focusTargetRow(target,selected,panorama,disabled){
@@ -169,31 +187,78 @@ function focusTargetRow(target,selected,panorama,disabled){
     manualEntry(target,panorama,disabled,'ledger');
 }
 
-export function reviewHTML(s,{markMode=false,reviewMode=null,online=true,workspace=false,deviceControls=''}={}){
+const ARCHIVE_STATUS={pending:'待同步',synced:'已同步',failed:'同步失败'};
+
+function runReportLink(path,label){
+  if(typeof path!=='string'||!path.startsWith('/')||path.startsWith('//')||path.includes('\\'))return '';
+  const local=new URL(path,'https://workbench.invalid');
+  if(local.origin!=='https://workbench.invalid')return '';
+  return '<a class="btn" href="'+e(local.pathname+local.search)+'" target="_blank" rel="noopener">'+label+'</a>';
+}
+
+export function workflowActionsHTML(s,{online=true}={}){
+  const workflow=s.workflow||{},report=workflow.report||{},recheck=s.recheck?.per_target||[];
+  const stage=workflow.stage||'ready';
+  const active=!online||s.busy||Boolean(s.confirmation)||['simulating','reporting'].includes(stage);
+  const processed=recheck.length>0;
+  const canFinish=Boolean(s.workflow&&s.scan?.artifact_id)&&stage!=='done';
+  const progress=stage==='reporting'?'正在生成运行报告':s.confirmation?.kind==='clean'?'等待确认模拟喷洗和复检'
+    : stage==='simulating'?(s.phase==='rechecking'?'正在模拟复检':s.phase==='cleaning'?'正在模拟喷洗':'正在准备模拟喷洗与复检')
+    : processed?'模拟喷洗与复检已完成'
+    : stage==='done'?'本轮未执行模拟喷洗与复检'
+    : online?(workflow.ready?'已完成对焦与微调，可开始模拟':workflow.blocked_reason||'选中目标并完成对焦与微调后可模拟处理'):'等待桥连接';
+  const archiveStatus=ARCHIVE_STATUS[report.status]||'';
+  const archiveDetails=report.status==='pending'?'游戏本共享可达后自动补送'
+    : report.status==='failed'?(report.error||'请查看运行日志'):'';
+  const links=runReportLink(report.links?.html,'打开 HTML')+runReportLink(report.links?.json,'打开 JSON');
+  return '<section class="card workflow-actions" aria-label="模拟处理与报告" data-post-focus-actions>'+
+    '<div class="workflow-heading"><span class="tag">MOCK</span><h3>模拟喷洗与模拟复检</h3></div>'+
+    '<p role="status" data-simulation-status>'+e(progress)+'</p>'+
+    (processed?'<ul class="workflow-verdicts" aria-label="模拟复检结果">'+recheck.map(row=>
+      '<li>'+e(row.id)+' <strong>'+ (row.passed===true?'模拟达标':row.passed===false?'模拟未达标':'模拟判定未记录')+'</strong></li>').join('')+'</ul>':'')+
+    (!processed&&!['done','report_failed','reporting'].includes(stage)&&!s.stopped
+      ? '<div class="row">'+button('模拟喷洗＋复检','workflow.simulate',{},'primary',active||!workflow.ready,workflow.blocked_reason)+'</div>':'')+
+    '<div class="workflow-report"><h3>运行报告</h3>'+
+    (stage==='report_failed'?'<p role="alert">报告生成失败'+(workflow.error?' · '+e(workflow.error):'')+'</p>':'')+
+    (report.run_id?'<p>运行编号 '+e(report.run_id)+'</p>':'')+
+    (links?'<p>已保存到本机</p><div class="row" aria-label="本机报告文件">'+links+'</div>':'')+
+    (canFinish?'<div class="row">'+button(stage==='report_failed'?'重试生成报告':'人工结束并生成报告','workflow.finish',{},'',active)+'</div>':'')+
+    (archiveStatus?'<div class="workflow-archive" data-archive-status="'+e(report.status)+'" role="status"><h3>游戏本数据集</h3><strong>'+archiveStatus+'</strong>'+
+      (archiveDetails?'<p>'+e(archiveDetails)+'</p>':'')+'</div>':'')+
+    '</div></section>';
+}
+
+export function reviewHTML(s,{markMode=false,reviewMode=null,online=true,workspace=false,deviceControls='',workspaceFrame=null}={}){
   if(!s.panorama)return '<section class="page panorama-review-view"><div class="page-head"><h1>全图审核</h1></div><div class="empty">'+(s.mode==='real'?'<h2>实机尚未扫描</h2>':'<span class="tag">MOCK</span><h2>还没有扫描全图</h2>')+'<p class="muted">在工作页打开相机后扫描。</p>'+button('前往工作页','nav',{id:'work'},'primary')+'</div></section>';
-  if(reviewMode==='recheck'||!reviewMode&&s.phase==='recheck_decision')return recheckHTML(s);
+  if(!workspace&&(reviewMode==='recheck'||!reviewMode&&s.phase==='recheck_decision'))return recheckHTML(s);
   const pano=s.panorama,range=pano.range_mm||{},targets=s.targets||[],selected=targets.find(t=>t.id===s.selected);
   const disabled=s.busy||s.stopped||s.phase!=='review'||(workspace&&!online),readonly=s.phase!=='review';
   const real=s.mode==='real';
   const focusFlow=!readonly&&(real||pano.evidence==='mock_scan');
+  const hasRecheckFrame=workspace&&Boolean(pano.recheck_frame);
+  const recheckFrame=hasRecheckFrame&&(workspaceFrame==='recheck'||workspaceFrame===null)?pano.recheck_frame:null;
   const scanTiming=pano.evidence==='synthetic_ui_scenario'?'<p>脚本时长 '+reading(pano.duration_seconds)+' 秒 · 非实际耗时</p>'
     : pano.evidence==='real_scan'?'<p class="tag">REAL · 相机拼接</p>'
     : pano.evidence==='mock_scan'?'<p class="tag">MOCK · 模拟拼接</p>'
     : '<p>脚本时长 '+reading(pano.duration_seconds)+' 秒 · 非实际耗时</p>';
-  const markButton=button(real?'添加人工形状':('点图补标：'+(markMode?'开':'关')),
+  const markButton=button(focusFlow?'添加人工形状':('点图补标：'+(markMode?'开':'关')),
     'panorama.mark-toggle',{},markMode?'selected':'ghost',disabled);
-  const realRescanReason=real?scanReadiness(s,'rescan',online):'';
-  const rescan=real ? scanPresetButtons(s,'rescan',{online})
+  const rescanReason=focusFlow?scanReadiness(s,'rescan',online):'';
+  const rescan=focusFlow ? scanPresetButtons(s,'rescan',{online})
     : button('重新扫描','rescan',{},'ghost',disabled);
-  const scanHint=real && !readonly && realRescanReason
-    ? '<p class="muted" role="status">'+e(realRescanReason)+'</p>' : '';
+  const scanHint=rescanReason ? '<p class="muted" role="status">'+e(rescanReason)+'</p>' : '';
   const next=focusFlow?'':button('开始清洗 · '+reading(s.included_count)+' 个目标 →','clean',{},'primary',disabled||!s.included_count);
-  return '<section class="loop-view panorama-review-view'+(workspace?' real-review-workspace':'')+'"><div class="loop-modebar">'+(workspace?'':button('← 工作页','nav',{id:'work'},'text-button review-back'))+'<strong>全图 · 目标审核</strong><span class="mode-description">'+(readonly?'只读清单 · 纳入名单已冻结':'点目标看详情，点空白处补标')+'</span></div><div class="loop-main panorama-main"><aside class="panorama-rail">'+
+  const viewButtons=hasRecheckFrame?'<div class="row workflow-image-buttons" aria-label="查看全图">'+
+    button('扫描原图','workflow.image',{kind:'scan'},recheckFrame?'':'selected')+
+    button('MOCK · 复检判定','workflow.image',{kind:'recheck'},recheckFrame?'selected':'')+'</div>':'';
+  const restart=button('新一轮','reset',{},'',!online||s.busy||Boolean(s.confirmation));
+  return '<section class="loop-view panorama-review-view'+(workspace?' real-review-workspace':'')+'"><div class="loop-modebar">'+(workspace?'':button('← 工作页','nav',{id:'work'},'text-button review-back'))+'<strong>'+ (workspace?'运行工作台':'全图 · 目标审核')+'</strong>'+viewButtons+'<span class="mode-description">'+(readonly?'只读清单 · 纳入名单已冻结':'点目标看详情，点空白处补标')+'</span></div><div class="loop-main panorama-main"><aside class="panorama-rail">'+
     (focusFlow?targetFocusHTML(s,selected,online):'')+deviceControls+
-    '<section class="card review-target-list"><h3>目标清单 · '+(readonly?'只读查看':'点选纳入 / 排除')+'</h3>'+(!targets.length&&(real||pano.evidence==='mock_scan')?'<p class="muted">暂无识别结果，请在全图上添加人工形状。</p>':'')+targets.map(t=>focusFlow?focusTargetRow(t,selected,pano,disabled):readonly?'<div class="d8-review-readonly" data-target-id="'+e(t.id)+'"><button class="review-target '+(t.included?'included':'excluded')+'" data-action="target.select" data-args="'+e(JSON.stringify({id:t.id}))+'"><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+button('详情 / 处理这个 →','treatment.open',{id:t.id,source:'review',mode:'review'},'d8-target-entry')+'</div>':'<button class="review-target '+(t.included?'included':'excluded')+'" data-target-id="'+e(t.id)+'" data-action="target.review" data-args="'+e(JSON.stringify({id:t.id,included:!t.included}))+'" aria-pressed="'+!!t.included+'" '+(disabled?'disabled':'')+'><span class="review-checkbox" aria-hidden="true">'+(t.included?'✓':'')+'</span><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+manualEntry(t,pano,disabled,'ledger')).join('')+'</section>'+
+    (workspace?workflowActionsHTML(s,{online}):'')+
+    '<section class="card review-target-list"><h3>目标清单 · '+(readonly?'只读查看':'点选纳入 / 排除')+'</h3>'+(!targets.length&&(real||pano.evidence==='mock_scan')?'<p class="muted">'+(readonly?'本轮未记录目标。':'暂无识别结果，请在全图上添加人工形状。')+'</p>':'')+targets.map(t=>focusFlow?focusTargetRow(t,selected,pano,disabled):workspace?'<div class="review-target"><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></div>':readonly?'<div class="d8-review-readonly" data-target-id="'+e(t.id)+'"><button class="review-target '+(t.included?'included':'excluded')+'" data-action="target.select" data-args="'+e(JSON.stringify({id:t.id}))+'"><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+button('详情 / 处理这个 →','treatment.open',{id:t.id,source:'review',mode:'review'},'d8-target-entry')+'</div>':'<button class="review-target '+(t.included?'included':'excluded')+'" data-target-id="'+e(t.id)+'" data-action="target.review" data-args="'+e(JSON.stringify({id:t.id,included:!t.included}))+'" aria-pressed="'+!!t.included+'" '+(disabled?'disabled':'')+'><span class="review-checkbox" aria-hidden="true">'+(t.included?'✓':'')+'</span><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+manualEntry(t,pano,disabled,'ledger')).join('')+'</section>'+
     '<section class="card review-target-detail"><h3>选中目标</h3>'+(selected?'<strong>'+e(selected.id)+'</strong><p>全图坐标 X '+fixed(selected.gx)+' mm · Y '+fixed(selected.gy)+' mm</p><p class="muted">来源：'+source(selected)+' · 状态：'+(selected.included?'已纳入':'已排除')+'</p>'+(readonly?'':manualEntry(selected,pano,disabled,'detail')):'<p class="muted">点全图目标环查看坐标与来源</p>')+'</section>'+
-    '<section class="card scan-information"><h3>本轮扫描</h3><p>范围 '+reading(range.width)+' × '+reading(range.height)+' mm · 拼图 '+reading(pano.frame_count)+' 帧</p>'+scanTiming+'<p class="muted">'+e(pano.coordinate_system)+'</p>'+scanHint+'</section>'+'</aside>'+panoramaScene(s,{markMode:markMode&&!disabled})+'</div><div class="loop-actionbar review-actionbar">'+
-    (readonly?button('查看报告 →','nav',{id:'report'},'primary'):rescan+markButton+'<span class="grow"></span><span class="review-count"'+rollAttrs('review-included',s.included_count,{prefix:'已纳入 ',suffix:' / '+reading(s.target_count)+' 个目标'})+'>已纳入 '+reading(s.included_count)+' / '+reading(s.target_count)+' 个目标</span>'+next)+'</div></section>';
+    '<section class="card scan-information"><h3>本轮扫描</h3><p>范围 '+reading(range.width)+' × '+reading(range.height)+' mm · 拼图 '+reading(pano.frame_count)+' 帧</p>'+scanTiming+'<p class="muted">'+e(pano.coordinate_system)+'</p>'+scanHint+'</section>'+'</aside>'+panoramaScene(s,{decision:Boolean(recheckFrame),recheckFrame,markMode:markMode&&!disabled})+'</div><div class="loop-actionbar review-actionbar">'+
+    (readonly?(workspace?(['done','stopped'].includes(s.phase)?restart:''):button('查看报告 →','nav',{id:'report'},'primary')):rescan+markButton+'<span class="grow"></span><span class="review-count"'+rollAttrs('review-included',s.included_count,{prefix:'已纳入 ',suffix:' / '+reading(s.target_count)+' 个目标'})+'>已纳入 '+reading(s.included_count)+' / '+reading(s.target_count)+' 个目标</span>'+next)+'</div></section>';
 }
 
 export function recheckHTML(s){

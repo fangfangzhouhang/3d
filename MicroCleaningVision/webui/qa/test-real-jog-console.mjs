@@ -110,13 +110,17 @@ async function start(t,mode,viewport,options={}){
   const closed=once(processFixture,'close');
   closed.catch(()=>{});
   t.after(async()=>{
-    try{await browser?.close()}finally{
-      if(processFixture.exitCode===null&&processFixture.stdin.writable)processFixture.stdin.end();
-      const timeout=setTimeout(()=>processFixture.kill(),5000);
-      let result;
-      try{result=await closed}finally{clearTimeout(timeout)}
-      assert.equal(result[0],0,stderr||'bridge fixture failed');
+    // End the bridge's event stream before closing the browser transport.
+    if(processFixture.exitCode===null&&processFixture.stdin.writable)processFixture.stdin.end();
+    const timeout=setTimeout(()=>processFixture.kill(),5000);
+    let result;
+    try{
+      result=await closed;
+    }finally{
+      clearTimeout(timeout);
+      await browser?.close();
     }
+    assert.equal(result[0],0,stderr||'bridge fixture failed');
   });
   const lines=createInterface({input:processFixture.stdout});
   let url;

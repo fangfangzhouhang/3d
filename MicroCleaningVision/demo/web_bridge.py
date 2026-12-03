@@ -30,6 +30,7 @@ from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_thres
                                   dataset_filename, laplacian_variance, new_group, preview_focus)
 from demo.light_controller import LightController
 from demo.run_package import DatasetError, RunPackageStore, export_image
+from demo.workflow_archive import WorkflowArchive
 from tools.kiosk.config import load_config
 
 VERSION = "mcv-web-v1"
@@ -37,6 +38,7 @@ TREATMENT_VERSION = "mcv-treatment-v1"
 PROJECT = Path(__file__).resolve().parents[1]
 WEBROOT = PROJECT / "webui"
 DEFAULT_CONFIG = PROJECT / "tools" / "kiosk" / "kiosk.json"
+DEFAULT_RUN_ARCHIVE_DIR = r"D:\ArkData\大创\实测数据"
 PASS_RATE = 90  # Percent, compared with the unrounded per-target rate.
 SPRAY_COVERAGE_RADIUS_MM = 1.2  # Mock nominal footprint; replace after physical measurement.
 # Script areas only: no measured pixels or physical removal evidence.
@@ -235,6 +237,7 @@ class Bridge:
                                      focus_threshold=focus_threshold(cfg.get("dataset_focus_threshold")))
         self.state["scan"] = None
         self.state["target_focus"] = None
+        self.state["workflow"] = None
         light_port = cfg.get("light_port", "COM21")
         if mode == "real" and isinstance(light_port, str):
             windows_prefix = chr(92) * 2 + "." + chr(92)
@@ -255,6 +258,17 @@ class Bridge:
                 self._log(f"存证配置 {key} 不是有效绝对路径，已忽略")
         self.capture_store = CaptureStore(default_capture_dir, **capture_paths,
             on_change=self._publish, export=export_image)
+        archive_setting = "run_archive_dir" if mode == "real" else "mock_run_archive_dir"
+        default_destination = DEFAULT_RUN_ARCHIVE_DIR if mode == "real" else None
+        path_value = cfg.get(archive_setting, default_destination)
+        destination = (Path(path_value) if isinstance(path_value, str)
+                       and path_value.strip() and "\0" not in path_value else None)
+        if destination is not None and not destination.is_absolute():
+            destination = None
+        if path_value is not None and destination is None:
+            self._log("报告共享目录不是有效绝对路径；报告会保留在本机待同步")
+        self.workflow_archive = WorkflowArchive(self.root / "workflow-runs", destination,
+                                                on_change=self._workflow_archive_changed)
         self._dataset_directory = None
         self._dataset_recovery_failed = False
         try:
@@ -296,6 +310,14 @@ class Bridge:
                     self.state["frame"] = panorama["frame"]
                 else:
                     self._panorama_frame("MOCK · 恢复已保存状态")
+            if saved.get("workflow") and saved.get("scan"):
+                self.state["workflow"] = saved["workflow"]
+                self.state["scan"] = saved["scan"]
+                public = self.workflow_archive.status(saved["workflow"]["run_id"])
+                if public:
+                    self.state["workflow"].update(stage="done", report=public)
+                elif self.state["workflow"]["stage"] in ("simulating", "reporting", "done"):
+                    self.state["workflow"].update(stage="report_failed", error="运行中断；可生成当前记录")
         if mode == "mock":
             self._log("Web Kiosk 已启动 · Mock · 未连接真实设备")
         else:
@@ -364,6 +386,8 @@ class Bridge:
             evidence="synthetic_ui_scenario", physical_effect_verified=False,
             panorama={key: value for key, value in (self.state["panorama"] or {}).items() if key != "frame"},
             dataset_sources=copy.deepcopy(self.dataset_sources))
+        if self.state["workflow"] is not None:
+            archive.update(workflow=self.state["workflow"], scan=self.state["scan"])
         destination = self.root / "session_state.json"
         temporary = destination.with_name(".session_state." + secrets.token_hex(8) + ".tmp")
         try:
@@ -652,6 +676,9 @@ class Bridge:
                 self._publish()
             self._last_arm_idle_remaining = remaining
             data = copy.deepcopy(self.state)
+            if data["workflow"] is not None:
+                blocked = self._workflow_blocked()
+                data["workflow"].update(ready=not blocked, blocked_reason=blocked)
             data["light"] = self.light_controller.snapshot()
             data["capture"] = self.capture_store.snapshot()
             data["dataset"].update(self.capture_store.dataset_snapshot())
@@ -784,11 +811,13 @@ class Bridge:
                 if adjustment["cancelling"] else 0),
             position=self.sink.position().to_dict(), evidence="synthetic_ui_scenario",
             physical_effect_verified=False)
-        if self.mode == "real":
-            record.update(target_id=adjustment["target_id"], evidence="firmware_pulse_ledger",
-                          moves=copy.deepcopy(adjustment["moves"]))
+        if self.mode == "real" or self.state["workflow"] is not None:
+            evidence = "firmware_pulse_ledger" if self.mode == "real" else "mock_pulse_ledger"
+            record.update(target_id=adjustment["target_id"], evidence=evidence,
+                          moves=copy.deepcopy(adjustment.get("moves", [])))
             target = next((item for item in self.state["targets"] if item["id"] == record["target_id"]), None)
             if target is not None:
+                record["focus_attempt"] = (target.get("focus") or {}).get("attempt_id")
                 target.setdefault("manual_adjustments", []).append(copy.deepcopy(record))
         self.state["adjustment_history"].append(record)
         self.adjust_sink.disarm()
@@ -1312,7 +1341,7 @@ class Bridge:
                 return
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
-                adjustment_history=[], treatment=None, scan=None, target_focus=None)
+                adjustment_history=[], treatment=None, scan=None, target_focus=None, workflow=None)
             if self.mode == "real":
                 self.state["evidence"] = "mock"
             self.manual_contexts.clear()
@@ -1387,6 +1416,7 @@ class Bridge:
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
                 adjustment_history=[], treatment=None, error=None, target_focus=None,
+                workflow=dict(run_id=scan_id, started_at=time.time(), stage="ready", report=None, error=None),
                 scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning"))
             self.manual_contexts.clear()
             self._publish()
@@ -1578,9 +1608,13 @@ class Bridge:
             result = dict(status="cancelled" if cancelled() else "failed", z_focus_um=None,
                           reason=getattr(exc, "reason", "source_error"), detail=str(exc), samples=[], moves=[])
 
+        attempt_id = secrets.token_hex(12)
         result.update(target_id=target["id"], xy_target_steps=list(destination), evidence=evidence,
+                      attempt_id=attempt_id, light=dict(enabled=start_light[0], percent=start_light[1]),
+                      exposure_us=sample_settings[0] if sample_settings else None,
+                      gain=sample_settings[1] if sample_settings else None,
                       physical_effect_verified=False)
-        record = self.root / "focus" / f"{secrets.token_hex(12)}.json"
+        record = self.root / "focus" / f"{attempt_id}.json"
         try:
             record.parent.mkdir(parents=True, exist_ok=True)
             temporary = record.with_suffix(".tmp")
@@ -1596,18 +1630,144 @@ class Bridge:
                        else result.get("detail") or result.get("reason") or "未取得有效焦点")
             self._publish_target_focus(target, status, message, reason=result.get("reason"),
                 z_focus_um=result["z_focus_um"], confidence=result.get("confidence"),
-                evidence=evidence, record=record_path, record_error=result.get("record_error"))
+                evidence=evidence, record=record_path, record_error=result.get("record_error"),
+                attempt_id=attempt_id)
+            self._save_session()
             self._log(f"目标 {target['id']} · {message}")
 
-    def _clean(self, generation, target_ids):
+    def _workflow_blocked(self):
+        if self.state["workflow"]["stage"] != "ready" or self.worker_busy:
+            return "当前运行已有操作或报告"
+        if self.state["phase"] != "review" or self.state["adjustment"] is not None:
+            return "请先完成扫描、审核和微调"
+        included = [target for target in self.state["targets"] if target["included"]]
+        if not included:
+            return "请先纳入待清洗目标"
+        for target in included:
+            if target.get("Z_focus") is None:
+                return f"请先给 {target['id']} 自动对焦"
+            attempt_id = (target.get("focus") or {}).get("attempt_id")
+            if not attempt_id or not any(record.get("focus_attempt") == attempt_id
+                       for record in target.get("manual_adjustments", [])):
+                return f"请完成 {target['id']} 的微调检查；无需修正时可直接退出微调"
+        return ""
+
+    def _workflow_action(self, action, args):
+        if args:
+            raise IntentError("INVALID_ARGS", "运行报告和模拟处理不接受参数", 400)
+        workflow = self.state["workflow"]
+        if workflow is None or not (self.state["scan"] or {}).get("artifact_id"):
+            raise IntentError("SCAN_REQUIRED", "请先完成扫描或等待中断扫描保存")
+        if action == "workflow.finish" and workflow["stage"] == "done":
+            return
+        if action == "workflow.simulate":
+            reason = self._workflow_blocked()
+            if reason:
+                raise IntentError("WORKFLOW_NOT_READY", reason)
+            targets = [target["id"] for target in self.state["targets"] if target["included"]]
+            self.sink.disarm()
+            workflow.update(stage="simulating", error=None)
+            self._launch(lambda generation: self._simulate_and_report(generation, targets))
+        else:
+            self.sink.disarm()
+            workflow.update(stage="reporting", error=None)
+            self._launch(lambda _generation: self._write_workflow_report())
+
+    def _simulate_and_report(self, generation, targets):
+        try:
+            self._clean(generation, targets, workflow=True)
+        finally:
+            with self.lock:
+                if not self._alive(generation) or self.state["phase"] != "recheck_decision":
+                    self.state["workflow"]["stage"] = "ready"
+                    self._publish()
+        with self.lock:
+            if self.state["workflow"]["stage"] != "simulating":
+                return
+            self.state["workflow"]["stage"] = "reporting"
+            self._publish()
+        self._write_workflow_report()
+
+    def _workflow_report_payload(self):
+        with self.lock:
+            workflow = self.state["workflow"]
+            targets = copy.deepcopy(self.state["targets"])
+            rounds = copy.deepcopy(self.state["rounds"])
+            scan = copy.deepcopy(self.state["scan"])
+            stopped = self.state["stopped"]
+            sprayed = [target["id"] for target in targets if target["cleaned"]]
+            light = self.light_controller.snapshot()
+            for target in targets:
+                target.setdefault("Z_focus", None)
+                target.setdefault("focus", None)
+                target.setdefault("manual_adjustments", [])
+            return dict(schema="mcv-workflow-report-v1", run_id=workflow["run_id"], mode=self.mode,
+                started_at=workflow["started_at"], ended_at=workflow.setdefault("ended_at", time.time()),
+                status="stopped" if stopped else "completed" if rounds else "incomplete",
+                scan=scan, targets=targets,
+                spray=dict(status="completed" if rounds else "partial" if sprayed else "missing",
+                    source="mock", evidence="synthetic_ui_scenario", target_ids=sprayed),
+                recheck=dict(status="completed" if rounds else "missing", source="mock",
+                    evidence="synthetic_ui_scenario", rounds=rounds),
+                active_adjustment=copy.deepcopy(self.state["adjustment"]),
+                light_at_finish={key: light.get(key) for key in ("enabled", "percent", "evidence")},
+                operator_error=self.state["error"], physical_effect_verified=False)
+
+    def _write_workflow_report(self):
+        report = self._workflow_report_payload()
+        try:
+            directory = self.root / "scans" / report["scan"]["artifact_id"]
+            manifest = json.loads((directory / "scan_manifest.json").read_text(encoding="utf-8"))
+            parameters = ("requested_range_mm", "range_mm", "grid", "calibration", "stage_origin_steps",
+                          "stage_directions", "duration_seconds", "started_at", "completed_at")
+            report["scan"].update(evidence=manifest["evidence"], frame_count=manifest["frame_count"],
+                status="completed" if not manifest["missing_count"] and not manifest["stopped"] else "partial",
+                parameters={key: manifest[key] for key in parameters},
+                panorama="panorama.png", manifest="scan_manifest.json")
+            for target in report["targets"]:
+                focus = target["focus"]
+                attempt = focus.get("attempt_id") if focus else None
+                if attempt and focus.get("record"):
+                    try:
+                        record = (self.root / "focus" / f"{attempt}.json").read_text(encoding="utf-8")
+                        focus["result"] = json.loads(record)
+                    except (OSError, ValueError) as exc:
+                        focus["record_error"] = str(exc)
+            public = self.workflow_archive.create(report, directory)
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            logging.getLogger(__name__).exception("Workflow report %s failed", report["run_id"])
+            with self.lock:
+                self.state["workflow"].update(stage="report_failed", error=str(exc))
+                if not self.state["stopped"]:
+                    self.state.update(phase="done", step=7, pump=False)
+                self._log("运行已结束，报告生成失败，可重试：" + str(exc))
+                self._save_session()
+            return
+        with self.lock:
+            latest = self.workflow_archive.status(report["run_id"]) or public
+            self.state["workflow"].update(stage="done", report=latest, error=None)
+            if not self.state["stopped"]:
+                self.state.update(phase="done", step=7, pump=False)
+            self._log("运行报告已写入本机")
+            self._save_session()
+
+    def _workflow_archive_changed(self, report):
+        with self.lock:
+            workflow = self.state["workflow"]
+            if workflow is not None and workflow["run_id"] == report["run_id"]:
+                workflow["report"] = report
+                self._publish()
+
+    def _clean(self, generation, target_ids, *, workflow=False):
         with self.lock:
             if not self._alive(generation):
                 return
             return_phase, return_step = self.state["phase"], self.state["step"]
             round_number = len(self.state["rounds"]) + 1
+        description = ("喷洗和复检均为模拟。使用当前目标清单，不驱动喷嘴，不拍摄复检照片。" if workflow
+                       else "本期工作页只模拟处理结果，不连接真实设备；点动页单独复用安全运动链。")
         approved = self.confirm._ask("clean", [
-            f"第 {round_number} 轮将对名单进行 Mock 流转演示：" + "、".join(target_ids),
-            "本期工作页只模拟处理结果，不连接真实设备；点动页单独复用安全运动链。"])
+            f"第 {round_number} 轮将对名单进行 Mock 流转演示：" + "、".join(target_ids), description])
         with self.lock:
             if not approved or not self._alive(generation):
                 if self._alive(generation):
@@ -1623,7 +1783,7 @@ class Bridge:
             with self.lock:
                 if not self._alive(generation):
                     return
-                self.state.update(phase="cleaning", step=4, pump=True, selected=target_id)
+                self.state.update(phase="cleaning", step=4, pump=not workflow, selected=target_id)
                 self._publish()
             if not self._pause(generation):
                 return
@@ -1663,6 +1823,9 @@ class Bridge:
                 target["verdicts"].append(dict(round=round_number, **result,
                     verdict="cleared" if result["passed"] else "residual", gx=target["gx"], gy=target["gy"]))
                 self._append_history(target, after, "脚本轮次", kind="script_round")
+                if workflow and self.mode == "real":
+                    target["latest"]["area_evidence"] = "实拍全图标注面积；残余面积为模拟结果"
+                    target["history"][-1]["area_evidence"] = target["latest"]["area_evidence"]
                 per_target.append(dict(id=target_id, **result))
                 (cleared if result["passed"] else below).append(target_id)
             mean_rate = sum(item["rate"] for item in per_target) / len(per_target)
@@ -1672,8 +1835,12 @@ class Bridge:
                 included_count=len(target_ids), cleared_count=len(cleared), residual_count=len(below),
                 evidence="synthetic_ui_scenario", physical_effect_verified=False)
             self.state["rounds"].append(copy.deepcopy(record))
-            self.state["panorama"]["frame"] = self._panorama_frame("MOCK 复检全图 · 与清洗前同坐标对照 · 非实物效果")
-            self.dataset_sources["panorama_after"] = self.state["panorama"]["frame"]
+            if workflow:
+                # Draw the simulated target verdicts over the original scan coordinates.
+                self.state["panorama"]["recheck_frame"] = self.state["panorama"]["frame"]
+            else:
+                self.state["panorama"]["frame"] = self._panorama_frame("MOCK 复检全图 · 与清洗前同坐标对照 · 非实物效果")
+                self.dataset_sources["panorama_after"] = self.state["panorama"]["frame"]
             self.state.update(phase="recheck_decision", step=6, recheck=record,
                 frame=self.state["panorama"]["frame"])
             self._save_session()
@@ -2119,7 +2286,8 @@ class Bridge:
                 adjustment = self.state["adjustment"]
                 if adjustment is not None and action not in (
                         "zero", "arm", "disarm", "jog", "light", "adjust.enter", "adjust.next", "adjust.back",
-                        "adjust.exit", "adjust.commit", "adjust.cancel"):
+                        "adjust.exit", "adjust.commit", "adjust.cancel") and not (
+                        action == "workflow.finish" and self.state["stopped"]):
                     raise IntentError("ADJUSTMENT_ACTIVE", "请先完成或撤销人工微调")
                 knob_request_id = None
                 if action == "jog" and "source" in args:
@@ -2151,12 +2319,12 @@ class Bridge:
                     self.state.update(phase="idle", camera=False, pump=False, stopped=False,
                         step=-1, selected=None, targets=[], report=None, frame=None, focus=None,
                         panorama=None, scan=None, target_focus=None, current_round=0, rounds=[], recheck=None,
-                        adjustment_history=[], treatment=None)
+                        adjustment_history=[], treatment=None, workflow=None)
                     if self.mode == "real":
                         self.state["evidence"] = "mock"
                     self._log("工作流已复位；点动仍需有效参考点")
                     self._save_session()
-                elif self.state["stopped"] and action not in ("target.leave", "recheck.finish"):
+                elif self.state["stopped"] and action not in ("target.leave", "recheck.finish", "workflow.finish"):
                     raise IntentError("STOPPED", "停止后请先复位或归零")
                 elif action == "arm":
                     if self._active_sink().position().xy() is None:
@@ -2244,6 +2412,8 @@ class Bridge:
                     self._annotate_target(args)
                 elif action == "target.focus":
                     self._request_target_focus(args)
+                elif action in ("workflow.simulate", "workflow.finish"):
+                    self._workflow_action(action, args)
                 elif action == "target.add":
                     if self.state["phase"] != "review":
                         raise IntentError("INVALID_PHASE", "仅全图审核阶段允许人工补标")
@@ -2262,12 +2432,16 @@ class Bridge:
                     self.state["selected"] = None
                     self._publish()
                 elif action == "clean":
+                    if self.state["workflow"] is not None:
+                        raise IntentError("WORKFLOW_ACTION_REQUIRED", "请在扫描工作台开始模拟喷洗与复检")
                     targets = [t["id"] for t in self.state["targets"] if t["included"]]
                     if self.state["phase"] != "review" or not targets:
                         raise IntentError("NO_APPROVED_TARGETS", "请先识别并审核至少一个目标")
                     self.sink.disarm()
                     self._launch(lambda gen: self._clean(gen, targets))
                 elif action == "recheck.rewash":
+                    if self.state["workflow"] is not None:
+                        raise IntentError("WORKFLOW_ACTION_REQUIRED", "本次模拟结果和报告可在扫描工作台查看")
                     if self.state["phase"] not in ("recheck_decision", "done") or not self.state["recheck"]:
                         raise IntentError("RECHECK_REQUIRED", "请先完成本轮复检")
                     targets = list(self.state["recheck"]["below_ids"])
@@ -2276,6 +2450,8 @@ class Bridge:
                     self.sink.disarm()
                     self._launch(lambda gen: self._clean(gen, targets))
                 elif action == "recheck.finish":
+                    if self.state["workflow"] is not None:
+                        raise IntentError("WORKFLOW_ACTION_REQUIRED", "请在扫描工作台查看或生成运行报告")
                     self.sink.disarm()
                     self._finish_report()
                 elif action == "light":
@@ -2304,6 +2480,7 @@ class Bridge:
         self.poller.join(1)
         self.light_controller.close()
         self.capture_store.close()
+        self.workflow_archive.close()
         if self._camera_provider is not None:
             self._camera_provider.close()
         if self._camera_publisher is not None:
@@ -2360,6 +2537,27 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self._allowed()
             path = unquote(urlsplit(self.path).path)
+            status = re.fullmatch(r"/workflow-runs/([a-f0-9]{24})/status\.json", path)
+            if status:
+                report = self.server.bridge.workflow_archive.status(status[1])
+                if report is None:
+                    raise IntentError("NOT_FOUND", "运行报告状态不存在", 404)
+                return self._json(200, report)
+            workflow = re.fullmatch(
+                r"/workflow-runs/([a-f0-9]{24})/(report\.(?:html|json)|(?:scan_manifest|sha256)\.json|panorama(?:_preview)?\.png)",
+                path,
+            )
+            if workflow:
+                root = self.server.bridge.root / "workflow-runs"
+                directory = root / workflow[1]
+                artifact = (directory / workflow[2]).resolve()
+                if artifact.parent != directory or not artifact.is_file():
+                    raise IntentError("NOT_FOUND", "运行报告文件不存在", 404)
+                media = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png"}
+                with artifact.open("rb") as file:
+                    self._headers(200, media[artifact.suffix])
+                    shutil.copyfileobj(file, self.wfile)
+                return
             scan = re.fullmatch(r"/api/scans/([a-f0-9]{24})/(panorama(?:_preview)?\.png)", path)
             if scan:
                 root = (self.server.bridge.root / "scans").resolve()
