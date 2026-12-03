@@ -123,7 +123,11 @@ class DualProtocolSerial:
         elif text.startswith("MCV1|"):
             parts = text.split("|")
             kind = parts[1] if len(parts) > 1 else ""
-            if kind == "STATUS":
+            if kind == "INFO":
+                self._queue.append(b"MCV1|ERR|SYSTEM|BAD_FORMAT\r\n")
+            elif data == b"MCV1|STATUS\r\n":
+                self._queue.append(b"MCV1|STATUS|ESTOP=0|PUMP=0\r\n")
+            elif kind == "STATUS":
                 if self.status_reply is not None:
                     self._queue.append(self.status_reply)
                 else:
@@ -344,8 +348,9 @@ class F103SessionTests(unittest.TestCase):
         self.assertEqual(1, len(pump_writes))
         self.assertEqual(len(pump_writes[0]), result.pump_bytes)
         self.assertLess(blob.index(b"HELLO\r\n"), blob.index(b"MOVEXY"))
-        self.assertLess(blob.index(b"READXY\r\n"), blob.index(b"MCV1|STATUS"))
-        self.assertLess(blob.index(b"MCV1|STATUS"), blob.index(b"MCV1|PUMP|"))
+        self.assertLess(blob.index(b"READXY\r\n"), blob.index(b"MCV1|STATUS\n"))
+        self.assertLess(blob.index(b"MCV1|STATUS\n"), blob.index(b"MCV1|PUMP|"))
+        self.assertNotIn(b"ARM\r\n", port.writes)
         self.assertNotIn(b"MCV1|STOP", blob)
         self.assertNotIn(b"TO_NEEDLE", blob)
         self.assertNotIn(b"TO_SCOPE", blob)

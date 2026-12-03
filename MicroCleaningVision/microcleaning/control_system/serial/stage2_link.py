@@ -22,10 +22,17 @@ from microcleaning.control_system.serial.serial_port import available_ports_mess
 from microcleaning.control_system.serial.stage2_protocol import (
     Stage2ProtocolError,
     Stage2Reply,
+    classify_arm_reply,
+    encode_arm,
+    encode_firmware_info,
+    encode_firmware_status,
     encode_hello,
     encode_move_xy,
     encode_read_xy,
     encode_stop,
+    has_f407_motion_grant,
+    is_f103_status,
+    is_f407_info,
     parse_stage2_reply,
 )
 
@@ -37,6 +44,10 @@ SerialFactory = Callable[[], Any]
 DEFAULT_SPEED_HZ = 500
 MIN_SPEED_HZ = 10
 MAX_SPEED_HZ = 20000
+_FIRMWARE_QUERIES = {
+    encode_firmware_info(): "MCV1|INFO|",
+    encode_firmware_status(): "MCV1|STATUS|",
+}
 
 
 def idle_wait_seconds(steps: int, speed_hz: int) -> float:
@@ -105,7 +116,7 @@ class Stage2SerialLink:
     """HELLO v0.3 成功后才发 MOVEXY。失败时先发 STOP。不发送 MCV1|PUMP。
 
     可以改用已经打开的 ``connection``，或和喷水控制器一起绑定 ``F103SerialSession``。
-    占用期间不再打开第二口；这条链路自己仍然只编码、只解析步进句子。
+    占用期间不再打开第二口。仅开放步进命令和两条明确的只读身份/状态查询。
     """
 
     def __init__(
@@ -224,6 +235,7 @@ class Stage2SerialLink:
                 replies.append(hello.raw)
                 if hello.kind != "STEP_OK":
                     raise Stage2ProtocolError("NO_HELLO", hello.raw)
+                f407 = self._identify_firmware(replies.append)
                 for segment_index, line in enumerate(dispatch.lines):
                     parts = line.split()  # MOVEXY <nx> <dx> <ny> <dy>
                     x_steps = int(parts[1])
@@ -234,6 +246,7 @@ class Stage2SerialLink:
                         "x_requested": x_steps, "y_requested": y_steps,
                         "x_direction": parts[2], "y_direction": parts[4]}
                     self._emit_motion("segment_start", x_sent=0, y_sent=0)
+                    self._authorize_firmware(f407, replies.append)
                     in_flight = line
                     start = self._exchange(payload)
                     replies.append(start.raw)
@@ -277,6 +290,47 @@ class Stage2SerialLink:
             self._active_segment = None
             self.close()
         return result
+
+    def _identify_firmware(self, record: Callable[[str], None] | None = None) -> bool:
+        """Return whether this connection is F407. An ambiguous peer cannot move."""
+        info = self._exchange(encode_firmware_info())
+        if record is not None:
+            record(info.raw)
+        if is_f407_info(info.raw):
+            return True
+        if info.raw in {"MCV1|ERR|SYSTEM|BAD_FORMAT", "ERR: BAD_CMD"}:
+            legacy = self._exchange(encode_firmware_status())
+            if record is not None:
+                record(legacy.raw)
+            if is_f103_status(legacy.raw):
+                self._emit("firmware", "F103 legacy: no wire ARM")
+                return False
+            raise Stage2ProtocolError("FIRMWARE_UNIDENTIFIED", legacy.raw)
+        raise Stage2ProtocolError("FIRMWARE_UNIDENTIFIED", info.raw)
+
+    def _authorize_firmware(
+        self, f407: bool, record: Callable[[str], None] | None = None,
+    ) -> None:
+        if not self.armed:
+            raise PermissionError("Stage 2 未武装，拒绝发送固件授权")
+        if not f407:
+            return
+        reply = self._exchange(encode_arm())
+        if record is not None:
+            record(reply.raw)
+        if reply.raw in {"ERR: FAULT", "ERR: ESTOP"}:
+            raise Stage2ProtocolError(reply.raw.split()[-1], reply.raw)
+        classification = classify_arm_reply(reply.raw)
+        if classification == "armed":
+            return
+        if classification == "ambiguous":
+            status = self._exchange(encode_firmware_status())
+            if record is not None:
+                record(status.raw)
+            if has_f407_motion_grant(status.raw):
+                return
+            raise Stage2ProtocolError("ARM_REJECTED", status.raw)
+        raise Stage2ProtocolError("ARM_REJECTED", reply.raw)
 
     def close(self) -> None:
         session = self._session
@@ -338,7 +392,8 @@ class Stage2SerialLink:
         return stopped.kind == "STEP_STOPPED"
 
     def _exchange(self, payload: bytes) -> Stage2Reply:
-        if b"MCV1" in payload or b"PUMP" in payload:
+        readonly_reply = _FIRMWARE_QUERIES.get(payload)
+        if readonly_reply is None and (b"MCV1" in payload or b"PUMP" in payload):
             raise Stage2ProtocolError("UNSAFE_LINE", "步进口拒绝喷水报文")
         stopping = payload == encode_stop()
         if not stopping:
@@ -369,10 +424,17 @@ class Stage2SerialLink:
             # The common firmware may report an aborted pump before the STEP
             # STOP reply. Keep tolerance here; the STEP parser stays strict.
             if text.startswith("MCV1|"):
+                if readonly_reply and (
+                    text.startswith(readonly_reply) or text.startswith("MCV1|ERR|SYSTEM|")
+                ):
+                    return Stage2Reply("FIRMWARE_QUERY", text)
                 foreign_seen = True
                 continue
             reply = parse_stage2_reply(raw)
-            if stopping and reply.kind in {"STEP_OK", "STEP2_START", "STEP2"}:
+            if stopping and (
+                reply.kind in {"STEP_OK", "STEP2_START", "STEP2", "ARMED"}
+                or reply.raw in {"ERR: ARM_REJECTED", "ERR: BOOT_UNAVAILABLE", "ERR: BAD_CMD"}
+            ):
                 continue  # Replies already queued before the immediate STOP.
             return reply
         if foreign_seen:

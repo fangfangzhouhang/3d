@@ -137,8 +137,10 @@ class MockF103Serial:
             self._queue.append(b"STEP_STOPPED\r\n")
         elif text == "MCV1|PING":
             self._queue.append(b"MCV1|PONG\n")
+        elif text == "MCV1|INFO":
+            self._queue.append(b"MCV1|ERR|SYSTEM|BAD_FORMAT\r\n")
         elif text == "MCV1|STATUS":
-            self._queue.append(b"MCV1|STATUS|ESTOP=0|PUMP=0\n")
+            self._queue.append(b"MCV1|STATUS|ESTOP=0|PUMP=0\r\n")
         elif text == "MCV1|STOP":
             if self.scenario == "pump-timeout":
                 self._queue.append(b"MCV1|ERR|interrupted|STOPPED\n")

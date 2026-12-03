@@ -12,6 +12,8 @@ from unittest.mock import patch
 from uuid import uuid4
 from demo.web_bridge import Bridge, IntentError, Server, VERSION
 
+F103_HANDSHAKE = [b"HELLO\r\n", b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n"]
+
 class BridgeTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -101,13 +103,13 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.bridge.serial.writes, [])
         self.answer()
         self.assertEqual(self.idle()["position"]["z_mm"], .01)
-        self.assertEqual(self.bridge.serial.writes, [b"HELLO\r\n", b"PULSEZ 10 UP\r\n", b"READZ\r\n"])
+        self.assertEqual(self.bridge.serial.writes, [*F103_HANDSHAKE, b"PULSEZ 10 UP\r\n", b"READZ\r\n"])
 
         self.send("arm")
         with self.assertRaises(IntentError) as error:
             self.send("jog", {"direction": "UP", "steps": 20000})
         self.assertEqual(error.exception.code, "Z_RANGE")
-        self.assertEqual(len(self.bridge.serial.writes), 3)
+        self.assertEqual(len(self.bridge.serial.writes), len(F103_HANDSHAKE) + 2)
 
         self.send("arm")
         self.send("jog", {"dx": 1, "dy": -1, "steps": 32})
@@ -883,7 +885,7 @@ class RealBridgeTests(unittest.TestCase):
 
         self.open_serial.assert_called_once_with(port=self.port, baudrate=115200,
             bytesize=8, parity="N", stopbits=1, timeout=2.0, write_timeout=2.0)
-        self.assertEqual(raw.writes, [b"HELLO\r\n", b"MOVEXY 32 FWD 32 REV\r\n", b"READXY\r\n"])
+        self.assertEqual(raw.writes, [*F103_HANDSHAKE, b"MOVEXY 32 FWD 32 REV\r\n", b"READXY\r\n"])
         self.assertTrue(raw.closed)
         self.assertIsNone(state["error"])
         self.assertFalse(state["armed"])
@@ -910,7 +912,7 @@ class RealBridgeTests(unittest.TestCase):
         self.confirm()
         state = self.wait_for(lambda state: not state["busy"])
         self.open_serial.assert_called_once()
-        self.assertEqual(raw.writes, [b"HELLO\r\n", b"PULSEZ 100 UP\r\n", b"READZ\r\n"])
+        self.assertEqual(raw.writes, [*F103_HANDSHAKE, b"PULSEZ 100 UP\r\n", b"READZ\r\n"])
         self.assertEqual((state["position"]["z_steps"], state["position"]["z_mm"]), (100, .1))
         self.assertEqual(state["ledger_sequence"], 1)
         self.assertIsNone(state["error"])

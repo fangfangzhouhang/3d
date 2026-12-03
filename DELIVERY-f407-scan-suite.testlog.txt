@@ -1,0 +1,76 @@
+F407 授权握手与 XY 扫描全图施工记录
+2026-12-03 | 原基线与第一部分软件验收
+
+Git 基线
+  git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+  origin/main  48519df -> f8251df
+  本地施工分支 feat/f407-arm-scan-suite
+  开工 HEAD f8251df7589cb075e3144b3bb68f1d98cce51f14
+  开工时 GitHub 中未发现同名远端分支
+  开工时 git diff --stat f8251df 的标准输出为空
+
+P1-S1 仓内固件断言核对
+  F407 的现有授权和正在执行都会返回 ERR: ARM_REJECTED。
+  来源 MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/test_protocol.c，第 134–151 行。
+  受 Z_LIMIT 拒绝的 DOWN 可以保留授权，同一授权下随后 UP 启动。
+  来源同文件第 546–550 行。
+  F103 联合入口 HELLO 同为 STEP_OK v0.3，ARM 交给 pump_controller.core。
+  来源 MicroCleaningVision/firmware/STM32F103C8T6/common/main.c，第 180、283–290 行。
+  来源 MicroCleaningVision/firmware/STM32F103C8T6/common/safety/control_core.c，第 180–206 行。
+  以上为源码与既有断言核对，本轮未运行 C 固件替身或连接台架。
+
+Node 原基线 | v24.15.0 | MicroCleaningVision/webui/qa 下九份 test-*.mjs
+  沙箱内子进程启动返回 spawn EPERM。原生重跑能启动，但默认临时目录没有 Playwright。
+  指向本机已有 Playwright、Edge 和 Python 后重跑全部九套。
+  node --test <九份 webui/qa/test-*.mjs>
+  46 项，45 通过，1 失败，0 跳过，88.643 秒。
+  基线超时项 test-real-jog-console.mjs:278
+  Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog
+  zero() 等待状态前置条件，page.waitForFunction 超时 10000 ms。
+  使用相同运行时单独复跑该项，1 通过，0 失败，6.668 秒。
+  node --test --test-name-pattern 'Mock console keeps its slide entry' MicroCleaningVision/webui/qa/test-real-jog-console.mjs
+  浏览器用例在独立工作树重写了四张 report-upload-*-delta12.png，运行结束后按基线恢复对应四个文件，并核对已跟踪文件无差异。
+
+Python 原基线 | Python 3.12.4 | pytest 9.2.0
+  沙箱内原命令 python -m pytest MicroCleaningVision/test -q 未产出摘要，已结束该次试跑。
+  原生环境从仓库根运行同一测试目录，收集时 66 项报错，包括无法导入 demo、microcleaning。
+  工作进程设置 PYTHONPATH 为检出的 MicroCleaningVision 目录后复跑同一测试目录，未修改对应测试。
+  python -u -m pytest MicroCleaningVision/test -q -o faulthandler_timeout=30 --junitxml <临时目录日志>
+  JUnit 905 主用例、396 子测试，0 失败、0 错误、0 跳过，181.424 秒。
+  用例达到 100%，JUnit 写出后 pytest 在清理共享临时路径 pytest-current 时发生 WinError 5，因此进程返回 1。
+  指定 SHA 的测试目录内没有施工单列出的两个 JogPageTkTests 用例。
+  另一次用源码导出树和独占 --basetemp 运行，904 通过、393 个子测试通过。
+  导出树没有 .git，使仓库内目标目录保护用例失败。另有三个并行运行时的串口取消子测试超时。
+  此次导出树结果与正式 Git 工作树条件不同，保留作运行环境记录。
+
+第一部分专项结果
+  负责人批准只读身份识别在先、F407 条件 ARM、F103 零 ARM。
+  python -u -m pytest MicroCleaningVision/test/test_f407_arm.py -q -p no:cacheprovider
+  10 通过，1.33 秒。通过真实桥的提交和确认入口注入 FakeF407。
+  X +32、X -16、Y +24、Y -12、Z +100 全部完成。Z -25 返回 Z_LIMIT 且零位置变化。
+  串口、点动、闭环及编排的既有用例 203 通过、99 子测试，107.21 秒。
+  原桥接发送和同连接 STOP 的定向用例 6 通过、63 未选中，2.31 秒。
+  更宽回归首跑 387 通过、175 子测试通过，3 个旧确认用例仍期望只有 3 条报文。
+  改为逐条断言且保留原确认条件后，python -u -m pytest MicroCleaningVision/test/test_web_bridge_knob_fix.py MicroCleaningVision/test/test_f407_arm.py -q --basetemp <独占路径>，27 通过，2.12 秒。
+  本部分浏览器源码未改。浏览器回归随第二部分同步对齐其两处完整线序断言。
+
+证据路径与 SHA-256
+  施工单 SHA-256
+  5bd63a4a7748782e2981482c04c43c456a39ca81964534b390cbd5eb098b6f58  大创-实机运动与扫描全图合并施工单-20261203.md
+  第一部分施工记录快照 SHA-256
+  cab52bceb632691e8fc19934338f40b581d71ba6b3e766f1e51cf2b449f4aa66  DELIVERY-f407-scan-suite.md
+  原始基线日志目录 C:\Users\ASUS\AppData\Local\Temp\mcv-f407-scan-suite-20261203
+  1c7a92e8fa35b811af8cb7220533b7378cff1c0df203ecc91245d55165ab450b  baseline-node-playwright.txt
+  628d31bd3c51144c971e00e7ac349837bf6b3c426533e39b342acfdf68a6bad6  baseline-node-focus.txt
+  94d23386e207a9ced30966d046e4551c326539defaee52fe05537f2ea91e495a  baseline-pytest-project-path.txt
+  4a9c0917d6fde3272256e08bb7e9820b6a55af43de6a889b77ab94e446b5a23c  baseline-python-project-path.xml
+  cd3693e8271b808482fd674afda4f9c4150594455a8a3d644351536650fafcb2  p1-existing-fixtures-pytest.txt
+  69728e2ff37a9a43059be9ce028f2196815493883b2851807d12e751432085e0  p1-existing-bridge-wire-pytest.txt
+  e29aade101a781689f24b0c1930a27b89302a217c611dcd1633120a1b16e8269  baseline-pytest-isolated.txt
+  91630ca978edf0172fc1ce9b63a6560fd0eb9e7405055f73204df76f0624a1cf  baseline-python-isolated.xml
+  ee2a87927e7ab2973a3da66002174760fe619976dc58351c6083e3f25ec54d50  part1-pytest.txt
+  2c75f6ad3a06c277f3b4c6d085ef85941933b9336a07b564ced3c101ddaea2c5  p1-confirmation-retest.txt
+
+验收进度
+  P1-S1 停点经负责人批准解除。P1-S2～P1-S5 替身验收通过。
+  证据为基线和第一部分的离线软件回归。实机复测与部署由现场负责人安排。

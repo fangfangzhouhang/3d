@@ -65,7 +65,9 @@ class JogControllerTests(unittest.TestCase):
         self.assertTrue(self.raw.closed)
         self.assertFalse(self.controller.armed)
         written = b"".join(self.raw.writes)
-        self.assertNotIn(b"MCV1", written)
+        self.assertEqual([b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n"],
+                         [line for line in self.raw.writes if line.startswith(b"MCV1|")])
+        self.assertNotIn(b"ARM\r\n", self.raw.writes)
         self.assertNotIn(b"PUMP", written)
         self.assertEqual(1, written.count(b"MOVEXY "))
         intent = json.loads((result.run_dir / "stage2_intent.json").read_text(encoding="utf-8"))

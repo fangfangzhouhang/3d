@@ -278,6 +278,10 @@ class ScriptedStage2Port:
         text = data.decode("ascii").strip()
         if text == "HELLO":
             self._queue.append(b"STEP_OK v0.3\r\n")
+        elif text == "MCV1|INFO":
+            self._queue.append(b"MCV1|ERR|SYSTEM|BAD_FORMAT\r\n")
+        elif text == "MCV1|STATUS":
+            self._queue.append(b"MCV1|STATUS|ESTOP=0|PUMP=0\r\n")
         elif text.startswith("MOVEXY "):
             _cmd, nx, dx, ny, dy = text.split()
             old_x, old_y = getattr(self, "_counts", (0, 0))
@@ -420,7 +424,9 @@ class DemoStage2MotionTests(unittest.TestCase):
         self.assertTrue((run_dir / "stage2_receipt.json").is_file())
         written = b"".join(port.writes)
         self.assertNotIn(b"PUMP", written)
-        self.assertNotIn(b"MCV1", written)
+        self.assertEqual([b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n"],
+                         [line for line in port.writes if line.startswith(b"MCV1|")])
+        self.assertNotIn(b"ARM\r\n", port.writes)
         expected = [sum(parse_movexy_line(line)[axis] for line in lines) for axis in (0, 1)]
         self.assertEqual(tuple(expected), load_position(self.position).xy())
         self.assertEqual(list(expected), seen["plan"]["position_after"])
