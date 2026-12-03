@@ -8,6 +8,8 @@
 - 从 `D:\大创\3d` 的 `origin` fetch 后，`origin/main` 实际为 `f8251df7589cb075e3144b3bb68f1d98cce51f14`，与原单一致。
 - 从该提交建立唯一施工分支 `feat/f407-arm-scan-suite`，工作树为 `D:\ShareCache\孙佳俊\wt-f407-arm-scan-suite`。原检出是含未跟踪实验文件的 `exp/finetune-pipeline`，因此使用独立工作树。
 - 本轮使用串口替身和软件测试。无设备操作、烧录、部署或合并。
+- 本轮补读桌面主单 v2 与《大创-实机全流程增补单-20261203.md》。v2 主单 SHA-256 为 `29a58abe37ab65bc0fc2b58dec0baf2f89b4c488dd6ffc105b618080c99f52fc`，增补单 SHA-256 为 `28b2f2891e2a87c58b66b3813e594f909cd5120c23c14eaeef1620cace2af2d1`，后者与附件一致。
+- v2 在点动和扫描之间增加实机微调。增补单将目标处理位自动对焦和运行归档列为第四、第五部分，并要求已有第一部分提交后的点动耐久补强单列提交。喷洗和复检使用模拟证据，逐格扫描期间的对焦钩子仍默认关闭。
 
 ## 第一部分 · 协议定案
 
@@ -52,4 +54,47 @@ P1-S2 至 P1-S5 采用 FakeF407，复用真实桥的点动入口、确认、运�
 
 本部分校验每次连线的固件身份和有效 Boot ID。跨连接的固件重启追踪与位置重建属于 RC2 完整上位机适配。联机位移和物理停止由台架验证。
 
-原软件基线和回归命令见 [测试日志](DELIVERY-f407-scan-suite.testlog.txt)。
+第一部分定版提交为 `319adae2ca377c0af5594aa66159609f6fcbc78c`。使用独占临时目录执行全量 Python，915 项、396 个子测试通过，进程退出码 0。该次回归只对应第一部分源码。原基线、Node 观察和具体命令见 [测试日志](DELIVERY-f407-scan-suite.testlog.txt)。
+
+### 增补 · 持续武装 20+5 笔
+
+补强提交 `e6a6de867b6b00ba6dbe1c63ec1ce92196b8a7ed`。软件替身经真实桥共 25 笔，每笔均核对固件 ARM、脉冲回执、位置账本和记录序号。首轮 20/20，含 4 笔 Z 向上，轮末 XYZ 为 0、0、100 步。解武装、确认人工归零及新参考点后，第二轮 5/5，轮末为 0、0、15 步。未武装和等待归零确认阶段均无串口写入。 [增补用例](MicroCleaningVision/test/test_f407_arm_supplement.py)
+
+## 第二部分 · 人工微调现状定位
+
+| 检查项 | v2 基线现状 |
+| --- | --- |
+| 微调入口 | 工作台位置卡发送 `adjust.enter`，对位和确认由 `adjust.js` 渲染。 [工作台入口](MicroCleaningVision/webui/pages.js#L19) · [微调控件](MicroCleaningVision/webui/adjust.js#L40) |
+| Real 禁用来源 | `Bridge.submit` 在 real 模式统一拒绝 `adjust.*`，实际错误为 `REAL_JOG_ONLY`。Z 另有桥侧 `Z_INDEPENDENT_JOG_ONLY`，并固定走主账本点动接收端。 [桥模式检查](MicroCleaningVision/demo/web_bridge.py#L1629) · [Z 点动入口](MicroCleaningVision/demo/web_bridge.py#L965) |
+| Mock 路线 | `_adjust_enter` 复制主账本进入临时账本，建立 `JogController` 并注入 Mock 串口。逐步用 `JogIntent` 移动，显式确认后发布已完成临时账本。 [进入和复制账本](MicroCleaningVision/demo/web_bridge.py#L683) · [确认提交](MicroCleaningVision/demo/web_bridge.py#L777) |
+| 单位及上限 | XY 为 320 步/mm，Z 为标称 1000 步/mm。单次运动使用正整数脉冲，固件上限 20000 步。Z 账本范围 0–20000 步，普通请求整条拒绝越界。独立旋钮原规则在账本边界可裁至已有范围。 [意图定义](MicroCleaningVision/demo/jog_panel.py#L36) · [XY 检查](MicroCleaningVision/demo/manual_jog.py#L237) · [Z 检查](MicroCleaningVision/demo/manual_jog.py#L316) |
+| STOP 与下行限位 | STOP 停活动接收端并使主账本和微调账本失效。F407 对实际下行是否允许仍由下限位安装和触发状态决定，固件的 `Z_LIMIT` 回执原样返回。 [STOP](MicroCleaningVision/demo/web_bridge.py#L1569) · [下限位检查](MicroCleaningVision/firmware/STM32F407ZGT6/USER/motion/motion.c#L130) |
+
+Real 微调现沿用点动的桥意图、既有控制器、人工确认和 F407 执行器。工作台内提供 XYZ 六向点动，XY 按钮为 32 步，Z 为 10 步。微调期间展示临时 XYZ 账本和实际回执，确认修正后写主账本，并把脉冲、计划拒绝和目标编号一起记录。反向撤销被 `Z_LIMIT` 拒绝时，页面保留实际已确认的偏移，并提供显式提交。数据来源记为固件脉冲账本，独立物理位移未复测。
+
+FakeF407 的 T1 微调通过 X、Y 正反与 Z 向上，确认后净位移为 `(32, 24, 80)`。Z 向下 25 步限位拒绝后坐标、参考点、账本序号均不变。另一个场景的 Z +45 步在反向受限后仍能提交。Mock 微调的 10 组页面状态 HTML 逐字节一致。喷洗、复检和结果生成的原处理方法 AST 与第一部分一致。 [实机替身验收](MicroCleaningVision/test/test_real_adjust.py) · [同页微调控件](MicroCleaningVision/webui/adjust.js)
+
+## 第三部分 · 现状定位
+
+在第一部分提交 `319adae2ca377c0af5594aa66159609f6fcbc78c` 上完成原主单的扫描与数据采集只读核对。v2 将这部分改为 P3-S0，保留缺少 B1 开组面板即触发停点④的条件。
+
+| 入口 | 指定基线上的实际行为 |
+| --- | --- |
+| 主流程扫描 | `detect` 和 `rescan` 走 `_launch(_detect)`。先清空旧全图并进入 `scanning`，再登记写死的 T1–T5，生成 SVG 示意图并转入 `review`。基线 real 与 Mock 都走这条脚本。 [动作入口第 1723 行](MicroCleaningVision/demo/web_bridge.py#L1723) · [扫描状态第 1181 行](MicroCleaningVision/demo/web_bridge.py#L1181) · [合成图与审核第 1200 行](MicroCleaningVision/demo/web_bridge.py#L1200) |
+| 单张拍照存证 | 实时相机页的 `camera.capture` 取已发布预览，生成 `camera-时间-随机值.png` 或 `mock-时间-随机值.png`，后台按照片文件名复制。 [拍照按钮第 40 行](MicroCleaningVision/webui/live-view.js#L40) · [保存第 1465 行](MicroCleaningVision/demo/web_bridge.py#L1465) · [后台归档第 151 行](MicroCleaningVision/demo/capture_store.py#L151) |
+| 结果页上传 | 完成处理后用 `RunPackageStore.create(report, sources)` 生成结果包，上传组件绑定该报告的 `run_id`。基线此处没有开组输入、组照片或关组发布。 [结果打包第 1316 行](MicroCleaningVision/demo/web_bridge.py#L1316) · [结果页第 100 行](MicroCleaningVision/webui/pages.js#L100) · [上传控件第 24 行](MicroCleaningVision/webui/dataset-upload.js#L24) |
+| 既有人工补标 | 前端现有圆、矩形、椭圆、多边形、自由描边和改点。三角形可用三个顶点表达，正方形归在矩形工具。桥在 `review` 调用 `annotation_fields`，按 `range_mm` 与图像原始像素宽高转换质心和面积。 [形状工具第 6 行](MicroCleaningVision/webui/annotation.js#L6) · [桥入口第 1115 行](MicroCleaningVision/demo/web_bridge.py#L1115) · [中心与面积换算第 125 行](MicroCleaningVision/webui/shape_bridge.py#L125) |
+
+### 停点④
+
+对 `f8251df` 的 Git 树执行 `git cat-file -e`，确认 `MicroCleaningVision/demo/dataset_capture.py` 和 `MicroCleaningVision/webui/dataset-capture-panel.js` 均不存在。基线桥也没有 `dataset.open`、`dataset.capture` 和 `dataset.close`。现有单张拍照和报告上传是不同入口，不能用作施工单 C 项的开组面板。
+
+原 B1 提交 `68e1e3200434e598d80eb3892a7b8cc5baefde1d` 包含上述两文件。面板第 57 行有开组提交按钮，第 71 行发送 `dataset.open`，该提交的 `demo/web_bridge.py` 第 1663 行接入开组、拍照和关组。既有 B1 工作树仍为 `feat/dataset-capture-mode@a281dc417c1b0f3e485e2b5ce0e9672ce237d926`。
+
+负责人已明确批准从原 B1 移植采集链，并复用 `a281dc4` 的冻结对焦执行器。两者分别进入第三、第四部分，沿用主单 v2 的基线与分支。
+
+## 第四部分依赖预核对
+
+`f8251df` 仅有焦距标定组件 `microcleaning/data_learning/focus_calibration.py`。主流程需要的 `demo/autofocus.py`、`demo/autofocus_bridge.py` 和 `demo/autofocus_defaults.json` 位于队友分支的 `a281dc417c1b0f3e485e2b5ce0e9672ce237d926`。原接口为 `run_focus(FrameSource, FocusConfig, cancelled=...)`，使用按绝对 Z 位置移动与取灰度帧的适配器，结果记录选定焦面及成功或失败原因。
+
+已知配置下，下限位缺失会令现役 F407 拒绝 `PULSEZ DOWN`。默认对焦窗口从当前 Z 两侧取样，并含同向逼近的重新定位。因此软件替身上的双向焦栈通过不能证明此配置上的真实对焦可以完成。真实配置触发拒绝时必须保持错误状态，后续由台架确认实际双向条件。

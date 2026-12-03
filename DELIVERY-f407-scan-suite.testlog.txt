@@ -74,3 +74,78 @@ Python 原基线 | Python 3.12.4 | pytest 9.2.0
 验收进度
   P1-S1 停点经负责人批准解除。P1-S2～P1-S5 替身验收通过。
   证据为基线和第一部分的离线软件回归。实机复测与部署由现场负责人安排。
+
+第三部分 · 原 P2-S0 / v2 P3-S0 缺失复核
+  Git 树 f8251df 中缺少 demo/dataset_capture.py 与 webui/dataset-capture-panel.js。
+  桥内无 dataset.open / dataset.capture / dataset.close。单张拍照存证与结果页 run_id 上传均存在，分别是不同链路。
+  在另一工作树中只读核对原 B1 提交 68e1e3200434e598d80eb3892a7b8cc5baefde1d，面板和开组链均存在。
+  v2 P3-S1 起各项先等第二部分验收。负责人在本轮明确批准移植两套依赖。
+
+Part 1 supplement | e6a6de867b6b00ba6dbe1c63ec1ce92196b8a7ed
+  python -u -m pytest MicroCleaningVision/test/test_f407_arm_supplement.py -s -q -p no:cacheprovider --basetemp <独占路径>
+  1 通过，1.15 秒。每次使用真实 Bridge Intent 和 FakeF407。
+  20/20，序号 1–20，轮末 XYZ 脉冲 (0, 0, 100)。
+  解武装、确认人工归零、重新持续武装，5/5，序号 21–25，轮末 (0, 0, 15)。
+  25 ARM / 25 运动，未武装或等待归零确认阶段零串口流量。
+  7fa38fb7b90d0dcc9a203581e5349bbcffb2d21bd75c3602bcdb99e6143a838f  MicroCleaningVision/test/test_f407_arm_supplement.py
+  df67aec487571ffeee680dfccb83e097533b880a0987dd5f96fd45506aa8824f  %TEMP%/mcv-f407-supplement-3f0ab32accb1477d8e577128f1a9a9cf/pytest.log
+
+Part 2 | 实机微调软件验收
+  4 项 Real Bridge/FakeF407 微调全通过。与 Mock 邻近用例合跑 15 通过、4 子测试通过，6.19 秒。
+  整套相邻回归首次 107 通过、60 子测试通过；一项短超时 Mock 归零准备返回 POSITION_UNKNOWN。
+  单独复跑该用例、另一条 Mock 撤销用例和 4 项 Real 微调，共 6 通过、4 子测试通过，6.73 秒。
+  模拟喷洗、复检、结果方法的 AST 逐项一致，Mock 微调 10 种渲染 HTML 逐字节一致。
+  e29415ace3f0937d2d882f7b5ce99846c538f9c22dae12d83aafc433b8c977ce  v2-part2-pytest.txt
+  ea969188a5396ff0d04fcb624f29d17c4e05ed5e352486c1e9aca9b2e2d34563  v2-part2-retest.txt
+  7310b9782eb0bd65f88daf5f0969ae5689ceef607fb4bc65591b6d344f21ef1f  %TEMP%/mcv-f407-adjust-2d631b7819bc4dafad61ac17bff6ac32/pytest.log
+
+第一部分定版完整 Python 回归
+  PYTHONPATH 指向检出的 MicroCleaningVision 目录。
+  python -u -m pytest MicroCleaningVision/test -q --basetemp <独占路径> --junitxml <临时目录日志>
+  915 通过，396 子测试通过，0 失败，0 跳过，180.49 秒，退出码 0。
+  与原工作树基线 JUnit 相比新增 10 项，子测试数相同，失败用例集合均为空。
+  4a906f95c5e2a556b400dc14c0b619ae8e07ce3c1c95144c71e19598323a062a  part1-full-pytest.txt
+  5565e698fd5ad3687b99cfc43f8b31df6a10885a33ea22593c8d19311b7433b8  part1-full-python.xml
+
+第一部分提交 319adae2ca377c0af5594aa66159609f6fcbc78c 的改动量
+  生产代码 3 文件，+116/-4，无新增文件。
+  测试及替身 12 文件，+504/-22。新增 MicroCleaningVision/test/fake_f407.py 和 MicroCleaningVision/test/test_f407_arm.py。
+  文档 2 文件，+131/-0。新增 DELIVERY-f407-scan-suite.md 与 DELIVERY-f407-scan-suite.testlog.txt。
+  git diff --stat f8251df HEAD 原始输出
+ DELIVERY-f407-scan-suite.md                        |  55 ++++
+ DELIVERY-f407-scan-suite.testlog.txt               |  76 ++++++
+ MicroCleaningVision/demo/closed_loop_fixture.py    |   4 +-
+ .../orchestration/hardware_executor.py             |   2 +
+ .../control_system/serial/stage2_link.py           |  68 ++++-
+ .../control_system/serial/stage2_protocol.py       |  50 +++-
+ .../control_system/serial/test_f103_session.py     |  11 +-
+ .../test/control_system/serial/test_stage2_link.py |   6 +-
+ MicroCleaningVision/test/fake_f407.py              | 144 ++++++++++
+ .../test/integration/test_closed_loop_dry_run.py   |   4 +-
+ MicroCleaningVision/test/test_demo_pipeline.py     |   8 +-
+ MicroCleaningVision/test/test_f407_arm.py          | 297 +++++++++++++++++++++
+ MicroCleaningVision/test/test_jog_stop.py          |  13 +-
+ MicroCleaningVision/test/test_manual_jog.py        |   4 +-
+ MicroCleaningVision/test/test_manual_jog_z.py      |  19 +-
+ MicroCleaningVision/test/test_web_bridge.py        |  10 +-
+ .../test/test_web_bridge_knob_fix.py               |   6 +-
+ 17 files changed, 751 insertions(+), 26 deletions(-)
+
+第一部分提交 319adae2ca377c0af5594aa66159609f6fcbc78c 的 Git blob SHA-256
+cab52bceb632691e8fc19934338f40b581d71ba6b3e766f1e51cf2b449f4aa66  DELIVERY-f407-scan-suite.md
+26223a9251fa7cdbbbcd6f78f88bf1d5f5865f8ed47cbd9554fd73a050bb60b9  DELIVERY-f407-scan-suite.testlog.txt
+063c07c94ddc9068a73af8ef69ed3a695c0fe41e66cb42121aa1df5a6bbc1a81  MicroCleaningVision/demo/closed_loop_fixture.py
+a3f6c344c2e2f1535d421ecfd5c4f8a25a3671ca6937da7b7a3d9196b4df139e  MicroCleaningVision/microcleaning/control_system/orchestration/hardware_executor.py
+34c1bd78912d9286059f69bba2ee7ff77aab827ea97b8dee7e6cc155b7943fc3  MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py
+5ae3af08c6ae09fcee8f5a3636f57c40d06c774bf95f77d67c6f68ddfb8e11da  MicroCleaningVision/microcleaning/control_system/serial/stage2_protocol.py
+58712633f789dc220c0d2fd65c3293ebb8311d440133db87eddfa1bb646bc7ca  MicroCleaningVision/test/control_system/serial/test_f103_session.py
+b380f6aee5a3f7ebea0cb6587cd1db5e5b95348e2b950adee8cb713cc5785575  MicroCleaningVision/test/control_system/serial/test_stage2_link.py
+05ae2c6d4c0bf5c243e90da93c86468cffc481b0bdef654db7526267148ccca0  MicroCleaningVision/test/fake_f407.py
+515783565a6db0d32ec478ba3c045463f1350920b38320a19aa119a27bb054e4  MicroCleaningVision/test/integration/test_closed_loop_dry_run.py
+f9d884479803c48f0841c69d6fd951e04ea3ee275f767a71c73834be15eedde8  MicroCleaningVision/test/test_demo_pipeline.py
+147557e8ea980941f6a65a5f4d7c00466460bb82193f49c54a31c86b8c87a499  MicroCleaningVision/test/test_f407_arm.py
+4e45b7133cc21e5dfee4af0699aec3f41df641a27663805fadb453af610c23e4  MicroCleaningVision/test/test_jog_stop.py
+0177638434d0ce88e90545ddb7b5ca1a09b91e4ea981fae0053a5eb5793a9b43  MicroCleaningVision/test/test_manual_jog.py
+4117e4d6624d5e66b70ab7d0b96d11040ce67b68eef863c35c9f72c2118be436  MicroCleaningVision/test/test_manual_jog_z.py
+5e278eb1c5e615f7375fa06f33afc18b3919451c0ead6b5a6cdaa47ec8aefb13  MicroCleaningVision/test/test_web_bridge.py
+0288358245ae98a51fe7aab2e4162fb9d03042411066c5ef2ab8f48a3b8724f0  MicroCleaningVision/test/test_web_bridge_knob_fix.py

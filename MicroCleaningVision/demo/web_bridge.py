@@ -180,6 +180,8 @@ class Bridge:
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
             on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
         self.sink = ControllerJogSink(self.controller)
+        self._serial_factory = serial_factory
+        self._jog_confirm = confirm_motion
         self.adjust_sink = None
         self.adjust_controller = None
         self.adjust_position_path = self.root / "adjustment_position.json"
@@ -667,7 +669,7 @@ class Bridge:
 
         Fine adjustment has its own provisional ledger, still owned by the
         unchanged JogController. Only explicit commit publishes that completed
-        snapshot as the workflow ledger. This bridge is Mock-only.
+        snapshot as the workflow ledger.
         """
         temporary = destination.with_name("." + destination.name + "." + secrets.token_hex(8) + ".tmp")
         try:
@@ -697,9 +699,10 @@ class Bridge:
         self.adjust_controller = JogController(
             stage2_calibration=PROJECT / "firmware" / "system_config" / "calibration" / "mm_per_px.json",
             position_path=self.adjust_position_path, output_root=self.root / "adjustment_jog",
-            serial_factory=self.serial.factory, confirm=self.confirm.ask,
+            serial_port=self._serial_port, serial_factory=self._serial_factory,
+            confirm=partial(self._confirm_jog_motion, self._jog_confirm) if self.mode == "real" else self.confirm.ask,
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
-            on_session_disarm=self._session_disarmed)
+            on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
         self.adjust_sink = ControllerJogSink(self.adjust_controller)
         self.adjust_moves = []
         target_id = self.state["selected"]
@@ -711,21 +714,34 @@ class Bridge:
             cancelling=False, remaining_moves=0, invalidated=False,
             view=dict(width_mm=12.5, height_mm=9.375, x_positive="right", y_positive="up",
                 evidence="synthetic_ui_scenario"))
+        if self.mode == "real":
+            adjustment = self.state["adjustment"]
+            adjustment["delta_steps"]["z"] = 0
+            adjustment["delta_mm"]["z"] = 0
+            adjustment.update(last_move=None, moves=[], rollback_blocked=None)
+            adjustment["view"]["evidence"] = "firmware_pulse_ledger"
         if self.state["panorama"] is not None:
             view = self.state["panorama"]["range_mm"]
             self.state["adjustment"]["view"].update(width_mm=view["width"], height_mm=view["height"])
         self._log("进入人工微调 · 自动定位已暂停 · 主账本等待确认")
 
-    def _adjust_delta(self, dx, dy):
+    def _adjust_delta(self, dx, dy, dz=0):
+        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
+
         adjustment = self.state["adjustment"]
         delta = adjustment["delta_steps"]
         delta["x"] += dx
         delta["y"] += dy
-        adjustment["delta_mm"] = {axis: value / 320 for axis, value in delta.items()}
+        if "z" in delta:
+            delta["z"] += dz
+        adjustment["delta_mm"] = {
+            axis: value / (Z_STEPS_PER_MM if axis == "z" else STEPS_PER_MM)
+            for axis, value in delta.items()
+        }
 
     def _adjust_finish(self, outcome):
         adjustment = self.state["adjustment"]
-        self.state["adjustment_history"].append(dict(outcome=outcome, time=time.time(),
+        record = dict(outcome=outcome, time=time.time(),
             base_position=copy.deepcopy(adjustment["base_position"]),
             delta_steps=copy.deepcopy(adjustment["delta_steps"]),
             cancelled_delta_steps=(copy.deepcopy(adjustment.get("cancel_delta_steps"))
@@ -733,7 +749,14 @@ class Bridge:
             reversed_intents=(adjustment.get("cancel_move_count", 0) - len(self.adjust_moves)
                 if adjustment["cancelling"] else 0),
             position=self.sink.position().to_dict(), evidence="synthetic_ui_scenario",
-            physical_effect_verified=False))
+            physical_effect_verified=False)
+        if self.mode == "real":
+            record.update(target_id=adjustment["target_id"], evidence="firmware_pulse_ledger",
+                          moves=copy.deepcopy(adjustment["moves"]))
+            target = next((item for item in self.state["targets"] if item["id"] == record["target_id"]), None)
+            if target is not None:
+                target.setdefault("manual_adjustments", []).append(copy.deepcopy(record))
+        self.state["adjustment_history"].append(record)
         self.adjust_sink.disarm()
         self.adjust_sink = self.adjust_controller = None
         self.adjust_moves = []
@@ -752,7 +775,7 @@ class Bridge:
         if adjustment is None:
             raise IntentError("ADJUSTMENT_REQUIRED", "请先进入人工微调")
         delta = adjustment["delta_steps"]
-        moved = bool(delta["x"] or delta["y"])
+        moved = any(delta.values())
         if action == "adjust.exit":
             self._active_sink().disarm()
             if moved or adjustment["invalidated"]:
@@ -780,12 +803,16 @@ class Bridge:
             base = adjustment["base_position"]
             current, provisional = self.sink.position(), self.adjust_sink.position()
             expected = None if not base["known"] else (base["x_steps"] + delta["x"], base["y_steps"] + delta["y"])
+            expected_z = None if base["z_steps"] is None else base["z_steps"] + delta.get("z", 0)
             if (current.to_dict() != base or expected is None or provisional.xy() != expected
+                    or self.mode == "real" and provisional.z_steps != expected_z
                     or provisional.reference_epoch != current.reference_epoch):
                 raise IntentError("ADJUSTMENT_POSITION_CHANGED", "账本或参考点已变化，不能提交微调")
             self._copy_position(provisional, self.position_path)
             message = (f"人工微调修正 ΔX {delta['x'] / 320:+.2f} mm（{delta['x']:+d} 步） / "
                        f"ΔY {delta['y'] / 320:+.2f} mm（{delta['y']:+d} 步）")
+            if "z" in delta:
+                message += f" / ΔZ {delta['z']:+d} 步"
             self._adjust_finish("committed")
             self._log(message)
             return
@@ -800,13 +827,18 @@ class Bridge:
                 self.adjust_sink.disarm()
                 adjustment.update(cancelling=True, remaining_moves=len(self.adjust_moves),
                     cancel_delta_steps=copy.deepcopy(delta), cancel_move_count=len(self.adjust_moves))
+                if self.mode == "real":
+                    adjustment["rollback_blocked"] = None
                 self._log("撤销移动已准备 · 每个反向意图均须武装一次并人工确认")
                 return
             if not self.adjust_controller.armed:
                 raise IntentError("JOG_NOT_ARMED", "请先武装一次，再执行下一步撤销")
-            from demo.jog_panel import JogIntent
+            from demo.jog_panel import JogIntent, ZJogIntent
             original = self.adjust_moves[-1]
-            inverse = JogIntent(-original.dx, -original.dy, original.steps, axis_steps=original.axis_steps)
+            if isinstance(original, ZJogIntent):
+                inverse = ZJogIntent("DOWN" if original.direction == "UP" else "UP", original.steps)
+            else:
+                inverse = JogIntent(-original.dx, -original.dy, original.steps, axis_steps=original.axis_steps)
             self._launch(lambda gen: self._jog(gen, inverse, rollback=True))
             return
         else:
@@ -928,11 +960,13 @@ class Bridge:
         with self.lock:
             # The worker is about to invalidate the ledger for motion. The
             # snapshot uses a cache so it cannot read the file during writes.
-            self.position_cache["z_steps"] = None
+            cache = self.adjust_position_cache if self.adjust_sink else self.position_cache
+            if cache is not None:
+                cache["z_steps"] = None
             self._publish()
 
     def _zero(self, generation):
-        include_z = self.adjust_sink is None and not (self.state["treatment"] or {}).get("active")
+        include_z = (self.adjust_sink is None or self.mode == "real") and not (self.state["treatment"] or {}).get("active")
         answer = self.confirm.ask_zero(include_z=include_z)
         with self.lock:
             if answer and generation == self.generation and not self.closed.is_set():
@@ -945,6 +979,9 @@ class Bridge:
                         adjustment.update(base_position=reference.to_dict(), delta_steps=dict(x=0, y=0),
                             delta_mm=dict(x=0, y=0), step="align", cancelling=False,
                             remaining_moves=0, invalidated=False)
+                        if self.mode == "real":
+                            adjustment["delta_steps"]["z"] = adjustment["delta_mm"]["z"] = 0
+                            adjustment.update(last_move=None, moves=[], rollback_blocked=None)
                         if self.state["stopped"]:
                             adjustment.update(return_phase="idle", return_step=-1)
                     self.state["stopped"] = False
@@ -967,19 +1004,25 @@ class Bridge:
         from microcleaning.control_system.planning.stage2_axes import MAX_PULSE_STEPS
         from microcleaning.control_system.planning.stage2_position import Z_MAX_STEPS, Z_MIN_STEPS
 
-        if self.adjust_sink is not None or (self.state["treatment"] or {}).get("active"):
+        adjustment = self.state["adjustment"]
+        if (adjustment is not None and self.mode != "real") or (self.state["treatment"] or {}).get("active"):
             raise IntentError("Z_INDEPENDENT_JOG_ONLY", "Z 轴仅支持独立点动，请先退出微调或人工处理")
+        sink = self._active_sink()
+        controller = self.adjust_controller or self.controller
+        if adjustment is not None and (adjustment["step"] != "align" or adjustment["cancelling"]):
+            sink.disarm("ADJUSTMENT_ALIGNMENT_REQUIRED")
+            raise IntentError("ADJUSTMENT_ALIGNMENT_REQUIRED", "仅对位步骤允许新的点动")
         try:
             if set(args) != {"direction", "steps"}:
                 raise ValueError("Z 点动仅接受 direction 和 steps")
             intent = ZJogIntent(args["direction"], args["steps"], from_knob=knob_request_id is not None)
         except ValueError as exc:
-            self.sink.disarm("INVALID_JOG")
+            sink.disarm("INVALID_JOG")
             self._publish()
             raise IntentError("INVALID_JOG", str(exc), 400) from exc
-        if not self.controller.armed:
+        if not controller.armed:
             raise IntentError("JOG_NOT_ARMED", "请先武装一次，再申请 Z 点动")
-        position = self.sink.position()
+        position = sink.position()
         error = None
         if intent.steps > MAX_PULSE_STEPS:
             error = IntentError("JOG_STEPS_OVER_FIRMWARE_CAP", f"单条 PULSEZ 固件上限 {MAX_PULSE_STEPS} 步")
@@ -989,7 +1032,7 @@ class Bridge:
                 or intent.from_knob and not Z_MIN_STEPS <= position.z_steps <= Z_MAX_STEPS):
             error = IntentError("Z_RANGE", f"目标超出 Z 行程 {Z_MIN_STEPS}–{Z_MAX_STEPS} 步，整条拒绝")
         if error is not None:
-            self.sink.disarm(error.code)
+            sink.disarm(error.code)
             self._publish()
             raise error
         self._launch(lambda gen: self._jog(gen, intent, knob_request_id=knob_request_id))
@@ -1006,7 +1049,7 @@ class Bridge:
         from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM, ZJogIntent
 
         is_z = isinstance(intent, ZJogIntent)
-        sink = self.sink if is_z else self._active_sink()
+        sink = self._active_sink()
         sent = sink.jog(intent)
         with self.lock:
             if generation != self.generation:
@@ -1042,23 +1085,40 @@ class Bridge:
                 action = f"向 {direction} 点动 {intent.steps} 步"
                 if completed:
                     action += f"（{intent.steps / STEPS_PER_MM:.2f} mm）"
-            controller = self.controller if is_z else (self.adjust_controller or self.controller)
+            controller = self.adjust_controller or self.controller
             if not completed and not at_boundary and controller.arm_mode == "session":
                 sink.disarm(", ".join(result.reason_codes) if result else "JOG_EXECUTION_FAILED")
             adjustment = self.state["adjustment"]
             if adjustment is not None:
-                if sink.position().xy() is None:
+                if self.mode == "real" and result is not None:
+                    move = dict(status=result.status, reason_code=next(iter(result.reason_codes), None),
+                                message=result.message, requested_steps=intent.steps,
+                                actual_steps=actual_steps if completed or result.status == "failed" else 0)
+                    if is_z:
+                        move.update(axis="z", direction=intent.direction)
+                    else:
+                        counts = intent.axis_steps or (intent.steps, intent.steps)
+                        move.update(dx=intent.dx * counts[0], dy=intent.dy * counts[1])
+                    adjustment["last_move"] = move
+                    adjustment["moves"].append(move)
+                    if rollback and getattr(result.motion, "firmware_rejected", False):
+                        adjustment.update(cancelling=False, remaining_moves=0, rollback_blocked=result.message)
+                position = sink.position()
+                if position.xy() is None or (is_z and position.z_steps is None):
                     from microcleaning.control_system.planning.stage2_position import mark_unknown
                     mark_unknown(self.position_path, run_id=self.session, reason="Adjustment position uncertain")
                     adjustment["invalidated"] = True
                 elif completed:
-                    counts = intent.axis_steps or (intent.steps, intent.steps)
-                    self._adjust_delta(intent.dx * counts[0], intent.dy * counts[1])
+                    if is_z:
+                        self._adjust_delta(0, 0, actual_steps if intent.direction == "UP" else -actual_steps)
+                    else:
+                        counts = intent.axis_steps or (intent.steps, intent.steps)
+                        self._adjust_delta(intent.dx * counts[0], intent.dy * counts[1])
                     if rollback:
                         self.adjust_moves.pop()
                         adjustment["remaining_moves"] = len(self.adjust_moves)
                     else:
-                        self.adjust_moves.append(intent)
+                        self.adjust_moves.append(ZJogIntent(intent.direction, actual_steps) if is_z else intent)
             self._refresh_positions()
             if self._z_limits_enabled() and is_z and result and getattr(result, "motion", None):
                 from microcleaning.control_system.serial.stage2_protocol import Stage2ProtocolError, parse_stage2_reply
@@ -1391,7 +1451,7 @@ class Bridge:
         if action not in ("enter", "move", "spray", "recheck", "state"):
             raise IntentError("UNKNOWN_ACTION", "人工处理仅接受五个动作", 400)
         if self.mode == "real":
-            raise IntentError("REAL_JOG_ONLY", "Real 模式仅接通独立点动；处理台流程仅支持 Mock")
+            raise IntentError("REAL_JOG_ONLY", "此处理台入口使用模拟流程；实机移动请在人工微调中执行")
         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
         with self.lock:
             if request_id in self.manual_seen:
@@ -1629,9 +1689,8 @@ class Bridge:
                 if self.mode == "real":
                     if action in ("clean", "recheck.rewash", "recheck.finish"):
                         raise IntentError("REAL_CLEAN_NOT_SUPPORTED", "Real 模式仅接通点动，当前桥未接入实机清洗")
-                    if (action in ("target.enter", "target.leave", "target.spray", "target.recheck")
-                            or isinstance(action, str) and action.startswith("adjust.")):
-                        raise IntentError("REAL_JOG_ONLY", "Real 模式仅接通独立点动；处理台和微调仅支持 Mock")
+                    if action in ("target.enter", "target.leave", "target.spray", "target.recheck"):
+                        raise IntentError("REAL_JOG_ONLY", "此动作当前使用模拟处理台；实机移动请进入人工微调")
                 adjustment = self.state["adjustment"]
                 if adjustment is not None and action not in (
                         "zero", "arm", "disarm", "jog", "light", "adjust.enter", "adjust.next", "adjust.back",
@@ -1639,7 +1698,8 @@ class Bridge:
                     raise IntentError("ADJUSTMENT_ACTIVE", "请先完成或撤销人工微调")
                 knob_request_id = None
                 if action == "jog" and "source" in args:
-                    if adjustment is not None or (self.state["treatment"] or {}).get("active"):
+                    if ((adjustment is not None and self.mode != "real")
+                            or (self.state["treatment"] or {}).get("active")):
                         raise IntentError("INVALID_JOG", "旋钮仅支持独立点动", 400)
                     fields = {"direction", "steps", "source"} if "direction" in args else {"dx", "dy", "steps", "source"}
                     if args["source"] != "knob" or set(args) != fields:
