@@ -217,6 +217,7 @@ class Bridge:
         self.control_path = Path(control_path).resolve() if control_path else None
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
         self.pin = cfg["pin"]
+        self._top_xy_steps_per_mm = cfg.get("xy_steps_per_mm")
         self._scan_config = cfg.get("scan", {})
         self._serial_port = serial_port if mode == "real" else None
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
@@ -464,7 +465,8 @@ class Bridge:
         valid = bool(base.get("known") and position.get("known")
             and base.get("reference_epoch") == position.get("reference_epoch"))
         invalidated = bool(base.get("known") and not valid)
-        ledger = {axis: (position[axis + "_steps"] - base[axis + "_steps"]) / 320 if valid else 0
+        xy_steps_per_mm = self._xy_steps_per_mm()
+        ledger = {axis: (position[axis + "_steps"] - base[axis + "_steps"]) / xy_steps_per_mm if valid else 0
             for axis in ("x", "y")}
         delta = dict(x=ledger["x"], y=-ledger["y"])
         offset, reference = treatment["initial_offset_mm"], treatment["reference_mm"]
@@ -685,16 +687,22 @@ class Bridge:
             data["focus_requirements"] = self._focus_requirements()
             if data["adjustment"] is not None:
                 data["adjustment"]["provisional_position"] = copy.deepcopy(self.adjust_position_cache)
-            from demo.jog_panel import Z_STEPS_PER_MM
+            from demo import xy_scale
+            xy_steps_per_mm = self._xy_steps_per_mm()
+            z_steps_per_mm = xy_scale.Z_STEPS_PER_MM
             position = copy.deepcopy(self.position_cache)
             z_steps = position["z_steps"]
-            position["z_mm"] = None if z_steps is None else z_steps / Z_STEPS_PER_MM
+            position["z_mm"] = None if z_steps is None else z_steps / z_steps_per_mm
             data.update(position=position, armed=armed, arm_mode=arm_mode,
                 arm_idle_remaining_s=remaining,
-                busy=self.worker_busy, steps_per_mm=320, max_steps=20000,
+                busy=self.worker_busy, steps_per_mm=xy_scale.scale_number(xy_steps_per_mm),
+                z_steps_per_mm=xy_scale.scale_number(z_steps_per_mm), max_steps=20000,
                 spray_coverage_radius_mm=SPRAY_COVERAGE_RADIUS_MM,
                 csrf_token=self.token, maintenance=self.maintenance_until > time.monotonic(),
                 kiosk_managed=self.control_path is not None)
+            scan_previews = self._scan_previews()
+            if scan_previews is not None:
+                data["scan_previews"] = scan_previews
             if self._z_limits_enabled():
                 data["z_limits"] = copy.deepcopy(self._z_limits)
             data["ledger_sequence"] = self.ledger_sequence
@@ -786,9 +794,62 @@ class Bridge:
             self.state["adjustment"]["view"].update(width_mm=view["width"], height_mm=view["height"])
         self._log("进入人工微调 · 自动定位已暂停 · 主账本等待确认")
 
-    def _adjust_delta(self, dx, dy, dz=0):
-        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
+    def _xy_steps_per_mm(self, *, strict=False):
+        from demo import xy_scale
 
+        try:
+            return xy_scale.resolve_xy_steps_per_mm({
+                "xy_steps_per_mm": getattr(self, "_top_xy_steps_per_mm", None),
+                "scan": self._scan_config,
+            })
+        except (TypeError, ValueError):
+            if strict:
+                raise
+            return xy_scale.xy_steps_per_mm()
+
+    def _scan_previews(self):
+        from demo.xy_scan import find_out_of_range_tile, parse_xy_travel_box_steps, plan_scan, scan_footprint
+
+        try:
+            config = self._scan_config
+            if not isinstance(config, dict):
+                return None
+            signs = (config.get("x_direction", 1), config.get("y_direction", -1))
+            if any(type(sign) is not int or sign not in (-1, 1) for sign in signs):
+                return None
+            overlap = config.get("overlap", 0.2)
+            travel_box = parse_xy_travel_box_steps(config.get("xy_travel_box_steps"))
+            steps_per_mm = self._xy_steps_per_mm(strict=True)
+        except (TypeError, ValueError):
+            return None
+        pos = self.position_cache
+        origin = (pos["x_steps"], pos["y_steps"]) if pos.get("known") else None
+        previews = {}
+        for size in (3, 5):
+            try:
+                plan = plan_scan(size, size, overlap=overlap, steps_per_mm=steps_per_mm)
+            except (TypeError, ValueError):
+                return None
+            footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
+            out = (
+                None if (travel_box is None or origin is None)
+                else find_out_of_range_tile(plan, origin, travel_box, x_direction=signs[0], y_direction=signs[1])
+            )
+            previews[str(size)] = {
+                **footprint,
+                "size_mm": size,
+                "travel_box_steps": list(travel_box) if travel_box is not None else None,
+                "in_range": None if (travel_box is None or origin is None) else (out is None),
+                "range_error": None if out is None else (
+                    f"{size}×{size} mm 第 #{out[0].index} 格 ({out[1]}, {out[2]}) 步超出行程范围"
+                ),
+            }
+        return previews
+
+    def _adjust_delta(self, dx, dy, dz=0):
+        from demo import xy_scale
+
+        xy_steps_per_mm = self._xy_steps_per_mm()
         adjustment = self.state["adjustment"]
         delta = adjustment["delta_steps"]
         delta["x"] += dx
@@ -796,7 +857,7 @@ class Bridge:
         if "z" in delta:
             delta["z"] += dz
         adjustment["delta_mm"] = {
-            axis: value / (Z_STEPS_PER_MM if axis == "z" else STEPS_PER_MM)
+            axis: value / (xy_scale.Z_STEPS_PER_MM if axis == "z" else xy_steps_per_mm)
             for axis, value in delta.items()
         }
 
@@ -872,8 +933,9 @@ class Bridge:
                     or provisional.reference_epoch != current.reference_epoch):
                 raise IntentError("ADJUSTMENT_POSITION_CHANGED", "账本或参考点已变化，不能提交微调")
             self._copy_position(provisional, self.position_path)
-            message = (f"人工微调修正 ΔX {delta['x'] / 320:+.2f} mm（{delta['x']:+d} 步） / "
-                       f"ΔY {delta['y'] / 320:+.2f} mm（{delta['y']:+d} 步）")
+            xy_steps_per_mm = self._xy_steps_per_mm()
+            message = (f"人工微调修正 ΔX {delta['x'] / xy_steps_per_mm:+.2f} mm（{delta['x']:+d} 步） / "
+                       f"ΔY {delta['y'] / xy_steps_per_mm:+.2f} mm（{delta['y']:+d} 步）")
             if "z" in delta:
                 message += f" / ΔZ {delta['z']:+d} 步"
             self._adjust_finish("committed")
@@ -1132,8 +1194,11 @@ class Bridge:
         raise IntentError("Z_HOME_NOT_IMPLEMENTED", "Z 寻零运动逻辑尚未实现，待实体限位联调立项", 501)
 
     def _jog(self, generation, intent, *, rollback=False, knob_request_id=None):
-        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM, ZJogIntent
+        from demo import xy_scale
+        from demo.jog_panel import ZJogIntent
 
+        xy_steps_per_mm = self._xy_steps_per_mm()
+        z_steps_per_mm = xy_scale.Z_STEPS_PER_MM
         is_z = isinstance(intent, ZJogIntent)
         sink = self._active_sink()
         sent = sink.jog(intent)
@@ -1152,7 +1217,7 @@ class Bridge:
             if is_z:
                 label = "Z+ 上" if intent.direction == "UP" else "Z− 下"
                 if completed:
-                    action = f"{label} 点动 {actual_steps} 步（{actual_steps / Z_STEPS_PER_MM:.2f} mm）"
+                    action = f"{label} 点动 {actual_steps} 步（{actual_steps / z_steps_per_mm:.2f} mm）"
                     if actual_steps != intent.steps:
                         action += f" · 削边：请求 {intent.steps} 步，实际 {actual_steps} 步"
                 elif at_boundary:
@@ -1162,15 +1227,15 @@ class Bridge:
             elif intent.axis_steps is not None:
                 x = intent.dx * intent.axis_steps[0]
                 y = intent.dy * intent.axis_steps[1]
-                x_mm = f"（{x / STEPS_PER_MM:+.2f} mm）" if completed else ""
-                y_mm = f"（{y / STEPS_PER_MM:+.2f} mm）" if completed else ""
+                x_mm = f"（{x / xy_steps_per_mm:+.2f} mm）" if completed else ""
+                y_mm = f"（{y / xy_steps_per_mm:+.2f} mm）" if completed else ""
                 action = f"合成点动 · X {x:+d} 步{x_mm} / Y {y:+d} 步{y_mm}"
             else:
                 direction = " / ".join(("+" if value > 0 else "−") + axis
                     for axis, value in (("X", intent.dx), ("Y", intent.dy)) if value)
                 action = f"向 {direction} 点动 {intent.steps} 步"
                 if completed:
-                    action += f"（{intent.steps / STEPS_PER_MM:.2f} mm）"
+                    action += f"（{intent.steps / xy_steps_per_mm:.2f} mm）"
             controller = self.adjust_controller or self.controller
             if not completed and not at_boundary and controller.arm_mode == "session":
                 sink.disarm(", ".join(result.reason_codes) if result else "JOG_EXECUTION_FAILED")
@@ -1245,8 +1310,8 @@ class Bridge:
                 cancelled = adjustment["cancel_delta_steps"]
                 count = adjustment["cancel_move_count"] - len(self.adjust_moves)
                 self._adjust_finish("cancelled")
-                self._log(f"人工微调撤销完成 · 原 ΔX {cancelled['x'] / 320:+.2f} mm（{cancelled['x']:+d} 步） / "
-                    f"ΔY {cancelled['y'] / 320:+.2f} mm（{cancelled['y']:+d} 步） · "
+                self._log(f"人工微调撤销完成 · 原 ΔX {cancelled['x'] / xy_steps_per_mm:+.2f} mm（{cancelled['x']:+d} 步） / "
+                    f"ΔY {cancelled['y'] / xy_steps_per_mm:+.2f} mm（{cancelled['y']:+d} 步） · "
                     f"{count} 次反向点动已确认，Δ 清零，账本未变")
 
     @staticmethod
@@ -1373,12 +1438,13 @@ class Bridge:
         return f"/api/scans/{scan_id}/panorama_preview.png"
 
     def _request_scan(self, args):
-        from demo.xy_scan import plan_scan
+        from demo.xy_scan import find_out_of_range_tile, parse_xy_travel_box_steps, plan_scan, scan_footprint
 
         size = args.get("size_mm", 3)
         if set(args) - {"size_mm"} or type(size) is not int or size not in (3, 5):
             raise IntentError("SCAN_RANGE", "请选择 3×3 mm 或 5×5 mm", 400)
-        if self.sink.position().xy() is None:
+        origin = self.sink.position().xy()
+        if origin is None:
             raise IntentError("POSITION_UNKNOWN", "扫描前请先人工对位并归零")
         if not self.controller.armed or self.controller.arm_mode != "session":
             raise IntentError("SCAN_NOT_ARMED", "扫描前请启用持续武装，并确认每段运动")
@@ -1391,18 +1457,31 @@ class Bridge:
             signs = (config.get("x_direction", 1), config.get("y_direction", -1))
             if any(type(sign) is not int or sign not in (-1, 1) for sign in signs):
                 raise ValueError("扫描的轴方向必须是 +1 或 -1")
+            travel_box = parse_xy_travel_box_steps(config.get("xy_travel_box_steps"))
+            steps_per_mm = self._xy_steps_per_mm(strict=True)
             plan = plan_scan(size, size, overlap=config.get("overlap", 0.2),
-                             steps_per_mm=config.get("xy_steps_per_mm", 320))
+                             steps_per_mm=steps_per_mm)
         except (TypeError, ValueError) as exc:
             raise IntentError("SCAN_CONFIG", str(exc), 400) from exc
-        self._launch(lambda generation: self._scan(generation, plan, signs))
+        if travel_box is not None:
+            out = find_out_of_range_tile(plan, origin, travel_box, x_direction=signs[0], y_direction=signs[1])
+            if out is not None:
+                tile, target_x, target_y = out
+                raise IntentError(
+                    "SCAN_OUT_OF_RANGE",
+                    f"扫描格 #{tile.index}（第 {tile.index + 1}/{plan.total} 格，行 {tile.row + 1} 列 {tile.column + 1}）"
+                    f"目标坐标 ({target_x}, {target_y}) 步超出配置行程范围 "
+                    f"X[{travel_box[0]}, {travel_box[1]}] Y[{travel_box[2]}, {travel_box[3]}] 步，已拒绝扫描（零串口写入）",
+                )
+        footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
+        self._launch(lambda generation: self._scan(generation, plan, signs, footprint=footprint))
 
-    def _scan(self, generation, plan, signs):
+    def _scan(self, generation, plan, signs, *, footprint=None):
         import cv2
 
         from demo.jog_panel import JogIntent
         from demo.mv_camera import MindVisionFrames
-        from demo.xy_scan import MockScanCamera, execute_scan
+        from demo.xy_scan import MockScanCamera, execute_scan, scan_footprint
 
         scan_id = secrets.token_hex(12)
         directory = self.root / "scans" / scan_id
@@ -1410,6 +1489,8 @@ class Bridge:
         camera = self._camera_provider
         mock_camera = MockScanCamera(plan) if self.mode == "mock" else None
         origin = self.sink.position().xy()
+        if footprint is None and origin is not None:
+            footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
         with self.lock:
             if not self._alive(generation) or origin is None:
                 return
@@ -1417,7 +1498,8 @@ class Bridge:
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
                 adjustment_history=[], treatment=None, error=None, target_focus=None,
                 workflow=dict(run_id=scan_id, started_at=time.time(), stage="ready", report=None, error=None),
-                scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning"))
+                scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning",
+                          footprint=footprint))
             self.manual_contexts.clear()
             self._publish()
 
@@ -1457,7 +1539,8 @@ class Bridge:
                               physical_effect_verified=isinstance(camera, MindVisionFrames))
         manifest = result.manifest
         manifest.update(scan_id=scan_id, stage_origin_steps=dict(x=origin[0], y=origin[1]),
-                        stage_directions=dict(x=signs[0], y=signs[1]))
+                        stage_directions=dict(x=signs[0], y=signs[1]),
+                        footprint=scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin))
         temporary = result.manifest_path.with_suffix(".tmp")
         temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         temporary.replace(result.manifest_path)
@@ -2053,8 +2136,10 @@ class Bridge:
             return {"accepted": True, "duplicate": False, "path": saved.as_posix(), "evidence": source}
 
     def _dataset_photo_context(self, role):
-        from demo.jog_panel import STEPS_PER_MM, Z_STEPS_PER_MM
+        from demo import xy_scale
 
+        xy_steps_per_mm = self._xy_steps_per_mm()
+        z_steps_per_mm = xy_scale.Z_STEPS_PER_MM
         frame = self.state["frame"]
         if not self._preview_active() or not isinstance(frame, str) or not frame.startswith(PNG_PREFIX):
             raise IntentError("NO_PREVIEW_FRAME", "没有可保存的实时预览帧")
@@ -2067,7 +2152,7 @@ class Bridge:
         if not position["known"] or self.worker_busy:
             steps = (None, None, None)
         x, y, z = (None if step is None else step / per_mm
-                   for step, per_mm in zip(steps, (STEPS_PER_MM, STEPS_PER_MM, Z_STEPS_PER_MM)))
+                   for step, per_mm in zip(steps, (xy_steps_per_mm, xy_steps_per_mm, z_steps_per_mm)))
         light = self.light_controller.snapshot()
         light_percent = (light["percent"] if light["enabled"] else 0) if light["enabled"] is not None else None
         now = datetime.now().astimezone()
@@ -2610,6 +2695,15 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.flush()
                     with self.server.bridge.changed:
                         self.server.bridge.changed.wait(timeout=1)
+                return
+            if path == "/xy-scale-constants.js":
+                from demo import xy_scale
+
+                xy_val = xy_scale.scale_number(self.server.bridge._xy_steps_per_mm())
+                z_val = xy_scale.scale_number(xy_scale.Z_STEPS_PER_MM)
+                body = f"export const DEFAULT_XY_STEPS_PER_MM = {xy_val};\nexport const Z_STEPS_PER_MM = {z_val};\n"
+                self._headers(200, "text/javascript; charset=utf-8")
+                self.wfile.write(body.encode("utf-8"))
                 return
             target = (WEBROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
             if not target.is_relative_to(WEBROOT.resolve()) or not target.is_file() or target.suffix not in (".html", ".js", ".css", ".png", ".webp", ".svg", ".woff2"):

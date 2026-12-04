@@ -2,12 +2,13 @@ import './live-view.js';
 import {View,button,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
 import {cameraFrameLabel,cameraViewHTML,scanSafetyHTML} from './camera-view.js';
-import {reviewHTML,reportRoundsHTML,rollAttrs,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesWorkflowWorkspace,workflowActionsHTML} from './loop.js';
+import {reviewHTML,reportRoundsHTML,rollAttrs,scanFootprintHTML,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesWorkflowWorkspace,workflowActionsHTML} from './loop.js';
 import {latestTarget,targetJudgment,workTargetMarkers} from './target-shapes.js';
+import {DEFAULT_XY_STEPS_PER_MM,gearStepsForMm,xyGearsForScale} from './xy-scale.js';
 import './annotation.js';
 import './dataset-upload.js';
 export const PHASES={idle:'待机',live:'待扫描',capturing:'抓图中',detecting:'检测中',scanning:'扫描中',review:'全图审核',planning:'规划中',cleaning:'清洗中',rechecking:'复检中',recheck_decision:'复检决策',done:'已完成',stopped:'已停止'};
-export const GEARS=[32,160,320,1600,3200,6400].map((value,i)=>({value,label:['0.1','0.5','1','5','10','20'][i]+' mm · '+value+' 步'}));
+export const GEARS=xyGearsForScale(DEFAULT_XY_STEPS_PER_MM);
 export const pages=new Map();
 export function registerPage(id,title,component,icon,internal=false,navOrder=null){pages.set(id,{id,title,component,icon,internal,navOrder});setNavigation([...pages.values()].filter(p=>p.navOrder!==null&&!p.internal).sort((a,b)=>a.navOrder-b.navOrder))}
 class Home extends View{
@@ -46,6 +47,7 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
       '<div class="row">'+button('人工归零','zero',{},'',active||!online||s.stopped)+
       button('持续武装','arm',{mode:'session'},'',active||!online||s.stopped||sessionArmed||!s.position?.known)+'</div>'+
       '<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>'+
+      scanFootprintHTML(s)+
       (reason?'<p class="muted">'+e(reason)+'</p>':''):scanProgressHTML(s.scan);
     return '<div class="card controls'+(explicit?' work-scanning-controls':'')+'"><div class="row">'+camera+
       (explicit?'':button('扫描合成全图','detect',{},'primary',active||phase!=='live'))+
@@ -59,7 +61,7 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
   const zero = button('人工归零','zero',{},'',active||!online);
   const arm = button(sessionArmed?'解除武装':'持续武装',sessionArmed?'disarm':'arm',
     sessionArmed?{}:{mode:'session'},'',active||!online||s.stopped||!s.position?.known);
-  const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>';
+  const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>' + scanFootprintHTML(s);
   const mark = phase === 'review' ? button('添加人工形状','panorama.mark-toggle',{},'',active||s.stopped) : '';
   return '<div class="card controls work-scanning-controls">' +
     (scanning ? '' : '<div class="row">'+camera+zero+arm+'</div>') +
@@ -165,9 +167,10 @@ class Report extends View{
 render(){
 const s=this.data.state||{},r=s.report,targets=s.targets||[],logs=(s.logs||[]).slice(-8).reverse();
 const heading='<div class="page-head brand-card"><h1>结果报告</h1>'+portraitStatus(s)+'</div>';
-if(!r){this.innerHTML='<section class="page report-page">'+heading+'<div class="empty report-empty"><span class="tag">MOCK</span><h2>本轮还没有结果</h2><p class="muted">完成复检后生成报告。</p>'+button('前往工作页','nav',{id:'work'},'primary')+'</div></section>';return}
+const adjustExit=s.adjustment?.active?'<section class="card row report-adjust-banner" role="status"><span>正在人工微调，可在此直接退出微调后再继续操作。</span>'+button('退出微调','adjust.exit',{},'primary',!!s.busy)+'</section>':'';
+if(!r){this.innerHTML='<section class="page report-page">'+heading+adjustExit+'<div class="empty report-empty"><span class="tag">MOCK</span><h2>本轮还没有结果</h2><p class="muted">完成复检后生成报告。</p>'+button('前往工作页','nav',{id:'work'},'primary')+'</div></section>';return}
 const warning=r.residual>0,completed=new Date(r.time*1000),validTime=Number.isFinite(completed.getTime());
-this.innerHTML='<section class="page report-page">'+heading+
+this.innerHTML='<section class="page report-page">'+heading+adjustExit+
 '<section class="card stack report-conclusion '+(warning?'report-warning':'')+'" aria-labelledby="report-conclusion-title" data-mode="'+e(r.mode)+'" data-evidence="'+e(r.evidence)+'" data-physical-effect-verified="'+e(r.physical_effect_verified)+'"><span class="tag">MOCK · 本轮结果</span><h2 id="report-conclusion-title">'+e(r.conclusion)+'</h2><p class="report-evidence">Mock 合成场景 · 非物理去除率 · 物理效果未验证</p><p class="muted">完成时间：<time data-epoch="'+e(r.time)+'" datetime="'+(validTime?completed.toISOString():'')+'">'+(validTime?e(completed.toLocaleString('zh-CN',{hour12:false})):'时间不可用')+'</time> · 协议版本：<span class="report-protocol">'+e(r.protocol)+'</span></p></section>'+
 '<div class="report-metrics" id="report-metrics" role="group" aria-label="本轮计数"></div>'+
 reportActionsHTML(s)+
@@ -197,7 +200,7 @@ p=section('06 · SegmentPicker');mount(p,'mcv-segments',{value:2,action:'gallery
 p=section('07 · 滑动微调');p.insertAdjacentHTML('beforeend','<p>拖动预览，武装一次并人工确认后落账。</p>');
 p=section('08 · SafetyPill');mount(p,'mcv-safety',{});
 p=section('09 · GlassCard');mount(p,'mcv-glass',{id:'T1',name:'演示目标',area:324,x:30,y:36,approved:true,demo:true});
-p=section('10 · ConfirmDialog');mount(p,'mcv-confirm',{id:'demo',kind:'motion',lines:['演示：X 轴 +320 步，不派发实际意图。'],expires_at:Date.now()/1000+20,demo:true});
+p=section('10 · ConfirmDialog');mount(p,'mcv-confirm',{id:'demo',kind:'motion',lines:['演示：X 轴 +'+gearStepsForMm(1)+' 步，不派发实际意图。'],expires_at:Date.now()/1000+20,demo:true});
 p=section('11 · StepProgress');mount(p,'mcv-steps',{step:3});mount(p,'mcv-steps',{step:3,horizontal:true});
 p=section('12 · HintRow');['info','warning','danger'].forEach(level=>mount(p,'mcv-hint',{level,text:{info:'信息：Mock 数据',warning:'警告：位置未知',danger:'危险：G0 未验收'}[level]}));
 p=section('13 · CheckRow');[true,false].forEach(approved=>mount(p,'mcv-check',{id:'T1',name:'演示目标',approved,demo:true}));

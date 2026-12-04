@@ -113,7 +113,7 @@ export class ManualControlPage extends KnobControls {
   _sendDirection({ axis, sign }) {
     const direction = directions.find(item => item.axis === axis && item.sign === sign);
     if (!direction || this._directionReason(direction)) return;
-    const steps = gearsForAxis(axis)[this.gearIndexByAxis[axis]].value;
+    const steps = gearsForAxis(axis, this._stepsPerMmXY)[this.gearIndexByAxis[axis]].value;
     const args = axis === 'Z' ? { direction: sign > 0 ? 'UP' : 'DOWN', steps }
       : { dx: axis === 'X' ? sign : 0, dy: axis === 'Y' ? sign : 0, steps };
     const row = this._recordLog(axis + (sign > 0 ? '+' : '−') + ' · ' + steps + ' 步', '方向');

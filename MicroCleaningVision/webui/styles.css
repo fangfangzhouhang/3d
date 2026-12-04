@@ -81,7 +81,7 @@ mcv-shell:has(#content mcv-safety) .d8-flow-help-panel{margin-block-start:5rem}
 .cover-brand{padding:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit}
 .home-start{margin-top:clamp(1rem,4vh,2.5rem);min-width:9rem;font-size:var(--type-label)}
 .home .caption{position:absolute;right:2%;bottom:2%;font-size:var(--small);color:var(--muted)}
-.overlay{position:fixed;inset:0;background:var(--scrim);z-index:200;display:flex;align-items:center;justify-content:center;padding:5rem 1rem 1rem}.dialog{background:var(--card);border:1px solid var(--muted);border-radius:var(--radius);padding:1.5rem;width:min(34rem,100%);max-height:calc(100dvh - 7rem);overflow:auto}.dialog p{line-height:1.7;margin:.8rem 0;color:var(--muted)}.dialog .row>.btn{flex:1}.dialog h2{color:var(--paper)}.count{font-size:var(--type-subtitle);color:var(--paper);font-variant-numeric:tabular-nums}.pin-display{width:100%;padding:1rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--tile-radius);color:var(--paper);font-size:var(--type-input);text-align:center;margin:.7rem 0}.pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.pin-keys .btn{min-height:var(--tile);font-size:var(--type-heading)}.pin-pad.compact{max-width:24rem}
+.overlay{position:fixed;inset:0;background:var(--scrim);z-index:200;display:flex;align-items:center;justify-content:center;padding:5rem 1rem 1rem}.dialog{background:var(--card);border:1px solid var(--muted);border-radius:var(--radius);padding:1.5rem;width:min(34rem,100%);max-height:calc(100dvh - 7rem);overflow:auto}.dialog p{line-height:1.7;margin:.8rem 0;color:var(--muted)}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:var(--gap)}.dialog-close{min-width:44px;min-height:44px;padding:.45rem .75rem;flex:none;touch-action:pan-y}.dialog .row{flex-wrap:wrap;gap:var(--gap)}.dialog .row>.btn{flex:1 1 8rem;min-height:var(--touch)}.dialog h2{color:var(--paper)}.count{font-size:var(--type-subtitle);color:var(--paper);font-variant-numeric:tabular-nums}.pin-display{width:100%;padding:1rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--tile-radius);color:var(--paper);font-size:var(--type-input);text-align:center;margin:.7rem 0}.pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.pin-keys .btn{min-height:var(--tile);font-size:var(--type-heading)}.pin-pad.compact{max-width:24rem}
 .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:350;background:var(--paper);color:var(--bg);border-radius:var(--tile-radius);padding:1rem;max-width:90vw;box-shadow:0 4px 24px var(--bg);pointer-events:none}
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:var(--gap)}.gallery .card{align-self:start}.gallery .tile{height:5rem}.gallery .safety-pill{position:static;transform:none;max-width:100%}.gallery .jog-pad{grid-template-columns:repeat(3,1fr)}.gallery .dialog{width:100%;max-height:none}.gallery .pin-keys .btn{min-height:4rem}
 .drawer{position:fixed;right:0;top:var(--kiosk-header-size,var(--header));bottom:0;width:min(32rem,100%);z-index:150;background:var(--card);border-left:1px solid var(--line);padding:1rem;overflow:auto}.empty{margin:auto;text-align:center;display:flex;flex-direction:column;gap:1rem;padding:2rem}
@@ -468,7 +468,11 @@ mcv-dataset-capture-panel[hidden],.live-dataset [hidden]{display:none}
 .work-scanning-controls .btn:is(.primary,.danger){min-height:50px}
 .work-scanning-controls .btn:disabled{display:inline-flex}
 .work-scanning-controls p,.work-light p{margin:0;font-size:var(--small)}
-.work-scanning-controls [role="alert"]{color:var(--near)}
+.work-scanning-controls [role="alert"],.scan-footprint-warn{color:var(--near);font-weight:600}
+.scan-footprint{display:grid;gap:.2rem;font-size:var(--small);color:var(--muted);line-height:1.45;margin-top:.35rem;touch-action:pan-y}
+.scan-footprint p{margin:0;font-size:var(--small);color:var(--muted)}
+.report-adjust-banner{align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--gap);border-inline-start:3px solid var(--mid);touch-action:pan-y}
+.report-adjust-banner .btn{min-height:44px;touch-action:pan-y}
 .scan-progress progress{width:100%;accent-color:var(--accent)}
 .work-light h3{margin:0}
 .work-light .btn{min-width:0}

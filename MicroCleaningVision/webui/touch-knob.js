@@ -1,3 +1,5 @@
+import { DEFAULT_XY_STEPS_PER_MM, Z_STEPS_PER_MM, validStepsPerMm, xyKnobGears } from './xy-scale.js';
+
 export const TOUCH_KNOB_CONFIG = {
   // 方向映射配置开关：false 表示顺时针 = 当前所选轴正向，逆时针 = 负向；
   // 实机手感测试若需反转，仅将此处改为 true，无需改动任何逻辑代码。
@@ -10,7 +12,7 @@ export const TOUCH_KNOB_CONFIG = {
   // 若转速回落（间隔 > fastIntervalMs）或停顿超过 slowResetMs、反向、切轴，则回落到用户所选档。
   fastIntervalMs: 220,
   fastStreakThreshold: 2,
-  slowResetMs: 320,
+  slowResetMs: 320, // ms idle dwell timeout (UI debounce timing, not XY steps/mm)
   // 鼠标滚轮累计阈值（像素等效值）：每累计 100 触发 1 格。
   wheelThreshold: 100,
   // 组件默认仅放行 real 模式；测试页在桥处于 mock 模式时显式传 allowMock: true。
@@ -22,12 +24,7 @@ export const KNOB_AXES = ['X', 'Y', 'Z'];
 const Z_MIN_STEPS = 0;
 const Z_MAX_STEPS = 20000;
 
-export const XY_GEARS = [
-  { value: 32, label: '0.1 mm', detail: '32 步' },
-  { value: 160, label: '0.5 mm', detail: '160 步' },
-  { value: 320, label: '1 mm', detail: '320 步' },
-  { value: 1600, label: '5 mm', detail: '1600 步' },
-];
+export const XY_GEARS = xyKnobGears(DEFAULT_XY_STEPS_PER_MM);
 
 export const Z_GEARS = [
   { value: 10, label: '10 μm', detail: '10 步' },
@@ -36,8 +33,8 @@ export const Z_GEARS = [
   { value: 5000, label: '5 mm', detail: '5000 步' },
 ];
 
-export function gearsForAxis(axis) {
-  return axis === 'Z' ? Z_GEARS : XY_GEARS;
+export function gearsForAxis(axis, stepsPerMmXY = DEFAULT_XY_STEPS_PER_MM) {
+  return axis === 'Z' ? Z_GEARS : xyKnobGears(stepsPerMmXY);
 }
 
 function normalizeAngleDeltaDeg(deltaRad) {
@@ -108,9 +105,10 @@ export class TouchKnobController {
     this._onStateChange = onStateChange;
 
     this._axis = 'X';
-    this._gears = gearsForAxis(this._axis);
+    this._stepsPerMmXY = DEFAULT_XY_STEPS_PER_MM;
+    this._gears = gearsForAxis(this._axis, this._stepsPerMmXY);
     this._customGears = false;
-    this._gearIndex = 2; // 默认 1 mm · 320 步（Z 轴自动钳位或默认）
+    this._gearIndex = 2; // 默认第 3 档（1 mm）
     this._armed = false;
     this._armMode = null;
     this._paused = false;
@@ -239,7 +237,7 @@ export class TouchKnobController {
     if (axis === this._axis) return;
     this._axis = axis;
     if (!this._customGears) {
-      this._gears = gearsForAxis(axis);
+      this._gears = gearsForAxis(axis, this._stepsPerMmXY);
       this._gearIndex = axis === 'Z' ? 0 : Math.min(2, this._gears.length - 1);
     } else {
       this._gearIndex = Math.max(0, Math.min(this._gearIndex, this._gears.length - 1));
@@ -262,14 +260,22 @@ export class TouchKnobController {
     if (Object.hasOwn(partial, 'invert')) this._invert = Boolean(partial.invert);
     if (Object.hasOwn(partial, 'allowMock')) this._allowMock = Boolean(partial.allowMock);
 
+    const scaleInput = Object.hasOwn(partial, 'stepsPerMm') ? partial.stepsPerMm : partial.steps_per_mm;
+    const nextScale = validStepsPerMm(scaleInput, this._stepsPerMmXY);
+    const scaleChanged = nextScale !== this._stepsPerMmXY;
+    this._stepsPerMmXY = nextScale;
+
     if (Object.hasOwn(partial, 'gears')) {
       if (Array.isArray(partial.gears) && partial.gears.length > 0) {
         this._gears = partial.gears.map(g => (typeof g === 'number' ? { value: g, label: `${g} 步`, detail: `${g} 步` } : { ...g }));
         this._customGears = true;
       } else {
         this._customGears = false;
-        this._gears = gearsForAxis(this._axis);
+        this._gears = gearsForAxis(this._axis, this._stepsPerMmXY);
       }
+    } else if (scaleChanged && !this._customGears && this._axis !== 'Z') {
+      this._gears = gearsForAxis(this._axis, this._stepsPerMmXY);
+      this._gearIndex = Math.max(0, Math.min(this._gearIndex, this._gears.length - 1));
     }
 
     if (Object.hasOwn(partial, 'axis') && partial.axis !== this._axis) {
@@ -622,11 +628,12 @@ export class TouchKnobElement extends (globalThis.HTMLElement || class {}) {
       return `<span class="knob-tick${major}" style="transform:rotate(${deg}deg)"></span>`;
     }).join('');
 
+    const initialSnap = this.controller.getSnapshot();
     this.innerHTML = `
       <section class="knob-shell" aria-label="虚拟旋钮点动控制">
         <div class="knob-header">
-          <span class="knob-axis-badge" data-knob-axis>X 轴</span>
-          <span class="knob-gear-badge" data-knob-gear>1 mm · 320 步</span>
+          <span class="knob-axis-badge" data-knob-axis>${initialSnap.axis} 轴</span>
+          <span class="knob-gear-badge" data-knob-gear>${initialSnap.effectiveGear.label} · ${initialSnap.effectiveGear.value} 步</span>
           <span class="knob-boost-badge" data-knob-boost hidden>⚡ 快转升档</span>
         </div>
         <div class="knob-dial-stage">
@@ -636,8 +643,8 @@ export class TouchKnobElement extends (globalThis.HTMLElement || class {}) {
             <div class="knob-rotor" data-knob-rotor>
               <span class="knob-pointer" aria-hidden="true"></span>
               <div class="knob-cap">
-                <strong data-knob-cap-axis>X</strong>
-                <small data-knob-cap-step>320 步</small>
+                <strong data-knob-cap-axis>${initialSnap.axis}</strong>
+                <small data-knob-cap-step>${initialSnap.effectiveGear.value} 步</small>
               </div>
             </div>
           </div>

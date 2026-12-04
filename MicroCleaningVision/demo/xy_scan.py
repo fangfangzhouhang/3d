@@ -15,12 +15,14 @@ import zlib
 import numpy as np
 
 
+from demo import xy_scale as _xy_scale
+
 FIELD_WIDTH_MM = 0.881
 FIELD_HEIGHT_MM = 0.589
 FRAME_WIDTH_PX = 3088
 FRAME_HEIGHT_PX = 2064
 PIXEL_PITCH_MM = 0.0002854
-STEPS_PER_MM = 320
+STEPS_PER_MM = _xy_scale.STEPS_PER_MM
 STRIPE_HEIGHT = 128
 PREVIEW_MAX_AXIS_PX = 3072
 
@@ -109,7 +111,7 @@ def plan_scan(
     height_mm: float,
     *,
     overlap: float = 0.2,
-    steps_per_mm: float = STEPS_PER_MM,
+    steps_per_mm: float | None = None,
     field_width_mm: float = FIELD_WIDTH_MM,
     field_height_mm: float = FIELD_HEIGHT_MM,
     frame_width_px: int = FRAME_WIDTH_PX,
@@ -119,6 +121,8 @@ def plan_scan(
     """Place serpentine tile centers from the origin through the inclusive bounds."""
     width_mm = _positive(width_mm, "width_mm")
     height_mm = _positive(height_mm, "height_mm")
+    if steps_per_mm is None:
+        steps_per_mm = _xy_scale.xy_steps_per_mm()
     steps_per_mm = _positive(steps_per_mm, "steps_per_mm")
     field_width_mm = _positive(field_width_mm, "field_width_mm")
     field_height_mm = _positive(field_height_mm, "field_height_mm")
@@ -150,6 +154,90 @@ def plan_scan(
     return ScanPlan(width_mm, height_mm, overlap, steps_per_mm, field_width_mm, field_height_mm,
                     frame_width_px, frame_height_px, pixel_pitch_mm, stride_x_mm, stride_y_mm,
                     x_px, y_px, tuple(tiles))
+
+
+def parse_xy_travel_box_steps(raw) -> tuple[int, int, int, int] | None:
+    """Validate optional [x_min, x_max, y_min, y_max] integer travel bounds in ledger steps."""
+    if raw is None:
+        return None
+    if not isinstance(raw, (list, tuple)) or len(raw) != 4:
+        raise ValueError("scan.xy_travel_box_steps 必须为 4 个整数组成的 [x_min, x_max, y_min, y_max]")
+    if any(type(value) is not int for value in raw):
+        raise ValueError("scan.xy_travel_box_steps 的上下限必须全部为整数步数")
+    x_min, x_max, y_min, y_max = raw
+    if x_min > x_max or y_min > y_max:
+        raise ValueError("scan.xy_travel_box_steps 最小值不得大于最大值")
+    return (x_min, x_max, y_min, y_max)
+
+
+def scan_footprint(
+    plan: ScanPlan,
+    *,
+    x_direction: int = 1,
+    y_direction: int = -1,
+    origin_xy: tuple[int, int] | None = None,
+) -> dict:
+    """Summarize relative XY travel span (steps and mm) and optional ledger bounding box."""
+    dx_offsets = [x_direction * tile.x_steps for tile in plan.tiles]
+    dy_offsets = [y_direction * tile.y_steps for tile in plan.tiles]
+    x_min_offset, x_max_offset = min(dx_offsets), max(dx_offsets)
+    y_min_offset, y_max_offset = min(dy_offsets), max(dy_offsets)
+    x_signed_steps = x_max_offset if x_direction >= 0 else x_min_offset
+    y_signed_steps = y_max_offset if y_direction >= 0 else y_min_offset
+    x_span_mm = round(abs(x_signed_steps) / plan.steps_per_mm, 2)
+    y_span_mm = round(abs(y_signed_steps) / plan.steps_per_mm, 2)
+    x_dir_label = "+X" if x_direction >= 0 else "−X"
+    y_dir_label = "+Y" if y_direction >= 0 else "−Y"
+    footprint = {
+        "tile_count": plan.total,
+        "steps_per_mm": _xy_scale.scale_number(plan.steps_per_mm),
+        "x_direction": x_direction,
+        "y_direction": y_direction,
+        "x_dir_label": x_dir_label,
+        "y_dir_label": y_dir_label,
+        "x_offset_steps": x_signed_steps,
+        "y_offset_steps": y_signed_steps,
+        "x_span_mm": x_span_mm,
+        "y_span_mm": y_span_mm,
+        "x_min_offset_steps": x_min_offset,
+        "x_max_offset_steps": x_max_offset,
+        "y_min_offset_steps": y_min_offset,
+        "y_max_offset_steps": y_max_offset,
+        "disclosure": (
+            f"{_xy_scale._format_mm_label(plan.width_mm)}×{_xy_scale._format_mm_label(plan.height_mm)} mm："
+            f"将从起点往 {x_dir_label} 约 {x_span_mm:.2f} mm（{x_signed_steps:+d} 步）、"
+            f"{y_dir_label} 约 {y_span_mm:.2f} mm（{y_signed_steps:+d} 步）铺格，共 {plan.total} 格；"
+            "请确认起点离行程边缘有足够余量"
+        ),
+    }
+    if origin_xy is not None:
+        ox, oy = origin_xy
+        footprint["ledger_bounds_steps"] = {
+            "x_min": ox + x_min_offset,
+            "x_max": ox + x_max_offset,
+            "y_min": oy + y_min_offset,
+            "y_max": oy + y_max_offset,
+        }
+    return footprint
+
+
+def find_out_of_range_tile(
+    plan: ScanPlan,
+    origin_xy: tuple[int, int],
+    travel_box_steps: tuple[int, int, int, int],
+    *,
+    x_direction: int = 1,
+    y_direction: int = -1,
+) -> tuple[ScanTile, int, int] | None:
+    """Return the first (tile, target_x, target_y) exceeding travel_box_steps, or None."""
+    x_min, x_max, y_min, y_max = travel_box_steps
+    ox, oy = origin_xy
+    for tile in plan.tiles:
+        target_x = ox + x_direction * tile.x_steps
+        target_y = oy + y_direction * tile.y_steps
+        if not (x_min <= target_x <= x_max and y_min <= target_y <= y_max):
+            return (tile, target_x, target_y)
+    return None
 
 
 class MockScanCamera:
@@ -391,6 +479,7 @@ def execute_scan(
         "calibration": {"field_width_mm": plan.field_width_mm, "field_height_mm": plan.field_height_mm,
                         "frame_width_px": plan.frame_width_px, "frame_height_px": plan.frame_height_px,
                         "pixel_pitch_mm": pitch, "steps_per_mm": plan.steps_per_mm},
+        "footprint": scan_footprint(plan),
         "frame_count": len(sources),
         "attempted_count": attempted,
         "missing_count": plan.total - len(sources),

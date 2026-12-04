@@ -27,14 +27,14 @@ from pathlib import Path
 from typing import Protocol
 from uuid import uuid4
 
+from demo import xy_scale as _xy_scale
 from demo.manual_jog import JogController
+from demo.xy_scale import STEPS_PER_MM, Z_STEPS_PER_MM
 from microcleaning.control_system.planning.stage2_axes import parse_movexy_line
 from microcleaning.control_system.planning.stage2_position import DEFAULT_POSITION_PATH, load_position, set_zero
 
 
 CONFIRM_TIMEOUT_SECONDS = 20.0
-STEPS_PER_MM = 320.0  # 1600 步/转 ÷ 5 mm/转；账本估算换算，不是实测位移
-Z_STEPS_PER_MM = 1000.0  # 5000 脉冲/转 ÷ 5 mm/转，标称值，待实测校准
 
 G0_WARNING = "G0 物理急停未过关：实机点动前须完成急停验收；本页操作不替代急停装置。"
 CONNECT_ONLY_REASON = "仅连接模式禁用点动与归零：该模式只连接设备、预览与采图，禁止运动。"
@@ -208,20 +208,22 @@ def jog_block_reason(*, mode: str, runtime_active: bool, busy: bool, position_kn
 
 def position_text(position) -> str:
     """账本位置的人读文本：步数 + 毫米估算；未知时明确说明。"""
+    scale = _xy_scale.xy_steps_per_mm()
     xy = position.xy()
     z = position.z_steps
     if xy is None:
         return "位置未知（账本无有效零点） · Z 位置未知"
     x, y = xy
     z_text = "Z 位置未知" if z is None else f"Z {z:,} 步（≈{z / Z_STEPS_PER_MM:.3f} mm）"
-    return f"X {x:,} 步（≈{x / STEPS_PER_MM:.2f} mm） · Y {y:,} 步（≈{y / STEPS_PER_MM:.2f} mm） · {z_text} · 账本估算"
+    return f"X {x:,} 步（≈{x / scale:.2f} mm） · Y {y:,} 步（≈{y / scale:.2f} mm） · {z_text} · 账本估算"
 
 
 def _axis_text(steps: int, direction: str, axis: str) -> str:
     if steps == 0:
         return f"{axis} 轴不移动"
+    scale = _xy_scale.xy_steps_per_mm()
     way = "正向" if direction == "FWD" else "反向"
-    return f"{axis} 轴{way} {steps:,} 步（≈{steps / STEPS_PER_MM:.2f} mm）"
+    return f"{axis} 轴{way} {steps:,} 步（≈{steps / scale:.2f} mm）"
 
 
 def plan_display_lines(request, plan: dict) -> list[str]:

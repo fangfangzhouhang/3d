@@ -1,15 +1,13 @@
 import { button, escape as e } from './components.js';
 import { KNOB_AXES, gearsForAxis } from './touch-knob.js';
+import { DEFAULT_XY_STEPS_PER_MM, Z_STEPS_PER_MM, validStepsPerMm } from './xy-scale.js';
 
-const STEPS_PER_MM_XY = 320;
-const STEPS_PER_MM_Z = 1000;
-
-function formatJog(job) {
+function formatJog(job, xyStepsPerMm = DEFAULT_XY_STEPS_PER_MM) {
   const sign = job.axis === 'Z' ? job.direction === 'UP' : (job.dx || job.dy) > 0;
   const gear = job.gearLabel.replace(/\s+/g, '');
   const detents = job.wholeDetents ? [job.wholeDetents + ' 格 × ' + gear] : [];
   if (job.partialDetentSteps) detents.push('1 格按 ' + job.partialDetentSteps + ' 步');
-  const mm = (job.steps / (job.axis === 'Z' ? STEPS_PER_MM_Z : STEPS_PER_MM_XY)).toFixed(2);
+  const mm = (job.steps / (job.axis === 'Z' ? Z_STEPS_PER_MM : xyStepsPerMm)).toFixed(2);
   return job.axis + (sign ? '+' : '-') + ' · ' + detents.join(' + ') + ' = ' + job.steps + ' 步（' + mm + ' mm）';
 }
 
@@ -22,6 +20,7 @@ export class KnobControls {
     this.state = null;
     this.online = false;
     this.axis = 'X';
+    this._stepsPerMmXY = DEFAULT_XY_STEPS_PER_MM;
     this.gearIndexByAxis = { X: 2, Y: 2, Z: 0 };
     this.inFlightRequests = 0;
     this.jogSendPaused = false;
@@ -47,7 +46,7 @@ export class KnobControls {
     this.knob.addEventListener('knob-jog', async event => {
       const job = event.detail;
       if (this.jogBlockedReason(job.axis)) return;
-      const row = this._recordLog(formatJog(job));
+      const row = this._recordLog(formatJog(job, this._stepsPerMmXY));
       if (job.droppedDetents > 0) {
         this.droppedDetents += job.droppedDetents;
         this._recordLog('本轮共 ' + job.mergedDetents + ' 格，超封顶 ' + job.droppedDetents + ' 格未执行');
@@ -119,6 +118,7 @@ export class KnobControls {
       return false;
     }
     this.state = nextState;
+    this._stepsPerMmXY = validStepsPerMm(nextState?.steps_per_mm, DEFAULT_XY_STEPS_PER_MM);
     const wentOffline = this.online && !online;
     this.online = online;
     if (previous && previous.session !== nextState.session) {
@@ -183,6 +183,7 @@ export class KnobControls {
     const allowMock = online && s.mode === 'mock';
     this.knob.data = {
       axis: this.axis,
+      stepsPerMm: this._stepsPerMmXY,
       gearIndex: this.gearIndexByAxis[this.axis] ?? 0,
       armed: enabled ? Boolean(s.armed) : false,
       arm_mode: enabled ? s.arm_mode ?? null : null,
@@ -295,7 +296,7 @@ export class KnobControls {
 
     const gearsHost = this.root.querySelector('[data-gears]');
     if (gearsHost) {
-      const gears = gearsForAxis(this.axis);
+      const gears = gearsForAxis(this.axis, this._stepsPerMmXY);
       const selectedIdx = this.gearIndexByAxis[this.axis] ?? 0;
       this._setMarkup(gearsHost, gears.map((g, index) => {
         const selected = index === selectedIdx;
@@ -328,12 +329,12 @@ export class KnobControls {
       const cards = [
         {
           axis: 'X',
-          mm: xyKnown ? `${(p.x_steps / STEPS_PER_MM_XY).toFixed(2)} mm` : '位置未知',
+          mm: xyKnown ? `${(p.x_steps / this._stepsPerMmXY).toFixed(2)} mm` : '位置未知',
           steps: xyKnown ? `${p.x_steps} 步` : '—',
         },
         {
           axis: 'Y',
-          mm: xyKnown ? `${(p.y_steps / STEPS_PER_MM_XY).toFixed(2)} mm` : '位置未知',
+          mm: xyKnown ? `${(p.y_steps / this._stepsPerMmXY).toFixed(2)} mm` : '位置未知',
           steps: xyKnown ? `${p.y_steps} 步` : '—',
         },
         {

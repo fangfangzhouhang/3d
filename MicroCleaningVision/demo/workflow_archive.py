@@ -128,11 +128,26 @@ def _html_report(report, scan_files):
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>运行报告 ' + text(report["run_id"]) + '</title>'
-        '<style>body{margin:2rem auto;padding:0 1rem;max-width:72rem;font:16px/1.6 system-ui,sans-serif}'
+        '<style>body{margin:2rem auto;padding:4.5rem 1rem 1rem;max-width:72rem;font:16px/1.6 system-ui,sans-serif}'
         'img{max-width:100%;height:auto}dl{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1rem}'
         'dd{margin:0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:.5rem;vertical-align:top}'
         'pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f6;padding:.5rem;margin:.2rem 0}'
-        '.table{overflow:auto}a{color:#005da3}</style></head><body><h1>运行报告</h1><dl>'
+        '.table{overflow:auto}a{color:#005da3}'
+        '.workbench-bar{position:fixed;top:0;left:0;right:0;min-height:4rem;box-sizing:border-box;'
+        'display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 1.25rem;'
+        'background:#fff;border-bottom:1px solid #d0d7de;box-shadow:0 2px 8px rgba(0,0,0,.06);z-index:100}'
+        '.workbench-back{display:inline-flex;align-items:center;justify-content:center;min-width:11rem;min-height:48px;'
+        'padding:.6rem 1.25rem;background:#005da3;color:#fff;font:600 16px/1.2 system-ui,sans-serif;'
+        'border-radius:8px;text-decoration:none;touch-action:pan-y}'
+        '.workbench-back:hover{background:#004a82}'
+        '.workbench-offline{color:#57606a;font-size:14px}'
+        '.workbench-bar [hidden]{display:none!important}'
+        '@media print{.workbench-bar{display:none}body{padding-top:0}}</style></head><body>'
+        '<nav class="workbench-bar" id="workbench-nav" aria-label="工作台导航">'
+        '<a class="workbench-back" id="workbench-back-link" href="/" hidden>← 返回工作台</a>'
+        '<span class="workbench-offline" id="workbench-offline-note">独立归档报告 · 仅在工作台服务内可返回工作台</span>'
+        '</nav>'
+        '<h1>运行报告</h1><dl>'
         + "".join(f"<dt>{label}</dt><dd>{(time_text if key.endswith('_at') else text)(report.get(key))}</dd>" for label, key in (
             ("运行编号", "run_id"), ("开始时间", "started_at"), ("结束时间", "ended_at"),
             ("模式", "mode"), ("运行状态", "status"),
@@ -141,7 +156,8 @@ def _html_report(report, scan_files):
         '<h2>扫描</h2>' + scan + details(report.get("scan"))
         + '<h2>目标与执行记录</h2><div class="table">' + target_table + '</div>'
         '<h2>模拟喷洗</h2>' + details(report.get("spray"))
-        + '<h2>模拟复检</h2>' + details(report.get("recheck")) + '</body></html>\n'
+        + '<h2>模拟复检</h2>' + details(report.get("recheck"))
+        + '<script src="/report-nav.js" defer></script></body></html>\n'
     )
 
 
