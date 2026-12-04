@@ -1,7 +1,8 @@
 """Headless touch-panel jogging through the existing Stage 2 execution path.
 
 ``None`` disables an axis; active axes use ``FWD`` or ``REV`` and the same
-steps value. Millimetre labels assume 320 steps/mm, not measured travel.
+steps value. Millimetre presets and labels derive from ``demo.xy_scale.STEPS_PER_MM``
+(unified XY scale configuration), not measured travel.
 By default every attempt consumes arm(), including invalid input and human
 rejection. A session arm survives completed jogs until explicitly cleared.
 """
@@ -19,6 +20,7 @@ from uuid import uuid4
 
 from demo import SerialFactory
 from demo import motion_mode
+from demo import xy_scale as _xy_scale
 from demo.reporting import _write_json
 from microcleaning.control_system.orchestration.hardware_executor import ZJogExecution, execute_z_jog
 from microcleaning.control_system.planning import stage2_position
@@ -31,8 +33,18 @@ from microcleaning.control_system.serial.stage2_link import Stage2SerialLink
 from microcleaning.control_system.serial.stage2_protocol import encode_pulse_z
 
 
-STEP_PRESETS = (32, 160, 320, 1600, 3200, 6400)
-STEP_LABELS = ("0.1 mm", "0.5 mm", "1 mm", "5 mm", "10 mm", "20 mm")  # nominal 320 steps/mm
+def step_presets(steps_per_mm: float | None = None) -> tuple[int, ...]:
+    """Return XY preset step counts synced to demo.xy_scale.STEPS_PER_MM."""
+    return _xy_scale.xy_step_presets(steps_per_mm)
+
+
+def step_labels(steps_per_mm: float | None = None) -> tuple[str, ...]:
+    """Return XY preset millimetre labels synced to demo.xy_scale.STEPS_PER_MM."""
+    return _xy_scale.xy_step_labels(steps_per_mm)
+
+
+STEP_PRESETS = step_presets()
+STEP_LABELS = step_labels()
 # Presets are UI conveniences only: jog() accepts any positive step count.
 # The sole cap is the firmware/motion-gate per-line limit MAX_PULSE_STEPS,
 # rejected whole (never clipped) in jog() below. Panel cap removed 2026-11-02

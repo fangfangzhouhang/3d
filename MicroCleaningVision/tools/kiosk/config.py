@@ -31,3 +31,10 @@ def load_config(config_path):
     except (OSError, ValueError, UnicodeError):
         pass
     return config, warning
+
+
+def resolve_xy_steps_per_mm(config=None):
+    """Resolve XY steps/mm via demo.xy_scale single source with optional config override."""
+    from demo.xy_scale import resolve_xy_steps_per_mm as _resolve
+
+    return _resolve(config)

@@ -46,7 +46,12 @@ export function workflowStepsHTML(state){
 }
 
 export function loopRoute(state,previous,route){
-  if(state?.adjustment?.active)return route==='slide-align'?'slide-align':'work';
+  if(state?.adjustment?.active){
+    if(state.adjustment.step==='confirm')return 'work';
+    if(route==='slide-align')return 'slide-align';
+    if(route==='report')return 'report';
+    return 'work';
+  }
   if(usesWorkflowWorkspace(state)&&(['review','report'].includes(route)||route!=='annotation'&&previous?.phase!==state.phase))return 'work';
   if(previous?.phase===state?.phase&&!previous?.adjustment?.active)return route;
   if(['review','recheck_decision'].includes(state?.phase))return 'review';
@@ -80,6 +85,18 @@ export function scanPresetButtons(s, action, {online=true}={}) {
   const label = action === 'rescan' ? '重扫' : '扫描';
   return [3, 5].map(size => button(label + ' ' + size + '×' + size + ' mm',
     action, {size_mm:size}, size === 3 ? 'primary' : '', Boolean(reason), reason)).join('');
+}
+
+export function scanFootprintHTML(s) {
+  const previews = s?.scan_previews;
+  if (!previews || typeof previews !== 'object') return '';
+  const items = [3, 5].map(size => previews[String(size)]).filter(item => item && typeof item.disclosure === 'string');
+  if (!items.length) return '';
+  return '<div class="scan-footprint" data-scan-footprint role="note">' + items.map(item =>
+    '<p>' + e(item.disclosure) +
+    (item.in_range === false && item.range_error ? ' <span class="scan-footprint-warn">· ' + e(item.range_error) + '</span>' : '') +
+    '</p>'
+  ).join('') + '</div>';
 }
 
 export function scanProgressHTML(scan) {
@@ -257,7 +274,7 @@ export function reviewHTML(s,{markMode=false,reviewMode=null,online=true,workspa
     (workspace?workflowActionsHTML(s,{online}):'')+
     '<section class="card review-target-list"><h3>目标清单 · '+(readonly?'只读查看':'点选纳入 / 排除')+'</h3>'+(!targets.length&&(real||pano.evidence==='mock_scan')?'<p class="muted">'+(readonly?'本轮未记录目标。':'暂无识别结果，请在全图上添加人工形状。')+'</p>':'')+targets.map(t=>focusFlow?focusTargetRow(t,selected,pano,disabled):workspace?'<div class="review-target"><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></div>':readonly?'<div class="d8-review-readonly" data-target-id="'+e(t.id)+'"><button class="review-target '+(t.included?'included':'excluded')+'" data-action="target.select" data-args="'+e(JSON.stringify({id:t.id}))+'"><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+button('详情 / 处理这个 →','treatment.open',{id:t.id,source:'review',mode:'review'},'d8-target-entry')+'</div>':'<button class="review-target '+(t.included?'included':'excluded')+'" data-target-id="'+e(t.id)+'" data-action="target.review" data-args="'+e(JSON.stringify({id:t.id,included:!t.included}))+'" aria-pressed="'+!!t.included+'" '+(disabled?'disabled':'')+'><span class="review-checkbox" aria-hidden="true">'+(t.included?'✓':'')+'</span><span>'+e(t.id)+' '+source(t)+'</span><span class="target-status">'+(t.included?'已纳入':'已排除')+'</span></button>'+manualEntry(t,pano,disabled,'ledger')).join('')+'</section>'+
     '<section class="card review-target-detail"><h3>选中目标</h3>'+(selected?'<strong>'+e(selected.id)+'</strong><p>全图坐标 X '+fixed(selected.gx)+' mm · Y '+fixed(selected.gy)+' mm</p><p class="muted">来源：'+source(selected)+' · 状态：'+(selected.included?'已纳入':'已排除')+'</p>'+(readonly?'':manualEntry(selected,pano,disabled,'detail')):'<p class="muted">点全图目标环查看坐标与来源</p>')+'</section>'+
-    '<section class="card scan-information"><h3>本轮扫描</h3><p>范围 '+reading(range.width)+' × '+reading(range.height)+' mm · 拼图 '+reading(pano.frame_count)+' 帧</p>'+scanTiming+'<p class="muted">'+e(pano.coordinate_system)+'</p>'+scanHint+'</section>'+'</aside>'+panoramaScene(s,{decision:Boolean(recheckFrame),recheckFrame,markMode:markMode&&!disabled})+'</div><div class="loop-actionbar review-actionbar">'+
+    '<section class="card scan-information"><h3>本轮扫描</h3><p>范围 '+reading(range.width)+' × '+reading(range.height)+' mm · 拼图 '+reading(pano.frame_count)+' 帧</p>'+scanTiming+'<p class="muted">'+e(pano.coordinate_system)+'</p>'+scanHint+(focusFlow?scanFootprintHTML(s):'')+'</section>'+'</aside>'+panoramaScene(s,{decision:Boolean(recheckFrame),recheckFrame,markMode:markMode&&!disabled})+'</div><div class="loop-actionbar review-actionbar">'+
     (readonly?(workspace?(['done','stopped'].includes(s.phase)?restart:''):button('查看报告 →','nav',{id:'report'},'primary')):rescan+markButton+'<span class="grow"></span><span class="review-count"'+rollAttrs('review-included',s.included_count,{prefix:'已纳入 ',suffix:' / '+reading(s.target_count)+' 个目标'})+'>已纳入 '+reading(s.included_count)+' / '+reading(s.target_count)+' 个目标</span>'+next)+'</div></section>';
 }
 

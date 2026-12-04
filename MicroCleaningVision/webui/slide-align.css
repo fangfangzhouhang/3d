@@ -35,6 +35,7 @@ mcv-slide-align{display:block;height:100%;min-height:0;background:var(--bg);min-
 /* Keep live evidence above the action buttons within the 1080px viewport. */
 .slide-actions .slide-result{order:-3}.slide-actions .slide-verdict{order:-2}.slide-actions .slide-feedback{order:-1}.slide-actions .muted{order:1}
 .slide-stage .platform-crop{display:block;background:#263239;border:1px solid var(--line)}
-.slide-actions>[data-action="slide.close"]{grid-column:1/-1}
+.slide-actions>[data-action="slide.close"],.slide-actions>[data-action="adjust.exit"]{grid-column:1/-1}
+.slide-exit-adjust{min-height:44px;touch-action:pan-y;flex:none}
 .adjust-slide-entry{flex:1;justify-content:center}.adjust-slide-entry p{font-size:14px;line-height:1.7}.adjust-slide-entry .btn{width:100%}
 @media(max-height:800px) and (orientation:landscape){.adjust-view[data-adjust-step="align"] .adjust-console>.position-card,.adjust-view[data-adjust-step="align"] .adjust-slide-entry{grid-column:1/-1}.adjust-slide-entry p{font-size:12px;line-height:1.5;margin:4px 0}.adjust-slide-entry .btn{min-height:44px}}

@@ -6,6 +6,7 @@ import {loopRoute,usesWorkflowWorkspace,workflowStepsHTML} from './loop.js';
 import {flowHTML,workStep} from './flow.js';
 import {cameraStatus} from './camera-view.js';
 import {createDraft,draftDirty} from './annotation.js';
+import {DEFAULT_XY_STEPS_PER_MM,gearStepsForMm,validStepsPerMm,xyGearsForScale} from './xy-scale.js';
 import {snapshotNumbers,stopNumberAnimations,animateNumbers,decorateHoldTargets,startHoldVisual,stopHoldVisual,setPendingButton,closeOverlay} from './motion.js';
 registerPage('treatment','单目标处理台','mcv-treatment',null,true);
 registerPage('slide-align','滑动微调','mcv-slide-align',null,true);
@@ -20,7 +21,7 @@ function flowDestination(step){
 }
 class Shell extends HTMLElement {
 connectedCallback(){
-this.state=null;this.gear=320;this.adjustGearMm=.5;this.gearGroup='fine';this.markMode=false;this.route=location.hash.slice(1)||'home';this.overlay=null;this.confirmId=null;this.online=false;this.logOpen=false;
+this.state=null;this.gear=gearStepsForMm(1,DEFAULT_XY_STEPS_PER_MM);this._gearMm=1;this._lastStepsPerMm=DEFAULT_XY_STEPS_PER_MM;this.adjustGearMm=.5;this.gearGroup='fine';this.markMode=false;this.route=location.hash.slice(1)||'home';this.overlay=null;this.confirmId=null;this.online=false;this.logOpen=false;
 this.pendingActions=new Set();
 this.annotationDraft=null;
 this.treatmentGearMm=.05;this.treatmentSource={id:'report'};this.treatmentHistory=null;this.reviewMode=null;this.pendingNavigation=null;
@@ -92,7 +93,7 @@ accept(s){
     this.notify('桥已重启：已重新读取桥端账本，请核对状态');
   }
   if(previous?.phase!==s.phase){this.reviewMode=null;this.flowStep=null}
-  const keepCurrent=(tools.has(this.route)&&!s.adjustment?.active)||(this.route==='slide-align'&&s.treatment?.active);
+  const keepCurrent=(tools.has(this.route)&&!s.adjustment?.active)||(this.route==='slide-align'&&s.treatment?.active&&s.adjustment?.step!=='confirm');
   let route=keepCurrent?this.route:loopRoute(s,previous,this.route);
   if(this.route==='annotation'&&(s.phase!=='review'||s.stopped||s.adjustment?.active||previous?.session!==s.session)){
     this.annotationDraft=null;route='work';
@@ -104,6 +105,11 @@ accept(s){
     this.reviewMode=this.pendingNavigation.mode||null;
     this.flowStep=this.pendingNavigation.step??null;
     this.pendingNavigation=null;
+  }
+  const nextScale=validStepsPerMm(s.steps_per_mm,DEFAULT_XY_STEPS_PER_MM);
+  if(nextScale!==this._lastStepsPerMm){
+    this._lastStepsPerMm=nextScale;
+    this.gear=gearStepsForMm(this._gearMm??1,nextScale);
   }
   if(s.phase!=='review')this.markMode=false;
   this.state=s;
@@ -171,12 +177,14 @@ renderHeader(){
 }
 reviewRoute(){return usesWorkflowWorkspace(this.state)?'work':'review'}
 async navigate(id,mode=null,{discardTreatment=false,step=null}={}){
+const requestedId=id;
 if(['review','report'].includes(id)&&usesWorkflowWorkspace(this.state))id='work';
 const destination={id,mode,...(step===null?{}:{step})};
 if(this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return}
 if(tools.has(id)&&!tools.has(this.route))this.rememberToolOrigin();
 if(this.annotationDraft&&this.route==='annotation'&&id!=='annotation'){this.pendingNavigation=destination;this.cancelAnnotation();return}
-if(this.state?.adjustment?.active&&!['work','slide-align'].includes(id)){this.pendingNavigation=destination;this.route='work';history.replaceState(null,'','#work');this.renderPage();this.overlay='adjust-navigation';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true"><h2>微调尚未完成</h2><p>离开前需核对并完成当前偏移；不会静默丢弃位移账本。</p><div class="row">'+button('继续微调','overlay.close')+button('核对偏移后离开','adjust.navigation',{},'primary')+'</div></section>');return}
+const leavingAdjustment=Boolean(this.state?.adjustment?.active)&&(!['work','slide-align'].includes(id)||(['review','report'].includes(requestedId)&&usesWorkflowWorkspace(this.state)));
+if(leavingAdjustment){this.pendingNavigation=destination;if(!['work','slide-align','report'].includes(this.route)){this.route='work';history.replaceState(null,'','#work');this.renderPage()}this.overlay='adjust-navigation';this.notify('正在人工微调，先退出微调才能离开本页');this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="adjust-nav-title"><div class="dialog-head"><h2 id="adjust-nav-title">正在人工微调</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>正在人工微调，先退出微调才能离开本页；不会静默丢弃偏移账本。</p><div class="row">'+button('继续微调','overlay.close')+button('退出微调','adjust.navigation',{},'primary')+'</div></section>');return}
  if(!pages.has(id))id='home';if(id==='annotation'&&!this.annotationDraft)id=this.reviewRoute();if(id==='treatment'&&!this.state?.treatment?.active)id=this.reviewRoute();
 if(id==='slide-align'&&!this.state?.treatment?.active){await this.openSlide(null);return}
 if(id==='gallery'&&!this.state?.maintenance){this.notify('请先解锁维护菜单');return}
@@ -276,6 +284,13 @@ if(usesWorkflowWorkspace(this.state)){this.lastTap=null;if(!this.state.stopped)a
 }
 closeModal(restore=true){closeOverlay(this.querySelector('#modal'),()=>{if(restore)this.lastFocus?.focus()})}
 async click(event){
+if(event.target?.matches?.('#modal .overlay')){
+  if(this.overlay==='confirm'){
+    if(this.state?.confirmation?.kind!=='motion')await this.send('confirm',{id:this.confirmId,answer:false});
+    return;
+  }
+  if(this.overlay){this.pendingNavigation=null;this.overlay=null;this.closeModal();return}
+}
 const flowHelp=this.querySelector?.('.d8-flow-help[open]');
 if(flowHelp&&!flowHelp.contains(event.target))flowHelp.open=false;
 if(this.logoHoldTriggered&&event.target.closest('[data-logo]')){this.logoHoldTriggered=false;event.preventDefault();event.stopPropagation();return}
@@ -299,8 +314,8 @@ if(action==='treatment.back'){this.navigate(this.treatmentSource.id,this.treatme
 if(action==='treatment.leave-confirm'){const next=this.pendingNavigation;this.pendingNavigation=null;this.overlay=null;this.closeModal(false);if(next)this.navigate(next.id,next.mode,{discardTreatment:true,step:next.step??null});return}
 if(action==='treatment.gear'){this.treatmentGearMm=args.mm;this.renderPage();return}
 if(action==='treatment.history'){this.treatmentHistory=args.sequence??null;this.renderPage();return}
-if(action==='adjust.navigation'){this.overlay=null;this.closeModal(false);await this.send('adjust.exit',{},actionNode);return}
-if(action==='gear'){this.gear=args.value;this.renderPage();return}
+if(action==='adjust.navigation'){this.overlay=null;this.closeModal(false);const ok=await this.send('adjust.exit',{},actionNode);if(!ok)this.pendingNavigation=null;return}
+if(action==='gear'){this.gear=args.value;const matched=xyGearsForScale(this.state?.steps_per_mm??DEFAULT_XY_STEPS_PER_MM).find(g=>g.value===args.value);this._gearMm=matched?matched.mm:null;this.renderPage();return}
 if(action==='adjust.gear'){this.adjustGearMm=args.mm;this.renderPage();return}
 if(action==='adjust.gear-group'){this.gearGroup=args.group;this.adjustGearMm=args.group==='coarse'?5:.5;this.renderPage();return}
 if(action==='panorama.mark-toggle'){this.openAnnotation();return}
@@ -323,7 +338,7 @@ if(action==='pin.submit'){const pin=this.querySelector('#modal input').value;if(
 if(action==='scale'){document.documentElement.style.fontSize=(args.value*16)+'px';try{localStorage.setItem('mcv-scale',args.value)}catch{}this.notify('显示缩放已保存');return}
 if(action==='gallery'){this.overlay=null;this.closeModal(false);this.navigate('gallery');return}
 if(action==='maintenance.action'){
-if(args.command==='reboot'&&!args.confirmed){this.showOverlay('<section class="dialog" role="dialog" aria-modal="true"><h2>重启这台电脑？</h2><p>会关闭当前桌面应用；请先保存其他工作。</p><div class="row">'+button('取消','overlay.close')+button('确认重启','maintenance.action',{command:'reboot',confirmed:true},'danger')+'</div></section>');return}
+if(args.command==='reboot'&&!args.confirmed){this.overlay='reboot-confirm';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="reboot-confirm-title"><div class="dialog-head"><h2 id="reboot-confirm-title">重启这台电脑？</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>会关闭当前桌面应用；请先保存其他工作。</p><div class="row">'+button('取消','overlay.close')+button('确认重启','maintenance.action',{command:'reboot',confirmed:true},'danger')+'</div></section>');return}
 if(await this.send(action,{command:args.command},actionNode)){this.overlay=null;this.closeModal(false);this.notify(args.command==='continue'?'已返回运行':'维护指令已提交给本机 launcher')}return}
 if(action==='stop'){await this.send('stop',{},actionNode);this.overlay=null;this.closeModal(false);return}
 await this.send(action,args,actionNode);
@@ -337,7 +352,7 @@ this.annotationDraft=createDraft(target,s.panorama);this.navigate('annotation');
 cancelAnnotation(){
 if(!this.annotationDraft||this.annotationSaving)return;
 this.querySelector('mcv-annotation')?.finishInteraction();
-if(draftDirty(this.annotationDraft)){this.overlay='annotation-discard';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="annotation-discard-title"><h2 id="annotation-discard-title">放弃未保存的轮廓？</h2><p>本次绘制与改点尚未写入目标账本。</p><div class="row">'+button('继续编辑','overlay.close')+button('放弃更改','annotation.discard',{},'danger')+'</div></section>');return}
+if(draftDirty(this.annotationDraft)){this.overlay='annotation-discard';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="annotation-discard-title"><div class="dialog-head"><h2 id="annotation-discard-title">放弃未保存的轮廓？</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>本次绘制与改点尚未写入目标账本。</p><div class="row">'+button('继续编辑','overlay.close')+button('放弃更改','annotation.discard',{},'danger')+'</div></section>');return}
 this.annotationDraft=null;const next=this.pendingNavigation||{id:this.reviewRoute()};this.pendingNavigation=null;this.navigate(next.id,next.mode,{step:next.step??null});
 }
 async saveAnnotation(event){
@@ -362,9 +377,9 @@ startLogoHold(logo,point=null){
   startHoldVisual(logo);
   this.holdTimer=setTimeout(()=>{this.logoHoldTriggered=true;this.openPin()},4000);
 }
-openPin(){if(this.state?.confirmation){this.notify('请先处理当前确认请求');return}this.overlay='pin';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-label="维护解锁"><h2>维护入口</h2><p>输入本机 PIN</p><div id="pin-mount"></div></section>');mount(this.querySelector('#pin-mount'),'mcv-pin',{});this.querySelector('#modal input').focus()}
+openPin(){if(this.state?.confirmation){this.notify('请先处理当前确认请求');return}this.overlay='pin';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-label="维护解锁"><div class="dialog-head"><h2>维护入口</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>输入本机 PIN</p><div id="pin-mount"></div></section>');mount(this.querySelector('#pin-mount'),'mcv-pin',{});this.querySelector('#modal input').focus()}
 showOverlay(html){const host=this.querySelector?.('#modal');if(!host)return;this.querySelector('.d8-flow-help[open]')?.removeAttribute('open');this.lastFocus=document.activeElement;host.innerHTML='<div class="overlay">'+html+'</div>';this.querySelector('#modal button')?.focus()}
-maintenance(){this.overlay='maintenance';this.showOverlay('<section class="dialog stack" role="dialog" aria-modal="true" aria-label="维护菜单"><h2>维护菜单</h2><p>仅影响本机 Kiosk；不重发任何运动命令。</p>'+button('继续运行','maintenance.action',{command:'continue'},'primary')+button('重启界面','maintenance.action',{command:'restart_ui'})+button('退出到桌面','maintenance.action',{command:'exit'})+button('重启电脑','maintenance.action',{command:'reboot'},'danger')+'<h3>显示缩放</h3><div class="row">'+[.875,1,1.125].map(value=>button((value*100)+'%','scale',{value})).join('')+'</div>'+button('组件展示 · 内部','gallery')+'<h3>注册页面</h3><div class="row">'+[...pages.values()].filter(p=>p.navOrder===null&&!p.internal).map(p=>button(p.title,'nav',{id:p.id})).join('')+'</div></section>')}
+maintenance(){this.overlay='maintenance';this.showOverlay('<section class="dialog stack" role="dialog" aria-modal="true" aria-label="维护菜单"><div class="dialog-head"><h2>维护菜单</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>仅影响本机 Kiosk；不重发任何运动命令。</p>'+button('继续运行','maintenance.action',{command:'continue'},'primary')+button('重启界面','maintenance.action',{command:'restart_ui'})+button('退出到桌面','maintenance.action',{command:'exit'})+button('重启电脑','maintenance.action',{command:'reboot'},'danger')+'<h3>显示缩放</h3><div class="row">'+[.875,1,1.125].map(value=>button((value*100)+'%','scale',{value})).join('')+'</div>'+button('组件展示 · 内部','gallery')+'<h3>注册页面</h3><div class="row">'+[...pages.values()].filter(p=>p.navOrder===null&&!p.internal).map(p=>button(p.title,'nav',{id:p.id})).join('')+'</div>'+button('关闭','overlay.close')+'</section>')}
 renderConfirmation(){
 const pending=this.state?.confirmation;
 if(pending?.id===this.confirmId)return;
