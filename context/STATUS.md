@@ -60,3 +60,5 @@
 
 - 上一合入 a382d6b 全量 1095 passed, 1 warning, 406 subtests passed in 93.15s (0:01:33)，974 身份齐全，HTTP 4+7。
 - 集成第 4/4 项，父 HEAD a382d6b，引入 feat/xy-auto-calibration 6f62ae0。冲突文件 DELIVERY.md、HANDOFF.md。待本节点全量回归，未过不推进。下一项 盘点页面和状态机。
+
+- 第二步四支合入，集成 HEAD 49b0d86，本节点 Python 与 HTTP 通过，保留 974 身份，Web 各节点串行复测中（并发首轮一个按钮等待超时）。桥冲突保留恢复原图与判断重扫失败两段，四份交接保留。完成接入前盘点，见 DELIVERY。下一步工作区六步、报告和维护页，实机仍未授权。
