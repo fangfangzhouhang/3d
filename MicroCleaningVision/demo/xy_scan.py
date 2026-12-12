@@ -484,6 +484,7 @@ def execute_scan(
         "attempted_count": attempted,
         "missing_count": plan.total - len(sources),
         "uncovered_pixel_count": uncovered,
+        "coverage_complete": uncovered == 0,
         "missing_pixel_representation": "transparent",
         "stopped": stopped,
         "aborted": aborted,

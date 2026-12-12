@@ -1474,7 +1474,21 @@ class Bridge:
                     f"X[{travel_box[0]}, {travel_box[1]}] Y[{travel_box[2]}, {travel_box[3]}] 步，已拒绝扫描（零串口写入）",
                 )
         footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
-        self._launch(lambda generation: self._scan(generation, plan, signs, footprint=footprint))
+
+        def run_scan(generation):
+            try:
+                self._scan(generation, plan, signs, footprint=footprint)
+            except Exception:
+                # Only roll back an unfinished scan view. A concurrent stop
+                # owns its own phase. Keep any partial files for diagnosis.
+                with self.lock:
+                    if self._alive(generation) and self.state["phase"] == "scanning":
+                        self.state["scan"].update(status="failed", failed_run_id=self.state["workflow"]["run_id"])
+                        self.state.update(phase="live", step=1, workflow=None, panorama=None, frame=None)
+                        self.dataset_sources = {}
+                raise  # Retain the normal worker error path.
+
+        self._launch(run_scan)
 
     def _scan(self, generation, plan, signs, *, footprint=None):
         import cv2
@@ -1563,7 +1577,9 @@ class Bridge:
             if self._alive(generation) and (manifest["stopped"] or not manifest["frame_count"]):
                 self.state.update(phase="live", step=1,
                     error="扫描已中断，请核对位置和武装后重新扫描" if manifest["stopped"] else "扫描未取得有效图像，请检查相机")
-            self.state["scan"]["artifact_id"] = scan_id
+            self.state["scan"].update(artifact_id=scan_id, uncovered_pixel_count=manifest["uncovered_pixel_count"])
+            if manifest["uncovered_pixel_count"]:
+                self._log(f"扫描存在未覆盖区域 · {manifest['uncovered_pixel_count']} 个透明像素")
             self._save_session()
             self._log(f"扫描已记录 · {manifest['frame_count']}/{plan.total} 格取图 · {evidence}")
 
@@ -1804,7 +1820,9 @@ class Bridge:
             parameters = ("requested_range_mm", "range_mm", "grid", "calibration", "stage_origin_steps",
                           "stage_directions", "duration_seconds", "started_at", "completed_at")
             report["scan"].update(evidence=manifest["evidence"], frame_count=manifest["frame_count"],
-                status="completed" if not manifest["missing_count"] and not manifest["stopped"] else "partial",
+                status="partial" if (manifest["missing_count"] or manifest["stopped"]
+                                      or manifest.get("uncovered_pixel_count")) else "completed",
+                uncovered_pixel_count=manifest.get("uncovered_pixel_count"),
                 parameters={key: manifest[key] for key in parameters},
                 panorama="panorama.png", manifest="scan_manifest.json")
             for target in report["targets"]:
