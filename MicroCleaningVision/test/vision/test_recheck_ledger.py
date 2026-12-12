@@ -1,9 +1,12 @@
 """Synthetic pixel truth and durable round-trip checks. No camera or OpenCV."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import random
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -36,6 +39,26 @@ def measure(counts, **kwargs):
 
 
 class PixelRecheck(unittest.TestCase):
+    def test_uint8_buffer_and_zero_and_full_removal(self):
+        def image(counts):
+            return memoryview(b"".join(frame(counts))).cast("B", shape=(40, 120))
+        a, b = recheck(image((1000, 1000)), image((1000, 0)), image((0, 0)),
+                       BOXES, comparable=True)
+        self.assertEqual(a["removal_rate"], 0)
+        self.assertEqual(a["decision"], "respray_then_recheck")
+        self.assertIsNone(b["removal_rate"])
+        self.assertEqual(b["decision"], "review")
+        self.assertIn("empty_post", b["reasons"])
+
+    def test_low_contrast_requires_tuning(self):
+        args = (frame((1000, 1000), intensity=65), frame((108, 100), seed=32, intensity=68),
+                frame(), BOXES)
+        uncertain = recheck(*args, comparable=True)
+        self.assertEqual([a["decision"] for a in uncertain], ["review", "review"])
+        tuned = recheck(*args, comparable=True, policy=RecheckPolicy(residual_max=80))
+        self.assertEqual([a["removal_rate"] for a in tuned], [.892, .9])
+        self.assertEqual([a["decision"] for a in tuned], ["respray_then_recheck", "pass"])
+
     def test_rates_and_decisions(self):
         errors = []
         correct = 0
@@ -130,6 +153,27 @@ class RecheckArchive(unittest.TestCase):
         self.assertEqual(second["results"][0]["removal_rate"], .989)
         self.assertEqual(read_ledger(self.path, "run-1"), [self.first, second])
         print("SYNTHETIC S01 89.2% -> 98.9%, S02 90.0%, verified SQLite replay")
+
+    def test_cli_round_trip_and_truncation(self):
+        job = dict(self.args, run_id="from-pgm", policy={"residual_max": 75})
+        folder = self.path.parent
+        for role in ("before", "after", "gold"):
+            pgm = folder / f"{role}.pgm"
+            # First sample is 10. Reading past the header must not trim it.
+            pgm.write_bytes(b"P5\n# fixture\n120 40\n255\n\n" + b"".join(job[role])[1:])
+            job[role] = pgm.name
+        manifest = folder / "sample.json"
+        manifest.write_text(json.dumps(job), encoding="utf-8")
+        command = [sys.executable, "-B", "-m", "microcleaning.vision.recheck_ledger"]
+        root = Path(__file__).resolve().parents[2]
+        saved = subprocess.check_output(command + ["record", manifest, self.path], cwd=root)
+        restored = subprocess.check_output(command + ["read", self.path, "from-pgm"], cwd=root)
+        self.assertEqual(json.loads(restored), [json.loads(saved)])
+        self.assertEqual(json.loads(saved)["results"][1]["decision"], "pass")
+        pgm.write_bytes(pgm.read_bytes()[:-1])
+        bad = subprocess.run(command + ["record", manifest, self.path], cwd=root, capture_output=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn(b"byte count", bad.stderr)
 
     def test_preserve_frozen_inputs_and_unique_capture(self):
         for change in ({"capture_id": "A"}, {"resprayed_ids": ["S02"]},

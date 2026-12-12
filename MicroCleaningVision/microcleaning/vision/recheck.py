@@ -11,6 +11,8 @@ from math import isfinite
 
 from .verification import removal_fraction
 
+PASS_PERCENT = 90
+
 
 @dataclass(frozen=True)
 class RecheckPolicy:
@@ -37,6 +39,16 @@ def grayscale(image):
     """Copy integer rows into immutable bytes. Reject implicit dtype rescaling."""
     if image is None:
         return None
+    try:
+        view = memoryview(image)
+    except TypeError:
+        view = None
+    if view is not None:
+        if view.ndim != 2 or view.format != "B" or min(view.shape) < 1:
+            raise ValueError("expected a two-dimensional uint8 buffer")
+        width = view.shape[1]
+        raw = view.tobytes()
+        return tuple(raw[i:i+width] for i in range(0, len(raw), width))
     rows = []
     for row in image:
         if isinstance(row, bytes):
@@ -134,7 +146,7 @@ def _cluster(name, box, before, after, gold, policy, issues):
     unreliable = {"residual_displaced", "unconfirmed_comparability", "clipped_cluster",
                   "background_changed", "baseline_structure_mismatch"}
     rate = removal_fraction(n, m) if n and m and unreliable.isdisjoint(errors) else None
-    area_passed = 10 * m <= n if rate is not None else None
+    area_passed = 100 * (n - m) >= PASS_PERCENT * n if rate is not None else None
     decision = "review" if errors else ("pass" if area_passed else "respray_then_recheck")
     return dict(target_id=name, roi_xywh=list(box), before_px=n, after_px=m,
                 removal_rate=rate, area_passed=area_passed, gold_passed=gold_passed,

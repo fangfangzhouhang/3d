@@ -7,9 +7,10 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 import sqlite3
 
-from .recheck import RecheckPolicy, grayscale, recheck
+from .recheck import PASS_PERCENT, RecheckPolicy, grayscale, recheck
 
 
 def _json(value):
@@ -33,17 +34,28 @@ def _store(db, gray):
     return key
 
 
+def _pgm(blob):
+    # Consume only the final separator after maxval. The first pixel might
+    # itself be a space, a newline or '#'.
+    sep = rb"(?:\s|#[^\r\n]*[\r\n])+"
+    header = re.match(rb"P5" + sep + rb"(\d+)" + sep + rb"(\d+)" + sep
+                      + rb"255(?:\r\n|\s)", blob)
+    if not header:
+        raise ValueError("expected a binary P5 grayscale image with maxval 255")
+    w, h = map(int, header.groups())
+    pixels = blob[header.end():]
+    if min(w, h) < 1 or len(pixels) != w*h:
+        raise ValueError("unexpected PGM dimensions or byte count")
+    return tuple(pixels[i:i+w] for i in range(0, len(pixels), w))
+
+
 def _frame(db, key):
     if key is None:
         return None
     item = db.execute("SELECT pgm FROM images WHERE sha256=?", (key,)).fetchone()
     if not item or _digest(item[0]) != key:
         raise ValueError("missing or damaged frame")
-    magic, size, scale, pixels = item[0].split(b"\n", 3)
-    w, h = map(int, size.split())
-    if magic != b"P5" or scale != b"255" or len(pixels) != w*h:
-        raise ValueError("bad frame format")
-    return tuple(pixels[i:i+w] for i in range(0, len(pixels), w))
+    return _pgm(item[0])
 
 
 def _history(db, run_id):
@@ -127,7 +139,7 @@ def record_round(path, *, run_id, capture_id, before, after, gold, targets,
                     round=len(history)+1, previous_sha256=prior["sha256"] if prior else None,
                     recorded_utc=datetime.now(timezone.utc).isoformat(), **frozen,
                     physical_effect_verified=False, after_sha256=_store(db, after),
-                    comparable=comparable, threshold_percent=90, resprayed_ids=sorted(ids),
+                    comparable=comparable, threshold_percent=PASS_PERCENT, resprayed_ids=sorted(ids),
                     respray_ids=[r["target_id"] for r in outcome if r["decision"] == "respray_then_recheck"],
                     results=outcome)
         raw = _json(data)
@@ -135,3 +147,35 @@ def record_round(path, *, run_id, capture_id, before, after, gold, targets,
         db.execute("INSERT INTO rounds VALUES (?, ?, ?, ?, ?)",
                    (run_id, data["round"], capture_id, raw, data["sha256"]))
         return data
+
+
+def main(argv=None):
+    """Read local PGM files relative to the JSON input, or replay a run."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    save = commands.add_parser("record")
+    save.add_argument("manifest", type=Path)
+    save.add_argument("ledger", type=Path)
+    read = commands.add_parser("read")
+    read.add_argument("ledger", type=Path)
+    read.add_argument("run_id")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "record":
+            inputs = json.loads(args.manifest.read_text(encoding="utf-8"))
+            for field in ("before", "after", "gold"):
+                if inputs[field] is not None:
+                    inputs[field] = _pgm((args.manifest.parent / inputs[field]).read_bytes())
+            inputs["policy"] = RecheckPolicy(**inputs.get("policy", {}))
+            result = record_round(args.ledger, **inputs)
+        else:
+            result = read_ledger(args.ledger, args.run_id)
+    except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
+        parser.error(str(exc))
+    print(_json(result))
+
+
+if __name__ == "__main__":
+    main()
