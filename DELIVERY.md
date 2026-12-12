@@ -12,6 +12,22 @@ test_stitch_alignment.py 的 test_seam_only_alias_outside_search_cannot_claim_no
 
 1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。见 acceptance/stitch-alignment-repair.txt 和 stitch-alignment.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
 
+
+## 扩展独立复验 · 6eba85d623907a7725671bcd503ffc330cf3562d
+
+test_two_adjacent_shoulder_samples_can_hide_main_plane。独立增加副峰幅度或缩窄主峰均曾误焦。谷后连续两点回升至少三成也作竞争峰处理，新增 12 相位无误选，原 100 例仍为 48 正确、52 拒绝。
+
+1034 passed, 1 warning, 396 subtests passed in 81.55s (0:01:21)，保留基线 974/974，HTTP 4+7。Web 49/49 在同一桥和页面版本上执行，扩展修改仅涉及离线算法和测试。红绿记录见 acceptance/autofocus-scoring-repair.txt。
+
+# 2026-12-12　施工单第 1 步 · autofocus-scoring
+
+功能提交 9b231b2435a23cfee0f8fca030d4a0b95ae29846，原分支起点 f4ec9a57fcc817be01e538d8e14356205f755547。独立离线测试，无实机、无部署。
+
+test_focus_competition.py 的 test_coarse_sampling_phase_cannot_select_wide_secondary_peak 覆盖两种评分、两个方向共 100 例，48 正确、52 低置信、0 错选。test_save_rejects_inconsistent_final_evidence 和 test_bound_target_must_match_first_save 拒绝缺末帧和目标冲突。72/72、压力 500/520，最大误差 0.75 µm。半峰值反弹阈值为离线初值，真实焦栈待验证。
+
+1032 passed, 1 warning, 396 subtests passed in 91.54s (0:01:31)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。并发首轮出现 7 项位置未知或等待超时，原断言单核重跑通过，原因未定。见 acceptance/autofocus-scoring-repair.txt 和 autofocus-scoring.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
+
+
 ---
 
 # 显影设备离线算法验收 · 2026-12-12

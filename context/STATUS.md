@@ -51,3 +51,6 @@
 
 - 第一步完结。GitHub 四支 feat/stitch-alignment 5c727a2、feat/autofocus-scoring 37b45ce、feat/recheck-ledger be42d93、feat/xy-auto-calibration 6f62ae0。原反例与追加样例通过，各支清单核对、基线 974/974、HTTP 4+7 和 Web 49/49。未接实机。
 - 集成第 1/4 项，父 HEAD dea74ca，引入 feat/stitch-alignment 5c727a2。冲突文件 无。待本节点全量回归，未过不推进。下一项 autofocus-scoring。
+
+- 上一合入 6511d43 全量 1014 passed, 1 warning, 396 subtests passed in 83.04s (0:01:23)，974 身份齐全，HTTP 4+7。
+- 集成第 2/4 项，父 HEAD 6511d43，引入 feat/autofocus-scoring 37b45ce。冲突文件 DELIVERY.md、HANDOFF.md。待本节点全量回归，未过不推进。下一项 recheck-ledger。

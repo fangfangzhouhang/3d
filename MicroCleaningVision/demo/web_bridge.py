@@ -1759,12 +1759,15 @@ class Bridge:
         try:
             record.parent.mkdir(parents=True, exist_ok=True)
             temporary = record.with_suffix(".tmp")
-            temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
             temporary.replace(record)
             record_path = record.relative_to(self.root).as_posix()
-        except OSError as exc:
+        except (OSError, TypeError, ValueError) as exc:
             record_path = None
             result["record_error"] = str(exc)
+            if result["status"] == "focused":
+                result.update(status="failed", reason="focus_record_failed", z_focus_um=None,
+                              detail="对焦记录保存失败，请检查存储路径和可用空间后重试")
         with self.lock:
             status = result["status"]
             message = ("已对焦" if status == "focused"
