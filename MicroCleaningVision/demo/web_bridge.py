@@ -285,6 +285,11 @@ class Bridge:
             for key in ("targets", "rounds", "recheck", "report", "phase", "panorama", "selected", "current_round", "camera", "adjustment_history", "adjustment"):
                 if key in saved:
                     self.state[key] = copy.deepcopy(saved[key])
+            # Older Mock archives omitted the UI step and encoded no scan as {}.
+            legacy_steps = {"review": 2, "recheck_decision": 6, "done": 7}
+            self.state["step"] = saved.get("step", legacy_steps.get(self.state["phase"], -1))
+            if self.state["panorama"] == {}:
+                self.state["panorama"] = None
             self.manual_contexts = copy.deepcopy(saved.get("manual_contexts", {}))
             self.state["treatment"] = copy.deepcopy(saved.get("treatment"))
             self.ledger_sequence = saved.get("ledger_sequence", 0)
@@ -308,9 +313,9 @@ class Bridge:
                 panorama = self.state["panorama"]
                 if panorama.get("evidence") == "mock_scan" and panorama.get("artifact_id"):
                     panorama["frame"] = self._scan_frame_url(panorama["artifact_id"])
-                    self.state["frame"] = panorama["frame"]
                 else:
-                    self._panorama_frame("MOCK · 恢复已保存状态")
+                    panorama["frame"] = self._panorama_frame("MOCK · 恢复已保存状态")
+                self.state["frame"] = panorama["frame"]
             if saved.get("workflow") and saved.get("scan"):
                 self.state["workflow"] = saved["workflow"]
                 self.state["scan"] = saved["scan"]
@@ -378,14 +383,15 @@ class Bridge:
         archive = dict(schema="mcv-web-session-v2", protocol=VERSION, mode="mock",
             targets=copy.deepcopy(self.state["targets"]), rounds=copy.deepcopy(self.state["rounds"]),
             recheck=copy.deepcopy(self.state["recheck"]), report=copy.deepcopy(self.state["report"]),
-            phase=self.state["phase"], selected=self.state["selected"], current_round=self.state["current_round"],
+            phase=self.state["phase"], step=self.state["step"], selected=self.state["selected"], current_round=self.state["current_round"],
             camera=self.state["camera"], adjustment_history=copy.deepcopy(self.state["adjustment_history"]),
             adjustment=copy.deepcopy(self.state["adjustment"]), adjust_position=copy.deepcopy(self.adjust_position_cache),
             adjust_moves=[dict(dx=move.dx, dy=move.dy, steps=move.steps, axis_steps=move.axis_steps) for move in self.adjust_moves],
             treatment=copy.deepcopy(self.state["treatment"]), manual_contexts=copy.deepcopy(self.manual_contexts),
             position=copy.deepcopy(self.position_cache), ledger_sequence=self.ledger_sequence,
             evidence="synthetic_ui_scenario", physical_effect_verified=False,
-            panorama={key: value for key, value in (self.state["panorama"] or {}).items() if key != "frame"},
+            panorama=({key: value for key, value in self.state["panorama"].items() if key != "frame"}
+                      if self.state["panorama"] else None),
             dataset_sources=copy.deepcopy(self.dataset_sources))
         if self.state["workflow"] is not None:
             archive.update(workflow=self.state["workflow"], scan=self.state["scan"])
