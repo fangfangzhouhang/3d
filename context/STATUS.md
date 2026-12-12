@@ -79,3 +79,5 @@
 - 同一分支追加断电复验。到位后采像前中断、曾判通过后账本离线两项及访次团号、照明、焦点、终点、轮次异常五项，先红留痕 kiosk-interrupt-red.log 和 kiosk-metadata-red.log。桥改为保留控制器回执、原始摘要及人工决定，复检证据失效时触屏、重启、HTML 与 JSON 同步标为需复核，去除率和金标准未知。连同强制保存和相机故障定向 9 项通过，见 kiosk-interrupt-green.log。界面串行验收进行中，最新全量结果待复验。
 
 - 第三步，integration/kiosk-six-step 以桥修复 b36f0ce 为基础接通页面。独立 Mock 本机浏览器专项已走通。流程含 35 帧扫描、对齐失败回退、形状审核与排除、Z 自适应曲线、微调退出、单团离位再回位、复检需复核、登记补喷／跳过／强制继续、校验报告与清单并重开、维护标尺正反例、低置信提前保存及扫描失败重启。日志 kiosk-accept.log，screens-six 17 张图。仓内 MicroCleaningVision 下设 MCV_SIX_SCREENS 为独立证据目录执行 node webui/qa/six-step.mjs。夹具缩小模拟感光面并代答运动确认，未接设备和泵，不能验证实位及物理效果。逐页图审、全量回归及独立审核结论待复验。
+
+- 第三步图审补正，integration/kiosk-six-step 最近代码 b4f9d03。扫描失败及失败后重启两页新增断言，实测原先左栏与画面仍为待扫描，副停止按钮底缘超出卡片。仅调整 Web 显示与布局，未改控制逻辑。复跑完整 Mock 浏览器专项成功，两个失败页均明确显示扫描失败，按钮完整可见，已复看截图。两份报告等存盘结束再截图。首轮 kiosk-accept.log 保留，补正见 kiosk-failure-view-red.log、kiosk-failure-view-green.log、screens-six/。下一步由主会话调度一键回归和交付，仍无实机或泵验证。

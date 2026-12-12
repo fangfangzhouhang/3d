@@ -477,7 +477,8 @@ mcv-dataset-capture-panel[hidden],.live-dataset [hidden]{display:none}
 .work-light h3{margin:0}
 .work-light .btn{min-width:0}
 @media (orientation:landscape){
-  .work-real,.work-mock-scan{grid-template-rows:minmax(0,1fr) minmax(12.75rem,35%)}
+  .work-real,.work-mock-scan{grid-template-rows:minmax(0,1fr) minmax(max(260px,16rem),35%)}
+  .work-scanning-controls{padding:10px;gap:6px}
 }
 
 /* Formal scan workspace. Keep the operator's current task and exit in view. */

@@ -50,9 +50,8 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
       '<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>'+
       (reason?'<p class="muted">'+e(reason)+'</p>':''):scanProgressHTML(s.scan);
     return '<div class="card controls'+(explicit?' work-scanning-controls':'')+'"><div class="row">'+camera+
-      (explicit?'':button('扫描合成全图','detect',{},'primary',active||phase!=='live'))+
-      '</div>'+scanControls+'<div class="row">'+(explicit?'':finish)+stop+(explicit?'':workflowChoice)+'</div>'+
-      (explicit?'<div class="row">'+workflowChoice+'</div>':'')+'</div>';
+      (explicit?workflowChoice:button('扫描合成全图','detect',{},'primary',active||phase!=='live'))+
+      '</div>'+scanControls+'<div class="row">'+(explicit?'':finish)+stop+(explicit?'':workflowChoice)+'</div></div>';
   }
 
   const scanning = phase === 'scanning';
@@ -96,15 +95,17 @@ if(usesWorkflowWorkspace(s)){
   return;
 }
 const modeStatus=real?'<p class="tag">REAL · 采像与运动</p>':portraitStatus(s);
+const scanFailed=(real||explicitMock)&&s.scan?.status==='failed'&&['idle','live'].includes(phase);
+const phaseLabel=scanFailed?'扫描失败':PHASES[phase]||phase;
 this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' work-real':explicitMock?' work-mock-scan':'')+'"><aside class="rail"><div class="card brand-card"><h1>清洗工作台</h1>'+modeStatus+
   '</div>'+positionCard(s,{entry:!(real||explicitMock)})+(real?workLightHTML(s,online):'')+
   '<div class="metrics" id="metrics"></div><div class="card"><div id="status"></div><div class="meta-grid"><div><small>泵 / 阀</small><span>'+
   (real?'无信号 · 未接泵':s.pump?'模拟运行':'未运行')+'</span></div></div></div><div class="card"><h3>闭环进度</h3><div id="steps"></div></div><div class="card" id="hints"><h3>操作提示</h3></div></aside><div class="stage">'+
   scanSafetyHTML(s)+cameraViewHTML(s,{workflow:true,online})+
-  '<div id="markers"></div><div id="target-detail"></div><div class="stage-caption">'+e([cameraFrameLabel(s),PHASES[phase]||phase].filter(Boolean).join(' · '))+
+  '<div id="markers"></div><div id="target-detail"></div><div class="stage-caption">'+e([cameraFrameLabel(s),phaseLabel].filter(Boolean).join(' · '))+
   '</div></div><div class="deck"><div class="card audit"><h3>'+(s.report?'本轮结果':'目标审核')+'</h3><div id="targets"></div></div>'+
   workControlsHTML(s,phase,active,online,explicitMock)+'</div></section></section>';
-fill(this,'#status','mcv-big-status',{label:PHASES[phase],state:phase==='stopped'?'near':phase==='done'?'ok':active?'mid':''});
+fill(this,'#status','mcv-big-status',{label:phaseLabel,state:scanFailed||phase==='stopped'?'near':phase==='done'?'ok':active?'mid':''});
 fill(this,'#steps','mcv-steps',{step:s.step??-1});
 const metrics=this.querySelector('#metrics');
 [{label:'对焦方差',value:s.focus??'—',status:cameraFrameLabel(s)||'等待画面',limit:'未设实物合格阈值',tone:'b'},

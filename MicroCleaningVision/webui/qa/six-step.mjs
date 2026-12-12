@@ -90,6 +90,7 @@ finally:
 `;
 const browser = await chromium.launch({headless:true, executablePath:process.env.MCV_QA_BROWSER||undefined});
 const errors = [];
+const failedScanViews = [];
 let page, child, output, closed;
 const click = name=>page.getByRole('button',{name,exact:true}).click();
 const field = name=>page.locator('[data-action="'+name+'"]');
@@ -129,6 +130,22 @@ async function shot(label) {
   await page.screenshot({path:join(screens,label+'.png'), animations:'disabled'});
   console.log('OK',label);
 }
+async function checkFailure(label) {
+  await wait(()=>!document.querySelector('mcv-shell').state.busy);
+  await shot(label);
+  failedScanViews.push(await page.locator('.work').evaluate(work=>{
+    const controls=work.querySelector('.work-scanning-controls');
+    const stop=controls.querySelector('[data-action="stop"]').getBoundingClientRect();
+    const card=controls.getBoundingClientRect();
+    const label=work.querySelector('#status').innerText;
+    const caption=work.querySelector('.stage-caption').innerText;
+    return {
+      failedStatus:label.includes('扫描失败')&&!label.includes('待扫描'),
+      failedCaption:caption.includes('扫描失败')&&!caption.includes('待扫描'),
+      stopFullyVisible:stop.top>=card.top&&stop.bottom<=Math.min(card.bottom,innerHeight)
+    };
+  }));
+}
 async function step(n) {
   await page.locator('.six[data-step="'+n+'"]').waitFor();
   assert.equal(await page.locator('.workflow-steps li').count(),6);
@@ -157,7 +174,7 @@ async function scan(fail=false) {
   if (fail) {
     await wait(()=>document.querySelector('mcv-shell').state.scan?.status==='failed');
     assert.match(await page.locator('#content').innerText(),/扫描失败|写盘失败/);
-    await shot('01-scan-failed');
+    await checkFailure('01-scan-failed');
     return;
   }
   await wait(()=>{const s=document.querySelector('mcv-shell').state;return s.phase==='review'||s.error});
@@ -207,6 +224,7 @@ async function focus(low=false) {
 async function finish(choice) {
   await click(choice==='skip'?'提前结束并保存':'保存报告 →');
   await wait(()=>document.querySelector('mcv-shell').state.workflow.stage==='done');
+  await wait(()=>!document.querySelector('mcv-shell').state.busy);
   await step(6);
   const w=(await state()).workflow;
   const dir=join(root,'bridge','workflow-runs',w.run_id);
@@ -341,7 +359,10 @@ try {
   assert.equal((await state()).panorama,null);
   assert.match(await page.locator('#content').innerText(),/扫描失败|写盘失败/);
   assert.equal(await field('zero').isEnabled(),true);
-  await shot('01-scan-failed-restored');
+  await checkFailure('01-scan-failed-restored');
+  assert.deepEqual(failedScanViews,[1,2].map(()=>({
+    failedStatus:true,failedCaption:true,stopFullyVisible:true
+  })));
   assert.deepEqual(errors,[]);
 } catch (error) {
   if (page&&!page.isClosed()) {
