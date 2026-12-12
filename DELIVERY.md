@@ -1,3 +1,13 @@
+# 2026-12-12　施工单第 1 步 · stitch-alignment
+
+功能提交 1423d1b800c3e9ae071dfa862188a212207d8f2b，原分支起点 bd15867547934185597c263a408d430be3b76fca。独立离线测试，无实机、无部署。
+
+test_stitch_alignment.py 的 test_seam_only_alias_outside_search_cannot_claim_nominal_offset 覆盖水平和垂直 408、412、420 px，周期别名拒绝，仍 for_positioning=false。test_scan_coverage.py 的 test_failed_rescan_reopens_as_failure_without_previous_panorama 等验证重开只报失败、不恢复武装。压力 40/40、全尺寸 4/4，首接缝灰度误差 16.59→2.88。自检范围受重叠带宽度约束，首次检查点无法写入时会提前中止。
+
+1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。见 acceptance/stitch-alignment-repair.txt 和 stitch-alignment.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
+
+---
+
 # 显影设备离线算法验收 · 2026-12-12
 
 四支均从 `b748f3d7f489eb739fb0a40815ee22520bbdc078` 独立分出。地基修复先提交，后续算法、加压修正、WIP 检查点和交接分开记录。已推送至 GitHub 的四个功能分支，未合并、未推 main。历史 DELIVERY 原文保留在本节之后。
