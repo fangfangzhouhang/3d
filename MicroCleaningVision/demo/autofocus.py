@@ -37,7 +37,10 @@ class FocusSourceError(ValueError):
 
 
 def _numeric(value):
-    return type(value) in (int, float) and -math.inf < value < math.inf
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 @dataclass(frozen=True)
@@ -116,12 +119,14 @@ class FocusConfig:
             raise ValueError("unsupported autofocus scoring method, approach direction or calibration status")
         # The calibrated 1 µm pulse is the resolution floor for the adaptive sweep.
         if (config.search_mode not in ("frozen", "adaptive")
-                or any(type(v) is not int or not 1 <= v <= _Z_MAX_UM for v in (
-                    config.min_step_um, config.refinement_ratio, config.samples_across_peak,
+                or type(config.min_step_um) is not int or not 1 <= config.min_step_um <= _Z_MAX_UM
+                or any(type(v) is not int or not 1 <= v <= defaults["max_samples_per_phase"] for v in (
+                    config.refinement_ratio, config.samples_across_peak,
                     config.refinement_padding_steps))
                 or min(config.refinement_ratio, config.samples_across_peak) < 2
                 or config.min_final_score_fraction > 1
-                or (config.search_mode == "adaptive" and config.min_step_um > config.fine_step_um)):
+                or (config.search_mode == "adaptive" and
+                    (config.min_step_um > config.fine_step_um or config.min_step_um >= config.coarse_step_um))):
             raise ValueError("invalid autofocus refinement settings")
         if not (config.settle_seconds >= 0 and 0 < config.fine_step_um <= config.coarse_step_um <= config.max_move_um
                 and config.fine_step_um <= config.fine_half_window_um <= config.search_half_window_um
@@ -346,8 +351,8 @@ def _refine(run, coarse, z_coarse):
         lower = max(run.lower, center - radius)
         upper = min(run.upper, center + radius)
         phase = "fine" if index == 0 else f"refine_{index + 1}"
-        report["refinements"].append(dict(phase=phase, previous_band_um=width, step_um=next_step,
-                                            window_um=[lower, upper]))
+        report["refinements"].append(dict(phase=phase, previous_band_um=width,
+                                          step_um=next_step, window_um=[lower, upper]))
         samples = run.sweep(phase, lower, upper, next_step)
         center, score, prominence, reason = _peak(samples, config)
         report.update(peak_score=score, confidence=min(report["confidence"], prominence))
@@ -409,12 +414,19 @@ def save_focus(path, target_id, report, *, evidence):
     """Atomically save a measured offline candidate, with its curve and units."""
     from demo.capture_store import _write_json
 
-    if evidence not in ("synthetic", "offline_replay") or not isinstance(target_id, str) or not target_id.strip():
+    if (evidence not in ("synthetic", "offline_replay") or not isinstance(target_id, str)
+            or not target_id.strip() or not isinstance(report, dict)
+            or report.get("evidence", evidence) != evidence):
         raise ValueError("an offline evidence label and target ID are required")
     z = report.get("z_focus_um")
     moves = report.get("moves") or []
+    samples = report.get("samples") or []
     if (report.get("status") != "focused" or not _numeric(z) or not _Z_MIN_UM <= z <= _Z_MAX_UM
-            or not moves or moves[-1]["phase"] != "focus_approach" or moves[-1]["z_um"] != z):
+            or not isinstance(moves, list) or not moves or not isinstance(moves[-1], dict)
+            or moves[-1].get("phase") != "focus_approach" or moves[-1].get("z_um") != z
+            or not isinstance(samples, list) or not any(
+                isinstance(row, dict) and row.get("z_um") == moves[-1].get("requested_z_um")
+                and _numeric(row.get("score")) and row["score"] > 0 for row in samples)):
         raise ValueError("cannot save an unconfirmed focus")
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)

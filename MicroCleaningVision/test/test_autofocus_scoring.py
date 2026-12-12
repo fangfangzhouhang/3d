@@ -74,6 +74,23 @@ def test_blur_monotonicity(method):
     assert all(a > b for a, b in zip(values, values[1:]))
 
 
+def test_noise_sensitivity():
+    frames = [blur(texture(), sigma).astype(float) for sigma in (0, .5, .8, 1.2, 1.6, 2, 2.5, 3, 4)]
+    outcomes = {}
+    for method in METHODS:
+        config = adaptive(score_method=method)
+        decreasing = 0
+        for seed in range(32):
+            rng = np.random.default_rng(seed)
+            noisy = [np.uint8(np.clip(f + rng.normal(0, 12, f.shape), 0, 255)) for f in frames]
+            scores = [score_gray(frame, config) for frame in noisy]
+            decreasing += sum(a > b for a, b in zip(scores, scores[1:]))
+        outcomes[method] = decreasing
+    print(f"\nGaussian noise SD=12, decreasing pairs out of 256: {outcomes}")
+    assert outcomes["tenengrad"] > outcomes["laplacian_variance"] >= 200
+    assert outcomes["tenengrad"] >= 250
+
+
 @pytest.mark.parametrize("method", METHODS)
 def test_search_accuracy(method):
     gray = texture()
@@ -120,12 +137,42 @@ def test_peak_width_changes_pitch_and_success_is_saved_atomically(tmp_path):
     assert data["Z_focus"] == data["z_focus_um"] == 406 and data["unit"] == "um"
     assert data["target_id"] == "T3" and data["samples"] == sharp["samples"]
     assert data["evidence"] == "synthetic" and data["physical_effect_verified"] is False
-    for invalid in (dict(status="failed"), dict(z_focus_um=20001), dict(moves=[])):
+    for invalid in (dict(status="failed"), dict(z_focus_um=20001), dict(moves=[]), dict(samples=[]),
+                    dict(moves=[{}]), dict(peak_score=float("nan"))):
         with pytest.raises(ValueError):
             save_focus(path, "T3", dict(sharp, **invalid), evidence="synthetic")
     with pytest.raises(ValueError):
         save_focus(path, "T3", sharp, evidence="camera_focus")
     assert data == json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_phase_and_width_sweep():
+    config = FocusConfig.from_config({"search_mode": "adaptive"})
+    for width in (2.55, 7, 18, 38):
+        errors = []
+        for peak in np.arange(352, 449, .75):
+            report = execute(SyntheticStack(curve(peak, width)), config)
+            if report["status"] != "focused":
+                assert report["reason"] == "coarse_relative_prominence"
+                assert report["z_focus_um"] is None and width >= 18
+                scores = [row["score"] for row in report["samples"]]
+                assert max(scores[0], scores[-1]) > (1 - config.min_coarse_prominence) * max(scores)
+            else:
+                errors.append(abs(report["z_focus_um"] - peak))
+        print(f"\nwidth={width}, focused={len(errors)}/130, max error={max(errors)} um")
+        assert len(errors) >= 110 and max(errors) <= 1
+
+
+def test_narrow_peak_between_frozen_steps():
+    # A 25 µm sweep can miss the narrow true peak and report the weaker one.
+    pattern = np.sign(texture().astype(float) - 110)
+
+    def frame(z):
+        amplitude = 50 * np.exp(-.5 * ((z - 412.5) / 2.55)**2) + 25 * np.exp(-.5 * ((z - 350) / 6)**2)
+        return np.uint8(128 + pattern * round(amplitude))
+
+    result = execute(SyntheticStack(frame), adaptive())
+    assert result["status"] == "focused" and abs(result["z_focus_um"] - 412.5) <= .5
 
 
 def test_unsuitable_curves_withhold_focus():
@@ -170,10 +217,20 @@ def test_sparse_replay_cannot_pass_as_fine_sweep(tmp_path):
     assert result["reason"] == "replay_plane_missing" and result["z_focus_um"] is None
 
 
+@pytest.mark.parametrize("origin", [0, 59, 19941, 20000, 20001, -1, None, False,
+                                   float("inf"), float("nan"), 10**500])
+def test_invalid_adaptive_readback(origin):
+    stack = SyntheticStack(curve(400, 7), origin)
+    report = execute(stack, adaptive())
+    assert not stack.moves and not stack.captures
+    assert report["status"] == "failed" and report["z_focus_um"] is None
+
+
 @pytest.mark.parametrize("parameters", [
     dict(search_mode="test"), dict(score_method="unknown"), dict(min_step_um=0),
     dict(min_step_um=4), dict(max_refinements=True), dict(samples_across_peak=1),
     dict(refinement_padding_steps=0), dict(refinement_ratio=1), dict(min_final_score_fraction=1.1),
+    dict(coarse_step_um=3, min_step_um=3), dict(max_move_um=10**500),
 ])
 def test_bad_settings(parameters):
     with pytest.raises(ValueError):
