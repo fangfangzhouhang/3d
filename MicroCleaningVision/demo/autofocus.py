@@ -14,9 +14,13 @@ import cv2
 import numpy as np
 
 from demo.dataset_capture import laplacian_variance
+from demo.xy_scale import Z_STEPS_PER_MM
+from microcleaning.control_system.planning.stage2_position import Z_MAX_STEPS, Z_MIN_STEPS
 
 
 _MICROMETERS_PER_MM = 1000
+_Z_MIN_UM = Z_MIN_STEPS * _MICROMETERS_PER_MM / Z_STEPS_PER_MM
+_Z_MAX_UM = Z_MAX_STEPS * _MICROMETERS_PER_MM / Z_STEPS_PER_MM
 _MIN_PEAK_SAMPLES = 3  # A peak needs a sample on both sides.
 
 
@@ -136,7 +140,8 @@ class _FocusRun:
         self.position = self.origin
         self.lower = self.origin - config.search_half_window_um
         self.upper = self.origin + config.search_half_window_um
-        if not math.isfinite(self.lower) or not math.isfinite(self.upper) or not self.lower < self.upper:
+        # A replay or custom source may lack the workflow's pulse-domain preflight.
+        if not _Z_MIN_UM <= self.lower < self.upper <= _Z_MAX_UM:
             raise FocusSourceError("invalid_search_window")
         report.update(start_z_um=self.origin, search_window_um=[self.lower, self.upper])
 
@@ -192,11 +197,11 @@ class _FocusRun:
         actual = self.source.move_to(target)
         if not _numeric(actual):
             raise FocusSourceError("invalid_z_readback")
+        self.check_window(actual)
         record["z_um"] = actual
         traveled = abs(actual - before)
         self.report["travel_um"] = travel_before + traveled
         self.position = actual
-        self.check_window(actual)
         if traveled > self.config.max_move_um:
             raise FocusSourceError("single_step_limit", "Z readback exceeded the step limit")
         if self.report["travel_um"] > self.config.max_travel_um:
