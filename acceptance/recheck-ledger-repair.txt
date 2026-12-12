@@ -26,3 +26,9 @@ recheck.http
 recheck.node
 ℹ pass 49
 ℹ fail 0
+red
+FAILED test/vision/test_recheck_drift.py::RecheckGuardTests::test_local_brightening_near_residual_is_inconclusive
+1 failed, 4 passed, 1 warning, 3 subtests passed in 0.09s
+green
+5 passed, 1 warning, 3 subtests passed in 0.07s
+995 passed, 1 warning, 406 subtests passed in 84.48s (0:01:24)

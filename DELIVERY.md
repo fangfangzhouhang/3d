@@ -1,3 +1,9 @@
+## 扩展独立复验 · e7546dc33d92be7e50571ed2f7fd05858d0dbdd0
+
+test_local_brightening_near_residual_is_inconclusive。独立局部反光样例前次误报 93.75%。若从暗变亮的像素仍显著暗于金标准，且足以改变合格结论，转人工，不报去除率。
+
+995 passed, 1 warning, 406 subtests passed in 84.48s (0:01:24)，保留基线 974/974，HTTP 4+7。Web 49/49 在同一桥和页面版本上执行，扩展修改仅涉及离线算法和测试。红绿记录见 acceptance/recheck-ledger-repair.txt。
+
 # 2026-12-12　施工单第 1 步 · recheck-ledger
 
 功能提交 69d0e5ca6b12ec2094ef7cbff61b687754eafcef，原分支起点 c7a9f51ff5af592e26c9528a47d7cd2f703443c4。独立离线测试，无实机、无部署。
