@@ -170,7 +170,6 @@ class Bridge:
             except (OSError, ValueError, AttributeError):
                 pass
         else:
-            from demo.jog_panel import plan_display_lines
             from microcleaning.control_system.serial.serial_port import open_serial_port
 
             self.serial = None
@@ -180,7 +179,7 @@ class Bridge:
             def confirm_motion(request, plan):
                 return self.confirm._ask("motion", [
                     f"实机点动 · {serial_port} · 确认后将驱动真实载物台。",
-                    *plan_display_lines(request, plan),
+                    *self.confirm.motion_lines(request, plan),
                 ])
         # Restore only completed Mock pulse accounting, never an arm/confirmation
         # or physical reference. A torn pair of archive/ledger files is unknown.
@@ -219,6 +218,10 @@ class Bridge:
         self.pin = cfg["pin"]
         self._top_xy_steps_per_mm = cfg.get("xy_steps_per_mm")
         self._scan_config = cfg.get("scan", {})
+        try:
+            self.confirm.xy_display_scale = self._xy_steps_per_mm(strict=True)
+        except (TypeError, ValueError) as exc:
+            self.confirm.xy_scale_warning = f"XY 配置无效，毫米估算退回名义值（{exc}）"
         self._serial_port = serial_port if mode == "real" else None
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
         self.z_lower_limit_fitted = cfg.get("z_lower_limit_fitted") is True
@@ -700,6 +703,8 @@ class Bridge:
                 spray_coverage_radius_mm=SPRAY_COVERAGE_RADIUS_MM,
                 csrf_token=self.token, maintenance=self.maintenance_until > time.monotonic(),
                 kiosk_managed=self.control_path is not None)
+            if self.confirm.xy_scale_warning:
+                data["xy_scale_warning"] = self.confirm.xy_scale_warning
             scan_previews = self._scan_previews()
             if scan_previews is not None:
                 data["scan_previews"] = scan_previews
