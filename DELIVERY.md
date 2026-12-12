@@ -1,3 +1,9 @@
+## 扩展独立复验 · 592a691b5cc4beeb3f1b13a21d0162bd3365551c
+
+test_noisy_seam_alias_against_nonrepeating_control。在噪声 σ10 下 408/412/420 首次错误接受，改为根据匹配质量比较重叠自相似度，三例拒绝，非周期对照通过。
+
+1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)，保留基线 974/974，HTTP 4+7。Web 49/49 在同一桥和页面版本上执行，扩展修改仅涉及离线算法和测试。红绿记录见 acceptance/stitch-alignment-repair.txt。
+
 # 2026-12-12　施工单第 1 步 · stitch-alignment
 
 功能提交 1423d1b800c3e9ae071dfa862188a212207d8f2b，原分支起点 bd15867547934185597c263a408d430be3b76fca。独立离线测试，无实机、无部署。
