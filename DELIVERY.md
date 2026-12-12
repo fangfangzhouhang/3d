@@ -1,3 +1,13 @@
+# 2026-12-12　施工单第 1 步 · autofocus-scoring
+
+功能提交 9b231b2435a23cfee0f8fca030d4a0b95ae29846，原分支起点 f4ec9a57fcc817be01e538d8e14356205f755547。独立离线测试，无实机、无部署。
+
+test_focus_competition.py 的 test_coarse_sampling_phase_cannot_select_wide_secondary_peak 覆盖两种评分、两个方向共 100 例，48 正确、52 低置信、0 错选。test_save_rejects_inconsistent_final_evidence 和 test_bound_target_must_match_first_save 拒绝缺末帧和目标冲突。72/72、压力 500/520，最大误差 0.75 µm。半峰值反弹阈值为离线初值，真实焦栈待验证。
+
+1032 passed, 1 warning, 396 subtests passed in 91.54s (0:01:31)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。并发首轮出现 7 项位置未知或等待超时，原断言单核重跑通过，原因未定。见 acceptance/autofocus-scoring-repair.txt 和 autofocus-scoring.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
+
+---
+
 # 显影设备离线算法验收 · 2026-12-12
 
 四支均从 `b748f3d7f489eb739fb0a40815ee22520bbdc078` 独立分出。地基修复先提交，后续算法、加压修正、WIP 检查点和交接分开记录。已推送至 GitHub 的四个功能分支，未合并、未推 main。历史 DELIVERY 原文保留在本节之后。

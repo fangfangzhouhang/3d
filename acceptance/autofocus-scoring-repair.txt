@@ -1,0 +1,34 @@
+autofocus-scoring 9b231b2435a23cfee0f8fca030d4a0b95ae29846
+974/974 retained
+
+focus-red.log
+FAILED test/test_focus_competition.py::test_coarse_sampling_phase_cannot_select_wide_secondary_peak[up-tenengrad]
+FAILED test/test_focus_competition.py::test_coarse_sampling_phase_cannot_select_wide_secondary_peak[up-laplacian_variance]
+FAILED test/test_focus_competition.py::test_coarse_sampling_phase_cannot_select_wide_secondary_peak[down-tenengrad]
+FAILED test/test_focus_competition.py::test_coarse_sampling_phase_cannot_select_wide_secondary_peak[down-laplacian_variance]
+FAILED test/test_focus_competition.py::test_save_rejects_inconsistent_final_evidence[drop]
+FAILED test/test_focus_competition.py::test_save_rejects_inconsistent_final_evidence[wrong_z]
+FAILED test/test_focus_competition.py::test_save_rejects_inconsistent_final_evidence[weak]
+FAILED test/test_focus_competition.py::test_save_rejects_inconsistent_final_evidence[duplicate]
+FAILED test/test_focus_competition.py::test_save_rejects_inconsistent_final_evidence[rebind]
+FAILED test/test_focus_competition.py::test_save_rejects_inconsistent_final_evidence[missing_fine]
+FAILED test/test_focus_competition.py::test_bound_target_must_match_first_save
+11 failed, 1 warning in 0.51s
+
+focus-green.log
+dual peaks tenengrad up: 12 correct, 13 refused
+width=2.55, focused=130/130, max error=0.5 um
+width=7, focused=130/130, max error=0.5 um
+width=18, focused=129/130, max error=0.5 um
+width=38, focused=111/130, max error=0.75 um
+81 passed, 1 warning in 14.12s
+
+focus2.pylog
+1032 passed, 1 warning, 396 subtests passed in 91.54s (0:01:31)
+
+focus2.http
+4 passed, 1 warning, 7 subtests passed in 2.52s
+
+focus.node
+ℹ pass 49
+ℹ fail 0
