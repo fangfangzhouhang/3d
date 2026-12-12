@@ -1,0 +1,81 @@
+2026-12-12 / feat/stitch-alignment / synthetic, mock or substitute only
+MicroCleaningVision tree 075a642dd0f71ae24678a62df2574dced075d651
+pytest test -q / 1d7e6e9fa889ef07ebcb42793da19f740a0055f3
+1000 passed, 1 warning, 396 subtests passed in 141.50s (0:02:21)
+JUnit comparison: all 974 baseline test identities retained
+pytest -q webui/qa/test_dataset_status_delta12.py
+4 passed, 1 warning, 7 subtests passed in 4.13s
+node --test --test-concurrency=1 webui/qa/test-*.mjs / 7c4573ffa640a4c2534720e441a0a4db4265f73a
+✔ Delta 12 real bridge: confirm/cancel, queued, actual pull receipt and four formal captures (16842.378322ms)
+✔ Delta 12 controlled clock/transport: 2s then 5s, retries, status-only success and lifecycle isolation (7974.069216ms)
+✔ Mock live lighting controls, failure feedback and in-viewport photos (11375.184982ms)
+✔ drag requests keep a 200 ms interval and retain the released tail (8.713532ms)
+✔ one request remains in flight and a failed latest write is not retried (0.355479ms)
+✔ clearing unavailable or unmounted controls cannot emit an old tail (0.686978ms)
+✔ archive hint reflects only bridge state and remains true before the first scan (0.517507ms)
+✔ Real console uses explicit one-shot confirmation, ledger and same-connection STOP (8705.968906ms)
+✔ Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog (7249.752183ms)
+✔ Real Z shares sustained arm and ledger across rotary and buttons, with confirmation, clipping and limits (8510.408493ms)
+✔ Real console Z limit indicators show only fitted axis independently (8495.531053ms)
+✔ Real console Z limit indicators appear and highlight when both switches are true (4033.913896ms)
+✔ S1: configured xy_steps_per_mm updates jog labels, DRO mm, and scan preview step counts together (5587.214411ms)
+✔ S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes (3766.162596ms)
+✔ S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button (21604.955344ms)
+✔ Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、切轴清队列与急停 (5656.240533ms)
+✔ Real 模式独立测试页保留归零确认及急停，持续武装旋钮逐笔免确认 (4137.615879ms)
+✔ 一次性武装消费后禁用旋钮；未武装 Z 请求记录 JOG_NOT_ARMED 原码和原文 (4504.738778ms)
+✔ 发送拒绝和网络失败恢复原笔并与同向 pending 叠加，暂停后不自动重试，disarm 明确取消 (5966.485883ms)
+✔ stop 在途取消后，迟到失败不得复活待发队列 (3792.659183ms)
+✔ reset 在途取消后，迟到失败不得复活待发队列 (4056.142342ms)
+✔ disarm 在途取消后，迟到失败不得复活待发队列 (5011.691488ms)
+✔ confirm 在途取消后，迟到失败不得复活待发队列 (3656.531978ms)
+✔ 桥会话切换清掉之前已恢复的发送失败笔和暂停状态 (3303.815636ms)
+✔ 桥会话切换后，迟到的旧会话失败不能恢复点动 (3381.153593ms)
+✔ Z 计数下限吞格、反向复跑，桥削边和 0 步回执更新原笔记录 (4421.661989ms)
+✔ 旋钮合并日志明确显示已入笔格数、总格数与累计丢格 (4358.603556ms)
+✔ 6.1.1 格 → 意图映射：顺/逆时针与三种输入（拖动/滚轮/方向键）一致，且覆盖 X/Y/Z 与 invert 开关 (22.688554ms)
+✔ 6.1.2 队列封顶：运动忙时合并为最多 1 笔，封顶为 4 倍有效档位并服从轴上限 (0.775857ms)
+✔ 6.1.3 反向清队列：正向攒量后反向转，未发量立即清零，落定不发出旧方向 (0.389714ms)
+✔ 6.1.4 快转升档与回落：同向快转升一档（封顶最大档）、慢转回落、已发出笔不变 (0.948737ms)
+✔ 6.1.5 四种禁用态：未 arm / 非 real / 位置未知 / 急停触发中，零发出且视觉态明确 (2.112073ms)
+✔ 6.1.6 切轴清队列：攒量后切轴，未发量立即清零，新轴从零计数 (0.502085ms)
+✔ 默认配置检查：invert 默认 false，快转阈值暴露在 TOUCH_KNOB_CONFIG (0.266286ms)
+✔ 合并封顶三例：1000×8→4000、Z5000×3→10000、XY1600×8→6400，展示与发出一致 (1.513956ms)
+✔ restoreLastEmitted 恢复方向与完整格数且仅恢复一次；同向待发叠加 (0.396792ms)
+✔ restoreLastEmitted 遇反向已有待发返回 false；显式取消和切轴使旧笔不可恢复 (0.415628ms)
+✔ 桥失败状态先到仍可恢复最近发出笔，并保持该笔快转档位的待发显示 (1.172298ms)
+✔ 一次性武装 busy 落定保留 awaitingReArm；明确 false/null 稳定空闲才清队列 (0.415725ms)
+✔ hard safety block 在已武装或 busy 落定窗口保留待发但零发出 (0.53595ms)
+✔ 发送失败暂停保留恢复量与真实武装状态；人工重新武装解除暂停后才发出 (1.069629ms)
+✔ Z 到边只吞向外格，反向照发，重复到边按两端分别累计 (0.47028ms)
+✔ Z 忙时待发用落定后的账本重新判边，沿边吞完整待发方向的格数 (0.367761ms)
+✔ 同会话 Z 暂缺运动中读回时只计待发，恢复已知位置后才允许实际发送 (0.366434ms)
+✔ 发出笔保留实际档位和已入笔、丢弃、部分入笔的格数分解 (0.541234ms)
+✔ Delta 12 every registered page and manual mode has explicit computed scroll permission (46031.026095ms)
+✔ live view renders the shared Mock preview, saves its exact PNG and links back into the workflow (3166.608502ms)
+✔ the cover has only a start exit and all other routes keep the global header without navigation intents (25617.357778ms)
+✔ header reads real and mock modes from successive bridge state responses (1234.528449ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237190.330088
+
+Synthetic checks (commands in HANDOFF.md)
+...{"case": "texture", "accepted": 12, "max_pair_px": 0.0, "max_position_px": 0.0, "seam_before": 20.589727523207664, "seam_after": 6.509880264215999, "applied": true, "overlap_mae_raw": 11.365783432427364, "overlap_mae_candidate": 3.238224194780162}
+.{"case": "subpixel", "accepted": 12, "max_pair_px": 0.6647010584523508, "max_position_px": 0.8178139376349451, "seam_before": 20.45671713912487, "seam_after": 6.765119288775656, "applied": true, "overlap_mae_raw": 11.850878644490251, "overlap_mae_candidate": 4.561416156920223}
+.blank 0 / 12 rejected_edges
+.periodic 0 / 12 rejected_edges
+.outlier 9 / 12 rejected_edges
+.missing 8 / 12 incomplete_scan
+..................
+26 passed, 1 warning in 21.88s
+{"kind": "subpixel", "shading": true, "noise": 2.3, "aligned": 10, "max_pair_px": 0.6786795590000445, "max_seam_mae": 5.706903416342206}
+{"kind": "texture", "shading": false, "noise": 0, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 0.2505307207306226}
+{"kind": "texture", "shading": false, "noise": 2.3, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 1.4458066784143448}
+{"kind": "texture", "shading": true, "noise": 8, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 6.709707420137193}
+aligned None 1.0
+{"max_position_px": 0.0, "first_overlap_mae": [16.594405594405593, 2.8835378894991415], "accepted_edges": 4, "size": [5581, 3730]}

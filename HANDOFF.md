@@ -1,0 +1,38 @@
+# 续接 · feat/stitch-alignment
+
+2026-12-12。基线 b748f3d（PR #48）。已提交并推送 WIP 检查点，地基修复在首个提交，功能与后续修正独立。提交顺序 e9ecc5f → 0ba183f → 1d7e6e9 → f6f4961。算法与专项验证已完成，存档后终验通过，Python 1000 + 396（主测试 + 子测试），Web 49/49。先读本文件、根目录及项目 AGENTS.md，再读 [审核](audit-report.md)、[STITCH-ALIGNMENT.md](STITCH-ALIGNMENT.md) 和 [最新汇总](DELIVERY.md)。以汇总中的终验结果为准。
+
+修空洞报告与失败卡在扫描态。demo.stitch_alignment 从清单和灰度图块离线重建，邻边相关、局部复核、全局平移、暗角和亮度校正、羽化。失败整图回退名义坐标并报告。
+
+## 离线复现
+
+在此分支根目录执行。Python 3.12，视觉用 NumPy、OpenCV 和 Pillow，回归用 pytest、pyserial，复检专项仅需标准库。
+
+```sh
+cd MicroCleaningVision
+python -B -m pytest -q -s test/test_scan_coverage.py test/test_stitch_alignment.py
+PYTHONPATH=. OPENBLAS_NUM_THREADS=1 python test/stitch_stress.py
+PYTHONPATH=. python test/stitch_fullsize.py
+```
+
+26 项通过，跨种子 40/40。整数和亚像素各 12/12 边，最大边误差分别 0、0.6647 px，接缝 MAE 20.59→6.51、20.46→6.77。全尺寸首接缝 16.59→2.88。 证据仅合成像素、Mock 或协议替身。已另跑 python -m pytest -q webui/qa/test_dataset_status_delta12.py，4 项及 7 子测试通过。
+
+## 续接步骤与卡点
+
+检查 git status 和 HEAD，再执行上方命令。完整回归请在隔离临时克隆运行 python -m pytest -q test 和 node --test --test-concurrency=1 webui/qa/test-*.mjs。用仓外临时目录和支持本地归档的 Playwright Headless Shell，详见审核 T1–T3。以当前分支为单位留证，demo/web_bridge.py 为共享文件，禁止强行合并。
+
+缺真图与相机方向实证。用留出的 scan_manifest.json 及 tiles/ 跑 python -m demo.stitch_alignment 清单 新目录，按纹理统计 success_rate、alignment_succeeded 和 fallback_reason。未核验逆映射前禁止用重建图定位。
+
+不得连接真实设备、覆盖实机标定、修改 motion_gate、急停或 ARM。不要合并或推 main。
+
+## 关键文件
+
+- `MicroCleaningVision/demo/stitch_alignment.py`
+- `MicroCleaningVision/demo/web_bridge.py`
+- `MicroCleaningVision/demo/xy_scan.py`
+- `MicroCleaningVision/test/stitch_fullsize.py`
+- `MicroCleaningVision/test/stitch_stress.py`
+- `MicroCleaningVision/test/stitch_synthetic.py`
+- `MicroCleaningVision/test/test_scan_coverage.py`
+- `MicroCleaningVision/test/test_stitch_alignment.py`
+- `STITCH-ALIGNMENT.md`

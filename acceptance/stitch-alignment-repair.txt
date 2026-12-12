@@ -1,0 +1,48 @@
+stitch-alignment 1423d1b800c3e9ae071dfa862188a212207d8f2b
+974/974 retained
+
+stitch-red.log
+FAILED test/test_scan_coverage.py::test_failed_rescan_reopens_as_failure_without_previous_panorama
+FAILED test/test_stitch_alignment.py::test_seam_only_alias_outside_search_cannot_claim_nominal_offset[False-48]
+FAILED test/test_stitch_alignment.py::test_seam_only_alias_outside_search_cannot_claim_nominal_offset[False-52]
+FAILED test/test_stitch_alignment.py::test_seam_only_alias_outside_search_cannot_claim_nominal_offset[False-60]
+FAILED test/test_stitch_alignment.py::test_seam_only_alias_outside_search_cannot_claim_nominal_offset[True-48]
+FAILED test/test_stitch_alignment.py::test_seam_only_alias_outside_search_cannot_claim_nominal_offset[True-52]
+FAILED test/test_stitch_alignment.py::test_seam_only_alias_outside_search_cannot_claim_nominal_offset[True-60]
+7 failed, 26 deselected, 1 warning in 1.34s
+FAILED test/test_scan_coverage.py::test_interrupted_scan_checkpoint_does_not_resume_workflow
+FAILED test/test_scan_coverage.py::test_real_route_scan_failure_restores_notice_only_with_protocol_substitute
+2 failed, 4 deselected, 1 warning in 1.32s
+
+stitch-green.log
+38 passed, 1 warning in 12.14s
+{"kind": "subpixel", "shading": true, "noise": 2.3, "aligned": 10, "max_pair_px": 0.6786795590000445, "max_seam_mae": 5.706903416342206}
+{"kind": "texture", "shading": false, "noise": 0, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 0.2505307207306226}
+{"kind": "texture", "shading": false, "noise": 2.3, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 1.4458066784143448}
+{"kind": "texture", "shading": true, "noise": 8, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 6.709707420137193}
+{"max_position_px": 0.0, "first_overlap_mae": [16.594405594405593, 2.8835378894991415], "accepted_edges": 4, "size": [5581, 3730]}
+
+stitch3.pylog
+1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)
+
+stitch3.http
+4 passed, 1 warning, 7 subtests passed in 2.05s
+
+stitch.node
+ℹ pass 49
+ℹ fail 0
+red
+FAILED test/test_stitch_alignment.py::test_noisy_seam_alias_against_nonrepeating_control[48]
+FAILED test/test_stitch_alignment.py::test_noisy_seam_alias_against_nonrepeating_control[52]
+FAILED test/test_stitch_alignment.py::test_noisy_seam_alias_against_nonrepeating_control[60]
+3 failed, 30 passed, 1 warning in 6.37s
+green
+33 passed, 1 warning in 6.66s
+{"kind": "subpixel", "shading": true, "noise": 2.3, "aligned": 10, "max_pair_px": 0.6786795590000445, "max_seam_mae": 5.706903416342206}
+{"kind": "texture", "shading": false, "noise": 0, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 0.2505307207306226}
+{"kind": "texture", "shading": false, "noise": 2.3, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 1.4458066784143448}
+{"kind": "texture", "shading": true, "noise": 8, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 6.709707420137193}
+aligned None 1.0
+{"max_position_px": 0.0, "first_overlap_mae": [16.594405594405593, 2.8835378894991415], "accepted_edges": 4, "size": [5581, 3730]}
+
+1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)

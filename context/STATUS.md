@@ -48,3 +48,6 @@
 - 删除铁律：写死完整路径、先列内容核对、不用模式筛选删；完成即推 GitHub 或留异机副本。
 
 - 扩展独立复验。集成 HEAD 58a03e3（本文更新前），main b748f3d 未动。XY 6f62ae0 已推，拼接 bd15867 工作树待提交，对焦 b11cd51、复检 f5751ef 已推初修。各支首轮全套均通过，基线 974 个身份保留。独立新图暴露高噪周期、双肩漏峰、局部反光误过，补入 6 个红例及 1 个对照后定向已绿。阻塞为三支全量复测和清单更新，完成后才开始串行集成。未授权实机。
+
+- 第一步完结。GitHub 四支 feat/stitch-alignment 5c727a2、feat/autofocus-scoring 37b45ce、feat/recheck-ledger be42d93、feat/xy-auto-calibration 6f62ae0。原反例与追加样例通过，各支清单核对、基线 974/974、HTTP 4+7 和 Web 49/49。未接实机。
+- 集成第 1/4 项，父 HEAD dea74ca，引入 feat/stitch-alignment 5c727a2。冲突文件 无。待本节点全量回归，未过不推进。下一项 autofocus-scoring。

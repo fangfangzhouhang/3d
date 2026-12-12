@@ -1,3 +1,121 @@
+## 扩展独立复验 · 592a691b5cc4beeb3f1b13a21d0162bd3365551c
+
+test_noisy_seam_alias_against_nonrepeating_control。在噪声 σ10 下 408/412/420 首次错误接受，改为根据匹配质量比较重叠自相似度，三例拒绝，非周期对照通过。
+
+1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)，保留基线 974/974，HTTP 4+7。Web 49/49 在同一桥和页面版本上执行，扩展修改仅涉及离线算法和测试。红绿记录见 acceptance/stitch-alignment-repair.txt。
+
+# 2026-12-12　施工单第 1 步 · stitch-alignment
+
+功能提交 1423d1b800c3e9ae071dfa862188a212207d8f2b，原分支起点 bd15867547934185597c263a408d430be3b76fca。独立离线测试，无实机、无部署。
+
+test_stitch_alignment.py 的 test_seam_only_alias_outside_search_cannot_claim_nominal_offset 覆盖水平和垂直 408、412、420 px，周期别名拒绝，仍 for_positioning=false。test_scan_coverage.py 的 test_failed_rescan_reopens_as_failure_without_previous_panorama 等验证重开只报失败、不恢复武装。压力 40/40、全尺寸 4/4，首接缝灰度误差 16.59→2.88。自检范围受重叠带宽度约束，首次检查点无法写入时会提前中止。
+
+1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。见 acceptance/stitch-alignment-repair.txt 和 stitch-alignment.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
+
+---
+
+# 显影设备离线算法验收 · 2026-12-12
+
+四支均从 `b748f3d7f489eb739fb0a40815ee22520bbdc078` 独立分出。地基修复先提交，后续算法、加压修正、WIP 检查点和交接分开记录。已推送至 GitHub 的四个功能分支，未合并、未推 main。历史 DELIVERY 原文保留在本节之后。
+
+每支根目录均有 [audit-report.md](audit-report.md)、[HANDOFF.md](HANDOFF.md) 和本文件。续接从 HANDOFF 开始。下表列出紧急存档提交，可通过 git log 查看后续汇总提交。专项文件位于对应分支根目录。
+
+| 分支 | 地基 | 存档 | 专项与迭代记录 |
+|---|---|---|---|
+| feat/xy-auto-calibration | fa54019 | 9b6a32b | [XY-CALIBRATION.md](https://github.com/fangfangzhouhang/3d/blob/feat/xy-auto-calibration/XY-CALIBRATION.md) |
+| feat/stitch-alignment | e9ecc5f | 446fb9c | [STITCH-ALIGNMENT.md](https://github.com/fangfangzhouhang/3d/blob/feat/stitch-alignment/STITCH-ALIGNMENT.md) |
+| feat/recheck-ledger | 83d0740 | b7047fc | [RECHECK-LEDGER.md](https://github.com/fangfangzhouhang/3d/blob/feat/recheck-ledger/RECHECK-LEDGER.md) |
+| feat/autofocus-scoring | 5e13829 | a578a57 | [AUTOFOCUS-SCORING.md](https://github.com/fangfangzhouhang/3d/blob/feat/autofocus-scoring/AUTOFOCUS-SCORING.md) |
+
+## 本轮结果与限制
+
+**所有数值仅代表合成或替身实验。** 未打开真实设备或连接相机，未改固件、运动关卡、急停、ARM，未部署或写入真实标定。桥未增加依赖。除 90% 达标线、Z 轴定版参数等已给约束外，测试门槛及算法参数均为本次工程初值。未承诺实机精度、成功率或工艺效果。
+
+1. **XY** 保存并复算双轴候选，测微尺同一长刻线必须全程唯一可见。基线确认文本 640 步误显 2 mm、局部配置丢行程框、半步舍入差异均已修正。后续把配置冲突时的照片 XY 改为未知，保留已知 Z。合成 4 组轴、每组 2×5 帧，倾斜至 ±17°、噪声 σ 至 18、角落衰减 35%。光学尺度与步/mm 最大相对误差分别 0.00321%、0.04454%，刻序与运动最大 RMS 0.1359、0.0336 px，步/mm 重复性变异系数最高 0.06252%。纯周期歧义拒绝。compare_on_bench 仅供对照。
+2. **拼接** 补扫描失败返回与空洞告警，读原始清单和 .gray 图块另出 review.png、preview.png 和 alignment.json。整数及亚像素两组各 12/12 邻边通过，最大边误差 0 和 0.6647 px，最大全图位置误差 0 和 0.8178 px。以独立真值和解码后重叠带计，平均绝对灰度误差分别 20.59→6.51、20.46→6.77。新增拒识后保留平均曝光，避免首帧偏置传播。3088×2064 合成四图首接缝 16.59→2.88，4/4 边通过，最大位置误差 0 px。跨种子 40/40。空白、歧义、局部错位等整图按步数回退，CLI 返回 2，坏清单直接报错。success_rate 为邻边通过率，整图另看 alignment_succeeded 与 fallback_reason。
+3. **复检** 修复 Mock 重开丢帧和步骤、无效面积被判 100% 的旧逻辑。新接口按固定审核框量面积，原始面积作多轮分母，以精确计数判 ≥90%，另比对金标准亮结构。120 团判定 120/120，最大误差 1.42×10⁻¹⁴ 个百分点，含 89.9%、90.0%、90.1%。SQLite 重开逐图复算，S01 89.2%→98.9%，S02 保持 90%。缺图、前后不可比、后图前景全空或金标准冲突交人工。低对比样本展示阈值敏感性。补喷仅给名单，旧 Web 演示仍为脚本。
+4. **对焦** 修复裸搜索越界请求、保存失败仍报成功。两法无噪各 8/8 相邻递减，加噪 σ12 时 Tenengrad 256/256，拉普拉斯方差 220/256。自适应主例 72/72，散焦图和模拟曲线最大误差 0.75、0.50 µm，48–53 次虚拟移动，44–48 帧。宽峰等压力试验 500/520 输出焦点，另 20 例突出度不足拒绝。完整窗口必须落在 [0,20000] 脉冲内。save_focus 只存离线候选。桥仍默认冻结 25/5 µm 档，双峰反例会错选 350 µm，自适应显式开启后选 412 µm（真峰 412.5）。
+
+## 一键复现
+
+各自在对应分支的 MicroCleaningVision 目录执行下列一行。测试环境 Python 3.12.14、pytest 9.2.0、NumPy 2.3.5、OpenCV headless 4.14.0、Pillow 13、pyserial 3.5。复检专项只依赖标准库。
+
+```bash
+# XY
+python -B -m unittest discover -s test/vision -p test_xy_calibration.py -v
+# 拼接
+python -B -m pytest -q -s test/test_scan_coverage.py test/test_stitch_alignment.py
+# 复检
+python -B -m unittest discover -s test/vision -p test_recheck_ledger.py -v
+# 对焦
+python -B -m pytest -q -s test/test_autofocus_scoring.py test/test_focus_guardrails.py test/test_autofocus_frozen.py test/test_workflow_focus.py --tb=short
+```
+
+## 回归与证据
+
+按各次回归实际检出的提交列示。已核对每个被测提交的 MicroCleaningVision Git 树与对应交付版本一致。JUnit 对比保留基线 974 个主测试身份（子测试另计）。Web 对比 49 个用例名称。基线首轮 Headless Shell 47/49，原样复跑两项 2/2，详见审核附记。
+
+| 分支短名 | Python 提交 | 主测试 + 子测试通过 | Web 提交 | Web 通过 |
+|---|---|---:|---|---:|
+| main 基线 | b748f3d | 974 + 396 | b748f3d | 47/49，复跑 2/2 |
+| xy-auto-calibration | dc84616 | 989 + 402 | dc84616 | 49/49 |
+| stitch-alignment | 1d7e6e9 | 1000 + 396 | 7c4573f | 49/49 |
+| recheck-ledger | b7047fc | 990 + 403 | 711aae5 | 49/49 |
+| autofocus-scoring | 4c224b1 | 1021 + 396 | a578a57 | 49/49 |
+
+按 PR #48 的套件范围，在临时 Git 克隆执行 python -m pytest test -q 及 node --test --test-concurrency=1 webui/qa/test-*.mjs，另跑 python -m pytest -q webui/qa/test_dataset_status_delta12.py（基线与各支均 4 项、7 子测试通过）。不包含 webui/docs 的历史快照脚本或嵌入式编译。pytest 宿主 anyio 插件有弃用提示。环境与首轮失败见审核 T1–T3，未修改旧测试或放宽断言。Node 24，Playwright 1.62，MCV_QA_BROWSER 和 MCV_IMAGE_BROWSER 指向配套 Chromium Headless Shell 151，MCV_QA_PYTHON 指向测试解释器，MCV_PLAYWRIGHT_PATH 指向 Node playwright 包目录，TMPDIR=/var/tmp。浏览器测试会刷新截图，请用隔离副本。
+
+## 文件与改动量
+
+相对 b748f3d 的 git diff --numstat。生产含配置，测试含生成器，文档含根目录说明、审核、交接、本汇总、测试摘要和校验表。四个分支分别累计，共享路径按各自版本计入。减行来自修复中的替换，未删除旧文件或已有测试。
+
+| 分支短名 | 生产 | 测试 | 文档 |
+|---|---:|---:|---:|
+| xy-auto-calibration | 6 文件 +390/−12 | 2 文件 +293/−0 | 6 文件 +574/−0 |
+| stitch-alignment | 3 文件 +420/−11 | 5 文件 +477/−0 | 6 文件 +554/−0 |
+| recheck-ledger | 4 文件 +386/−7 | 2 文件 +304/−0 | 6 文件 +568/−0 |
+| autofocus-scoring | 4 文件 +166/−33 | 2 文件 +298/−0 | 6 文件 +560/−0 |
+| 累计 | 17 文件 +1362/−63 | 11 文件 +1372/−0 | 24 文件 +2256/−0 |
+
+下列生产和测试路径相对 MicroCleaningVision/。
+
+**xy-auto-calibration**
+
+- 生产　`demo/jog_panel.py`、`demo/web_bridge.py`、`demo/xy_scale.py`、`microcleaning/vision/xy_calibration.py`、`scripts/xy_auto_calibration.py`、`tools/kiosk/config.py`
+- 测试　`test/test_xy_scale_config.py`、`test/vision/test_xy_calibration.py`
+- 专项记录　`XY-CALIBRATION.md`
+
+**stitch-alignment**
+
+- 生产　`demo/stitch_alignment.py`、`demo/web_bridge.py`、`demo/xy_scan.py`
+- 测试　`test/stitch_fullsize.py`、`test/stitch_stress.py`、`test/stitch_synthetic.py`、`test/test_scan_coverage.py`、`test/test_stitch_alignment.py`
+- 专项记录　`STITCH-ALIGNMENT.md`
+
+**recheck-ledger**
+
+- 生产　`demo/web_bridge.py`、`microcleaning/vision/recheck.py`、`microcleaning/vision/recheck_ledger.py`、`microcleaning/vision/verification.py`
+- 测试　`test/test_recheck_recovery.py`、`test/vision/test_recheck_ledger.py`
+- 专项记录　`RECHECK-LEDGER.md`
+
+**autofocus-scoring**
+
+- 生产　`demo/autofocus.py`、`demo/autofocus_adaptive.json`、`demo/autofocus_defaults.json`、`demo/web_bridge.py`
+- 测试　`test/test_autofocus_scoring.py`、`test/test_focus_guardrails.py`
+- 专项记录　`AUTOFOCUS-SCORING.md`
+
+每支另有根目录 audit-report.md、HANDOFF.md、DELIVERY.md，以及 acceptance/ 下按分支短名命名的 .txt 合成与回归记录、.sha256 校验清单。清单按仓库 LF 字节覆盖本支全部变化文件，排除自身。在仓库根目录执行 `sha256sum -c acceptance/*.sha256`。
+
+## 冲突点与实机待验
+
+- 唯一共享生产文件为 demo/web_bridge.py。按基线行号，XY 在 173–225、700–703、2141–2163，拼接在 1477、1566、1807，复检在 285–320、378–389，对焦在 1704–1709。共享根文档中 HANDOFF 分支不同，audit-report 与 DELIVERY 一致。合入前分别核对确认文本、扫描失败与停止并发、会话恢复、保存失败和数据集契约。未尝试合并。
+- **安全疑点 G1** 至今只读。F407 识别路径未见跨连接 BOOT 比较，现有替身不能证明重连作废旧位置。由控制负责人核对 RC2 重连契约、位置未知、独立硬件急停、两端限位，实机另需现场授权。软件回执不能证明物理停机。
+- XY 需尺证书、独立两轴行程、相机外参、往返误差与留出复核。单标量入口不直接消费双轴候选，旧脚本仍有名义 320。拼接需真实图块的方向、暗角、周期纹理、边缘和整图成功率，局部校正未核验逆映射前不能替换定位图。
+- 复检需真实前后图配准、人工掩码、金标准件和结构保护口径。现行亮暗阈值与结构交并比需重定。对焦需确认扫描后卡片触达、真实纹理焦栈、漂移、回差、稳定等待与用时。默认脚本不显示卡片。详见各专项记录。
+
+---
+
+## 以下为基线保留的历史交付
+
 # 封面移除顶栏
 
 2026-12-01。按 `D:\大创\ui-cover-fix-brief.md` 施工。工作树 `D:\大创\wt-ui-cover-fix`，分支 `feat/cover-no-nav`，基线 `feat/ui-merge-knob-camera` @ `de77a4593ba03d4ae02b44093e22bd94d7e1817c`。基线工作树干净，Python 与上一轮 S5 的 25 个 JavaScript 入口逐套对齐后才开始修改。
