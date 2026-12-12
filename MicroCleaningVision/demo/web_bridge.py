@@ -2492,6 +2492,8 @@ class Bridge:
                             raise IntentError("INVALID_ARGS", "审核值必须是布尔值", 400)
                         target["included"] = target["approved"] = included
                     self.state["selected"] = target["id"]
+                    if action == "target.review":
+                        self._save_session()
                     self._publish()
                 elif action == "target.annotate":
                     self._annotate_target(args)
