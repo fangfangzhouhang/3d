@@ -311,7 +311,16 @@ class Bridge:
                     self.state["frame"] = panorama["frame"]
                 else:
                     self._panorama_frame("MOCK · 恢复已保存状态")
-            if saved.get("workflow") and saved.get("scan"):
+            if saved.get("phase") == "scanning" and saved.get("workflow"):
+                # A previous process was interrupted before it published a scan.
+                self.state.update(phase="live", step=1, panorama=None, frame=None, targets=[],
+                    error="上次扫描中断，请核对位置后重新扫描",
+                    scan=dict(status="failed", failed_run_id=saved["workflow"]["run_id"]))
+                self.dataset_sources = {}
+            elif (saved.get("scan") or {}).get("status") == "failed":
+                self.state.update(phase="live", step=1, scan=saved["scan"], panorama=None, frame=None,
+                                  error=saved["scan"].get("failure_message", "上次扫描失败，请重新扫描"))
+            elif saved.get("workflow") and saved.get("scan"):
                 self.state["workflow"] = saved["workflow"]
                 self.state["scan"] = saved["scan"]
                 public = self.workflow_archive.status(saved["workflow"]["run_id"])
@@ -322,6 +331,15 @@ class Bridge:
         if mode == "mock":
             self._log("Web Kiosk 已启动 · Mock · 未连接真实设备")
         else:
+            # Restore diagnostic information only. No camera, position or session is resumed.
+            try:
+                notice = json.loads((self.root / "real_scan_notice.json").read_bytes())
+                if notice.get("status") == "failed":
+                    self.state.update(error=notice["failure_message"], scan=notice)
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, AttributeError, KeyError):
+                self._log("上次扫描状态无法读取，请检查存储")
             self._log(f"Web Kiosk 已启动 · Real 点动 · {serial_port} · 等待归零、武装和确认")
         if pin_warning:
             logging.getLogger(__name__).warning(pin_warning)
@@ -389,6 +407,8 @@ class Bridge:
             dataset_sources=copy.deepcopy(self.dataset_sources))
         if self.state["workflow"] is not None:
             archive.update(workflow=self.state["workflow"], scan=self.state["scan"])
+        elif (self.state["scan"] or {}).get("status") == "failed":
+            archive.update(scan=self.state["scan"], panorama=None)
         destination = self.root / "session_state.json"
         temporary = destination.with_name(".session_state." + secrets.token_hex(8) + ".tmp")
         try:
@@ -1437,6 +1457,18 @@ class Bridge:
     def _scan_frame_url(scan_id):
         return f"/api/scans/{scan_id}/panorama_preview.png"
 
+    def _save_scan_checkpoint(self, scan_id=None, message=None):
+        if self.mode == "mock":
+            self._save_session()
+            return
+        from demo.capture_store import _write_json
+        notice = self.root / "real_scan_notice.json"
+        if scan_id:
+            _write_json(notice, dict(status="failed", failed_run_id=scan_id,
+                                     failure_message=message or "上次扫描中断，请核对位置后重新扫描"))
+        elif notice.exists():
+            _write_json(notice, {})
+
     def _request_scan(self, args):
         from demo.xy_scan import find_out_of_range_tile, parse_xy_travel_box_steps, plan_scan, scan_footprint
 
@@ -1478,14 +1510,20 @@ class Bridge:
         def run_scan(generation):
             try:
                 self._scan(generation, plan, signs, footprint=footprint)
-            except Exception:
+            except Exception as exc:
                 # Only roll back an unfinished scan view. A concurrent stop
                 # owns its own phase. Keep any partial files for diagnosis.
                 with self.lock:
                     if self._alive(generation) and self.state["phase"] == "scanning":
-                        self.state["scan"].update(status="failed", failed_run_id=self.state["workflow"]["run_id"])
+                        run_id = self.state["workflow"]["run_id"]
+                        message = f"扫描失败，请检查存储后重新扫描（{exc}）"
+                        self.state["scan"].update(status="failed", failed_run_id=run_id, failure_message=message)
                         self.state.update(phase="live", step=1, workflow=None, panorama=None, frame=None)
                         self.dataset_sources = {}
+                        try:
+                            self._save_scan_checkpoint(run_id, message)
+                        except OSError as write_error:
+                            self._log(f"扫描失败记录未能保存（{write_error}）")
                 raise  # Retain the normal worker error path.
 
         self._launch(run_scan)
@@ -1515,6 +1553,10 @@ class Bridge:
                 scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning",
                           footprint=footprint))
             self.manual_contexts.clear()
+            self.dataset_sources = {}
+            # Invalidate the old review before writing any new tiles. If later
+            # storage fails too, a restart still sees an interrupted scan.
+            self._save_scan_checkpoint(scan_id)
             self._publish()
 
         def cancelled():
@@ -1580,7 +1622,7 @@ class Bridge:
             self.state["scan"].update(artifact_id=scan_id, uncovered_pixel_count=manifest["uncovered_pixel_count"])
             if manifest["uncovered_pixel_count"]:
                 self._log(f"扫描存在未覆盖区域 · {manifest['uncovered_pixel_count']} 个透明像素")
-            self._save_session()
+            self._save_scan_checkpoint()
             self._log(f"扫描已记录 · {manifest['frame_count']}/{plan.total} 格取图 · {evidence}")
 
     def _focus_requirements(self):
@@ -2426,7 +2468,7 @@ class Bridge:
                     if self.mode == "real":
                         self.state["evidence"] = "mock"
                     self._log("工作流已复位；点动仍需有效参考点")
-                    self._save_session()
+                    self._save_scan_checkpoint()
                 elif self.state["stopped"] and action not in ("target.leave", "recheck.finish", "workflow.finish"):
                     raise IntentError("STOPPED", "停止后请先复位或归零")
                 elif action == "arm":

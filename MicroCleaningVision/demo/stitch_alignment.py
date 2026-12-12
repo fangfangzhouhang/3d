@@ -132,6 +132,28 @@ def _repeated_peak(frame):
     return max(scores, default=0.)
 
 
+def _overlap_repeat(first, second, dx, dy):
+    """Look for aliases in the actual seam, even when the sensor centre is unique."""
+    best = 0.
+    for pixels in _overlap(first, second, dx, dy):
+        filtered = _highpass(pixels)
+        for image in (filtered, filtered.T):
+            # Sample across the entire seam, preserving each lag along the tested
+            # axis. A quarter-width probe leaves room to test periods up to 3/4
+            # of the overlap without a search-radius cutoff.
+            band = image[::max(1, math.ceil(image.shape[0] / 128))]
+            length = max(8, band.shape[1] // 4)
+            if band.shape[1] < length + 4:
+                continue
+            for strip in (band, band[:, ::-1]):
+                template = strip[:, :length]
+                if template.std() < 1:
+                    continue
+                scores = cv2.matchTemplate(strip, template, cv2.TM_CCOEFF_NORMED)[0]
+                best = max(best, float(scores[4:].max()))
+    return best
+
+
 def _local_support(first, second, dx, dy, config):
     x, y = _overlap(first, second, dx, dy)
     axis = int(x.shape[1] > x.shape[0])
@@ -175,6 +197,9 @@ def _match(first, second, a, b, config):
     result["self_match"] = _repeated_peak(second)
     if result["self_match"] >= max(.9, score - config.min_margin):
         return dict(result, reason="periodic_texture")
+    result["overlap_self_match"] = _overlap_repeat(first, second, dx + correction[0], dy + correction[1])
+    if result["overlap_self_match"] >= max(config.min_score, score - config.min_margin):
+        return dict(result, reason="periodic_overlap")
     local = _local_support(first, second, dx + correction[0], dy + correction[1], config)
     result["local_scores"] = local
     if len(local) < 2 or min(local) < max(config.min_score, .85 * score):

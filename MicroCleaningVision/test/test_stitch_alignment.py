@@ -191,3 +191,47 @@ def test_global_brightness_gate_can_override_all_pairwise_matches(tmp_path):
     assert result["success_rate"] == 1 and not result["alignment_succeeded"]
     assert result["fallback_reason"] == "excessive_brightness_correction"
     assert (tmp_path / "out" / "review.png").read_bytes() == source.panorama_path.read_bytes()
+
+
+@pytest.mark.parametrize("period", [48, 52, 60])
+@pytest.mark.parametrize("vertical", [False, True])
+def test_seam_only_alias_outside_search_cannot_claim_nominal_offset(tmp_path, period, vertical):
+    # Only the nominal overlap is periodic. The centre strips are unique noise.
+    rng = np.random.default_rng(20261212 + period)
+    scene = rng.integers(50, 200, (320, 960), dtype=np.uint8)
+    scene[:, 350:550] = scene[:, 350 + np.arange(200) % period]
+    true = 360 + period
+    tiles = (scene[:, :480], scene[:, true:true+480])
+    if vertical:
+        tiles = tuple(v.T for v in tiles)
+    height, width = tiles[0].shape
+    plan = plan_scan(*((.1, .61) if vertical else (.61, .1)), overlap=.25,
+                     field_width_mm=width/640, field_height_mm=height/640,
+                     frame_width_px=width, frame_height_px=height, pixel_pitch_mm=1/640,
+                     steps_per_mm=320)
+    assert (plan.tiles[1].top_px if vertical else plan.tiles[1].left_px) == 360
+    scan = execute_scan(plan, tmp_path/"scan", move_to=lambda t: True, capture=lambda t: tiles[t.index])
+    result = rebuild(scan.manifest_path, tmp_path/"aligned")
+    assert result["for_positioning"] is False
+    assert result["alignment_succeeded"] is False, (true, result["edges"])
+    assert result["edges"][0]["reason"] == "periodic_overlap"
+    assert (tmp_path/"aligned/review.png").read_bytes() == scan.panorama_path.read_bytes()
+
+
+@pytest.mark.parametrize("period", [0, 48, 52, 60])
+def test_noisy_seam_alias_against_nonrepeating_control(tmp_path, period):
+    rng = np.random.default_rng(261212 + period)
+    scene = rng.integers(85, 170, (250, 960), dtype=np.uint8)
+    if period:
+        scene[:, 337:550] = scene[:, 337 + np.arange(213) % period]
+    plan = plan_scan(.4, .04, overlap=.25, field_width_mm=.48, field_height_mm=.25,
+                     frame_width_px=480, frame_height_px=250, pixel_pitch_mm=.001, steps_per_mm=1000)
+
+    def frame(tile):
+        x = tile.index * (360 + period)
+        return np.uint8(scene[:, x:x+480] + rng.normal(0, 10, (250, 480)))
+
+    scan = execute_scan(plan, tmp_path/"scan", move_to=lambda _: True, capture=frame)
+    result = rebuild(scan.manifest_path, tmp_path/"out")
+    assert not result["for_positioning"]
+    assert result["alignment_succeeded"] == (period == 0)
