@@ -32,3 +32,10 @@ focus2.http
 focus.node
 ℹ pass 49
 ℹ fail 0
+red
+FAILED test/test_focus_competition.py::test_two_adjacent_shoulder_samples_can_hide_main_plane[2.55-60]
+FAILED test/test_focus_competition.py::test_two_adjacent_shoulder_samples_can_hide_main_plane[2.1-50]
+2 failed, 11 passed, 1 warning in 0.56s
+green
+13 passed, 1 warning in 0.46s
+1034 passed, 1 warning, 396 subtests passed in 81.55s (0:01:21)

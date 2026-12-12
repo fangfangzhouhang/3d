@@ -1,3 +1,9 @@
+## 扩展独立复验 · 6eba85d623907a7725671bcd503ffc330cf3562d
+
+test_two_adjacent_shoulder_samples_can_hide_main_plane。独立增加副峰幅度或缩窄主峰均曾误焦。谷后连续两点回升至少三成也作竞争峰处理，新增 12 相位无误选，原 100 例仍为 48 正确、52 拒绝。
+
+1034 passed, 1 warning, 396 subtests passed in 81.55s (0:01:21)，保留基线 974/974，HTTP 4+7。Web 49/49 在同一桥和页面版本上执行，扩展修改仅涉及离线算法和测试。红绿记录见 acceptance/autofocus-scoring-repair.txt。
+
 # 2026-12-12　施工单第 1 步 · autofocus-scoring
 
 功能提交 9b231b2435a23cfee0f8fca030d4a0b95ae29846，原分支起点 f4ec9a57fcc817be01e538d8e14356205f755547。独立离线测试，无实机、无部署。
