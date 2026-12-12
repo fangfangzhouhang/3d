@@ -92,6 +92,60 @@ def _structure_iou(reference, candidate, limit):
     return hits / union if union else None
 
 
+def _correct_light(pre, post, ref, low, high):
+    """Subtract the median paired background change. Keep the original for QA."""
+    # A histogram bounds memory even for a full-resolution ROI. Use pixels
+    # clear in both pre and gold so the material itself cannot set the offset.
+    histogram = [0] * 511
+    for a, b, c in zip(pre, post, ref):
+        if low < a < high and low < c < high:
+            histogram[b - a + 255] += 1
+    count = sum(histogram)
+    if not count:
+        return post
+    cumulative = 0
+    for i, frequency in enumerate(histogram):
+        cumulative += frequency
+        if cumulative > count // 2:
+            shift = i - 255
+            return post.translate(bytes(max(0, min(255, p - shift)) for p in range(256)))
+
+
+def _components(mask, width):
+    """Count 4-connected islands. Pad to prevent crossing a row boundary."""
+    stride = width + 2
+    cells = bytearray(stride * (len(mask) // width + 2))
+    for y, start in enumerate(range(0, len(mask), width), 1):
+        at = y * stride + 1
+        cells[at:at + width] = mask[start:start + width]
+    count = 0
+    seed = cells.find(1)
+    while seed >= 0:
+        count += 1
+        stack = [seed]
+        cells[seed] = 0
+        while stack:
+            at = stack.pop()
+            for nxt in (at - stride, at + stride, at - 1, at + 1):
+                if cells[nxt]:
+                    cells[nxt] = 0
+                    stack.append(nxt)
+        seed = cells.find(1, seed + 1)
+    return count
+
+
+def _preserves_structure(ref, pixels, width, limit):
+    # Also inspect the shared core. A split on one strip and a bridge
+    # between two others could leave the total component count unchanged.
+    mask = bytes(int(p >= limit) for p in range(256))
+    original = ref.translate(mask)
+    current = pixels.translate(mask)
+    if current == original:
+        return True
+    shared = bytes(a & b for a, b in zip(original, current))
+    return _components(original, width) == _components(current, width) == _components(shared, width)
+
+
 def _cluster(name, box, before, after, gold, policy, issues):
     errors = list(issues)
     threshold = policy.residual_max
@@ -99,6 +153,9 @@ def _cluster(name, box, before, after, gold, policy, issues):
     pre = _crop(before, box)
     post = _crop(after, box) if after else None
     ref = _crop(gold, box) if gold else None
+    raw_post = post
+    if post and ref:
+        post = _correct_light(pre, post, ref, threshold, bright)
     n = sum(v <= threshold for v in pre)
     m = sum(v <= threshold for v in post) if post else None
     if not n:
@@ -120,14 +177,16 @@ def _cluster(name, box, before, after, gold, policy, issues):
         else:
             before_iou = _structure_iou(ref, pre, bright)
             after_iou = _structure_iou(ref, post, bright)
-            if before_iou < policy.min_structure_iou:
+            if (before_iou < policy.min_structure_iou
+                    or not _preserves_structure(ref, pre, w, bright)):
                 errors.append("baseline_structure_mismatch")
-            gold_passed = after_iou >= policy.min_structure_iou
+            gold_passed = (after_iou >= policy.min_structure_iou
+                           and _preserves_structure(ref, post, w, bright))
             if not gold_passed:
                 errors.append("gold_structure_mismatch")
         # Compare the background that was clear in the original image.
         total = count = 0
-        for a, b, c in zip(pre, post, ref):
+        for a, b, c in zip(pre, raw_post, ref):
             if threshold < a < bright and threshold < c < bright:
                 total += max(abs(a - c), abs(b - c))
                 count += 1

@@ -135,10 +135,13 @@ def record_round(path, *, run_id, capture_id, before, after, gold, targets,
                       targets={row["target_id"]: row["roi_xywh"] for row in outcome})
         if prior and any(value != prior[k] for k, value in frozen.items()):
             raise ValueError("original image, gold, regions, evidence and policy are frozen")
+        after_sha256 = _store(db, after)
+        if after_sha256 and any(row["after_sha256"] == after_sha256 for row in history):
+            raise ValueError("after image reused: a fresh capture is required")
         data = dict(schema="recheck-v1", run_id=run_id, capture_id=capture_id,
                     round=len(history)+1, previous_sha256=prior["sha256"] if prior else None,
                     recorded_utc=datetime.now(timezone.utc).isoformat(), **frozen,
-                    physical_effect_verified=False, after_sha256=_store(db, after),
+                    physical_effect_verified=False, after_sha256=after_sha256,
                     comparable=comparable, threshold_percent=PASS_PERCENT, resprayed_ids=sorted(ids),
                     respray_ids=[r["target_id"] for r in outcome if r["decision"] == "respray_then_recheck"],
                     results=outcome)
