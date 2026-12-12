@@ -1,0 +1,86 @@
+2026-12-12 / feat/recheck-ledger / synthetic, mock or substitute only
+MicroCleaningVision tree 5a326ca4549f0a9130b305324c15f656b3f2b995
+pytest test -q / b7047fce958e7d42d89a3f767c0820a5aff6468f
+990 passed, 1 warning, 403 subtests passed in 108.49s (0:01:48)
+JUnit comparison: all 974 baseline test identities retained
+pytest -q webui/qa/test_dataset_status_delta12.py
+4 passed, 1 warning, 7 subtests passed in 3.33s
+node --test --test-concurrency=1 webui/qa/test-*.mjs / 711aae562d7df376c7a2985a33f5730f7e069521
+✔ Delta 12 real bridge: confirm/cancel, queued, actual pull receipt and four formal captures (19770.142783ms)
+✔ Delta 12 controlled clock/transport: 2s then 5s, retries, status-only success and lifecycle isolation (9225.379334ms)
+✔ Mock live lighting controls, failure feedback and in-viewport photos (13829.807383ms)
+✔ drag requests keep a 200 ms interval and retain the released tail (11.906211ms)
+✔ one request remains in flight and a failed latest write is not retried (0.807624ms)
+✔ clearing unavailable or unmounted controls cannot emit an old tail (0.320213ms)
+✔ archive hint reflects only bridge state and remains true before the first scan (0.263223ms)
+✔ Real console uses explicit one-shot confirmation, ledger and same-connection STOP (9082.605673ms)
+✔ Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog (7919.11471ms)
+✔ Real Z shares sustained arm and ledger across rotary and buttons, with confirmation, clipping and limits (11140.053594ms)
+✔ Real console Z limit indicators show only fitted axis independently (10469.587089ms)
+✔ Real console Z limit indicators appear and highlight when both switches are true (4736.14935ms)
+✔ S1: configured xy_steps_per_mm updates jog labels, DRO mm, and scan preview step counts together (8271.976653ms)
+✔ S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes (5279.885373ms)
+✔ S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button (31170.319684ms)
+✔ Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、切轴清队列与急停 (8488.930663ms)
+✔ Real 模式独立测试页保留归零确认及急停，持续武装旋钮逐笔免确认 (5488.223345ms)
+✔ 一次性武装消费后禁用旋钮；未武装 Z 请求记录 JOG_NOT_ARMED 原码和原文 (7841.731015ms)
+✔ 发送拒绝和网络失败恢复原笔并与同向 pending 叠加，暂停后不自动重试，disarm 明确取消 (6538.320996ms)
+✔ stop 在途取消后，迟到失败不得复活待发队列 (6384.689722ms)
+✔ reset 在途取消后，迟到失败不得复活待发队列 (5545.752545ms)
+✔ disarm 在途取消后，迟到失败不得复活待发队列 (5694.646529ms)
+✔ confirm 在途取消后，迟到失败不得复活待发队列 (6932.41333ms)
+✔ 桥会话切换清掉之前已恢复的发送失败笔和暂停状态 (4731.920422ms)
+✔ 桥会话切换后，迟到的旧会话失败不能恢复点动 (6646.858706ms)
+✔ Z 计数下限吞格、反向复跑，桥削边和 0 步回执更新原笔记录 (5397.173721ms)
+✔ 旋钮合并日志明确显示已入笔格数、总格数与累计丢格 (5800.882966ms)
+✔ 6.1.1 格 → 意图映射：顺/逆时针与三种输入（拖动/滚轮/方向键）一致，且覆盖 X/Y/Z 与 invert 开关 (23.686053ms)
+✔ 6.1.2 队列封顶：运动忙时合并为最多 1 笔，封顶为 4 倍有效档位并服从轴上限 (0.830186ms)
+✔ 6.1.3 反向清队列：正向攒量后反向转，未发量立即清零，落定不发出旧方向 (0.449425ms)
+✔ 6.1.4 快转升档与回落：同向快转升一档（封顶最大档）、慢转回落、已发出笔不变 (0.529756ms)
+✔ 6.1.5 四种禁用态：未 arm / 非 real / 位置未知 / 急停触发中，零发出且视觉态明确 (1.865348ms)
+✔ 6.1.6 切轴清队列：攒量后切轴，未发量立即清零，新轴从零计数 (2.328209ms)
+✔ 默认配置检查：invert 默认 false，快转阈值暴露在 TOUCH_KNOB_CONFIG (0.593478ms)
+✔ 合并封顶三例：1000×8→4000、Z5000×3→10000、XY1600×8→6400，展示与发出一致 (3.783256ms)
+✔ restoreLastEmitted 恢复方向与完整格数且仅恢复一次；同向待发叠加 (0.660868ms)
+✔ restoreLastEmitted 遇反向已有待发返回 false；显式取消和切轴使旧笔不可恢复 (0.447272ms)
+✔ 桥失败状态先到仍可恢复最近发出笔，并保持该笔快转档位的待发显示 (0.440256ms)
+✔ 一次性武装 busy 落定保留 awaitingReArm；明确 false/null 稳定空闲才清队列 (0.287017ms)
+✔ hard safety block 在已武装或 busy 落定窗口保留待发但零发出 (0.341ms)
+✔ 发送失败暂停保留恢复量与真实武装状态；人工重新武装解除暂停后才发出 (1.578071ms)
+✔ Z 到边只吞向外格，反向照发，重复到边按两端分别累计 (0.767765ms)
+✔ Z 忙时待发用落定后的账本重新判边，沿边吞完整待发方向的格数 (0.426026ms)
+✔ 同会话 Z 暂缺运动中读回时只计待发，恢复已知位置后才允许实际发送 (0.430896ms)
+✔ 发出笔保留实际档位和已入笔、丢弃、部分入笔的格数分解 (0.480619ms)
+✔ Delta 12 every registered page and manual mode has explicit computed scroll permission (56951.718794ms)
+✔ live view renders the shared Mock preview, saves its exact PNG and links back into the workflow (6974.632921ms)
+✔ the cover has only a start exit and all other routes keep the global header without navigation intents (30448.927308ms)
+✔ header reads real and mock modes from successive bridge state responses (2499.967072ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312298.088559
+
+Synthetic checks (commands in HANDOFF.md)
+test_gold_conflict_blocks_pass_and_respray (test_recheck_ledger.PixelRecheck.test_gold_conflict_blocks_pass_and_respray) ... ok
+test_inconclusive_images (test_recheck_ledger.PixelRecheck.test_inconclusive_images) ... ok
+test_low_contrast_requires_tuning (test_recheck_ledger.PixelRecheck.test_low_contrast_requires_tuning) ... ok
+test_partial_displacement_or_clipping_invalidates_rate (test_recheck_ledger.PixelRecheck.test_partial_displacement_or_clipping_invalidates_rate) ... ok
+test_rates_and_decisions (test_recheck_ledger.PixelRecheck.test_rates_and_decisions) ... ok
+test_tunable_threshold_and_signed_growth (test_recheck_ledger.PixelRecheck.test_tunable_threshold_and_signed_growth) ... ok
+test_uint8_buffer_and_zero_and_full_removal (test_recheck_ledger.PixelRecheck.test_uint8_buffer_and_zero_and_full_removal) ... ok
+test_validation (test_recheck_ledger.PixelRecheck.test_validation) ... ok
+test_cli_round_trip_and_truncation (test_recheck_ledger.RecheckArchive.test_cli_round_trip_and_truncation) ... ok
+test_missing_image_and_record_corruption_detected (test_recheck_ledger.RecheckArchive.test_missing_image_and_record_corruption_detected) ... ok
+test_preserve_frozen_inputs_and_unique_capture (test_recheck_ledger.RecheckArchive.test_preserve_frozen_inputs_and_unique_capture) ... ok
+test_retry_and_replay_after_reopen (test_recheck_ledger.RecheckArchive.test_retry_and_replay_after_reopen) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.735s
+
+OK
+SYNTHETIC n=120 max_error_pp=1.42e-14 mean_error_pp=2.84e-15 correct=120/120
+SYNTHETIC S01 89.2% -> 98.9%, S02 90.0%, verified SQLite replay
