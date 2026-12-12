@@ -182,3 +182,13 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+
+def original_frame(path, run_id):
+    """Read the verified baseline for a retake without replacing its pixels."""
+    if not Path(path).exists():
+        return None
+    uri = Path(path).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        records = _history(db, run_id)
+        return _frame(db, records[0]["before_sha256"]) if records else None

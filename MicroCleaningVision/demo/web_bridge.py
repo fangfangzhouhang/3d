@@ -344,11 +344,33 @@ class Bridge:
                 notice = json.loads((self.root / "real_scan_notice.json").read_bytes())
                 if notice.get("status") == "failed":
                     self.state.update(error=notice["failure_message"], scan=notice)
+                elif notice.get("status") == "history":
+                    w = notice["workflow"]
+                    run = w["run_id"]
+                    if not re.fullmatch(r"[a-f0-9]{24}", run) or run != notice["scan"]["artifact_id"]:
+                        raise ValueError("invalid previous run")
+                    public = self.workflow_archive.status(run)
+                    w.update(stage="done" if public else "report_failed", report=public, history_only=True,
+                             error=None if public else "运行中断，未恢复运动。可保存已有记录或重新开始。")
+                    self.state.update(phase="done", step=7, workflow=w, scan=notice["scan"],
+                                      targets=notice["targets"], selected=notice.get("selected"),
+                                      error=notice.get("error"), camera=False, panorama=None)
             except FileNotFoundError:
                 pass
             except (OSError, ValueError, AttributeError, KeyError):
                 self._log("上次扫描状态无法读取，请检查存储")
             self._log(f"Web Kiosk 已启动 · Real 点动 · {serial_port} · 等待归零、武装和确认")
+        previous = self.state.get("workflow")
+        if previous:
+            previous.setdefault("visits", [])
+            previous.setdefault("decisions", [])
+            if previous.get("adaptive"):
+                self._focus_config = FocusConfig.from_config({"search_mode": "adaptive"})
+            for item in self.state["targets"]:
+                focus = item.get("focus") or {}
+                if focus.get("status") in ("positioning", "focusing"):
+                    focus.update(status="cancelled", message="上次对焦中断，请重新采集")
+                    item["Z_focus"] = None
         if pin_warning:
             logging.getLogger(__name__).warning(pin_warning)
             self._log("警告：未配置有效的本机维护 PIN，维护解锁已禁用")
@@ -398,6 +420,10 @@ class Bridge:
         No position/arming/token data is restored from this file.
         """
         if self.mode == "real":
+            from demo.capture_store import _write_json
+            if self.state.get("workflow") and (self.state.get("scan") or {}).get("artifact_id"):
+                _write_json(self.root / "real_scan_notice.json", dict(status="history",
+                    **{k: self.state[k] for k in ("workflow", "scan", "targets", "selected", "phase", "error")}))
             return
         if self.state.get("treatment"):
             self.manual_contexts[self.state["treatment"].get("target_id") or "@platform"] = copy.deepcopy(self.state["treatment"])
@@ -714,6 +740,9 @@ class Bridge:
             data["capture"] = self.capture_store.snapshot()
             data["dataset"].update(self.capture_store.dataset_snapshot())
             data["focus_requirements"] = self._focus_requirements()
+            data["focus_requirements"].update(strategy=self._focus_config.search_mode,
+                score=self._focus_config.score_method, coarse=self._focus_config.coarse_step_um,
+                fine=self._focus_config.fine_step_um, half=self._focus_config.search_half_window_um)
             if data["adjustment"] is not None:
                 data["adjustment"]["provisional_position"] = copy.deepcopy(self.adjust_position_cache)
             from demo import xy_scale
@@ -1477,6 +1506,8 @@ class Bridge:
         if scan_id:
             _write_json(notice, dict(status="failed", failed_run_id=scan_id,
                                      failure_message=message or "上次扫描中断，请核对位置后重新扫描"))
+        elif self.state.get("workflow"):
+            self._save_session()
         elif notice.exists():
             _write_json(notice, {})
 
@@ -1560,7 +1591,9 @@ class Bridge:
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
                 adjustment_history=[], treatment=None, error=None, target_focus=None,
-                workflow=dict(run_id=scan_id, started_at=time.time(), stage="ready", report=None, error=None),
+                workflow=dict(run_id=scan_id, started_at=time.time(), stage="ready", report=None, error=None,
+                              session=self.session, reference_epoch=self.sink.position().reference_epoch,
+                              visits=[], decisions=[], page=2, adaptive=self._focus_config.search_mode == "adaptive"),
                 scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning",
                           footprint=footprint))
             self.manual_contexts.clear()
@@ -1685,7 +1718,11 @@ class Bridge:
         current = self.sink.position().xy()
         if sum(abs(wanted - actual) for wanted, actual in zip(destination, current)) > self._focus_config.max_xy_travel_pulses:
             raise IntentError("FOCUS_XY_TRAVEL", "目标超过本次移位预算，请先用点动移近再对焦")
+        w = self.state.get("workflow") or {}
+        if w.get("reference_epoch") and w["reference_epoch"] != self.sink.position().reference_epoch:
+            raise IntentError("STALE_REFERENCE", "扫描参考点已变，请重新扫描")
         self._publish_target_focus(target, "positioning", "移到目标，等待各段运动确认")
+        self._save_session()
         self._launch(lambda generation: self._focus_target(generation, target, destination))
 
     def _publish_target_focus(self, target, status, message, **details):
@@ -1755,7 +1792,7 @@ class Bridge:
             source = WorkflowFocusSource(config, get_z_steps=lambda: self.sink.position().z_steps,
                 jog_z=jog_z, capture=capture, cancelled=cancelled, steps_per_mm=Z_STEPS_PER_MM,
                 mock_frame=self.frames.preview() if self.mode == "mock" else None)
-            result = run_focus(source, config, cancelled=cancelled)
+            result = run_focus(source, config, cancelled=cancelled, target_id=target["id"])
         except (FocusSourceError, OSError, TimeoutError, ValueError) as exc:
             result = dict(status="cancelled" if cancelled() else "failed", z_focus_um=None,
                           reason=getattr(exc, "reason", "source_error"), detail=str(exc), samples=[], moves=[])
@@ -1786,9 +1823,193 @@ class Bridge:
             self._publish_target_focus(target, status, message, reason=result.get("reason"),
                 z_focus_um=result["z_focus_um"], confidence=result.get("confidence"),
                 evidence=evidence, record=record_path, record_error=result.get("record_error"),
-                attempt_id=attempt_id)
+                attempt_id=attempt_id, samples=result["samples"], xy_target_steps=list(destination),
+                settings=result.get("settings", {}))
             self._save_session()
             self._log(f"目标 {target['id']} · {message}")
+
+    def _calibration_action(self, action, args):
+        from demo import kiosk_evidence as evidence
+        from demo.xy_scan import PIXEL_PITCH_MM
+
+        if self.maintenance_until <= time.monotonic():
+            raise IntentError("MAINTENANCE_LOCKED", "维护窗口已过期，请重新输入 PIN", 403)
+        cal = self.state.setdefault("calibration", {})
+        if action == "calibration.measure" and not args:
+            cal.clear()
+            cal.update(status="measuring")
+
+            def measure(_):
+                try:
+                    candidate = evidence.measure(self.root)
+                    initial = dict.fromkeys(("x", "y"), dict(steps_per_mm=self._xy_steps_per_mm(strict=True),
+                                                            um_per_pixel=PIXEL_PITCH_MM * 1000))
+                    history = evidence.approved(self.root)
+                    active = next((r for r in reversed(history) if r["hardware"] == candidate["hardware"]), None)
+                    with self.lock:
+                        cal.update(status="candidate", candidate=candidate, initial=initial,
+                                   old=active["new"] if active else initial, active=active)
+                except Exception as exc:
+                    with self.lock:
+                        cal.update(status="rejected", error=str(exc))
+            self._launch(measure)
+        elif action == "calibration.approve" and cal.get("status") == "candidate":
+            try:
+                record = evidence.approve(self.root, cal["candidate"], args, cal["initial"])
+            except (ValueError, OSError) as exc:
+                raise IntentError("CALIBRATION_FAILED", str(exc)) from exc
+            cal.update(status="approved", active=record)
+            self._log("量测版本已人工确认，设备定位配置未改变")
+        else:
+            raise IntentError("CALIBRATION_REQUIRED", "请先重新量测并检查候选")
+
+    def _six_action(self, action, args):
+        from demo import kiosk_evidence as evidence
+        from demo.autofocus import FocusConfig
+
+        w = self.state["workflow"]
+        if not w or w["stage"] != "ready" or self.state["phase"] != "review":
+            raise IntentError("REVIEW_REQUIRED", "请先完成扫描，或结束当前记录")
+        selected = next((t for t in self.state["targets"] if t["id"] == self.state["selected"]), None)
+        if action == "workflow.step" and set(args) == {"step"}:
+            step = args["step"]
+            if type(step) is not int or step not in (1, 2, 3, 4, 5):
+                raise IntentError("STEP_REQUIRED", "请选择有效步骤")
+            if step in (3, 4) and (not selected or not selected["included"]):
+                raise IntentError("TARGET_REQUIRED", "请先选中一个已纳入目标")
+            if step == 4 and selected.get("Z_focus") is None:
+                raise IntentError("FOCUS_REQUIRED", "请先完成所选目标的对焦")
+            if step == 5 and self._workflow_blocked():
+                raise IntentError("WORKFLOW_NOT_READY", self._workflow_blocked())
+            w["page"] = step
+        elif action == "workflow.adaptive" and set(args) == {"enabled"} and type(args["enabled"]) is bool:
+            enabled = args["enabled"]
+            self._focus_config = FocusConfig.from_config({"search_mode": "adaptive"} if enabled else {})
+            w["adaptive"] = enabled
+        elif action == "workflow.align" and not args:
+            def rebuild(_):
+                try:
+                    result = evidence.align(self.root, w["run_id"])
+                except Exception as exc:
+                    result = dict(success=False, for_positioning=False, reason=str(exc))
+                with self.lock:
+                    w["alignment"] = result
+                    self._save_session()
+            self._launch(rebuild)
+            return
+        elif action == "workflow.decide" and set(args) == {"id", "choice"}:
+            if w.get("page") != 5 or not any(t["included"] and t["id"] == args["id"] for t in self.state["targets"]):
+                raise IntentError("CHECK_REQUIRED", "请在复检页选择本轮目标")
+            try:
+                evidence.decision(w, args["id"], args["choice"])
+            except ValueError as exc:
+                raise IntentError("INVALID_CHOICE", str(exc)) from exc
+        elif action == "workflow.visit" and set(args) == {"id"}:
+            if w.get("page") != 5 or self._workflow_blocked() or not selected or selected["id"] != args["id"] or not selected["included"]:
+                raise IntentError("CHECK_REQUIRED", "请先完成对焦与微调，再选中要复检的目标")
+            self._request_visit(w, selected)
+            return
+        else:
+            raise IntentError("INVALID_ARGS", "无效的工作流参数", 400)
+        self._save_session()
+        self._publish()
+
+    def _request_visit(self, w, target):
+        """Only a confirmed, same-reference manual endpoint is eligible. No client coordinates."""
+        from demo import kiosk_evidence as evidence
+        from demo.jog_panel import Z_STEPS_PER_MM
+        from demo.xy_scan import parse_xy_travel_box_steps
+        from microcleaning.control_system.planning.stage2_position import Z_MIN_STEPS, Z_MAX_STEPS
+
+        requirements = self._focus_requirements()
+        if not all(requirements[k] for k in ("camera_ready", "armed_session", "lower_limit_fitted", "scan_ready")):
+            raise IntentError("VISIT_NOT_READY", "请检查相机、Z 下限位和持续武装")
+        focus = target["focus"]
+        record = target["manual_adjustments"][-1]
+        current = self.sink.position().to_dict()
+        base, end = record["base_position"], record["position"]
+        keys = ("x_steps", "y_steps", "z_steps")
+        epoch = w.get("reference_epoch")
+        if (not epoch or self.session != w.get("session") or focus.get("target_id") != target["id"]
+                or record["focus_attempt"] != focus["attempt_id"] or focus["status"] != "focused"
+                or record["outcome"] not in ("committed", "exit_zero_delta")
+                or any(not p.get("known") or p.get("reference_epoch") != epoch
+                       or any(type(p.get(k)) is not int for k in keys) for p in (current, base, end))
+                or [base[k] for k in keys[:2]] != focus.get("xy_target_steps")
+                or base["z_steps"] != round(target["Z_focus"] * Z_STEPS_PER_MM / 1000)):
+            raise IntentError("VISIT_STALE", "位置、参考点或目标已变化，请重新扫描并对焦")
+        box = parse_xy_travel_box_steps(self._scan_config.get("xy_travel_box_steps"))
+        if self.mode == "real" and not box:
+            raise IntentError("VISIT_RANGE", "未配置 XY 行程，请核对配置或跳过走位")
+        for p in (current, end):
+            if (not Z_MIN_STEPS <= p["z_steps"] <= Z_MAX_STEPS or box and not (
+                    box[0] <= p["x_steps"] <= box[1] and box[2] <= p["y_steps"] <= box[3])):
+                raise IntentError("VISIT_RANGE", "位置超出行程，请检查参考点")
+        travel = sum(abs(current[k] - end[k]) for k in keys[:2])
+        if current["z_steps"] != end["z_steps"]:
+            raise IntentError("VISIT_Z", f"请先人工确认安全高度，点动到该团 Z {end['z_steps']} 脉冲")
+        if not travel:
+            raise IntentError("VISIT_SAME", "已在目标位，请先手动点动 XY 到安全起点，再确认回到目标")
+        if travel > self._focus_config.max_xy_travel_pulses:
+            raise IntentError("VISIT_RANGE", "超过单次移位预算，请先手动移近")
+        visit = dict(id=target["id"], attempt_id=focus["attempt_id"], visit_id=secrets.token_hex(12),
+                     started=evidence.utc(), start=current, destination=end, arrived=False,
+                     ledger_id=w["run_id"] + "-" + focus["attempt_id"], source=self.mode,
+                     pump_connected=False, result=dict(decision="review", removal_rate=None,
+                                                      gold_passed=None, reasons=["interrupted"]))
+        w["visits"].append(visit)
+        self._save_session()
+        self._launch(lambda g: self._visit(g, visit))
+
+    def _visit(self, generation, visit):
+        from demo import kiosk_evidence as evidence
+        from demo.jog_panel import JogIntent
+
+        expected = visit["start"].copy()
+        def verify():
+            pos = self.sink.position().to_dict()
+            if (not self._alive(generation) or not self.controller.armed or self.controller.arm_mode != "session"
+                    or any(pos[k] != expected[k] for k in ("known", "reference_epoch", "x_steps", "y_steps", "z_steps"))):
+                raise ValueError("位置或授权变化，已中止本团走位")
+
+        def light():
+            lamp = self.light_controller.snapshot()
+            return [lamp["enabled"], lamp["percent"]]
+
+        def capture():
+            verify()
+            if self.mode == "mock":
+                return self.frames.preview(), dict(light=light(), source="mock")
+            shot = self._camera_provider.refresh_capture_frame(timeout=self._focus_config.frame_timeout_seconds)
+            verify()
+            return shot.frame, dict(light=light(), exposure_us=shot.exposure_us, gain=shot.gain)
+
+        try:
+            limit = self._focus_config.max_xy_step_pulses
+            for key in ("x_steps", "y_steps"):
+                while expected[key] != visit["destination"][key]:
+                    verify()
+                    delta = max(-limit, min(limit, visit["destination"][key] - expected[key]))
+                    sign = 1 if delta > 0 else -1
+                    self._jog(generation, JogIntent(sign if key == "x_steps" else 0,
+                                                   sign if key == "y_steps" else 0, abs(delta)))
+                    result = self.sink.last_result
+                    if result is None or result.status != "sent":
+                        raise ValueError("未收到成功走位回执，请检查位置后重试")
+                    expected[key] += delta
+                    verify()
+            with self.lock:
+                visit.update(arrived=True, arrival=evidence.utc())
+                self._save_session()
+            evidence.inspect_frames(self.root, self.mode, visit, capture, light)
+        except Exception as exc:
+            with self.lock:
+                visit.update(error=str(exc))
+                visit["result"]["reasons"] = ["capture_failed" if visit["arrived"] else "motion_interrupted"]
+            raise
+        finally:
+            with self.lock:
+                self._save_session()
 
     def _workflow_blocked(self):
         if self.state["workflow"]["stage"] != "ready" or self.worker_busy:
@@ -1816,6 +2037,8 @@ class Bridge:
         if action == "workflow.finish" and workflow["stage"] == "done":
             return
         if action == "workflow.simulate":
+            if self.mode == "real" or workflow.get("visits") or workflow.get("decisions"):
+                raise IntentError("MOCK_ONLY", "脚本仅限独立 Mock 流程")
             reason = self._workflow_blocked()
             if reason:
                 raise IntentError("WORKFLOW_NOT_READY", reason)
@@ -1824,8 +2047,12 @@ class Bridge:
             workflow.update(stage="simulating", error=None)
             self._launch(lambda generation: self._simulate_and_report(generation, targets))
         else:
+            from demo.kiosk_evidence import finish_decisions
             self.sink.disarm()
+            if "decisions" in workflow:
+                finish_decisions(workflow, self.state["targets"])
             workflow.update(stage="reporting", error=None)
+            self._save_session()
             self._launch(lambda _generation: self._write_workflow_report())
 
     def _simulate_and_report(self, generation, targets):
@@ -1856,7 +2083,7 @@ class Bridge:
                 target.setdefault("Z_focus", None)
                 target.setdefault("focus", None)
                 target.setdefault("manual_adjustments", [])
-            return dict(schema="mcv-workflow-report-v1", run_id=workflow["run_id"], mode=self.mode,
+            report = dict(schema="mcv-workflow-report-v1", run_id=workflow["run_id"], mode=self.mode,
                 started_at=workflow["started_at"], ended_at=workflow.setdefault("ended_at", time.time()),
                 status="stopped" if stopped else "completed" if rounds else "incomplete",
                 scan=scan, targets=targets,
@@ -1867,6 +2094,19 @@ class Bridge:
                 active_adjustment=copy.deepcopy(self.state["adjustment"]),
                 light_at_finish={key: light.get(key) for key in ("enabled", "percent", "evidence")},
                 operator_error=self.state["error"], physical_effect_verified=False)
+
+            if not rounds and "visits" in workflow:
+                visits = copy.deepcopy(workflow["visits"])
+                reached = {v["id"] for v in visits if v["arrived"]}
+                required = {t["id"] for t in targets if t["included"]}
+                report.update(
+                    status="stopped" if stopped else "completed" if required and required <= reached else "incomplete",
+                    alignment=copy.deepcopy(workflow.get("alignment")),
+                    spray=dict(status="simulated" if reached else "missing", pump_connected=False,
+                               target_ids=sorted(reached), source=self.mode),
+                    recheck=dict(visits=visits, decisions=copy.deepcopy(workflow["decisions"]),
+                                 source=self.mode, physical_effect_verified=False))
+            return report
 
     def _write_workflow_report(self):
         report = self._workflow_report_payload()
@@ -2581,6 +2821,11 @@ class Bridge:
                     self._annotate_target(args)
                 elif action == "target.focus":
                     self._request_target_focus(args)
+                elif action in ("workflow.step", "workflow.adaptive", "workflow.align",
+                                "workflow.visit", "workflow.decide"):
+                    self._six_action(action, args)
+                elif action in ("calibration.measure", "calibration.approve"):
+                    self._calibration_action(action, args)
                 elif action in ("workflow.simulate", "workflow.finish"):
                     self._workflow_action(action, args)
                 elif action == "target.add":
@@ -2726,6 +2971,16 @@ class Handler(BaseHTTPRequestHandler):
                 with artifact.open("rb") as file:
                     self._headers(200, media[artifact.suffix])
                     shutil.copyfileobj(file, self.wfile)
+                return
+            aligned = re.fullmatch(r"/api/analysis/([a-f0-9]{24})/preview\.png", path)
+            if aligned:
+                root = (self.server.bridge.root / "analysis").resolve()
+                artifact = (root / aligned[1] / "preview.png").resolve()
+                if not artifact.is_relative_to(root) or not artifact.is_file():
+                    raise IntentError("NOT_FOUND", "复查图不存在", 404)
+                with artifact.open("rb") as image:
+                    self._headers(200, "image/png")
+                    shutil.copyfileobj(image, self.wfile)
                 return
             scan = re.fullmatch(r"/api/scans/([a-f0-9]{24})/(panorama(?:_preview)?\.png)", path)
             if scan:

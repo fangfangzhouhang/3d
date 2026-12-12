@@ -122,6 +122,25 @@ def _html_report(report, scan_files):
         '<p><a href="panorama.png">原尺寸全图 PNG</a> · <a href="scan_manifest.json">扫描清单 JSON</a></p>'
         if scan_files else "<p>扫描文件缺失</p>"
     )
+    activity = report.get("recheck") or {}
+    choices = {"respray": "登记补喷建议", "force": "强制继续", "skip": "跳过"}
+    rows = []
+    for visit in activity.get("visits", []):
+        result = visit["result"]
+        rate = result.get("removal_rate")
+        outcome = {"pass": "达标", "review": "需复核", "respray_then_recheck": "建议补喷"}
+        gold = {None: "未核验", True: "通过", False: "不通过"}[result.get("gold_passed")]
+        values = (visit["id"], visit.get("round", "—"), "已到位" if visit["arrived"] else "未完成",
+                  "未知" if rate is None else f"{rate:.2%}", gold, outcome[result["decision"]],
+                  visit.get("error") or " / ".join(result["reasons"]))
+        rows.append("<tr>" + "".join(cell(v) for v in values) + "</tr>")
+    inspection = ""
+    if "visits" in activity:
+        inspection = ("<h2>未接泵 · 模拟喷射</h2><p>位置来自脉冲账本，未验证材料去除。</p>"
+                      "<table><tr><th>团</th><th>轮</th><th>走位</th><th>去除率</th><th>金标准</th>"
+                      "<th>建议</th><th>原因</th></tr>" + "".join(rows) + "</table>"
+                      + "".join("<p>" + text(d["id"]) + " · " + choices[d["choice"]] + " · "
+                                + text(d["at"]) + "</p>" for d in activity["decisions"]))
     if "panorama_preview.png" in scan_files:
         scan += '<img src="panorama_preview.png" alt="全图预览">'
     return (
@@ -156,7 +175,7 @@ def _html_report(report, scan_files):
         '<h2>扫描</h2>' + scan + details(report.get("scan"))
         + '<h2>目标与执行记录</h2><div class="table">' + target_table + '</div>'
         '<h2>模拟喷洗</h2>' + details(report.get("spray"))
-        + '<h2>模拟复检</h2>' + details(report.get("recheck"))
+        + inspection + '<h2>模拟复检</h2>' + details(report.get("recheck"))
         + '<script src="/report-nav.js" defer></script></body></html>\n'
     )
 
