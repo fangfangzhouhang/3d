@@ -35,7 +35,7 @@ export class Annotation extends View{
       '<p class="annotation-tool-hint muted">拖顶点改形状，点边中点加点<br>长按顶点删点</p></aside>'+
       '<div class="annotation-viewport"><canvas data-editor-canvas tabindex="0" role="application" aria-label="补标形状画布，图像像素坐标"></canvas>'+
       '<div class="annotation-zoom" role="group" aria-label="画布缩放">'+localButton('−','zoom-out')+'<span data-editor-zoom>100%</span>'+localButton('＋','zoom-in')+localButton('全图','fit')+'</div>'+
-      '<div class="annotation-empty" data-editor-empty><strong>'+(draft.legacy?'此目标尚未记录轮廓':'选择工具，画出污渍形状')+'</strong><p>'+(draft.legacy?'请重新描画；取消会保留原目标':'多边形逐点描边，或按住拖出圆、矩形和椭圆')+'</p></div>'+
+      '<div class="annotation-empty" data-editor-empty><strong>'+(draft.legacy?'此目标尚未记录轮廓':'选工具圈出未固化区域，避开已固化结构')+'</strong><p>'+(draft.legacy?'请重新描画；取消会保留原目标':'多边形逐点描边，或按住拖出圆、矩形和椭圆')+'</p></div>'+
       '<canvas class="annotation-lens" data-editor-lens aria-hidden="true" hidden></canvas>'+
       '<div class="annotation-canvas-caption"><span>'+(real?'REAL · 相机拼接全图':'MOCK · 同一张全景图')+'</span><span>双指平移 / 缩放 · 改点时拖空白平移</span></div></div></div>'+
       '<div class="loop-actionbar annotation-actionbar"><p data-editor-status role="status"></p><span class="grow"></span>'+localButton('取消','cancel')+localButton('完成 → 全图审核','save',{},'primary',true)+'</div></section>';
@@ -290,7 +290,7 @@ export class Annotation extends View{
     status.textContent=this.imageFailed?'全景图未能加载，请返回后重试':blocked?'当前操作暂不可用':d.geometry?.shape==='polygon'&&!d.openPoints.length&&!isSimplePolygon(d.geometry.points)?'轮廓交叉，请移动顶点后完成':d.openPoints.length?
       '已落 '+d.openPoints.length+' 点 · 点绿色首点或「闭合图形」收尾':d.tool==='edit'&&d.geometry?
       (d.geometry.shape==='polygon'?d.geometry.points.length+' 个顶点 · 拖顶点 / 点边中点加点 / 长按删点':'拖手柄改大小 · 拖图形内部整体移动'):
-      ({circle:'按住定圆心，拖出半径后松手',rect:'按住拖出矩形外接框',ellipse:'按住拖出椭圆外接框',polygon:'逐点点击污渍轮廓 · 至少 3 点',freehand:'按住沿边描画，抬手自动简化'}[d.tool]||'选择工具开始');
+      ({circle:'按住定圆心，拖出半径后松手',rect:'按住拖出矩形外接框',ellipse:'按住拖出椭圆外接框',polygon:'逐点点击目标轮廓 · 至少 3 点',freehand:'按住沿边描画，抬手自动简化'}[d.tool]||'选择工具开始');
     const geometry=this.getDraftGeometry(),px=areaPx(geometry),mm=areaMm(geometry,this.data.state?.panorama),reading=this.querySelector('[data-editor-area]');
     if(reading.dataset.areaMm!==String(mm)){
       const before=parseFloat(reading.textContent)||0;this.numberCancel?.();reading.dataset.areaMm=String(mm);reading.dataset.areaPx=String(px);

@@ -47,7 +47,7 @@ export function adjustmentScene(s) {
     targets.map(t=>'<span class="loop-ring '+(t===target?'ghost-ring':'')+'" style="left:'+Number(t.x)+'%;top:'+Number(t.y)+'%">'+e(t.id)+'</span>').join('')+
     (target?'<span class="loop-label ledger-label" style="left:'+Number(target.x)+'%;top:'+Number(target.y)+'%">账本以为的位置</span>'+
       '<span class="loop-ring current-ring" data-delta-x="'+e(dx)+'" data-delta-y="'+e(dy)+'" style="left:'+(Number(target.x)+offsetX)+'%;top:'+(Number(target.y)+offsetY)+'%">'+e(target.id)+'</span>'+
-      '<span class="loop-label actual-label" style="left:'+(Number(target.x)+offsetX)+'%;top:'+(Number(target.y)+offsetY)+'%">实际位置 · 正在对位（Mock）</span>':'<p class="adjust-no-target">当前无选中目标 · 可先建立参考点</p>')+
+      '<span class="loop-label actual-label" style="left:'+(Number(target.x)+offsetX)+'%;top:'+(Number(target.y)+offsetY)+'%">模拟位置 · 正在对位（Mock）</span>':'<p class="adjust-no-target">当前无选中目标 · 可先建立参考点</p>')+
     '<div class="loop-caption">MOCK 合成图 · 微调中 · 非实物效果</div></div>';
 }
 
@@ -99,7 +99,8 @@ function realControls(s) {
     '<div class="row" role="group" aria-label="X 轴微调">'+xyButtons('x')+'</div>'+
     '<div class="row" role="group" aria-label="Y 轴微调">'+xyButtons('y')+'</div>'+
     '<div class="row" role="group" aria-label="Z 轴微调">'+zButtons+'</div>'+
-    '<p class="muted">每次 XY '+xySteps+' 步（0.10 mm），Z '+zSteps+' 步（0.01 mm）。</p>'+
+    '<p class="muted">每次 XY '+xySteps+' 步'+(s.steps_per_mm>0?'（'+(xySteps/s.steps_per_mm).toFixed(3)+' mm）':'')+
+    '，Z '+zSteps+' 步'+(s.z_steps_per_mm>0?'（'+(zSteps/s.z_steps_per_mm).toFixed(3)+' mm）':'')+'。实际位置无信号。</p>'+
     (!zKnown?'<p class="muted">Z 位置未知，请先确认最低点并归零。</p>':'')+lastMove(a)+'</section>';
 }
 
@@ -140,7 +141,7 @@ export function adjustmentHTML(s,{gearMm=.5,gearGroup='fine'}={}) {
   return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false)+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
     positionCard(s).replace('</section>','<div class="adjust-delta"><span class="adjust-delta-heading">本次偏移 </span><b'+rollAttrs('adjust-delta-x',a.delta_mm?.x,{decimals:2,prefix:'ΔX ',suffix:' mm',signed:true})+'>ΔX '+signed(a.delta_mm?.x,2)+' mm</b><span class="adjust-delta-separator"> · </span><b'+rollAttrs('adjust-delta-y',a.delta_mm?.y,{decimals:2,prefix:'ΔY ',suffix:' mm',signed:true})+'>ΔY '+signed(a.delta_mm?.y,2)+' mm</b><small>'+signed(a.delta_steps?.x)+' / '+signed(a.delta_steps?.y)+' 步</small></div></section>')+
     '<section class="card adjust-reference"><h3>参考点</h3>'+(recovery||button('人工归零 · 以当前为参考点','zero',{},'',busy||hasDelta)+'<p class="muted">只重记参考点，不自动回零。</p>')+'</section>'+
-    '<section class="card stack adjust-slide-entry"><h3>'+(a.target_id?'当前污渍 '+e(a.target_id):'无目标平台微调')+'</h3><p>'+(a.target_id?'按编号进入，滑动预览后确认移动。':'无目标时只移动平台。')+'</p>'+button('滑动微调 →','slide.open',{id:a.target_id??null},'primary',busy||s.stopped||a.invalidated)+'<p class="muted">每次提交须武装一次并人工确认。</p></section></aside>'+adjustmentScene(s)+'</div><div class="loop-actionbar">'+
+    '<section class="card stack adjust-slide-entry"><h3>'+(a.target_id?'当前目标 '+e(a.target_id):'无目标平台微调')+'</h3><p>'+(a.target_id?'按编号进入，滑动预览后确认移动。无需修正可直接退出。':'无目标时只移动平台。')+'</p>'+button('滑动微调 →','slide.open',{id:a.target_id??null},'primary',busy||s.stopped||a.invalidated)+'<p class="muted">每次提交须武装一次并人工确认。</p></section></aside>'+adjustmentScene(s)+'</div><div class="loop-actionbar">'+
     button('退出微调','adjust.exit',{},'ghost',busy)+'<span class="grow"></span>'+button('下一步：确认修正 →','adjust.next',{},'primary',busy||!hasDelta||s.stopped||a.invalidated)+'</div></section>';
 }
 

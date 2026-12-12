@@ -1,3 +1,4 @@
+import {calibration,stepOf} from './six-step.js';
 import {button,escape as e,mount} from './components.js';
 import {pages,registerPage} from './pages.js';
 import './treatment.js';
@@ -86,6 +87,8 @@ async load(){try{const r=await fetch('/api/state');if(!r.ok)throw Error();this.a
 accept(s){
   const previous=this.state;
   if(previous?.session===s.session&&previous.revision>s.revision)return;
+  if(s.mode==='mock'&&s.scan?.status==='failed'&&
+     (previous?.session!==s.session||previous?.scan?.status!=='failed'))this.mockWorkflowEntry=true;
   if(previous?.session!==s.session||previous?.panorama?.frame!==s.panorama?.frame)this.workspaceFrame=null;
   if(previous&&previous.session!==s.session){
     this.overlay=null;this.confirmId=null;
@@ -112,6 +115,7 @@ accept(s){
     this.gear=gearStepsForMm(this._gearMm??1,nextScale);
   }
   if(s.phase!=='review')this.markMode=false;
+  if(this.overlay==='calibration'&&s.calibration?.status!==this.state?.calibration?.status)this.showOverlay(calibration(s));
   this.state=s;
   if(route==='gallery'&&!s.maintenance)route='work';
   if(route!==this.route){this.route=route;history.replaceState(null,'','#'+route)}
@@ -160,7 +164,7 @@ renderHeader(){
   const cameraLabel=cameraStatus(this.state,this.online);
   if(mode.textContent!==modeLabel)mode.textContent=modeLabel;
   if(camera.textContent!==cameraLabel)camera.textContent=cameraLabel;
-  const workflow=(state.mode==='real'||usesWorkflowWorkspace(state))
+  const workflow=(state.mode==='real'||this.mockWorkflowEntry||usesWorkflowWorkspace(state))
     ? workflowStepsHTML(state)
     : flowHTML(state,{step:this.currentFlowStep(),compact:true});
   if(this.workflowHTML!==workflow){
@@ -224,8 +228,14 @@ const upload=this.route==='report'&&!routeChanged&&this.querySelector('mcv-datas
 const retainedUpload=upload&&upload.runId===this.state?.report?.run_id?upload:null;
 const page=pages.get(this.route)||pages.get('home'),s=this.state||{};
 const adjustScroll=this.querySelector('.adjust-console')?.scrollTop;
-const workReviewScroll=usesWorkflowWorkspace(s)?this.querySelector('.real-review-workspace .panorama-rail')?.scrollTop:undefined;
+const previousSix=this.querySelector('.six');
+const sameStep=previousSix?.dataset.step===String(stepOf(s));
+const historyScroll=sameStep?previousSix.querySelector('.six-history')?.scrollTop:undefined;
+const openGuide=sameStep&&previousSix?.querySelector('.six-guide details[open]');
+const workReviewScroll=usesWorkflowWorkspace(s)&&sameStep?this.querySelector('.real-review-workspace .panorama-rail')?.scrollTop:undefined;
 const content=this.querySelector('#content');content.replaceChildren();mount(content,page.component,{state:s,gear:this.gear,gearMm:this.adjustGearMm,gearGroup:this.gearGroup,markMode:this.markMode,reviewMode:this.reviewMode,workspaceFrame:this.workspaceFrame,mockWorkflowEntry:this.mockWorkflowEntry,editor:this.annotationDraft,treatmentGearMm:this.treatmentGearMm,treatmentSource:this.treatmentSource,treatmentHistory:this.treatmentHistory,id:page.id,online:this.online,send:(...args)=>this.send(...args)});if(adjustScroll!==undefined&&this.querySelector('.adjust-console'))this.querySelector('.adjust-console').scrollTop=adjustScroll;
+if(openGuide)this.querySelector('.six-guide details')?.setAttribute('open','');
+if(historyScroll)this.querySelector('.six-history')?.scrollTo(0,historyScroll);
 if(workReviewScroll!==undefined){
   const rail=this.querySelector('.real-review-workspace .panorama-rail');
   if(rail)rail.scrollTop=workReviewScroll;
@@ -298,6 +308,12 @@ const actionNode=event.target.closest('[data-action]');
 if(!actionNode||actionNode.disabled)return;
 const action=actionNode.dataset.action,args=JSON.parse(actionNode.dataset.args||'{}');
 if(action==='target.select'&&this.route==='work'&&event.detail!==0&&actionNode.hasAttribute('data-target-id')){event.preventDefault();return}
+if(action==='calibration.open'){this.overlay='calibration';this.showOverlay(calibration(this.state));return}
+if(action==='calibration.measure'||action==='calibration.approve'){
+  if(action==='calibration.approve')Object.assign(args,{operator:this.querySelector('#cal-operator').value,confirm:true});
+  if(await this.send(action,args,actionNode)&&this.overlay==='calibration')this.showOverlay(calibration(this.state));
+  return;
+}
 if(action==='workflow.image'){this.workspaceFrame=args.kind;this.renderPage();return}
 if(action==='workflow.mock-entry'){this.mockWorkflowEntry=!this.mockWorkflowEntry;this.renderPage();return}
 if(action==='slide.open'){await this.openSlide(Object.hasOwn(args,'id')?args.id:this.state?.adjustment?.target_id??this.state?.treatment?.target_id??null);return}
@@ -379,7 +395,7 @@ startLogoHold(logo,point=null){
 }
 openPin(){if(this.state?.confirmation){this.notify('请先处理当前确认请求');return}this.overlay='pin';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-label="维护解锁"><div class="dialog-head"><h2>维护入口</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>输入本机 PIN</p><div id="pin-mount"></div></section>');mount(this.querySelector('#pin-mount'),'mcv-pin',{});this.querySelector('#modal input').focus()}
 showOverlay(html){const host=this.querySelector?.('#modal');if(!host)return;this.querySelector('.d8-flow-help[open]')?.removeAttribute('open');this.lastFocus=document.activeElement;host.innerHTML='<div class="overlay">'+html+'</div>';this.querySelector('#modal button')?.focus()}
-maintenance(){this.overlay='maintenance';this.showOverlay('<section class="dialog stack" role="dialog" aria-modal="true" aria-label="维护菜单"><div class="dialog-head"><h2>维护菜单</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>仅影响本机 Kiosk；不重发任何运动命令。</p>'+button('继续运行','maintenance.action',{command:'continue'},'primary')+button('重启界面','maintenance.action',{command:'restart_ui'})+button('退出到桌面','maintenance.action',{command:'exit'})+button('重启电脑','maintenance.action',{command:'reboot'},'danger')+'<h3>显示缩放</h3><div class="row">'+[.875,1,1.125].map(value=>button((value*100)+'%','scale',{value})).join('')+'</div>'+button('组件展示 · 内部','gallery')+'<h3>注册页面</h3><div class="row">'+[...pages.values()].filter(p=>p.navOrder===null&&!p.internal).map(p=>button(p.title,'nav',{id:p.id})).join('')+'</div>'+button('关闭','overlay.close')+'</section>')}
+maintenance(){this.overlay='maintenance';this.showOverlay('<section class="dialog stack" role="dialog" aria-modal="true" aria-label="维护菜单"><div class="dialog-head"><h2>维护菜单</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>仅影响本机 Kiosk；不重发任何运动命令。</p>'+button('XY 标定','calibration.open')+button('继续运行','maintenance.action',{command:'continue'},'primary')+button('重启界面','maintenance.action',{command:'restart_ui'})+button('退出到桌面','maintenance.action',{command:'exit'})+button('重启电脑','maintenance.action',{command:'reboot'},'danger')+'<h3>显示缩放</h3><div class="row">'+[.875,1,1.125].map(value=>button((value*100)+'%','scale',{value})).join('')+'</div>'+button('组件展示 · 内部','gallery')+'<h3>注册页面</h3><div class="row">'+[...pages.values()].filter(p=>p.navOrder===null&&!p.internal).map(p=>button(p.title,'nav',{id:p.id})).join('')+'</div>'+button('关闭','overlay.close')+'</section>')}
 renderConfirmation(){
 const pending=this.state?.confirmation;
 if(pending?.id===this.confirmId)return;

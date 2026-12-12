@@ -1,0 +1,356 @@
+// Run from MicroCleaningVision with node webui/qa/six-step.mjs.
+// This fixture never receives a bridge URL. All intents target its own loopback Mock.
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createHash, randomInt } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const project = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const pw = process.env.MCV_PLAYWRIGHT_PATH || join(project, 'node_modules', 'playwright');
+const { chromium } = await import(pathToFileURL(join(pw, 'index.mjs')).href);
+const root = await mkdtemp(join(tmpdir(), 'mcv-six-'));
+const screens = resolve(process.env.MCV_SIX_SCREENS || join(root, 'screens'));
+const pin = String(randomInt(100000, 1000000));
+await mkdir(screens, {recursive:true});
+await writeFile(join(root, 'kiosk.local.json'), JSON.stringify({pin,port:0}));
+console.log('MOCK · temporary evidence', root, 'screens', screens);
+
+// Keep tile count / motion protocol intact, only downsample the Mock sensor.
+// Replies to motion confirmations are sent by the fixture, never the application.
+const fixture = `
+import json, sys, threading
+from pathlib import Path
+import cv2, numpy as np
+from demo.web_bridge import Bridge, Server
+from demo import xy_scan
+sys.path.insert(0,'test')
+from test_scan_workflow import send
+from vision.test_xy_registration import sweeps
+
+root = Path(sys.argv[1])
+plan = xy_scan.plan_scan
+xy_scan.plan_scan = lambda width,height,**kwargs: plan(width,height,frame_width_px=64,frame_height_px=43,pixel_pitch_mm=.01375)
+original = xy_scan.execute_scan
+def scan(*args, **kwargs):
+    if (root/'fail').exists():
+        raise OSError("模拟写盘失败，请检查存储")
+    return original(*args, **kwargs)
+xy_scan.execute_scan = scan
+bridge = Bridge(root/'bridge',mode='mock',config_path=root/'kiosk.json',timeout=12,tick=.01)
+assert bridge.mode == "mock"
+frames = type(bridge.frames)
+preview = frames.preview
+def focus_sample(self):
+    if bridge.state['phase']=='review' and (root/'flat').exists():
+        return np.full((100,100,3),112,np.uint8)
+    return preview(self)
+frames.preview = focus_sample
+inbox = bridge.root/'calibration'/'inbox'
+inbox.mkdir(parents=True,exist_ok=True)
+def ruler(faint):
+    data = dict(source='synthetic', ruler_id='MOCK', method='ruler', pitch_um=100)
+    for axis in ('x','y'):
+        data[axis]=[]
+        for i,sweep in enumerate(sweeps(axis,faint=faint)):
+            batch=[]
+            for pulse,image in sweep:
+                name=f'{axis}-{i}-{pulse}.png'
+                (inbox/name).write_bytes(cv2.imencode('.png',image)[1].tobytes())
+                batch.append([pulse,name])
+            data[axis].append(batch)
+    (inbox/'hardware.txt').write_text("MOCK")
+    (inbox/'batch.json').write_text(json.dumps(data))
+def reply():
+    seen=set()
+    with bridge.changed:
+        while not bridge.closed.is_set():
+            request=bridge.confirm.poll_request()
+            if request and request['kind']=='motion' and request['id'] not in seen:
+                seen.add(request['id'])
+                send(bridge,'confirm',{'id':request['id'],'answer':True})
+            bridge.changed.wait(.01)
+server = Server(('127.0.0.1',0),bridge)
+threading.Thread(target=reply, daemon=True).start()
+threading.Thread(target=server.serve_forever, daemon=True).start()
+print('http://127.0.0.1:'+str(server.server_port),flush=True)
+try:
+    for cmd in sys.stdin:
+        ruler(cmd.strip()=='faint')
+        print('imported',flush=True)
+finally:
+    bridge.close()
+    server.shutdown()
+    server.server_close()
+    assert not any(b'PUMP' in line for line in bridge.serial.writes)
+`;
+const browser = await chromium.launch({headless:true, executablePath:process.env.MCV_QA_BROWSER||undefined});
+const errors = [];
+let page, child, output, closed;
+const click = name=>page.getByRole('button',{name,exact:true}).click();
+const field = name=>page.locator('[data-action="'+name+'"]');
+const state = ()=>page.evaluate(()=>document.querySelector('mcv-shell').state);
+async function wait(fn) {
+  await page.waitForFunction(fn,null,{timeout:55000});
+}
+async function stop() {
+  await page?.close();
+  if (!child) return;
+  child.stdin.end();
+  const [exitCode] = await closed;
+  assert.equal(exitCode,0);
+}
+async function start() {
+  await stop();
+  child = spawn(process.env.MCV_QA_PYTHON || 'python',['-B','-u','-c',fixture,root],{
+    cwd:project,windowsHide:true,stdio:['pipe','pipe','inherit'],
+    env:{...process.env,PYTHONUTF8:'1',TMPDIR:root,TEMP:root,TMP:root,MCV_DATA_DIR:join(root,'dataset')},
+  });
+  closed=once(child,'close');
+  output=createInterface({input:child.stdout})[Symbol.asyncIterator]();
+  const {value:url}=await output.next();
+  assert.match(url,/^http:\/\/127\.0\.0\.1:\d+$/);
+  page=await browser.newPage({viewport:{width:1280,height:800},locale:'zh-CN'});
+  page.setDefaultTimeout(5500);
+  page.on('pageerror',error=>{console.error('pageerror',error.message);errors.push(error.message)});
+  page.on('response',async r=>{
+    if (!r.ok() && r.request().method()==='POST') console.log(r.status(),await r.text());
+  });
+  await page.goto(url+'/#work');
+  await wait(()=>document.querySelector('mcv-shell')?.state?.mode==='mock');
+}
+async function shot(label) {
+  assert.deepEqual(errors,[]);
+  await page.evaluate(()=>document.fonts.ready);
+  await page.screenshot({path:join(screens,label+'.png'), animations:'disabled'});
+  console.log('OK',label);
+}
+async function step(n) {
+  await page.locator('.six[data-step="'+n+'"]').waitFor();
+  assert.equal(await page.locator('.workflow-steps li').count(),6);
+  assert.match(await page.locator('.workflow-steps [aria-current]').innerText(),new RegExp('^'+n));
+  assert.equal(await page.locator('.six-guide details[open]').count(),0);
+}
+async function arm() {
+  if (!(await state()).focus_requirements.armed_session) {
+    await click('持续武装');
+    await wait(()=>document.querySelector('mcv-shell').state.focus_requirements.armed_session);
+  }
+}
+async function scan(fail=false) {
+  if (!await page.locator('.work-mock-scan').count()) await click('MOCK 全流程');
+  if (!(await state()).camera) {
+    await page.locator('.work-scanning-controls [data-action="camera.open"]').click();
+    await wait(()=>document.querySelector('mcv-shell').state.camera);
+  }
+  await click('人工归零');
+  await page.locator('#modal mcv-confirm button',{hasText:'确认'}).click();
+  await wait(()=>document.querySelector('mcv-shell').state.position.known&&!document.querySelector('mcv-shell').state.busy);
+  await arm();
+  if (!fail) await shot('01-scan');
+  assert.ok(await page.locator('.work .audit [data-scan-footprint]').count());
+  await click('扫描 3×3 mm');
+  if (fail) {
+    await wait(()=>document.querySelector('mcv-shell').state.scan?.status==='failed');
+    assert.match(await page.locator('#content').innerText(),/扫描失败|写盘失败/);
+    await shot('01-scan-failed');
+    return;
+  }
+  await wait(()=>{const s=document.querySelector('mcv-shell').state;return s.phase==='review'||s.error});
+  assert.equal((await state()).panorama.frame_count,35);
+  await step(2);
+}
+async function draw(x,y) {
+  const before=(await state()).targets.length;
+  await click('＋ 添加人工形状');
+  await click('矩形');
+  const box=await page.locator('[data-editor-canvas]').boundingBox();
+  const left=box.x+box.width*x,top=box.y+box.height*y;
+  await page.mouse.move(left,top);
+  await page.mouse.down();
+  await page.mouse.move(left+47,top+36,{steps:6});
+  await page.mouse.up();
+  if (!before) await shot('02-draw');
+  await click('完成 → 全图审核');
+  await step(2);
+  const targets=(await state()).targets;
+  assert.equal(targets.length,before+1);
+  return targets.at(-1).id;
+}
+async function focus(low=false) {
+  await click('去对焦 →');
+  await step(3);
+  if ((await state()).focus_requirements.strategy!=='adaptive') await click('开启自适应');
+  await wait(()=>document.querySelector('mcv-shell').state.focus_requirements.strategy==='adaptive');
+  await arm();
+  if (!(await state()).focus_requirements.z_window_ready) {
+    await click('Z+500');
+    await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.focus_requirements.z_window_ready});
+  }
+  if (low) await writeFile(join(root,'flat'),'yes');
+  await click('移到目标并对焦');
+  await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.target_focus});
+  const f=(await state()).target_focus;
+  assert.equal(f.status,low?'low_confidence':'focused',JSON.stringify([f.reason,f.message]));
+  assert.equal(f.settings.search_mode,'adaptive');
+  if (!low) {
+    assert.equal(f.samples.at(-1).phase,'verify');
+    assert.ok(await page.locator('.six-chart circle').count()>10);
+    assert.match(await page.locator('.six-chart svg').textContent(),/µm/);
+  }
+  await shot(low?'03-low-confidence':'03-adaptive');
+}
+async function finish(choice) {
+  await click(choice==='skip'?'提前结束并保存':'保存报告 →');
+  await wait(()=>document.querySelector('mcv-shell').state.workflow.stage==='done');
+  await step(6);
+  const w=(await state()).workflow;
+  const dir=join(root,'bridge','workflow-runs',w.run_id);
+  const manifest=JSON.parse(await readFile(join(dir,'sha256.json')));
+  for (const [name,hash] of Object.entries(manifest)) {
+    assert.equal(createHash('sha256').update(await readFile(join(dir,name))).digest('hex'),hash);
+  }
+  const report=JSON.parse(await readFile(join(dir,'report.json')));
+  assert.equal(report.spray.pump_connected,false);
+  assert.equal(report.recheck.decisions.at(-1).choice,choice);
+  assert.deepEqual(report.recheck.visits,w.visits);
+  assert.match(await page.locator('.workflow-report').innerText(),/已保存到本机/);
+  await shot('06-'+choice);
+  const [html]=await Promise.all([
+    page.context().waitForEvent('page'),
+    page.getByRole('link',{name:'打开 HTML'}).click(),
+  ]);
+  await html.waitForLoadState('domcontentloaded');
+  const text=await html.locator('body').innerText();
+  assert.match(text,choice==='force'?/强制继续/:/跳过/);
+  if (choice==='force') {
+    assert.match(text,/需复核/);
+    await html.screenshot({path:join(screens,'06-html.png'),animations:'disabled'});
+  }
+  await html.close();
+}
+async function maintenance() {
+  await page.locator('[data-logo]').hover();
+  await page.mouse.down();
+  await page.locator('#modal input').waitFor();
+  await page.mouse.up();
+  await page.locator('#modal input').fill(pin);
+  await field('pin.submit').click();
+  await click('XY 标定');
+  for (const cmd of ['faint','normal']) {
+    child.stdin.write(cmd+'\n');
+    assert.equal((await output.next()).value,'imported');
+    await click('量测已导入图像');
+    if (cmd==='faint') {
+      await page.locator('.six-cal [role="alert"]').waitFor();
+      assert.match(await page.locator('.six-cal').innerText(),/漏检/);
+    } else {
+      await page.locator('.six-cal table').waitFor();
+      assert.equal(await field('calibration.approve').count(),0);
+      assert.match(await page.locator('.six-cal').innerText(),/合成候选，不可生效/);
+    }
+    await shot('maintenance-'+cmd);
+  }
+  await page.locator('.six-cal [data-action="overlay.close"]').click();
+}
+try {
+  await start();
+  await scan();
+  await click('← 扫描与对照');
+  await step(1);
+  await click('重建对照');
+  await wait(()=>document.querySelector('mcv-shell').state.workflow.alignment);
+  const aligned=(await state()).workflow.alignment;
+  assert.equal(aligned.for_positioning,false);
+  assert.ok(aligned.success||aligned.reason);
+  await wait(()=>[...document.querySelectorAll('.six-compare img')].filter(i=>i.naturalWidth).length===2);
+  assert.doesNotMatch(await page.locator('.six').innerText(),/rejected_edges|insufficient_overlap/);
+  await shot('01-compare');
+  await click('在原图标点 →');
+  const first=await draw(.43,.42);
+  const second=await draw(.56,.59);
+  await field('target.review').last().click();
+  await wait(()=>!document.querySelector('mcv-shell').state.targets[1].included);
+  await field('target.select').first().click();
+  await page.waitForFunction(id=>document.querySelector('mcv-shell').state.selected===id,first);
+  const area=Number(await page.locator('[data-shape-area]').getAttribute('data-shape-area'));
+  assert.equal(await page.locator('[data-target-area]').first().innerText(),area.toFixed(3)+' mm²');
+  await shot('02-targets');
+  await focus();
+  await click('检查微调 →');
+  await step(4);
+  await click('微调当前目标');
+  await field('adjust.exit').waitFor();
+  await shot('04-adjust');
+  await click('退出微调');
+  await step(4);
+  await shot('04-checked');
+  await click('去复检 →');
+  await step(5);
+  await arm();
+  const initial=(await state()).position;
+  await click('手动点动');
+  await page.locator('[data-gears] button').first().click();
+  await page.locator('.knob-dial').press('ArrowRight');
+  await page.waitForFunction(x=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.position.x_steps!==x},initial.x_steps);
+  await click('← 返回流程');
+  await step(5);
+  await arm();
+  await click('确认回位并复检');
+  await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.workflow.visits.length===1});
+  const s=await state(), visit=s.workflow.visits[0];
+  assert.equal(visit.id,first);
+  assert.equal(visit.arrived,true);
+  assert.equal(visit.result.decision,'review');
+  assert.equal(visit.result.removal_rate,null);
+  assert.equal(s.position.x_steps,initial.x_steps);
+  assert.ok(visit.sha256);
+  assert.match(await page.locator('.six-history').innerText(),/未核实实位|未核验实际位置/);
+  await shot('05-review');
+  await click('登记补喷');
+  await wait(()=>document.querySelector('mcv-shell').state.workflow.decisions.length===1);
+  await click('跳过');
+  await wait(()=>document.querySelector('mcv-shell').state.workflow.decisions.at(-1).choice==='skip');
+  await click('强制继续');
+  await wait(()=>document.querySelector('mcv-shell').state.workflow.decisions.at(-1).choice==='force');
+  assert.deepEqual((await state()).workflow.decisions.map(d=>d.choice),['respray','skip','force']);
+  await finish('force');
+  await start();
+  await step(6);
+  const reopened=await state();
+  assert.equal(reopened.armed,false);
+  assert.equal(reopened.targets.find(t=>t.id===second).included,false);
+  assert.equal(reopened.workflow.decisions.at(-1).choice,'force');
+  await shot('06-restored');
+  await maintenance();
+  await click('新一轮');
+  await wait(()=>!document.querySelector('mcv-shell').state.workflow);
+  await scan();
+  await draw(.44,.43);
+  await focus(true);
+  await finish('skip');
+  await click('新一轮');
+  await wait(()=>!document.querySelector('mcv-shell').state.workflow);
+  await writeFile(join(root,'fail'),'yes');
+  await scan(true);
+  await start();
+  assert.equal((await state()).panorama,null);
+  assert.match(await page.locator('#content').innerText(),/扫描失败|写盘失败/);
+  assert.equal(await field('zero').isEnabled(),true);
+  await shot('01-scan-failed-restored');
+  assert.deepEqual(errors,[]);
+} catch (error) {
+  if (page&&!page.isClosed()) {
+    console.error((await state()).logs.slice(-5));
+    console.error((await page.locator('body').innerText()).slice(0,1350));
+    await page.screenshot({path:join(root,'failure.png')});
+  }
+  throw error;
+} finally {
+  await stop();
+  await browser.close();
+}

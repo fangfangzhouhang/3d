@@ -1,8 +1,9 @@
+import {guide} from './six-step.js';
 import './live-view.js';
 import {View,button,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
 import {cameraFrameLabel,cameraViewHTML,scanSafetyHTML} from './camera-view.js';
-import {reviewHTML,reportRoundsHTML,rollAttrs,scanFootprintHTML,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesWorkflowWorkspace,workflowActionsHTML} from './loop.js';
+import {sixHTML,reviewHTML,reportRoundsHTML,rollAttrs,scanFootprintHTML,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesWorkflowWorkspace,workflowActionsHTML} from './loop.js';
 import {latestTarget,targetJudgment,workTargetMarkers} from './target-shapes.js';
 import {DEFAULT_XY_STEPS_PER_MM,gearStepsForMm,xyGearsForScale} from './xy-scale.js';
 import './annotation.js';
@@ -47,11 +48,10 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
       '<div class="row">'+button('人工归零','zero',{},'',active||!online||s.stopped)+
       button('持续武装','arm',{mode:'session'},'',active||!online||s.stopped||sessionArmed||!s.position?.known)+'</div>'+
       '<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>'+
-      scanFootprintHTML(s)+
       (reason?'<p class="muted">'+e(reason)+'</p>':''):scanProgressHTML(s.scan);
     return '<div class="card controls'+(explicit?' work-scanning-controls':'')+'"><div class="row">'+camera+
       (explicit?'':button('扫描合成全图','detect',{},'primary',active||phase!=='live'))+
-      '</div>'+scanControls+'<div class="row">'+finish+stop+(explicit?'':workflowChoice)+'</div>'+
+      '</div>'+scanControls+'<div class="row">'+(explicit?'':finish)+stop+(explicit?'':workflowChoice)+'</div>'+
       (explicit?'<div class="row">'+workflowChoice+'</div>':'')+'</div>';
   }
 
@@ -61,7 +61,7 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
   const zero = button('人工归零','zero',{},'',active||!online);
   const arm = button(sessionArmed?'解除武装':'持续武装',sessionArmed?'disarm':'arm',
     sessionArmed?{}:{mode:'session'},'',active||!online||s.stopped||!s.position?.known);
-  const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>' + scanFootprintHTML(s);
+  const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>';
   const mark = phase === 'review' ? button('添加人工形状','panorama.mark-toggle',{},'',active||s.stopped) : '';
   return '<div class="card controls work-scanning-controls">' +
     (scanning ? '' : '<div class="row">'+camera+zero+arm+'</div>') +
@@ -69,7 +69,7 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
     scanProgressHTML(s.scan) +
     (!scanning && phase !== 'review' && reason?'<p class="muted">'+e(reason)+'</p>':'') +
     (s.error ? '<p role="alert">'+e(s.error)+'</p>' : '') +
-    '<div class="row">'+mark+finish+stop+'</div></div>';
+    '<div class="row">'+mark+(partial||phase==='review'?finish:'')+stop+'</div></div>';
 }
 
 class Work extends View{
@@ -84,6 +84,10 @@ if(s.adjustment?.active){
 }
 if(usesWorkflowWorkspace(s)){
   const showLight=real&&phase==='review'&&(!s.workflow||s.workflow.stage==='ready');
+  if(s.workflow&&Array.isArray(s.workflow.visits)&&(s.panorama||s.workflow.history_only)){
+    this.innerHTML=sixHTML(s,online,showLight?workLightHTML(s,online):'');
+    return;
+  }
   this.innerHTML=s.panorama
     ? reviewHTML(s,{...this.data,reviewMode:'review',workspace:true,deviceControls:showLight?workLightHTML(s,online):''})
     : '<section class="page workflow-partial"><div class="page-head"><h1>运行工作台</h1></div><div class="card"><h2>扫描未完成</h2>'+
@@ -93,9 +97,9 @@ if(usesWorkflowWorkspace(s)){
 }
 const modeStatus=real?'<p class="tag">REAL · 采像与运动</p>':portraitStatus(s);
 this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' work-real':explicitMock?' work-mock-scan':'')+'"><aside class="rail"><div class="card brand-card"><h1>清洗工作台</h1>'+modeStatus+
-  '</div>'+positionCard(s,{entry:true})+(real?workLightHTML(s,online):'')+
+  '</div>'+positionCard(s,{entry:!(real||explicitMock)})+(real?workLightHTML(s,online):'')+
   '<div class="metrics" id="metrics"></div><div class="card"><div id="status"></div><div class="meta-grid"><div><small>泵 / 阀</small><span>'+
-  (s.pump?'模拟运行':'未运行')+'</span></div></div></div><div class="card"><h3>闭环进度</h3><div id="steps"></div></div><div class="card" id="hints"><h3>操作提示</h3></div></aside><div class="stage">'+
+  (real?'无信号 · 未接泵':s.pump?'模拟运行':'未运行')+'</span></div></div></div><div class="card"><h3>闭环进度</h3><div id="steps"></div></div><div class="card" id="hints"><h3>操作提示</h3></div></aside><div class="stage">'+
   scanSafetyHTML(s)+cameraViewHTML(s,{workflow:true,online})+
   '<div id="markers"></div><div id="target-detail"></div><div class="stage-caption">'+e([cameraFrameLabel(s),PHASES[phase]||phase].filter(Boolean).join(' · '))+
   '</div></div><div class="deck"><div class="card audit"><h3>'+(s.report?'本轮结果':'目标审核')+'</h3><div id="targets"></div></div>'+
@@ -114,6 +118,15 @@ else if(!ts.length)this.querySelector('#targets').innerHTML=real&&!s.panorama
 else ts.forEach(t=>fill(this,'#targets','mcv-check',{...t,disabled:phase!=='review'||active}));
 this.querySelector('#markers').innerHTML=workTargetMarkers(s);
 const target=ts.find(t=>t.id===s.selected);
+if(real||explicitMock){
+  this.querySelector('.brand-card').outerHTML=guide(1);
+  this.querySelector('#metrics').remove();
+  this.querySelector('#steps').parentElement.remove();
+  this.querySelector('#hints').innerHTML=real?'<p>动力电源、硬件 ARM、实际位置与泵反馈无信号。位置仅来自脉冲账本。</p>':'<p>MOCK · 仅离线验证。未接泵 · 模拟喷射</p>';
+  const problem=s.scan?.failure_message||s.error;
+  this.querySelector('.audit').innerHTML='<h3>扫描准备</h3><p '+(problem?'role="alert"':'role="status"')+'>'+
+    e(problem||scanReadiness(s,'detect',online)||'请选择扫描范围')+'</p>'+scanFootprintHTML(s);
+}
 if(target&&phase==='review'&&!real)fill(this,'#target-detail','mcv-glass',target);
 }
 }

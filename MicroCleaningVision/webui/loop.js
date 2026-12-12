@@ -1,3 +1,4 @@
+import {steps,workspace as sixWorkspace} from './six-step.js';
 import {button,escape as e} from './components.js';
 import {areaMm,geometryFromTarget} from './shape-geometry.js';
 import {shapeOverlay,legacyMarkersHTML,latestTarget} from './target-shapes.js';
@@ -12,7 +13,8 @@ export function targetGeometryArea(target,panorama){
 function manualEntry(target,panorama,disabled,context){
   if(target.source!=='manual')return '';
   const area=targetGeometryArea(target,panorama);
-  return '<div class="row" data-manual-entry="'+e(target.id)+'">'+(area===null?'':'<span data-target-area="'+e(area)+'"'+rollAttrs('manual-'+context+'-'+target.id,area,{decimals:3,suffix:' mm²'})+'>'+area.toFixed(3)+' mm²</span>')+button('改形状','annotation.edit',{id:target.id},'',disabled)+'</div>';
+  const animation=context==='six'?'':rollAttrs('manual-'+context+'-'+target.id,area,{decimals:3,suffix:' mm²'});
+  return '<div class="row" data-manual-entry="'+e(target.id)+'">'+(area===null?'':'<span data-target-area="'+e(area)+'"'+animation+'>'+area.toFixed(3)+' mm²</span>')+button('改形状','annotation.edit',{id:target.id},'',disabled)+'</div>';
 }
 
 // Presentation metadata only. The original formatted text remains the final value.
@@ -35,14 +37,18 @@ export function usesWorkflowWorkspace(state){
   return Boolean(state.scan?.artifact_id&&(state.mode==='real'||state.workflow)&&['done','stopped'].includes(state.phase));
 }
 
-export function workflowStepsHTML(state){
-  const stage=state.workflow?.stage;
-  const active=stage==='done'?7:stage==='reporting'||stage==='report_failed'?6:stage==='simulating'||state.workflow?.ready?5:
-    state.adjustment?.active||state.target_focus?.status==='focused'?4:
-    (state.targets||[]).some(target=>target.included)?3:state.panorama?2:1;
-  const steps=[state.mode==='real'?'实机扫描':'MOCK 扫描','人工标注','Z 对焦','人工微调','MOCK 喷洗与复检','报告','归档'];
-  return '<ol class="workflow-steps" aria-label="运行流程">'+steps.map((step,index)=>
-    '<li'+(index+1===active?' aria-current="step"':'')+'>'+step+'</li>').join('')+'</ol>';
+export const workflowStepsHTML=steps;
+
+export function sixHTML(s,online,deviceControls){
+  const t=s.targets?.find(v=>v.id===s.selected);
+  return sixWorkspace(s,{online,deviceControls,views:{
+    target:r=>focusTargetRow(r,t,s.panorama,!online||s.busy||s.stopped,'six'),
+    focus:targetFocusHTML(s,t,online,true),
+    panorama:s.panorama?'<div class="six-plane" style="--ratio:'+Number(s.panorama.width_px)/Number(s.panorama.height_px)+
+      ';--label-size:'+Number(s.panorama.width_px)*.028+'px">'+panoramaScene(s,{})+'</div>':'',
+    rescan:scanPresetButtons(s,'rescan',{online}),footprint:scanFootprintHTML(s),
+    report:workflowActionsHTML(s,{online})
+  }});
 }
 
 export function loopRoute(state,previous,route){
@@ -142,7 +148,7 @@ function focusRecovery(s,online){
   return '';
 }
 
-function targetFocusHTML(s,target,online){
+function targetFocusHTML(s,target,online,formal=false){
   const requirements=s.focus_requirements||{};
   const position=s.position||{};
   const xyz=knownXYZ(s);
@@ -175,6 +181,8 @@ function targetFocusHTML(s,target,online){
     (!requirements.armed_session?button('持续武装','arm',{mode:'session'},'',
       Boolean(blocked)||!xyz):'');
   const detail=focused?(readyToAdjust?'Z 焦点 ':'上次 Z 焦点 ')+fixed(focus.Z_focus)+' µm'
+    : formal&&focus?.status==='low_confidence'?
+      (focus.reason?.endsWith('flat_curve')?'不同高度清晰度太接近，请调光后再试':'没有可靠焦点，请调光或换个目标')
     : focus?.message||focus?.reason||'';
   return '<section class="card target-focus" aria-label="目标对焦">'+
     '<div class="workflow-heading"><span class="tag">'+(s.mode==='real'?'REAL':'MOCK')+'</span><h3>Z 自动对焦'+(target?' · '+e(target.id):'')+'</h3></div>'+
@@ -182,8 +190,8 @@ function targetFocusHTML(s,target,online){
       (detail?' · '+e(detail):'')+'</p>':'')+
     (focusReason&&!(focusing&&s.confirmation)?'<p class="muted">'+e(focusReason)+'</p>':'')+
     '<div class="row">'+button('移到目标并对焦','target.focus',{id:target?.id},'primary',Boolean(focusReason),focusReason)+
-    button('微调当前目标','adjust.enter',{},'',Boolean(blocked)||!readyToAdjust||!target?.included,
-      blocked||(!readyToAdjust?'请先完成当前目标对焦':''))+'</div>'+
+    (formal?'':button('微调当前目标','adjust.enter',{},'',Boolean(blocked)||!readyToAdjust||!target?.included,
+      blocked||(!readyToAdjust?'请先完成当前目标对焦':'')))+'</div>'+
     (setup?'<div class="row focus-recovery" aria-label="连接与定位">'+setup+'</div>':'')+
     (xyz&&!requirements.z_window_ready&&requirements.lower_limit_fitted?
       '<details class="focus-coarse" open><summary>Z 粗调 · '+measuredZ+e(position.z_steps)+' 脉冲</summary>'+
@@ -193,7 +201,7 @@ function targetFocusHTML(s,target,online){
     '</section>';
 }
 
-function focusTargetRow(target,selected,panorama,disabled){
+function focusTargetRow(target,selected,panorama,disabled,context='ledger'){
   const active=selected?.id===target.id;
   const state=target.included?'纳入':'排除';
   const name=button(target.id+' '+source(target),'target.select',{id:target.id},active?'selected':'',disabled)
@@ -201,7 +209,7 @@ function focusTargetRow(target,selected,panorama,disabled){
   const include=button(state,'target.review',{id:target.id,included:!target.included},'',disabled)
     .replace('data-action=','aria-label="'+e(target.id+' 纳入清单')+'" aria-pressed="'+!!target.included+'" data-action=');
   return '<div class="focus-target-row" data-review-target="'+e(target.id)+'">'+name+include+'</div>'+
-    manualEntry(target,panorama,disabled,'ledger');
+    manualEntry(target,panorama,disabled,context);
 }
 
 const ARCHIVE_STATUS={pending:'待同步',synced:'已同步',failed:'同步失败'};
@@ -219,21 +227,22 @@ export function workflowActionsHTML(s,{online=true}={}){
   const active=!online||s.busy||Boolean(s.confirmation)||['simulating','reporting'].includes(stage);
   const processed=recheck.length>0;
   const canFinish=Boolean(s.workflow&&s.scan?.artifact_id)&&stage!=='done';
-  const progress=stage==='reporting'?'正在生成运行报告':s.confirmation?.kind==='clean'?'等待确认模拟喷洗和复检'
+  const formal=Array.isArray(workflow.visits)&&!processed;
+  const progress=formal?stage==='done'?'报告已保存':stage==='report_failed'?'请检查磁盘空间后重试':stage==='reporting'?'正在写入本机':'可保存当前记录':stage==='reporting'?'正在生成运行报告':s.confirmation?.kind==='clean'?'等待确认模拟喷洗和复检'
     : stage==='simulating'?(s.phase==='rechecking'?'正在模拟复检':s.phase==='cleaning'?'正在模拟喷洗':'正在准备模拟喷洗与复检')
     : processed?'模拟喷洗与复检已完成'
     : stage==='done'?'本轮未执行模拟喷洗与复检'
     : online?(workflow.ready?'已完成对焦与微调，可开始模拟':workflow.blocked_reason||'选中目标并完成对焦与微调后可模拟处理'):'等待桥连接';
   const archiveStatus=ARCHIVE_STATUS[report.status]||'';
-  const archiveDetails=report.status==='pending'?'游戏本共享可达后自动补送'
+  const archiveDetails=report.status==='pending'?(report.error||'游戏本共享可达后自动补送')
     : report.status==='failed'?(report.error||'请查看运行日志'):'';
   const links=runReportLink(report.links?.html,'打开 HTML')+runReportLink(report.links?.json,'打开 JSON');
   return '<section class="card workflow-actions" aria-label="模拟处理与报告" data-post-focus-actions>'+
-    '<div class="workflow-heading"><span class="tag">MOCK</span><h3>模拟喷洗与模拟复检</h3></div>'+
+    (formal?'':'<div class="workflow-heading"><span class="tag">MOCK</span><h3>模拟喷洗与模拟复检</h3></div>')+
     '<p role="status" data-simulation-status>'+e(progress)+'</p>'+
     (processed?'<ul class="workflow-verdicts" aria-label="模拟复检结果">'+recheck.map(row=>
       '<li>'+e(row.id)+' <strong>'+ (row.passed===true?'模拟达标':row.passed===false?'模拟未达标':'模拟判定未记录')+'</strong></li>').join('')+'</ul>':'')+
-    (!processed&&!['done','report_failed','reporting'].includes(stage)&&!s.stopped
+    (!formal&&!processed&&s.mode==='mock'&&!['done','report_failed','reporting'].includes(stage)&&!s.stopped
       ? '<div class="row">'+button('模拟喷洗＋复检','workflow.simulate',{},'primary',active||!workflow.ready,workflow.blocked_reason)+'</div>':'')+
     '<div class="workflow-report"><h3>运行报告</h3>'+
     (stage==='report_failed'?'<p role="alert">报告生成失败'+(workflow.error?' · '+e(workflow.error):'')+'</p>':'')+
