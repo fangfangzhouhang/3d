@@ -1,6 +1,6 @@
 # 续接 · feat/stitch-alignment
 
-2026-12-12。基线 b748f3d（PR #48）。已提交并推送 WIP 检查点，地基修复在首个提交，功能与后续修正独立。提交顺序 e9ecc5f → 0ba183f → 1d7e6e9 → f6f4961。算法与专项验证已完成，本次紧急存档时四支全量回归尚在收尾。先读本文件、根目录及项目 AGENTS.md，再读 [审核](audit-report.md)、[STITCH-ALIGNMENT.md](STITCH-ALIGNMENT.md) 和 [最新汇总](DELIVERY.md)。以汇总中的终验结果为准。
+2026-12-12。基线 b748f3d（PR #48）。已提交并推送 WIP 检查点，地基修复在首个提交，功能与后续修正独立。提交顺序 e9ecc5f → 0ba183f → 1d7e6e9 → f6f4961。算法与专项验证已完成，存档后终验通过，Python 1000 + 396（主测试 + 子测试），Web 49/49。先读本文件、根目录及项目 AGENTS.md，再读 [审核](audit-report.md)、[STITCH-ALIGNMENT.md](STITCH-ALIGNMENT.md) 和 [最新汇总](DELIVERY.md)。以汇总中的终验结果为准。
 
 修空洞报告与失败卡在扫描态。demo.stitch_alignment 从清单和灰度图块离线重建，邻边相关、局部复核、全局平移、暗角和亮度校正、羽化。失败整图回退名义坐标并报告。
 
@@ -19,7 +19,7 @@ PYTHONPATH=. python test/stitch_fullsize.py
 
 ## 续接步骤与卡点
 
-检查 git status 和 HEAD，再执行上方命令。若汇总未更新，隔离临时克隆运行 python -m pytest -q test 和 node --test --test-concurrency=1 webui/qa/test-*.mjs。用仓外临时目录和支持本地归档的 Playwright Headless Shell，详见审核 T1–T3。以当前分支为单位留证，demo/web_bridge.py 为共享文件，禁止强行合并。
+检查 git status 和 HEAD，再执行上方命令。完整回归请在隔离临时克隆运行 python -m pytest -q test 和 node --test --test-concurrency=1 webui/qa/test-*.mjs。用仓外临时目录和支持本地归档的 Playwright Headless Shell，详见审核 T1–T3。以当前分支为单位留证，demo/web_bridge.py 为共享文件，禁止强行合并。
 
 缺真图与相机方向实证。用留出的 scan_manifest.json 及 tiles/ 跑 python -m demo.stitch_alignment 清单 新目录，按纹理统计 success_rate、alignment_succeeded 和 fallback_reason。未核验逆映射前禁止用重建图定位。
 
