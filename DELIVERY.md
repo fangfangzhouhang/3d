@@ -1,3 +1,13 @@
+# 2026-12-12　施工单第 1 步 · recheck-ledger
+
+功能提交 69d0e5ca6b12ec2094ef7cbff61b687754eafcef，原分支起点 c7a9f51ff5af592e26c9528a47d7cd2f703443c4。独立离线测试，无实机、无部署。
+
+test/vision/test_recheck_drift.py 的 test_global_brightening_cannot_remove_material 在 +8、+12 下保持 0%，+20 转人工。test_thin_cut_blocks_high_iou_pass 拒绝交并比 23/24 的断带。test_reusing_nonadjacent_after_is_atomic 拒绝换号复用图像。原 120/120 与多轮账本复算保持。仅校正共同背景的整体中位偏移，局部反光和真实形态还需验证。
+
+994 passed, 1 warning, 406 subtests passed in 80.23s (0:01:20)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。见 acceptance/recheck-ledger-repair.txt 和 recheck-ledger.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
+
+---
+
 # 显影设备离线算法验收 · 2026-12-12
 
 四支均从 `b748f3d7f489eb739fb0a40815ee22520bbdc078` 独立分出。地基修复先提交，后续算法、加压修正、WIP 检查点和交接分开记录。已推送至 GitHub 的四个功能分支，未合并、未推 main。历史 DELIVERY 原文保留在本节之后。

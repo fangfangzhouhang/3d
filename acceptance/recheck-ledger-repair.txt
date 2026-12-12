@@ -1,0 +1,28 @@
+recheck-ledger 69d0e5ca6b12ec2094ef7cbff61b687754eafcef
+974/974 retained
+
+recheck-red.log
+FAIL: test_global_brightening_cannot_remove_material (test_recheck_drift.RecheckGuardTests.test_global_brightening_cannot_remove_material) (shift=8)
+FAIL: test_global_brightening_cannot_remove_material (test_recheck_drift.RecheckGuardTests.test_global_brightening_cannot_remove_material) (shift=12)
+FAIL: test_global_brightening_cannot_remove_material (test_recheck_drift.RecheckGuardTests.test_global_brightening_cannot_remove_material) (shift=20)
+FAIL: test_partial_removal_under_shift_retains_near_threshold_pixels (test_recheck_drift.RecheckGuardTests.test_partial_removal_under_shift_retains_near_threshold_pixels)
+FAIL: test_reusing_nonadjacent_after_is_atomic (test_recheck_drift.RecheckGuardTests.test_reusing_nonadjacent_after_is_atomic)
+FAIL: test_thin_cut_blocks_high_iou_pass (test_recheck_drift.RecheckGuardTests.test_thin_cut_blocks_high_iou_pass)
+Ran 4 tests in 0.017s
+FAILED (failures=6)
+
+recheck-green.log
+Ran 16 tests in 0.951s
+OK
+SYNTHETIC n=120 max_error_pp=1.42e-14 mean_error_pp=2.84e-15 correct=120/120
+SYNTHETIC S01 89.2% -> 98.9%, S02 90.0%, verified SQLite replay
+
+recheck.pylog
+994 passed, 1 warning, 406 subtests passed in 80.23s (0:01:20)
+
+recheck.http
+4 passed, 1 warning, 7 subtests passed in 2.72s
+
+recheck.node
+ℹ pass 49
+ℹ fail 0
