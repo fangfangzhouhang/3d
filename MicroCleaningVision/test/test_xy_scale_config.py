@@ -4,8 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from uuid import uuid4
 
-from demo.web_bridge import Bridge
+from demo.web_bridge import Bridge, VERSION
 from demo.xy_scale import xy_step_presets
 from tools.kiosk.config import load_config, local_config_path
 
@@ -52,6 +53,32 @@ class ConfiguredScaleTests(unittest.TestCase):
         self.assertFalse(state.get("scan_previews"))
         req = SimpleNamespace(lines=["MOVEXY 640 FWD 0 FWD"])
         self.assertIn("名义值", "\n".join(bridge.confirm.motion_lines(req, {})))
+
+    def capture_sidecar(self, bridge):
+        def send(action, **args):
+            return bridge.submit(dict(protocol=VERSION, request_id=uuid4().hex, intent=action, args=args))
+
+        send("camera.open")  # Synthetic MockFrames only.
+        bridge.position_cache.update(known=True, x_steps=640, y_steps=-320, z_steps=1250)
+        group_id = send("dataset.open", design_id="D1", batch_id="B1", resin_batch="R1",
+                        category="未固化")["group_id"]
+        event = send("dataset.capture", group_id=group_id, role="pre_develop")
+        send("dataset.close", group_id=group_id)
+        return json.loads(Path(event["path"]).with_suffix(".json").read_bytes())
+
+    def test_conflicting_scale_keeps_only_known_z_in_saved_sidecar(self):
+        bridge = self.configure({"xy_steps_per_mm": 500}, {"scan": {"xy_steps_per_mm": 640}})
+        photo = self.capture_sidecar(bridge)
+        self.assertIsNone(photo["stage_x"])
+        self.assertIsNone(photo["stage_y"])
+        self.assertEqual(photo["stage_z"], 1.25)
+        self.assertIn("不一致", photo["xy_scale_warning"])
+
+    def test_valid_scale_preserves_sidecar_contract(self):
+        bridge = self.configure({}, {"scan": {"xy_steps_per_mm": 640}})
+        photo = self.capture_sidecar(bridge)
+        self.assertEqual((photo["stage_x"], photo["stage_y"], photo["stage_z"]), (1, -0.5, 1.25))
+        self.assertNotIn("xy_scale_warning", photo)
 
     def test_positive_half_pulses_match_web_gears(self):
         self.assertEqual(xy_step_presets(325)[:2], (33, 163))

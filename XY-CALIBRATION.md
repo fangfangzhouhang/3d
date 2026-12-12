@@ -71,13 +71,15 @@ print(c.x.steps_for_pixels(40), c.y.pixels_for_steps(-6))
 
 ## 迭代记录
 
-1. 审核与地基。基线局部修改尺度会丢失行程框和方向，配置 640 后确认文字仍按默认比例显示，正档位取半规则不一致。先跑新配置测试 4 项全红。提交 `fa54019` 仅按键合并 scan、传递显示尺度、冲突时标注 `xy_scale_warning`、正档半步向上取整并订正 Z 注释。4 项全绿。运行下方定向回归得到 64 passed、58 subtests passed。配置冲突时仍按原策略拒绝扫描，快照和确认文字提示回落，独立采集侧车文件仍没有这个警示字段。
+1. 审核与地基。基线局部修改尺度会丢失行程框和方向，配置 640 后确认文字仍按默认比例显示，正档位取半规则不一致。先跑新配置测试 4 项全红。提交 `fa54019` 仅按键合并 scan、传递显示尺度、冲突时标注 `xy_scale_warning`、正档半步向上取整并订正 Z 注释。4 项全绿。运行下方定向回归得到 64 passed、58 subtests passed。配置冲突时仍按原策略拒绝扫描，快照和确认文字提示回落，该轮采集照片的同名 JSON 仍缺少警示字段，第 5 轮已修正。
 2. 首版 `b846729`。直接用 `test.vision` 模块路径时本机标准库同名包抢先，未收集到测试。改用上面的 discovery 命令，5 项通过。空白、周期、断刻、重复帧、重复位置、方向反转、位移残差、重复性和坏输入均有负例，源字段篡改和合成复核拒绝均已验证。
 3. 扩展试验。用测试中的 `series` 在 X (0.2854, 612, −1)、Y (0.2845, 920, +1) 模型上取格距 31 µm、种子 5/19、X 角度 0/5/10/14/17/−15°、Y 取反、噪声 σ 0/12/18，共 18 组均返回候选。另以 3088×2064、100 µm 格距、0.2854 µm/px、σ12、0/7/15° 检出 9 刻，格距分别为 350.393、350.386、350.384 px。正式断言覆盖其中最强噪声的 ±17° 双轴组与 7° 全幅单帧。
 4. 反例与修复。首版给位移残差增加 1e-15 后按原格式重算校验和，回读因浮点逐位重算不等而失败。提交 `3fbf4b7` 分开校验原始哈希和派生值，微小误差回读通过，篡改并重新计算校验和的错误步/mm、负格距、过大残差、动作许可仍拒绝。增加 PNG 批量入口并通过中文路径和跨进程回读测试。共 9 项合成测试通过。再将下方定向命令追加 `test/vision/test_xy_calibration.py`，合计 73 passed、64 subtests passed。
+5. 补全 XY-3。实际开 Mock 样本组、保存照片、关组并回读同名 JSON。修正前 1 过 1 败，顶层 500 和 scan 640 冲突时仍把 640 步写成 2.0 mm。改为严格解析尺度，出错时 `stage_x`、`stage_y` 记录已有未知值 null，带 `xy_scale_warning`，保留已知 `stage_z`。正常配置不新增字段。归档器 `demo/capture_store.py` 保留扩展键，回放读取器 `demo/autofocus.py` 不依赖 XY 键。下方第二条命令验证修复，35 项通过。
 
 ```sh
 python -m pytest test/test_xy_scale_config.py test/test_jog_panel.py test/test_web_kiosk_config.py test/test_scale_scan_guard_and_report.py test/test_manual_jog.py test/test_manual_jog_z.py -q
+python -m pytest test/test_xy_scale_config.py test/test_capture_categories.py test/test_scan_workflow.py::test_open_capture_close_with_optional_identifiers test/test_autofocus_frozen.py -q
 ```
 
 ### 量化结果

@@ -2143,7 +2143,13 @@ class Bridge:
     def _dataset_photo_context(self, role):
         from demo import xy_scale
 
-        xy_steps_per_mm = self._xy_steps_per_mm()
+        # Never archive a display fallback as measured XY coordinates.
+        xy_warning = None
+        try:
+            xy_steps_per_mm = self._xy_steps_per_mm(strict=True)
+        except (TypeError, ValueError) as exc:
+            xy_steps_per_mm = None
+            xy_warning = f"XY 配置无效，未记录 X/Y 毫米位置（{exc}）"
         z_steps_per_mm = xy_scale.Z_STEPS_PER_MM
         frame = self.state["frame"]
         if not self._preview_active() or not isinstance(frame, str) or not frame.startswith(PNG_PREFIX):
@@ -2156,7 +2162,7 @@ class Bridge:
         steps = (position["x_steps"], position["y_steps"], position["z_steps"])
         if not position["known"] or self.worker_busy:
             steps = (None, None, None)
-        x, y, z = (None if step is None else step / per_mm
+        x, y, z = (None if step is None or per_mm is None else step / per_mm
                    for step, per_mm in zip(steps, (xy_steps_per_mm, xy_steps_per_mm, z_steps_per_mm)))
         light = self.light_controller.snapshot()
         light_percent = (light["percent"] if light["enabled"] else 0) if light["enabled"] is not None else None
@@ -2165,6 +2171,8 @@ class Bridge:
         sidecar = dict(file=f"{source}-{stamp}-{secrets.token_hex(5)}.png", role=role,
                        captured_at=now.isoformat(timespec="milliseconds"), stage_x=x, stage_y=y, stage_z=z,
                        exposure_us=exposure, gain=gain, light_percent=light_percent, source=source)
+        if xy_warning:
+            sidecar["xy_scale_warning"] = xy_warning
         return frame, sidecar
 
     def _submit_dataset(self, action, args, request_id, signature):
