@@ -314,18 +314,22 @@ class WorkflowArchive:
             state = self._states.get(run_id)
             return deepcopy(state) if state is not None else None
 
-    def verified_status(self, run_id):
+    def verified_report(self, run_id):
         """Verify the requested local copy independently of share connectivity."""
         state = self.status(run_id)
         if not state:
-            return None
+            return None, None
         try:
             if not state["files"]:
                 raise ValueError("本机报告缺少有效清单")
-            _verify(self.root / run_id, state["files"])
+            directory = self.root / run_id
+            _verify(directory, state["files"])
+            report = json.loads((directory / "report.json").read_bytes())
+            if not isinstance(report, dict) or report.get("run_id") != run_id:
+                raise ValueError("本机报告编号与运行目录不一致")
         except (OSError, ValueError):
-            return None
-        return state
+            return None, None
+        return state, report
 
     def create(self, report, scan_dir=None):
         """Save a report atomically before returning its local URLs."""

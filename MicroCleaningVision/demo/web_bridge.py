@@ -384,9 +384,12 @@ class Bridge:
 
     def _restore_workflow_report(self, workflow, *, history_only=False):
         key = workflow.get("recovery_id") or workflow["run_id"]
-        report = self.workflow_archive.verified_status(key)
+        report, saved = self.workflow_archive.verified_report(key)
         if report:
             workflow.update(stage="done", report=report, error=None)
+            # Power may have failed after committing the report but before
+            # replacing the earlier session snapshot.
+            self._restore_verified_visits(workflow, saved)
         elif history_only or workflow["stage"] in ("simulating", "reporting", "done"):
             workflow.update(stage="report_failed", report=None,
                             error="运行中断或本机报告校验失败。可保存已有记录或重新开始。")
@@ -395,6 +398,13 @@ class Bridge:
                 workflow["recovery_id"] = secrets.token_hex(12)
         if history_only:
             workflow["history_only"] = True
+
+    @staticmethod
+    def _restore_verified_visits(workflow, report):
+        recheck = report.get("recheck") or {}
+        if "visits" in recheck:
+            workflow.update(visits=recheck["visits"], decisions=recheck["decisions"],
+                            warnings=report.get("warnings", []))
 
     def _log(self, message, *, operator_message=None, knob_jog=None):
         self.state["logs"].append(dict(id=secrets.token_hex(4), time=time.time(), message=message))
@@ -2176,6 +2186,7 @@ class Bridge:
         with self.lock:
             latest = self.workflow_archive.status(report["run_id"]) or public
             self.state["workflow"].update(stage="done", report=latest, error=None, warnings=report["warnings"])
+            self._restore_verified_visits(self.state["workflow"], report)
             if not self.state["stopped"]:
                 self.state.update(phase="done", step=7, pump=False)
             self._log("运行报告已写入本机")

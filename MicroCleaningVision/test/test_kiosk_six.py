@@ -111,3 +111,30 @@ def test_low_confidence_can_skip_and_report(tmp_path, monkeypatch):
         assert state["workflow"]["visits"] == []
     finally:
         b.close()
+
+
+@pytest.mark.parametrize("field", ["id", "settings", "attempt_id", "destination", "round"])
+def test_mismatched_visit_metadata_cannot_reuse_a_pass(tmp_path, field):
+    from demo.kiosk_evidence import verify_report_records
+    from test_kiosk_evidence import _inspect, _panel, _reference
+
+    settings = dict(source="mock", light=[True, 50])
+    _reference(tmp_path, "test-focus", settings)
+    visit = _inspect(tmp_path, 1, settings, _panel(), _panel(1))
+    assert visit["result"]["decision"] == "pass"
+    digest = visit["sha256"]
+    if field == "round":
+        del visit[field]
+    elif field == "settings":
+        visit[field]["light"] = [True, 55]
+    elif field == "destination":
+        visit[field] = dict(visit[field], x_steps=31)
+    else:
+        visit[field] = "other"
+    report = dict(targets=[], recheck=dict(visits=[visit]))
+    verify_report_records(tmp_path, report)
+    assert report["warnings"]
+    assert visit["sha256"] == digest and visit["record_error"]
+    assert visit["result"]["decision"] == "review"
+    assert visit["result"]["removal_rate"] is None
+    assert visit["result"]["gold_passed"] is None

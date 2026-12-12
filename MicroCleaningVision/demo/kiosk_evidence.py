@@ -234,19 +234,32 @@ def verify_report_records(root, report):
 
     ledgers = {}
     for visit in report["recheck"].get("visits", []):
-        if not visit.get("sha256"):
-            if visit.get("error") or not visit.get("arrived"):
-                warnings.append(f"{visit['id']} 复检未完成")
-            continue
         try:
+            if not visit.get("sha256"):
+                # The arrival receipt is committed before capture starts.
+                raise ValueError("未取得完整的复检记录")
             ledger_id = visit["ledger_id"]
             if ledger_id not in ledgers:
                 ledgers[ledger_id] = read_ledger(root / "recheck.db", ledger_id)
             row = ledgers[ledger_id][visit["round"] - 1]
-            if (row["sha256"] != visit["sha256"] or row["capture_id"] != visit["visit_id"]
+            destination = {k: visit["destination"][k] for k in
+                           ("x_steps", "y_steps", "z_steps", "reference_epoch")}
+            acquisition = dict(destination=destination, settings=visit["settings"],
+                               attempt_id=visit["attempt_id"])
+            if (row["run_id"] != ledger_id or row["round"] != visit["round"]
+                    or row["sha256"] != visit["sha256"] or row["capture_id"] != visit["visit_id"]
+                    or row.get("acquisition") != acquisition or list(row["targets"]) != [visit["id"]]
+                    or row["recorded_utc"] != visit["recorded_utc"]
                     or row["results"] != [visit["result"]]):
                 raise ValueError("复检记录与已存结果不一致")
         except (sqlite3.Error, OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+            # Keep the receipt, decision, ledger pointer and original result digest.
+            raw = json.dumps(visit.get("result"), sort_keys=True).encode()
+            visit.setdefault("unverified_result_sha256", sha256(raw).hexdigest())
+            reason = "ledger_unavailable" if visit.get("sha256") else (
+                "motion_interrupted" if not visit.get("arrived") else
+                "capture_failed" if visit.get("error") else "interrupted")
             visit.update(record_error=str(exc), result=dict(decision="review", removal_rate=None,
-                         gold_passed=None, reasons=["ledger_unavailable"]))
-            warnings.append(f"{visit['id']} 第 {visit['round']} 轮账本缺失或无法复算")
+                         gold_passed=None, reasons=[reason]))
+            warnings.append(f"{visit['id']} 第 {visit.get('round', '?')} 轮账本缺失或无法复算"
+                            if visit.get("sha256") else f"{visit['id']} 复检未完成")
