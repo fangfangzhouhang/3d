@@ -28,6 +28,21 @@ test_focus_competition.py 的 test_coarse_sampling_phase_cannot_select_wide_seco
 1032 passed, 1 warning, 396 subtests passed in 91.54s (0:01:31)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。并发首轮出现 7 项位置未知或等待超时，原断言单核重跑通过，原因未定。见 acceptance/autofocus-scoring-repair.txt 和 autofocus-scoring.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
 
 
+## 扩展独立复验 · e7546dc33d92be7e50571ed2f7fd05858d0dbdd0
+
+test_local_brightening_near_residual_is_inconclusive。独立局部反光样例前次误报 93.75%。若从暗变亮的像素仍显著暗于金标准，且足以改变合格结论，转人工，不报去除率。
+
+995 passed, 1 warning, 406 subtests passed in 84.48s (0:01:24)，保留基线 974/974，HTTP 4+7。Web 49/49 在同一桥和页面版本上执行，扩展修改仅涉及离线算法和测试。红绿记录见 acceptance/recheck-ledger-repair.txt。
+
+# 2026-12-12　施工单第 1 步 · recheck-ledger
+
+功能提交 69d0e5ca6b12ec2094ef7cbff61b687754eafcef，原分支起点 c7a9f51ff5af592e26c9528a47d7cd2f703443c4。独立离线测试，无实机、无部署。
+
+test/vision/test_recheck_drift.py 的 test_global_brightening_cannot_remove_material 在 +8、+12 下保持 0%，+20 转人工。test_thin_cut_blocks_high_iou_pass 拒绝交并比 23/24 的断带。test_reusing_nonadjacent_after_is_atomic 拒绝换号复用图像。原 120/120 与多轮账本复算保持。仅校正共同背景的整体中位偏移，局部反光和真实形态还需验证。
+
+994 passed, 1 warning, 406 subtests passed in 80.23s (0:01:20)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。见 acceptance/recheck-ledger-repair.txt 和 recheck-ledger.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
+
+
 ---
 
 # 显影设备离线算法验收 · 2026-12-12

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
+from numbers import Real
 
 from microcleaning.contracts import ExecutionReceipt, NextRoute, Observation, VerificationResult
 
@@ -12,6 +14,14 @@ class VerificationPolicy:
     """回放演示阈值；真实实验前必须用基线数据重新确定。"""
 
     minimum_removal_rate: float = 0.80
+
+
+def removal_fraction(before: float, after: float) -> float:
+    """Signed area reduction. Growth stays negative for quantitative rechecks."""
+    if (any(isinstance(v, bool) or not isinstance(v, Real) or not isfinite(v)
+            for v in (before, after)) or before <= 0 or after < 0):
+        raise ValueError("areas require a positive baseline and nonnegative residual")
+    return (float(before) - float(after)) / float(before)
 
 
 def verify_area_change(
@@ -33,9 +43,12 @@ def verify_area_change(
         return VerificationResult(task_id, pre.observation_id, getattr(post, "observation_id", None), post_area_px, None, False, NextRoute.HUMAN, ("EXECUTION_OR_POST_EVIDENCE_MISSING",))
     if pre.quality_flags or post.quality_flags or not images_comparable:
         return VerificationResult(task_id, pre.observation_id, post.observation_id, post_area_px, None, False, NextRoute.HUMAN, ("PRE_POST_NOT_COMPARABLE",))
-    if pre_area_px <= 0:
-        return VerificationResult(task_id, pre.observation_id, post.observation_id, post_area_px, 1.0, False, NextRoute.STOP, ("NO_INITIAL_TARGET",))
-    removal_rate = max(0.0, min(1.0, (pre_area_px - post_area_px) / pre_area_px))
+    try:
+        removal_rate = max(0.0, min(1.0, removal_fraction(pre_area_px, post_area_px)))
+    except (ValueError, OverflowError):
+        reason = "NO_INITIAL_TARGET" if pre_area_px == 0 else "INVALID_AREA"
+        return VerificationResult(task_id, pre.observation_id, post.observation_id, None,
+                                  None, False, NextRoute.HUMAN, (reason,))
     route = NextRoute.STOP if removal_rate >= policy.minimum_removal_rate else NextRoute.RETRY
     reason = "REPLAY_THRESHOLD_MET" if route is NextRoute.STOP else "RESIDUAL_REMAINS"
     return VerificationResult(task_id, pre.observation_id, post.observation_id, post_area_px, removal_rate, False, route, (reason,))

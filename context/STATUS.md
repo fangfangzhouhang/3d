@@ -54,3 +54,6 @@
 
 - 上一合入 6511d43 全量 1014 passed, 1 warning, 396 subtests passed in 83.04s (0:01:23)，974 身份齐全，HTTP 4+7。
 - 集成第 2/4 项，父 HEAD 6511d43，引入 feat/autofocus-scoring 37b45ce。冲突文件 DELIVERY.md、HANDOFF.md。待本节点全量回归，未过不推进。下一项 recheck-ledger。
+
+- 上一合入 2999339 全量 1074 passed, 1 warning, 396 subtests passed in 90.53s (0:01:30)，974 身份齐全，HTTP 4+7。
+- 集成第 3/4 项，父 HEAD 2999339，引入 feat/recheck-ledger be42d93。冲突文件 DELIVERY.md、HANDOFF.md、MicroCleaningVision/demo/web_bridge.py。待本节点全量回归，未过不推进。下一项 xy-auto-calibration。
