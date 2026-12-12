@@ -26,11 +26,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo.capture_store import CaptureStore
+from demo import kiosk_evidence as evidence_store
 from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_threshold,
                                   dataset_filename, laplacian_variance, new_group, preview_focus)
 from demo.light_controller import LightController
 from demo.run_package import DatasetError, RunPackageStore, export_image
-from demo.workflow_archive import WorkflowArchive
+from demo.workflow_archive import WorkflowArchive, scan_inventory
 from tools.kiosk.config import load_config
 
 VERSION = "mcv-web-v1"
@@ -329,13 +330,17 @@ class Bridge:
                 self.state.update(phase="live", step=1, scan=saved["scan"], panorama=None, frame=None,
                                   error=saved["scan"].get("failure_message", "上次扫描失败，请重新扫描"))
             elif saved.get("workflow") and saved.get("scan"):
-                self.state["workflow"] = saved["workflow"]
-                self.state["scan"] = saved["scan"]
-                public = self.workflow_archive.status(saved["workflow"]["run_id"])
-                if public:
-                    self.state["workflow"].update(stage="done", report=public)
-                elif self.state["workflow"]["stage"] in ("simulating", "reporting", "done"):
-                    self.state["workflow"].update(stage="report_failed", error="运行中断；可生成当前记录")
+                w, scan = saved["workflow"], saved["scan"]
+                run = w.get("run_id")
+                if (not isinstance(run, str) or not re.fullmatch(r"[a-f0-9]{24}", run)
+                        or run != scan.get("artifact_id")
+                        or self.state["panorama"] and self.state["panorama"].get("artifact_id") != run):
+                    self.state.update(phase="live", step=1, panorama=None, frame=None, targets=[], selected=None,
+                                      scan=dict(status="failed"), error="扫描记录与本轮不一致，请重新扫描")
+                    self.dataset_sources = {}
+                else:
+                    self.state.update(workflow=w, scan=scan)
+                    self._restore_workflow_report(w)
         if mode == "mock":
             self._log("Web Kiosk 已启动 · Mock · 未连接真实设备")
         else:
@@ -349,9 +354,7 @@ class Bridge:
                     run = w["run_id"]
                     if not re.fullmatch(r"[a-f0-9]{24}", run) or run != notice["scan"]["artifact_id"]:
                         raise ValueError("invalid previous run")
-                    public = self.workflow_archive.status(run)
-                    w.update(stage="done" if public else "report_failed", report=public, history_only=True,
-                             error=None if public else "运行中断，未恢复运动。可保存已有记录或重新开始。")
+                    self._restore_workflow_report(w, history_only=True)
                     self.state.update(phase="done", step=7, workflow=w, scan=notice["scan"],
                                       targets=notice["targets"], selected=notice.get("selected"),
                                       error=notice.get("error"), camera=False, panorama=None)
@@ -378,6 +381,20 @@ class Bridge:
             self.refresh_z_limits()
         self.poller = threading.Thread(target=self._poll, name="web-state", daemon=True)
         self.poller.start()
+
+    def _restore_workflow_report(self, workflow, *, history_only=False):
+        key = workflow.get("recovery_id") or workflow["run_id"]
+        report = self.workflow_archive.verified_status(key)
+        if report:
+            workflow.update(stage="done", report=report, error=None)
+        elif history_only or workflow["stage"] in ("simulating", "reporting", "done"):
+            workflow.update(stage="report_failed", report=None,
+                            error="运行中断或本机报告校验失败。可保存已有记录或重新开始。")
+            if self.workflow_archive.status(key):
+                # Never change or overwrite an existing, damaged report bundle.
+                workflow["recovery_id"] = secrets.token_hex(12)
+        if history_only:
+            workflow["history_only"] = True
 
     def _log(self, message, *, operator_message=None, knob_jog=None):
         self.state["logs"].append(dict(id=secrets.token_hex(4), time=time.time(), message=message))
@@ -1412,7 +1429,8 @@ class Bridge:
             self.state["targets"].append(target)
             operation = "人工补标"
         else:
-            if (target["gx"], target["gy"]) != (fields["gx"], fields["gy"]) and target.get("focus"):
+            if (target.get("focus") and any(target.get(k) != fields.get(k)
+                                            for k in ("shape", "points", "cx", "cy", "r", "gx", "gy"))):
                 target.pop("focus")
                 target["Z_focus"] = None
                 if (self.state["target_focus"] or {}).get("target_id") == target["id"]:
@@ -1644,6 +1662,7 @@ class Bridge:
         temporary = result.manifest_path.with_suffix(".tmp")
         temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         temporary.replace(result.manifest_path)
+        sources = scan_inventory(directory)
         with self.lock:
             if manifest["frame_count"]:
                 keys = ("range_mm", "width_px", "height_px", "coordinate_system", "frame_count",
@@ -1663,7 +1682,8 @@ class Bridge:
             if self._alive(generation) and (manifest["stopped"] or not manifest["frame_count"]):
                 self.state.update(phase="live", step=1,
                     error="扫描已中断，请核对位置和武装后重新扫描" if manifest["stopped"] else "扫描未取得有效图像，请检查相机")
-            self.state["scan"].update(artifact_id=scan_id, uncovered_pixel_count=manifest["uncovered_pixel_count"])
+            self.state["scan"].update(artifact_id=scan_id, source_sha256=sources,
+                                      uncovered_pixel_count=manifest["uncovered_pixel_count"])
             if manifest["uncovered_pixel_count"]:
                 self._log(f"扫描存在未覆盖区域 · {manifest['uncovered_pixel_count']} 个透明像素")
             self._save_scan_checkpoint()
@@ -1809,6 +1829,7 @@ class Bridge:
             temporary = record.with_suffix(".tmp")
             temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
             temporary.replace(record)
+            record_hash = evidence_store.digest(record)
             record_path = record.relative_to(self.root).as_posix()
         except (OSError, TypeError, ValueError) as exc:
             record_path = None
@@ -1823,6 +1844,7 @@ class Bridge:
             self._publish_target_focus(target, status, message, reason=result.get("reason"),
                 z_focus_um=result["z_focus_um"], confidence=result.get("confidence"),
                 evidence=evidence, record=record_path, record_error=result.get("record_error"),
+                record_sha256=record_hash if record_path else None,
                 attempt_id=attempt_id, samples=result["samples"], xy_target_steps=list(destination),
                 settings=result.get("settings", {}))
             self._save_session()
@@ -1855,7 +1877,7 @@ class Bridge:
             self._launch(measure)
         elif action == "calibration.approve" and cal.get("status") == "candidate":
             try:
-                record = evidence.approve(self.root, cal["candidate"], args, cal["initial"])
+                record = evidence.approve(self.root, cal["candidate"], args, cal["initial"], cal["old"])
             except (ValueError, OSError) as exc:
                 raise IntentError("CALIBRATION_FAILED", str(exc)) from exc
             cal.update(status="approved", active=record)
@@ -1870,6 +1892,7 @@ class Bridge:
         w = self.state["workflow"]
         if not w or w["stage"] != "ready" or self.state["phase"] != "review":
             raise IntentError("REVIEW_REQUIRED", "请先完成扫描，或结束当前记录")
+        w["formal"] = True
         selected = next((t for t in self.state["targets"] if t["id"] == self.state["selected"]), None)
         if action == "workflow.step" and set(args) == {"step"}:
             step = args["step"]
@@ -1898,10 +1921,10 @@ class Bridge:
             self._launch(rebuild)
             return
         elif action == "workflow.decide" and set(args) == {"id", "choice"}:
-            if w.get("page") != 5 or not any(t["included"] and t["id"] == args["id"] for t in self.state["targets"]):
+            if w.get("page") != 5 or not selected or not selected["included"] or selected["id"] != args["id"]:
                 raise IntentError("CHECK_REQUIRED", "请在复检页选择本轮目标")
             try:
-                evidence.decision(w, args["id"], args["choice"])
+                evidence.decision(w, selected, args["choice"])
             except ValueError as exc:
                 raise IntentError("INVALID_CHOICE", str(exc)) from exc
         elif action == "workflow.visit" and set(args) == {"id"}:
@@ -2037,7 +2060,7 @@ class Bridge:
         if action == "workflow.finish" and workflow["stage"] == "done":
             return
         if action == "workflow.simulate":
-            if self.mode == "real" or workflow.get("visits") or workflow.get("decisions"):
+            if self.mode == "real" or workflow.get("formal") or workflow.get("visits") or workflow.get("decisions"):
                 raise IntentError("MOCK_ONLY", "脚本仅限独立 Mock 流程")
             reason = self._workflow_blocked()
             if reason:
@@ -2052,7 +2075,12 @@ class Bridge:
             if "decisions" in workflow:
                 finish_decisions(workflow, self.state["targets"])
             workflow.update(stage="reporting", error=None)
-            self._save_session()
+            try:
+                self._save_session()
+            except OSError as exc:
+                workflow.update(stage="report_failed", error=f"运行状态写入失败，请检查磁盘后重试（{exc}）")
+                self._publish()
+                raise IntentError("REPORT_FAILED", workflow["error"]) from exc
             self._launch(lambda _generation: self._write_workflow_report())
 
     def _simulate_and_report(self, generation, targets):
@@ -2083,7 +2111,7 @@ class Bridge:
                 target.setdefault("Z_focus", None)
                 target.setdefault("focus", None)
                 target.setdefault("manual_adjustments", [])
-            report = dict(schema="mcv-workflow-report-v1", run_id=workflow["run_id"], mode=self.mode,
+            report = dict(schema="mcv-workflow-report-v1", run_id=workflow.get("recovery_id", workflow["run_id"]), mode=self.mode,
                 started_at=workflow["started_at"], ended_at=workflow.setdefault("ended_at", time.time()),
                 status="stopped" if stopped else "completed" if rounds else "incomplete",
                 scan=scan, targets=targets,
@@ -2097,39 +2125,44 @@ class Bridge:
 
             if not rounds and "visits" in workflow:
                 visits = copy.deepcopy(workflow["visits"])
-                reached = {v["id"] for v in visits if v["arrived"]}
+                current = {v["visit_id"] for t in targets if t["included"] for v in visits
+                           if evidence_store.current_visit(v, t)}
+                reached = {v["id"] for v in visits if v["arrived"] and v["visit_id"] in current}
                 required = {t["id"] for t in targets if t["included"]}
                 report.update(
                     status="stopped" if stopped else "completed" if required and required <= reached else "incomplete",
                     alignment=copy.deepcopy(workflow.get("alignment")),
                     spray=dict(status="simulated" if reached else "missing", pump_connected=False,
                                target_ids=sorted(reached), source=self.mode),
-                    recheck=dict(visits=visits, decisions=copy.deepcopy(workflow["decisions"]),
+                    recheck=dict(status="recorded" if visits else "missing", rounds=rounds, visits=visits,
+                                 current_visit_ids=sorted(current), decisions=copy.deepcopy(workflow["decisions"]),
                                  source=self.mode, physical_effect_verified=False))
             return report
 
     def _write_workflow_report(self):
         report = self._workflow_report_payload()
         try:
-            directory = self.root / "scans" / report["scan"]["artifact_id"]
-            manifest = json.loads((directory / "scan_manifest.json").read_text(encoding="utf-8"))
-            parameters = ("requested_range_mm", "range_mm", "grid", "calibration", "stage_origin_steps",
-                          "stage_directions", "duration_seconds", "started_at", "completed_at")
-            report["scan"].update(evidence=manifest["evidence"], frame_count=manifest["frame_count"],
-                status="partial" if (manifest["missing_count"] or manifest["stopped"]
-                                      or manifest.get("uncovered_pixel_count")) else "completed",
-                uncovered_pixel_count=manifest.get("uncovered_pixel_count"),
-                parameters={key: manifest[key] for key in parameters},
-                panorama="panorama.png", manifest="scan_manifest.json")
-            for target in report["targets"]:
-                focus = target["focus"]
-                attempt = focus.get("attempt_id") if focus else None
-                if attempt and focus.get("record"):
-                    try:
-                        record = (self.root / "focus" / f"{attempt}.json").read_text(encoding="utf-8")
-                        focus["result"] = json.loads(record)
-                    except (OSError, ValueError) as exc:
-                        focus["record_error"] = str(exc)
+            evidence_store.verify_report_records(self.root, report)
+            scan = report["scan"]
+            directory = self.root / "scans" / scan["artifact_id"]
+            try:
+                if scan_inventory(directory) != scan.get("source_sha256"):
+                    raise ValueError("原始扫描文件校验失败")
+                manifest = json.loads((directory / "scan_manifest.json").read_bytes())
+                parameters = ("requested_range_mm", "range_mm", "grid", "calibration", "stage_origin_steps",
+                              "stage_directions", "duration_seconds", "started_at", "completed_at")
+                scan.update(evidence=manifest["evidence"], frame_count=manifest["frame_count"],
+                    status="partial" if (manifest["missing_count"] or manifest["stopped"]
+                                          or manifest.get("uncovered_pixel_count")) else "completed",
+                    uncovered_pixel_count=manifest.get("uncovered_pixel_count"),
+                    parameters={key: manifest[key] for key in parameters},
+                    panorama="panorama.png", manifest="scan_manifest.json")
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                scan.update(status="unverified", error=str(exc), panorama=None, manifest=None)
+                report["warnings"].append("原始扫描文件缺失或校验失败，未附图")
+                directory = None
+            if report["warnings"] and report["status"] != "stopped":
+                report["status"] = "incomplete"
             public = self.workflow_archive.create(report, directory)
         except (OSError, ValueError, KeyError, RuntimeError) as exc:
             logging.getLogger(__name__).exception("Workflow report %s failed", report["run_id"])
@@ -2142,7 +2175,7 @@ class Bridge:
             return
         with self.lock:
             latest = self.workflow_archive.status(report["run_id"]) or public
-            self.state["workflow"].update(stage="done", report=latest, error=None)
+            self.state["workflow"].update(stage="done", report=latest, error=None, warnings=report["warnings"])
             if not self.state["stopped"]:
                 self.state.update(phase="done", step=7, pump=False)
             self._log("运行报告已写入本机")
@@ -2151,7 +2184,7 @@ class Bridge:
     def _workflow_archive_changed(self, report):
         with self.lock:
             workflow = self.state["workflow"]
-            if workflow is not None and workflow["run_id"] == report["run_id"]:
+            if workflow and workflow.get("recovery_id", workflow["run_id"]) == report["run_id"]:
                 workflow["report"] = report
                 self._publish()
 

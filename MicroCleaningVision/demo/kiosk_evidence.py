@@ -5,8 +5,10 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 import secrets
+import sqlite3
 
 from demo.capture_store import _write_json
 
@@ -74,10 +76,27 @@ def measure(root):
 
 def approved(root):
     path = root / "calibration" / "measurement-history.json"
-    return json.loads(path.read_bytes()) if path.exists() else []
+    history = json.loads(path.read_bytes()) if path.exists() else []
+    try:
+        if not isinstance(history, list):
+            raise ValueError("量测历史应为列表")
+        for row in history:
+            if (not all(isinstance(row[key], str) and row[key].strip() for key in
+                        ("version", "hardware", "operator", "confirmed_at", "sha256"))
+                    or row["scope"] != "measurement_only" or row["feeds_action_request"] is not False):
+                raise ValueError("量测确认记录不完整")
+            for series in ("old", "new"):
+                for axis in ("x", "y"):
+                    for key in ("steps_per_mm", "um_per_pixel"):
+                        v = row[series][axis][key]
+                        if type(v) not in (int, float) or not math.isfinite(v) or v <= 0:
+                            raise ValueError("量测记录数值无效")
+    except (KeyError, TypeError, OverflowError) as exc:
+        raise ValueError("量测历史损坏，请检查本机记录") from exc
+    return history
 
 
-def approve(root, candidate, args, initial):
+def approve(root, candidate, args, initial, expected_old):
     if set(args) != {"version", "operator", "confirm"} or args["confirm"] is not True:
         raise ValueError("请人工核对旧值与新值后确认")
     if not candidate or not candidate.get("version") or args["version"] != candidate["version"]:
@@ -94,6 +113,8 @@ def approve(root, candidate, args, initial):
         raise ValueError("只接受未变更的实拍候选，合成结果不得生效")
     history = approved(root)
     old = next((row["new"] for row in reversed(history) if row["hardware"] == identity), initial)
+    if old != expected_old:
+        raise ValueError("生效值已变，请重新量测并核对新旧数值")
     if any(row["version"] == args["version"] for row in history):
         raise ValueError("此版本已经确认")
     record = dict(version=args["version"], hardware=identity, sha256=current["sha256"],
@@ -103,11 +124,21 @@ def approve(root, candidate, args, initial):
     return record
 
 
-def decision(workflow, key, choice, *, early=False):
+def current_visit(visit, target):
+    """A later focus or a new endpoint cannot inherit an earlier arrival."""
+    focus = target.get("focus") or {}
+    records = target.get("manual_adjustments") or []
+    return bool(visit["id"] == target["id"] and records and focus.get("status") == "focused"
+                and visit["attempt_id"] == focus.get("attempt_id") == records[-1].get("focus_attempt")
+                and visit.get("destination") == records[-1].get("position"))
+
+
+def decision(workflow, target, choice, *, early=False):
     if choice not in ("force", "skip", "respray"):
         raise ValueError("请选择跳过、强制继续或登记补喷建议")
-    last = next((v for v in reversed(workflow["visits"]) if v["id"] == key), {})
-    workflow["decisions"].append(dict(id=key, choice=choice, at=utc(), early_finish=early,
+    last = next((v for v in reversed(workflow["visits"]) if current_visit(v, target)), {})
+    workflow["decisions"].append(dict(id=target["id"], choice=choice, at=utc(), early_finish=early,
+                                      attempt_id=(target.get("focus") or {}).get("attempt_id"),
                                       visit_id=last.get("visit_id"), feeds_action_request=False))
 
 
@@ -116,15 +147,16 @@ def finish_decisions(workflow, targets):
         key = target["id"]
         if not target["included"]:
             continue
-        last = next((v for v in reversed(workflow["visits"]) if v["id"] == key), {})
+        last = next((v for v in reversed(workflow["visits"]) if current_visit(v, target)), {})
         if last.get("result", {}).get("decision") == "pass":
             continue
         if not any(d["id"] == key and d["visit_id"] == last.get("visit_id")
+                   and d.get("attempt_id") == (target.get("focus") or {}).get("attempt_id")
                    and d["choice"] in ("skip", "force") for d in workflow["decisions"]):
-            decision(workflow, key, "skip", early=True)
+            decision(workflow, target, "skip", early=True)
 
 
-def _reference(folder, attempt, shape, settings):
+def _reference(folder, attempt, shape, settings, destination):
     """The operator must independently establish registration for this fixed ROI."""
     import numpy as np
     import cv2
@@ -137,6 +169,7 @@ def _reference(folder, attempt, shape, settings):
     gold = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_UNCHANGED)
     if (gold is None or gold.shape != shape or gold.dtype != np.uint8 or
             meta.get("sha256") != sha256(data).hexdigest() or meta.get("attempt_id") != attempt
+            or meta.get("destination") != destination
             or meta.get("settings") != settings or meta.get("registered") is not True
             or not isinstance(meta.get("operator"), str) or not meta["operator"].strip()):
         raise ValueError("金标准、同位确认或成像参数不匹配")
@@ -157,13 +190,63 @@ def inspect_frames(root, mode, visit, capture, light):
     if settings != end or light() != settings["light"]:
         raise ValueError("曝光、增益或照明发生变化")
     folder = root / "recheck-input" / attempt
-    gold, roi, operator = _reference(folder, attempt, before.shape, settings)
+    destination = {k: visit["destination"][k] for k in
+                   ("x_steps", "y_steps", "z_steps", "reference_epoch")}
+    gold, roi, operator = _reference(folder, attempt, before.shape, settings, destination)
     h, w = before.shape
     roi = roi if roi is not None else [0, 0, w, h]
     original = original_frame(db, visit["ledger_id"])
     row = record_round(db, run_id=visit["ledger_id"], capture_id=visit["visit_id"],
                        before=original if original is not None else before, after=after,
                        gold=gold, targets={key: roi}, comparable=gold is not None,
+                       acquisition=dict(destination=destination, settings=settings, attempt_id=attempt),
                        evidence="synthetic" if mode == "mock" else "unverified")
     visit.update(sha256=row["sha256"], round=row["round"], settings=settings,
                  registered_by=operator, result=row["results"][0], recorded_utc=row["recorded_utc"])
+
+
+def verify_report_records(root, report):
+    """Attach only records that can be matched to the saved attempt and pixels."""
+    from microcleaning.vision.recheck_ledger import read_ledger
+
+    warnings = report.setdefault("warnings", [])
+    for target in report["targets"]:
+        focus = target.get("focus")
+        if not focus or not focus.get("attempt_id"):
+            continue
+        attempt = focus["attempt_id"]
+        try:
+            if (not isinstance(attempt, str) or len(attempt) != 24 or not attempt.isalnum()
+                    or focus.get("record") != f"focus/{attempt}.json"):
+                raise ValueError("缺少该次对焦的原始记录")
+            raw = (root / "focus" / f"{attempt}.json").read_bytes()
+            if sha256(raw).hexdigest() != focus.get("record_sha256"):
+                raise ValueError("对焦记录校验失败")
+            record = json.loads(raw)
+            if (record["target_id"] != target["id"]
+                    or any(record.get(k) != focus.get(k) for k in
+                           ("attempt_id", "status", "z_focus_um", "xy_target_steps", "samples"))):
+                raise ValueError("对焦记录与目标不一致")
+            focus["result"] = record
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            focus["record_error"] = str(exc)
+            warnings.append(f"{target['id']} 对焦证据缺失或已变更")
+
+    ledgers = {}
+    for visit in report["recheck"].get("visits", []):
+        if not visit.get("sha256"):
+            if visit.get("error") or not visit.get("arrived"):
+                warnings.append(f"{visit['id']} 复检未完成")
+            continue
+        try:
+            ledger_id = visit["ledger_id"]
+            if ledger_id not in ledgers:
+                ledgers[ledger_id] = read_ledger(root / "recheck.db", ledger_id)
+            row = ledgers[ledger_id][visit["round"] - 1]
+            if (row["sha256"] != visit["sha256"] or row["capture_id"] != visit["visit_id"]
+                    or row["results"] != [visit["result"]]):
+                raise ValueError("复检记录与已存结果不一致")
+        except (sqlite3.Error, OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+            visit.update(record_error=str(exc), result=dict(decision="review", removal_rate=None,
+                         gold_passed=None, reasons=["ledger_unavailable"]))
+            warnings.append(f"{visit['id']} 第 {visit['round']} 轮账本缺失或无法复算")

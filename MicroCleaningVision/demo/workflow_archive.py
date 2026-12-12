@@ -82,6 +82,11 @@ def _scan_members(scan_dir):
     return members
 
 
+def scan_inventory(scan_dir):
+    """Hash ordinary members at acquisition; the scan output is never modified."""
+    return {name: _sha256(path).hex() for name, path in _scan_members(scan_dir).items()}
+
+
 def _html_report(report, scan_files):
     def value_text(value):
         return "缺失" if value is None else str(value)
@@ -130,7 +135,9 @@ def _html_report(report, scan_files):
         rate = result.get("removal_rate")
         outcome = {"pass": "达标", "review": "需复核", "respray_then_recheck": "建议补喷"}
         gold = {None: "未核验", True: "通过", False: "不通过"}[result.get("gold_passed")]
-        values = (visit["id"], visit.get("round", "—"), "已到位" if visit["arrived"] else "未完成",
+        historical = visit["visit_id"] not in activity.get("current_visit_ids", [visit["visit_id"]])
+        values = (visit["id"] + ("（历史）" if historical else ""), visit.get("round", "—"),
+                  "回执到位" if visit["arrived"] else "未完成",
                   "未知" if rate is None else f"{rate:.2%}", gold, outcome[result["decision"]],
                   visit.get("error") or " / ".join(result["reasons"]))
         rows.append("<tr>" + "".join(cell(v) for v in values) + "</tr>")
@@ -172,7 +179,8 @@ def _html_report(report, scan_files):
             ("模式", "mode"), ("运行状态", "status"),
         ))
         + '</dl><p><a href="report.json">机读报告 JSON</a> · <a href="sha256.json">文件 SHA-256 清单</a></p>'
-        '<h2>扫描</h2>' + scan + details(report.get("scan"))
+        + "".join("<p>证据不完整 · " + text(warning) + "</p>" for warning in report.get("warnings", []))
+        + '<h2>扫描</h2>' + scan + details(report.get("scan"))
         + '<h2>目标与执行记录</h2><div class="table">' + target_table + '</div>'
         '<h2>模拟喷洗</h2>' + details(report.get("spray"))
         + inspection + '<h2>模拟复检</h2>' + details(report.get("recheck"))
@@ -306,6 +314,19 @@ class WorkflowArchive:
             state = self._states.get(run_id)
             return deepcopy(state) if state is not None else None
 
+    def verified_status(self, run_id):
+        """Verify the requested local copy independently of share connectivity."""
+        state = self.status(run_id)
+        if not state:
+            return None
+        try:
+            if not state["files"]:
+                raise ValueError("本机报告缺少有效清单")
+            _verify(self.root / run_id, state["files"])
+        except (OSError, ValueError):
+            return None
+        return state
+
     def create(self, report, scan_dir=None):
         """Save a report atomically before returning its local URLs."""
         if not isinstance(report, dict) or not _valid_id(report.get("run_id")):
@@ -341,6 +362,9 @@ class WorkflowArchive:
                         shutil.copyfile(source, path)
                     files, _ = _entries(stage)
                     inventory = {name: _sha256(path).hex() for name, path in files.items()}
+                    if members and (frozen := doc.get("scan", {}).get("source_sha256")):
+                        if {k: inventory[k] for k in members} != frozen:
+                            raise ValueError("复制期间扫描文件发生变化，请重试")
                     (stage / _INVENTORY).write_bytes(_json_bytes(inventory))
                     try:
                         _publish_folder(stage, local)

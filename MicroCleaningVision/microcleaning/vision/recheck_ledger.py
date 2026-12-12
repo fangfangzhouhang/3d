@@ -103,7 +103,7 @@ def read_ledger(path, run_id):
 
 def record_round(path, *, run_id, capture_id, before, after, gold, targets,
                  comparable=False, policy=RecheckPolicy(), resprayed_ids=(),
-                 evidence="unverified"):
+                 evidence="unverified", acquisition=None):
     """Measure and persist one round atomically; keep original inputs fixed.
 
     resprayed_ids documents caller-declared prior actions for this new capture.
@@ -133,6 +133,10 @@ def record_round(path, *, run_id, capture_id, before, after, gold, targets,
         frozen = dict(before_sha256=_store(db, before), gold_sha256=_store(db, gold),
                       evidence=evidence, policy=asdict(policy),
                       targets={row["target_id"]: row["roi_xywh"] for row in outcome})
+        if prior and prior.get("acquisition") != acquisition:
+            raise ValueError("微调位置或成像参数与首轮不同，无法复用前图")
+        if acquisition is not None:
+            frozen["acquisition"] = acquisition
         if prior and any(value != prior[k] for k, value in frozen.items()):
             raise ValueError("original image, gold, regions, evidence and policy are frozen")
         after_sha256 = _store(db, after)
