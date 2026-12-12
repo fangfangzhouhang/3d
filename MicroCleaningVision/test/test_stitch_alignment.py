@@ -49,6 +49,8 @@ def test_known_shifts_vignetting_and_seams(tmp_path, kind):
     assert result["source_manifest_sha256"] == sha256(source.manifest_path.read_bytes()).hexdigest()
     assert not result["for_positioning"] and result["mode"] == "aligned"
     assert result["success_rate"] == 1 and result["accepted_edges"] == 12
+    assert result["alignment_succeeded"] and result["photometry"]["applied"]
+    assert result["photometry"]["overlap_mae_candidate"] < .6 * result["photometry"]["overlap_mae_raw"]
     assert np.array_equal(before, _read(source.panorama_path))
     errors, positions = [], []
     for edge, reference in zip(result["edges"], truth["edges"], strict=True):
@@ -63,7 +65,8 @@ def test_known_shifts_vignetting_and_seams(tmp_path, kind):
     assert np.count_nonzero(after[:, :, 1] == 0) == result["uncovered_pixel_count"]
     old, new = _seams(truth, before, after, result["origin_px"], world)
     print(json.dumps(dict(case=kind, accepted=len(errors), max_pair_px=max(errors),
-                          max_position_px=max(positions), seam_before=old, seam_after=new)))
+                          max_position_px=max(positions), seam_before=old, seam_after=new,
+                          **result["photometry"])))
     assert max(errors) <= (.75 if kind == "subpixel" else 0)
     assert max(positions) <= (1.25 if kind == "subpixel" else 0)
     assert new < .5 * old and new < 8
@@ -75,6 +78,7 @@ def test_unsafe_matches_explicitly_reproduce_nominal_png(tmp_path, case):
     output = tmp_path / "out"
     result = rebuild(source.manifest_path, output)
     assert result["mode"] == "step_fallback" and result["success_rate"] < 1
+    assert not result["alignment_succeeded"]
     assert result["fallback_reason"] == ("incomplete_scan" if case == "missing" else "rejected_edges")
     for edge, expected in zip(result["edges"], truth["edges"], strict=True):
         assert edge["accepted"] == (expected["expected"] == "measure")
@@ -124,3 +128,66 @@ def test_reject_corrupt_artifacts_and_existing_destination(tmp_path):
 def test_reject_invalid_thresholds(settings):
     with pytest.raises(ValueError):
         AlignmentConfig(**settings)
+
+
+@pytest.mark.parametrize("kind", ["known_gradient", "period_outside_window", "zoom", "row_slip"])
+def test_preserve_natural_gradient_and_reject_unreliable_translations(tmp_path, kind):
+    import cv2
+
+    w, h = 480, 320
+    plan = plan_scan(.65, .2, overlap=.25, field_width_mm=.75, field_height_mm=.5,
+                     frame_width_px=w, frame_height_px=h, pixel_pitch_mm=1/640)
+    grid = np.random.default_rng(42).integers(40, 218, (h, 2*w), dtype=np.uint8)
+    world = cv2.GaussianBlur(grid, (0, 0), 1)
+    left = plan.tiles[1].left_px
+    if kind == "period_outside_window":
+        world = np.tile(grid[:, :48], (1, 20))
+        left += 48
+    if kind == "known_gradient":
+        world = np.clip(world + np.linspace(-45, 45, 2*w), 0, 255).astype(np.uint8)
+    first, second = world[:, :w], world[:, left:left+w].copy()
+    if kind == "zoom":
+        second = cv2.warpAffine(second, cv2.getRotationMatrix2D((w/2, h/2), 0, 1.015), (w, h))
+    if kind == "row_slip":
+        second[:h//3] = np.roll(second[:h//3], 12, axis=1)
+    source = execute_scan(plan, tmp_path / "input", move_to=lambda _: True,
+                          capture=lambda t: (first, second)[t.index])
+    output = tmp_path / "out"
+    result = rebuild(source.manifest_path, output)
+    assert result["mode"] == ("aligned" if kind == "known_gradient" else "step_fallback")
+    assert (output / "review.png").read_bytes() == source.panorama_path.read_bytes()
+
+
+@pytest.mark.parametrize("invalid", ["scale", "evidence", "stop", "index", "count"])
+def test_reject_ambiguous_scan_metadata(tmp_path, invalid):
+    source, _, _ = generate(tmp_path, "blank", n=2)
+    data = source.manifest
+    if invalid == "scale":
+        data["calibration"].pop("steps_per_mm")
+    elif invalid == "evidence":
+        data["evidence"] = "verified"
+    elif invalid == "stop":
+        data["stopped"] = None
+    elif invalid == "index":
+        data["tiles"][0]["index"] = False
+    elif invalid == "count":
+        data["missing_count"] = False
+    source.manifest_path.write_text(json.dumps(data), encoding="utf8")
+    with pytest.raises(ValueError):
+        rebuild(source.manifest_path, tmp_path / "out")
+
+
+def test_high_noise_translation_still_recovers_texture(tmp_path):
+    source, truth, _ = generate(tmp_path, "texture", seed=13, noise=8, jitter=10)
+    result = rebuild(source.manifest_path, tmp_path / "out")
+    assert result["alignment_succeeded"]
+    for edge, ref in zip(result["edges"], truth["edges"], strict=True):
+        assert edge["correction_px"] == ref["correction"]
+
+
+def test_global_brightness_gate_can_override_all_pairwise_matches(tmp_path):
+    source, _, _ = generate(tmp_path)
+    result = rebuild(source.manifest_path, tmp_path / "out", AlignmentConfig(max_correction_gray=1))
+    assert result["success_rate"] == 1 and not result["alignment_succeeded"]
+    assert result["fallback_reason"] == "excessive_brightness_correction"
+    assert (tmp_path / "out" / "review.png").read_bytes() == source.panorama_path.read_bytes()

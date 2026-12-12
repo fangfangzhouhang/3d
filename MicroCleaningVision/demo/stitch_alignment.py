@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 import cv2
 import numpy as np
 
-from demo.xy_scan import ScanPlan, ScanTile, _axis_weights, _write_panorama, plan_scan
+from demo.xy_scan import ScanPlan, _axis_weights, _write_panorama, plan_scan
 
 
 @dataclass(frozen=True)
@@ -40,9 +40,22 @@ def _load(path: Path):
         raise ValueError("expected a regular scan manifest up to 8 MB")
     raw = path.read_bytes()
     manifest = json.loads(raw)
-    if manifest["schema"] != "mcv_xy_scan_v1":
+    if not isinstance(manifest, dict) or manifest.get("schema") != "mcv_xy_scan_v1":
         raise ValueError("unsupported scan schema")
-    extent, grid, cal = (manifest[key] for key in ("requested_range_mm", "grid", "calibration"))
+    extent, grid, cal = (manifest.get(key) for key in ("requested_range_mm", "grid", "calibration"))
+    if not all(isinstance(obj, dict) for obj in (extent, grid, cal)):
+        raise ValueError("expected geometry and calibration objects")
+    calibration_keys = {"field_width_mm", "field_height_mm", "frame_width_px", "frame_height_px",
+                        "pixel_pitch_mm", "steps_per_mm"}
+    if (set(cal) != calibration_keys
+            or any(type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in cal.values())
+            or manifest.get("evidence") not in ("real_scan", "mock_scan")
+            or any(type(manifest.get(key)) is not bool for key in ("stopped", "aborted"))
+            or any(type(manifest.get(key)) is not int for key in
+                   ("frame_count", "missing_count", "width_px", "height_px"))
+            or any(type(grid.get(key)) is not int for key in ("rows", "columns"))
+            or not isinstance(manifest["tiles"], list)):
+        raise ValueError("incomplete or invalid scan metadata")
     # Bound the actual plan allocation, not only the supplied tile count.
     overlap = grid["overlap"]
     if type(overlap) not in (int, float) or not 0 <= overlap < 1:
@@ -65,7 +78,8 @@ def _load(path: Path):
         raise ValueError("inconsistent or excessive raster geometry")
     sources = {}
     for tile, record in zip(plan.tiles, manifest["tiles"], strict=True):
-        if any(record[key] != val for key, val in asdict(tile).items()):
+        if any(type(record.get(key)) is not type(val) or record[key] != val
+               for key, val in asdict(tile).items()):
             raise ValueError(f"tile {tile.index} disagrees with the pulse plan")
         if record["status"] == "missing":
             continue
@@ -96,7 +110,39 @@ def _overlap(a, b, dx, dy):
 
 def _highpass(a):
     a = a.astype(np.float32)
-    return a - cv2.GaussianBlur(a, (0, 0), 3)
+    # Reject both single-pixel noise and slow illumination drift.
+    return cv2.GaussianBlur(a, (3, 3), .65) - cv2.GaussianBlur(a, (0, 0), 3)
+
+
+def _repeated_peak(frame):
+    # A period longer than the search radius may alias into a single sharp
+    # match. Check two full-length sensor strips for displaced self-matches.
+    scores = []
+    for img in (frame, frame.T):
+        h, w = img.shape
+        half = min(48, w // 4)
+        band = _highpass(img[max(0, h//2-48):h//2+48])
+        start = w//2 - half
+        template = band[:, start:start + 2*half]
+        if template.std() < 1:
+            continue
+        scores_1d = cv2.matchTemplate(band, template, cv2.TM_CCOEFF_NORMED)[0]
+        scores_1d[start-3:start+4] = -1
+        scores.append(float(scores_1d.max()))
+    return max(scores, default=0.)
+
+
+def _local_support(first, second, dx, dy, config):
+    x, y = _overlap(first, second, dx, dy)
+    axis = int(x.shape[1] > x.shape[0])
+    # A single global peak can hide a sheared or locally slipped strip.
+    strips = [np.array_split(_highpass(image), 4, axis=axis) for image in (x, y)]
+    scores = []
+    for left, right in zip(*strips):
+        if min(left.std(), right.std()) < config.min_texture:
+            continue
+        scores.append(float(cv2.matchTemplate(left, right, cv2.TM_CCOEFF_NORMED)[0, 0]))
+    return scores
 
 
 def _match(first, second, a, b, config):
@@ -126,6 +172,13 @@ def _match(first, second, a, b, config):
         return dict(result, reason="ambiguous_peak")
     if max(map(abs, correction)) >= radius:
         return dict(result, reason="search_boundary")
+    result["self_match"] = _repeated_peak(second)
+    if result["self_match"] >= max(.9, score - config.min_margin):
+        return dict(result, reason="periodic_texture")
+    local = _local_support(first, second, dx + correction[0], dy + correction[1], config)
+    result["local_scores"] = local
+    if len(local) < 2 or min(local) < max(config.min_score, .85 * score):
+        return dict(result, reason="inconsistent_local_support")
     return dict(result, accepted=True, reason=None)
 
 
@@ -140,7 +193,11 @@ def _edges(plan, sources, config):
                 yield dict(a=a.index, b=b.index, accepted=False, reason="missing_tile",
                            correction_px=None, score=None, margin=None)
                 continue
-            yield _match(_frame(sources[a.index], plan), _frame(sources[b.index], plan), a, b, config)
+            try:
+                yield _match(_frame(sources[a.index], plan), _frame(sources[b.index], plan), a, b, config)
+            except cv2.error:
+                yield dict(a=a.index, b=b.index, accepted=False, reason="correlation_error",
+                           correction_px=None, score=None, margin=None)
 
 
 def _incidence(edges, n):
@@ -184,7 +241,7 @@ def _photometry(plan, sources, tiles, edges, matrix):
     x = np.linspace(-1, 1, plan.frame_width_px, dtype=np.float32)[None, :]
     y = np.linspace(-1, 1, plan.frame_height_px, dtype=np.float32)[:, None]
     field = _shade(coeff, x, y)
-    deltas = []
+    deltas, raw_errors, corrected_differences = [], [], []
     for edge in edges:
         a, b = tiles[edge["a"]], tiles[edge["b"]]
         args = b.left_px - a.left_px, b.top_px - a.top_px
@@ -192,11 +249,27 @@ def _photometry(plan, sources, tiles, edges, matrix):
         fa, fb = _overlap(field, field, *args)
         if not first.size:
             raise ValueError("lost_overlap")
-        sample = np.s_[::max(1, first.shape[0]//128), ::max(1, first.shape[1]//128)]
+        sample = np.s_[::math.ceil(first.shape[0]/128), ::math.ceil(first.shape[1]/128)]
         difference = (second[sample] - fb[sample]) - (first[sample] - fa[sample])
         deltas.append([np.median(difference)])
+        raw_errors.append(np.mean(abs(second[sample].astype(float) - first[sample])))
+        corrected_differences.append(difference)
     offsets = _solve(matrix, deltas).ravel()
-    return coeff, field, offsets
+    raw_mae = np.mean(raw_errors)
+    corrected_mae = np.mean([np.mean(abs(d - bias)) for d, bias in
+                             zip(corrected_differences, matrix @ offsets[1:])])
+    # Preserve average exposure instead of transferring the noise or exposure
+    # of the first frame to all the others. Edge differences are unchanged.
+    offsets -= offsets.mean()
+    # A real scene gradient can also look like illumination. Do not alter
+    # luminance when the registered overlap provides no evidence of mismatch.
+    apply = bool(raw_mae > 1 and corrected_mae < .98 * raw_mae)
+    if not apply:
+        coeff.fill(0)
+        field.fill(0)
+        offsets.fill(0)
+    data = dict(applied=apply, overlap_mae_raw=float(raw_mae), overlap_mae_candidate=float(corrected_mae))
+    return coeff, field, offsets, data
 
 
 def _feather(plan, tiles, field, offsets):
@@ -238,18 +311,21 @@ def _align(plan: ScanPlan, sources, edges, config, report):
     positions -= origin
     tiles = [replace(t, left_px=int(x), top_px=int(y)) for t, (x, y) in zip(plan.tiles, positions)]
     size = positions.max(axis=0) + [plan.frame_width_px, plan.frame_height_px]
-    coeff, field, offsets = _photometry(plan, sources, tiles, edges, matrix)
+    if size.max() > 65536 or size.prod() > 1_000_000_000:
+        raise ValueError("excessive_output_size")
+    coeff, field, offsets, photometry = _photometry(plan, sources, tiles, edges, matrix)
     if max(abs(offsets.min() + field.min()), abs(offsets.max() + field.max())) > config.max_correction_gray:
         raise ValueError("excessive_brightness_correction")
     render = _feather(plan, tiles, field, offsets)
-    report.update(origin_px=origin.tolist(), field_coefficients=coeff.tolist(), tile_bias_gray=offsets.tolist())
+    report.update(photometry=photometry, origin_px=origin.tolist(),
+                  field_coefficients=coeff.tolist(), tile_bias_gray=offsets.tolist())
     return tiles, size.tolist(), render
 
 
 def rebuild(manifest_path: Path | str, output: Path | str, config=AlignmentConfig()) -> dict:
     """Publish an independent review raster and explicit quality status in a new directory."""
     output = Path(output)
-    if output.exists():
+    if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     plan, sources, manifest, digest = _load(Path(manifest_path))
     edges = list(_edges(plan, sources, config))
@@ -275,6 +351,7 @@ def rebuild(manifest_path: Path | str, output: Path | str, config=AlignmentConfi
             report["fallback_reason"] = str(exc)
 
     report.update(mode="aligned" if render else "step_fallback", size_px=size,
+                  alignment_succeeded=render is not None,
                   tiles=[dict(index=t.index, left_px=t.left_px, top_px=t.top_px, captured=t.index in sources)
                          for t in tiles])
     output.parent.mkdir(parents=True, exist_ok=True)

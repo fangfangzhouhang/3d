@@ -1,7 +1,6 @@
 """Independent synthetic micrographs. Labels are not part of the scan."""
 import numpy as np
 
-
 from demo.xy_scan import plan_scan, execute_scan
 
 CASES = ("texture", "subpixel", "periodic", "blank", "outlier", "missing")
