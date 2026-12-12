@@ -193,6 +193,14 @@ def _cluster(name, box, before, after, gold, policy, issues):
         background_mae = total / count if count else None
         if background_mae is None or background_mae > policy.max_background_mae:
             errors.append("background_changed")
+        # A local reflection can push a dark pixel above the cut without
+        # restoring the clear substrate. Withhold a pass if those ambiguous
+        # pixels can change the area decision. Do not count them as cleared.
+        if n and m and 100 * (n - m) >= PASS_PERCENT * n:
+            uncertain = sum(a <= threshold < b and c - b > policy.max_background_mae
+                            for a, b, c in zip(pre, post, ref) if c < bright)
+            if 100 * (n - m - uncertain) < PASS_PERCENT * n:
+                errors.append("uncertain_clearance")
 
     overlap = None
     if n and m:
@@ -202,7 +210,7 @@ def _cluster(name, box, before, after, gold, policy, issues):
             errors.append("residual_displaced")
 
     # Compare exact counts at the inclusive 90% line, never a rounded display.
-    unreliable = {"residual_displaced", "unconfirmed_comparability", "clipped_cluster",
+    unreliable = {"uncertain_clearance", "residual_displaced", "unconfirmed_comparability", "clipped_cluster",
                   "background_changed", "baseline_structure_mismatch"}
     rate = removal_fraction(n, m) if n and m and unreliable.isdisjoint(errors) else None
     area_passed = 100 * (n - m) >= PASS_PERCENT * n if rate is not None else None

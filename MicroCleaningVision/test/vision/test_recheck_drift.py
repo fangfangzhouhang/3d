@@ -59,3 +59,12 @@ class RecheckGuardTests(unittest.TestCase):
             self.assertEqual(read_ledger(path, "test"), [first, second])
             third = record_round(path, capture_id="c", after=specimen(2), **args)
             self.assertEqual(third["round"], 3)
+
+    def test_local_brightening_near_residual_is_inconclusive(self):
+        patch = [bytearray(row) for row in specimen(24)]
+        for row in patch[8:36]:
+            row[6:34] = bytes(v + 12 for v in row[6:34])
+        row, = recheck(after=patch, **self.args)
+        self.assertEqual(row["decision"], "review")
+        self.assertIsNone(row["removal_rate"])
+        self.assertIn("uncertain_clearance", row["reasons"])
