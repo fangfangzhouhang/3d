@@ -3,8 +3,12 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
+from hashlib import sha256
 import unittest
 
+import cv2
 import numpy as np
 
 from microcleaning.vision.xy_calibration import (
@@ -123,6 +127,73 @@ class AutoCalibrationTests(unittest.TestCase):
             path.write_text(json.dumps(record))
             with self.assertRaises(ValueError):
                 load_candidate(path)
+
+    def test_recomputed_integrity_and_cross_machine_tolerance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "candidate.xy-candidate.json"
+            save_candidate(path, self.candidate)
+            record = json.loads(path.read_bytes())
+            sweep = record["measurement"]["x"]["sweeps"][0]
+
+            def rewrite():
+                # Simulate a correctly checksummed record generated on another CPU.
+                del record["sha256"]
+                payload = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
+                record["sha256"] = sha256(payload).hexdigest()
+                path.write_text(json.dumps(record))
+
+            sweep["motion_rms_px"] += 1e-15
+            rewrite()
+            self.assertEqual(load_candidate(path).x.sweeps[0].motion_rms_px, sweep["motion_rms_px"])
+            for row, key, value in ((sweep, "steps_per_mm", 1000),
+                                    (sweep["readings"][0], "tick_rms_px", 1.0),
+                                    (sweep["readings"][0], "pitch_px", -10),
+                                    (record, "feeds_action_request", True)):
+                original = row[key]
+                row[key] = value
+                rewrite()
+                with self.assertRaises(ValueError):
+                    load_candidate(path)
+                row[key] = original
+
+    def test_png_batch_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / "manifest.json"
+            output = root / "result.xy-candidate.json"
+            data = dict(self.data, source="synthetic")
+            for axis in ("x", "y"):
+                data[axis] = []
+                for i, sweep in enumerate(self.data[axis]):
+                    data[axis].append([])
+                    for step, image in sweep:
+                        name = f"标尺_{axis}_{i}_{step}.png"
+                        (root/name).write_bytes(cv2.imencode(".png", image)[1].tobytes())
+                        data[axis][-1].append([step, name])
+            manifest.write_text(json.dumps(data))
+            command = [sys.executable, "-m", "scripts.xy_auto_calibration", str(manifest), str(output)]
+            result = subprocess.run(command, cwd=Path(__file__).resolve().parents[2],
+                                    capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"synthetic: offline only", result.stdout)
+            self.assertEqual(load_candidate(output), self.candidate)
+
+    def test_extreme_angles_and_gain(self):
+        truth_x = (0.2854, 612, -1)
+        truth_y = (0.2845, 920, 1)
+        candidate = calibrate(x=series("x", truth_x, 31, tilt=17, noise=18),
+                              y=series("y", truth_y, 31, tilt=-17, noise=18, seed=19),
+                              ruler_id="sim-B", pitch_um=31)
+        self.check_metrics(candidate.x, truth_x)
+        self.check_metrics(candidate.y, truth_y)
+
+    def test_full_sensor_pitch(self):
+        image = ruler(100, "x", 101, pitch_px=100/.2854, width=3088, height=2064,
+                      tilt=7, noise=12)
+        reading = read_ticks(image, "x")
+        self.assertAlmostEqual(reading.tilt_deg, 7, delta=0.05)
+        self.assertAlmostEqual(reading.index_px, 1643.5, delta=0.1)
+        self.assertAlmostEqual(reading.pitch_px, 100/.2854, delta=0.1)
 
     def test_comparison_api_on_fixture_only(self):
         # Emulate the interface with synthetic values. No physical evidence.

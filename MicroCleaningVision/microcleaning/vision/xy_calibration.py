@@ -10,8 +10,9 @@ from hashlib import sha256
 import json
 import math
 import os
+import re
 from pathlib import Path
-from typing import Sequence
+from typing import Iterable, Sequence
 from uuid import uuid4
 
 import cv2
@@ -26,6 +27,15 @@ class Reading:
     tilt_deg: float
     tick_rms_px: float
     image_sha256: str
+
+    def __post_init__(self):
+        values = (self.pitch_px, self.index_px, self.tilt_deg, self.tick_rms_px)
+        if (any(type(v) not in (float, int) or not math.isfinite(v) for v in values)
+                or type(self.tick_count) is not int or self.tick_count < 5
+                or self.pitch_px <= 0 or self.index_px < 0 or abs(self.tilt_deg) > 20
+                or not 0 <= self.tick_rms_px <= 0.5
+                or not re.fullmatch("[a-f0-9]{64}", self.image_sha256)):
+            raise ValueError("invalid or low-quality tick reading")
 
 
 @dataclass(frozen=True)
@@ -67,6 +77,8 @@ class Candidate:
 def _fit(x, y):
     """Least squares in centered coordinates. Return slope, intercept and RMS."""
     x, y = np.asarray(x, float), np.asarray(y, float)
+    if not np.isfinite(x).all() or not np.isfinite(y).all() or not np.ptp(x):
+        raise ValueError("invalid or degenerate regression inputs")
     dx = x - x.mean()
     slope = (dx @ (y - y.mean())) / (dx @ dx)
     residual = y - y.mean() - slope * dx
@@ -128,8 +140,8 @@ def _sweep(pulses, readings, pitch_um):
         raise ValueError("ruler rotated during the sweep")
     if abs(slope) * (max(pulses) - min(pulses)) < 32 or error > 0.4:
         raise ValueError("insufficient motion or excessive motion residual")
-    scale = pitch_um / float(np.mean([r.pitch_px for r in readings]))
-    steps = 1000 / (abs(slope) * scale)
+    scale = _positive(pitch_um / float(np.mean([r.pitch_px for r in readings])))
+    steps = _positive(1000 / _positive(abs(slope) * scale))
     return Sweep(tuple(pulses), tuple(readings), slope, error, scale, steps)
 
 
@@ -167,7 +179,7 @@ def _metadata(source, ruler_id, pitch_um):
     return source, ruler_id, _positive(pitch_um)
 
 
-Series = Sequence[Sequence[tuple[int, np.ndarray]]]
+Series = Iterable[Sequence[tuple[int, np.ndarray]]]
 
 
 def calibrate(*, x: Series, y: Series, ruler_id: str, pitch_um: float,
@@ -178,7 +190,8 @@ def calibrate(*, x: Series, y: Series, ruler_id: str, pitch_um: float,
     for axis, series in (("x", x), ("y", y)):
         sweeps = []
         for frames in series:
-            if len({image.shape for _, image in frames}) != 1:
+            if (not all(isinstance(image, np.ndarray) for _, image in frames)
+                    or len({image.shape for _, image in frames}) != 1):
                 raise ValueError("inconsistent frame dimensions")
             readings = [read_ticks(image, axis) for _, image in frames]
             sweeps.append(_sweep([p for p, _ in frames], readings, pitch_um))
@@ -201,6 +214,7 @@ def save_candidate(path: Path, candidate: Candidate) -> None:
     path = Path(path)
     if not path.name.endswith(".xy-candidate.json"):
         raise ValueError("use a separate .xy-candidate.json file")
+    _decode(_record(candidate))
     tmp = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:
         tmp.write_bytes(_canonical(_record(candidate)) + b"\n")
@@ -209,25 +223,54 @@ def save_candidate(path: Path, candidate: Candidate) -> None:
         tmp.unlink(missing_ok=True)
 
 
-def load_candidate(path: Path) -> Candidate:
-    """Verify the checksum and reconstruct derived values from recorded readings."""
-    data = json.loads(Path(path).read_bytes())
+def _check_fields(stored, rebuilt, fields):
+    # BLAS reduction order can vary between CPUs. Preserve the original
+    # numbers and their checksum when arithmetic agrees within rounding noise.
+    for key in fields:
+        value = getattr(stored, key)
+        near_zero = key in ("motion_rms_px", "pitch_cv", "steps_cv")
+        if (type(value) not in (int, float) or (near_zero and value < 0)
+                or not math.isclose(value, getattr(rebuilt, key), rel_tol=1e-10,
+                                    abs_tol=1e-12 if near_zero else 0)):
+            raise ValueError(f"inconsistent derived value: {key}")
+
+
+def _decode(record):
     try:
-        raw = data["measurement"]
+        body = dict(record)
+        digest = body.pop("sha256")
+        if digest != sha256(_canonical(body)).hexdigest():
+            raise ValueError("candidate integrity check failed")
+        raw = body["measurement"]
         meta = _metadata(raw["source"], raw["ruler_id"], raw["pitch_um"])
         axes = []
         for axis in ("x", "y"):
+            axis_data = dict(raw[axis])
             sweeps = []
-            for s in raw[axis]["sweeps"]:
-                readings = [Reading(**r) for r in s["readings"]]
-                sweeps.append(_sweep(s["pulses"], readings, meta[2]))
-            axes.append(_axis(sweeps))
+            for entry in axis_data.pop("sweeps"):
+                values = dict(entry)
+                readings = tuple(Reading(**r) for r in values.pop("readings"))
+                s = Sweep(tuple(values.pop("pulses")), readings, **values)
+                _check_fields(s, _sweep(s.pulses, readings, meta[2]),
+                              ("pixels_per_step", "motion_rms_px", "um_per_pixel", "steps_per_mm"))
+                sweeps.append(s)
+            stored = AxisScale(tuple(sweeps), **axis_data)
+            rebuilt = _axis(sweeps)
+            if type(stored.direction) is not int or stored.direction != rebuilt.direction:
+                raise ValueError("inconsistent direction")
+            _check_fields(stored, rebuilt, ("um_per_pixel", "steps_per_mm", "pitch_cv", "steps_cv"))
+            axes.append(stored)
         result = Candidate(*meta, *axes)
-        if _canonical(_record(result)) != _canonical(data):
-            raise ValueError("candidate integrity check failed")
+        if _canonical(_record(result)) != _canonical(record):
+            raise ValueError("unexpected candidate schema or metadata")
         return result
     except (TypeError, KeyError, OverflowError, ZeroDivisionError) as exc:
         raise ValueError("malformed XY candidate") from exc
+
+
+def load_candidate(path: Path) -> Candidate:
+    """Verify the original checksum, schema, quality and derived values."""
+    return _decode(json.loads(Path(path).read_bytes()))
 
 
 def compare_on_bench(candidate: Candidate, *, reference_id: str,
@@ -239,6 +282,7 @@ def compare_on_bench(candidate: Candidate, *, reference_id: str,
     """
     if candidate.source != "bench" or not isinstance(reference_id, str) or not reference_id.strip():
         raise ValueError("bench captures and independent reference ID required")
+    _decode(_record(candidate))
     result = {"candidate_sha256": _record(candidate)["sha256"], "reference_id": reference_id,
               "feeds_action_request": False}
     for key, scale, (steps, travel_um) in (("x", candidate.x, x), ("y", candidate.y, y)):
