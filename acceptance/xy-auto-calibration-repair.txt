@@ -1,0 +1,29 @@
+xy-auto-calibration ee66078580bdc1c58df995aebd1e535129f6a526
+974/974 retained
+
+xy-red.log
+FAILED test/vision/test_xy_registration.py::test_unindexed_registration[ruler]
+FAILED test/vision/test_xy_registration.py::test_unindexed_registration[texture]
+FAILED test/vision/test_xy_registration.py::test_faint_alternate_ticks_rejected
+FAILED test/vision/test_xy_registration.py::test_texture_guards[scale-\u6b65/mm]
+FAILED test/vision/test_xy_registration.py::test_texture_guards[cross-\u6a2a\u5411]
+FAILED test/vision/test_xy_registration.py::test_texture_guards[reused-repeated frame]
+FAILED test/vision/test_xy_registration.py::test_ambiguous_ruler_motion_rejected
+FAILED test/vision/test_xy_registration.py::test_saved_texture_manifest - Val...
+8 failed, 1 warning in 0.43s
+
+xy-final.log
+ruler 1 0.2853988894952115 319.95060565604047 1.818557214836785e-05
+ruler -1 0.28539874164772694 320.0062446292954 0.00021495880417675864
+texture -1 0.2854 319.84739797334703 3.799464516988833e-07
+26 passed, 1 warning, 6 subtests passed in 4.62s
+
+xy.pylog
+1000 passed, 1 warning, 402 subtests passed in 94.27s (0:01:34)
+
+xy.http
+4 passed, 1 warning, 7 subtests passed in 2.29s
+
+xy.node
+ℹ pass 49
+ℹ fail 0
