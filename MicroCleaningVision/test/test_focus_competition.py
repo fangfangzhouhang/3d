@@ -66,3 +66,17 @@ def test_bound_target_must_match_first_save(tmp_path):
     assert not path.exists()
     save_focus(path, "A", result, evidence="synthetic")
     assert json.loads(path.read_bytes())["target_id"] == "A"
+
+
+@pytest.mark.parametrize("width,secondary", [(2.55, 60), (2.1, 50)])
+def test_two_adjacent_shoulder_samples_can_hide_main_plane(width, secondary):
+    grain = np.random.default_rng(261212).choice([-1, 1], (74, 110))
+
+    def frame(z):
+        amp = 80*np.exp(-.5*((z-415)/width)**2) + secondary*np.exp(-.5*((z-370)/5)**2)
+        return np.uint8(128 + grain * round(amp))
+
+    for origin in range(397, 403):
+        result = execute(SyntheticStack(frame, origin), adaptive())
+        assert (result["status"] == "low_confidence" or
+                (result["status"] == "focused" and abs(result["z_focus_um"] - 415) <= 1))

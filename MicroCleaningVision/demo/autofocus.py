@@ -330,9 +330,15 @@ def _peak(samples, config):
         # after a valley is substantial even if its apex wasn't sampled.
         for flank in (reversed(values[:left]), values[right + 1:]):
             valley = best
+            previous_rise = 0.0
             for score in flank:
                 valley = min(valley, score)
-                if score - valley >= best * _COMPETING_RISE_FRACTION:
+                # Two adjacent shoulders can straddle a missed narrow apex.
+                # Require support at both samples for the lower threshold.
+                rise = (score - valley) / best
+                supported = min(previous_rise, rise) >= .30
+                previous_rise = rise
+                if supported or rise >= _COMPETING_RISE_FRACTION:
                     return None, best, 0.0, "multiple_competing_peaks"
     prominence = (best - max(min(values[:left]), min(values[right + 1:]))) / best
     # Use an actually measured point near the center of a broad high-score band.
