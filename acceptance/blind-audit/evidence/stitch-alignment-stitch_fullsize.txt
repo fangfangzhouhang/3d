@@ -1,0 +1,2 @@
+aligned None 1.0
+{"max_position_px": 0.0, "first_overlap_mae": [16.594405594405593, 2.8835378894991415], "accepted_edges": 4, "size": [5581, 3730]}

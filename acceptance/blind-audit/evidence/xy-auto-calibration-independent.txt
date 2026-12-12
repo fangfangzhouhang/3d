@@ -1,0 +1,14 @@
+{"case": "config_truth", "nominal": 320.0, "um_per_px": 0.2854}
+{"accepted": true, "case": "unmarked", "x": {"direction": 1, "error_pct": 0.00334, "scale": 0.2853975307867266, "steps": 319.9893115753189, "steps_cv": 6.421516097599002e-05}, "y": {"direction": -1, "error_pct": 0.018302, "scale": 0.2853969729241481, "steps": 319.9414345545142, "steps_cv": 4.2442978557483076e-05}}
+{"accepted": true, "case": "random_grain", "x": {"direction": 1, "error_pct": 0.024101, "scale": 0.2854, "steps": 319.9228760615963, "steps_cv": 1.765990727461608e-06}, "y": {"direction": -1, "error_pct": 0.024318, "scale": 0.2854, "steps": 319.92218211679494, "steps_cv": 9.374530907242068e-07}}
+{"case": "alternate_marks_under_threshold", "rejected": "光学尺度超出参考值 ±8%，疑似隔条刻线漏检、格距填写错误或倍率变化"}
+{"case": "double_steps", "rejected": "步/mm 超出名义值 ±25%，请核对脉冲记录、图像配准和机械传动"}
+{"case": "single_sweep", "rejected": "repeat each axis sweep at least twice"}
+{"case": "reused_frame", "rejected": "repeated frame: independent observations required"}
+{"case": "sign", "rejected": "inconsistent stage direction"}
+{"case": "poor_cv", "rejected": "poor scale repeatability"}
+{"case": "candidate", "feeds_action_request": false, "forbidden": "use a separate .xy-candidate.json file", "machine_absent": true, "status": "offline_only"}
+{"case": "periodic_texture_truth", "period_px": 659, "search_radius_px": 340, "shift_px": -350.38542396636296}
+{"accepted": true, "case": "periodic_texture_alias", "x": {"direction": 1, "error_pct": 13.526723, "scale": 0.2854, "steps": 363.28551461294467, "steps_cv": 7.504638949284147e-07}, "y": {"direction": 1, "error_pct": 13.526626, "scale": 0.2854, "steps": 363.2852017721372, "steps_cv": 3.274879529298014e-07}}
+{"accepted": true, "case": "same_origin_reused_across_axes", "x": {"direction": 1, "error_pct": 0.02612, "scale": 0.2854, "steps": 320.0835834890519, "steps_cv": 2.036723332749184e-06}, "y": {"direction": 1, "error_pct": 0.0255, "scale": 0.2854, "steps": 320.08160110134304, "steps_cv": 6.3861355554228076e-06}}
+{"case": "cross_axis_hashes", "observations": 12, "unique": 11}

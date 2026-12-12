@@ -1,6 +1,22 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-12-01
+updated_at: 2026-12-12
+six_step_20261212:
+  branch: integration/kiosk-six-step
+  base_commit: b748f3d7f489eb739fb0a40815ee22520bbdc078
+  merge_checkpoints: [6511d43, 2999339, a382d6b, 49b0d86]
+  pre_ui_regression: {python: 1121, subtests: 412, baseline_retained: 974, http: 4, http_subtests: 7, web: 49}
+  code_checkpoint: e8dd9c52c13851333e00eedfccde445079810c29
+  offline_checks: {python: 1159, subtests: 412, baseline_retained: 974, http: 4, http_subtests: 7, screenshots: 17}
+  evidence_level: E2
+  conditions: [synthetic, mock, protocol_substitute]
+  hardware_authorized: false
+  hardware_verified: false
+  pump_connected: false
+  algorithm_admission: deferred
+  audit_comparison: ../acceptance/report-comparison.md
+  evidence: ../DELIVERY.md
+  status: ../context/STATUS.md
 ui_merge_20261130:
   branch: feat/ui-merge-knob-camera
   base_commit: d7f397aeed9070ea9744db8a66453622d257ac48
@@ -41,7 +57,8 @@ knob_session_20261128:
     production_or_test_sources_changed: false
     baseline_rerun_this_audit: false
     forbidden_paths_changed: false
-current_phase: "F407 RC2 源码已随 PR #42 合入，F407 是新上位机唯一开发目标。Web kiosk 为项目界面，主分支尚未接入 F407 Host Adapter。F103 固件、旧主机实现和旧测试供历史复现。Stage 3.4 实物验收待完成，生产泵阀禁用。2026-11-28 测试与实物记录见 refresh_20261128 和 PROJECT.md。"
+current_phase: "聚焦显影六步工作流在独立集成分支离线验收。四支已冻结，算法准入暂缓。实机与生产泵阀未获授权。"
+phase_20261201: "F407 RC2 源码已随 PR #42 合入，F407 是新上位机唯一开发目标。Web kiosk 为项目界面，主分支尚未接入 F407 Host Adapter。F103 固件、旧主机实现和旧测试供历史复现。Stage 3.4 实物验收待完成，生产泵阀禁用。2026-11-28 测试与实物记录见 refresh_20261128 和 PROJECT.md。"
 
 refresh_20261128:
   main_tip: f161119c472301f1587a5f3a99b38553d37e3802

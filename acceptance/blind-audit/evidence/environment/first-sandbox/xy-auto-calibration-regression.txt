@@ -1,0 +1,625 @@
+......................................................................................................... [ 10%]
+..................................................................................................... [ 20%]
+............................................................................................................................ [ 33%]
+.............................................................................................................. [ 44%]
+..................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.................................................. [ 53%]
+........................................................................ [ 61%]
+......................................................................................................... [ 71%]
+...................................F...FF............ [ 76%]
+F.FF.FFFFF.....F..F......FFFF....................... [ 82%]
+............................................ [ 86%]
+........................................... [ 90%]
+.................................................................... [ 97%]
+........................                                           [100%]
+=================================== FAILURES ===================================
+_______________ RunArchiveTests.test_all_origins_remain_explicit _______________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________________ RunArchiveTests.test_batch_discovery_and_skip _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________________ RunArchiveTests.test_batch_failure_isolation _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________________ RunArchiveTests.test_cli_export_verify_batch _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________________ RunArchiveTests.test_complete_real_run ____________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________ RunArchiveTests.test_copy_failure_preserves_source_and_partial ________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________________ RunArchiveTests.test_corrupt_json_and_jsonl __________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+___________ RunArchiveTests.test_existing_archive_corruption_refused ___________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____________ RunArchiveTests.test_external_reference_never_copied _____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_______________ RunArchiveTests.test_extra_archive_file_detected _______________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____________ RunArchiveTests.test_failed_cancelled_and_incomplete _____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________________ RunArchiveTests.test_idempotent_export ____________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________ RunArchiveTests.test_interrupted_and_anonymous_startup ____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________ RunArchiveTests.test_legacy_crlf_episode_hash_accepted ____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_ RunArchiveTests.test_manual_region_not_ground_truth_and_no_sensor_inference __
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________ RunArchiveTests.test_missing_image_retained_with_issue ____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+___________ RunArchiveTests.test_missing_metadata_and_unknown_origin ___________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+__________ RunArchiveTests.test_missing_raw_directory_cannot_validate __________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+______________ RunArchiveTests.test_mock_routing_and_eligibility _______________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________________ RunArchiveTests.test_multiple_cycles_rechecks _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+______ RunArchiveTests.test_origin_change_cannot_bypass_identity_conflict ______
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_______________ RunArchiveTests.test_original_image_mask_hashes ________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+______ RunArchiveTests.test_publish_interruption_never_validates_partial _______
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____________ RunArchiveTests.test_repository_destination_rejected _____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________ RunArchiveTests.test_same_identity_different_content_refused _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________ RunArchiveTests.test_same_pixels_preserve_observation_events _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_______ RunArchiveTests.test_simulation_mask_keeps_simulation_semantics ________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________ RunArchiveTests.test_source_change_during_copy_not_published _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+___________________ RunArchiveTests.test_source_not_modified ___________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____ RunArchiveTests.test_unreviewed_ground_truth_and_coverage_not_labels _____
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________ RunArchiveTests.test_wrong_declared_hashes_and_episode_digest _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____ BridgeTests.test_modes_rejected_before_runtime_creation (mode='real') _____
+test/test_web_bridge.py:53: in test_modes_rejected_before_runtime_creation
+    Bridge(self.temp.name,mode=mode)
+demo/web_bridge.py:134: in __init__
+    f"{available_ports_message()}", 403)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/control_system/serial/serial_port.py:14: in available_ports_message
+    ports = ", ".join(sorted(port.device for port in list_ports.comports()))
+                                                     ^^^^^^^^^^^^^^^^^^^^^
+../../../isolation/sitecustomize.py:7: in denied
+    raise AssertionError("Offline audit prohibits device access")
+E   AssertionError: Offline audit prohibits device access
+___________ BridgeTests.test_modes_rejected_before_runtime_creation ____________
+test/test_web_bridge.py:54: in test_modes_rejected_before_runtime_creation
+    self.assertEqual(cm.exception.code,"MODE_NOT_ALLOWED")
+                     ^^^^^^^^^^^^
+E   AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+----------------------------- Captured stdout call -----------------------------
+u
+_ BridgeTests.test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction _
+test/test_web_bridge.py:711: in test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction
+    self.send("recheck.finish")
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_yk_jcmon/profile', '--window-size=1200,800', '--screenshot=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_yk_jcmon/capture.png', 'file:///workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_yk_jcmon/image.html']' died with <Signals.SIGTRAP: 5>.
+----------------------------- Captured stdout call -----------------------------
+uuuu
+_ BridgeTests.test_report_counts_only_included_targets_and_passed_can_retain_area _
+test/test_web_bridge.py:616: in test_report_counts_only_included_targets_and_passed_can_retain_area
+    self.send("recheck.finish"); report = self.bridge.snapshot()["report"]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_293o24df/profile', '--window-size=1200,800', '--screenshot=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_293o24df/capture.png', 'file:///workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_293o24df/image.html']' died with <Signals.SIGTRAP: 5>.
+_ BridgeTests.test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback _
+test/test_web_bridge.py:541: in test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback
+    self.send("recheck.finish")
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_ma5_5scl/profile', '--window-size=1200,800', '--screenshot=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_ma5_5scl/capture.png', 'file:///workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_ma5_5scl/image.html']' died with <Signals.SIGTRAP: 5>.
+_ BridgeTests.test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below _
+test/test_web_bridge.py:605: in test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below
+    self.send("recheck.finish"); report = self.bridge.snapshot()["report"]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_x0j7cldy/profile', '--window-size=1200,800', '--screenshot=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_x0j7cldy/capture.png', 'file:///workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_x0j7cldy/image.html']' died with <Signals.SIGTRAP: 5>.
+__ BridgeTests.test_workflow_uses_reviewed_targets_and_archives_mock_evidence __
+test/test_web_bridge.py:259: in test_workflow_uses_reviewed_targets_and_archives_mock_evidence
+    self.send("recheck.finish");s=self.bridge.snapshot()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_w1pou8vf/profile', '--window-size=1200,800', '--screenshot=/workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_w1pou8vf/capture.png', 'file:///workspace/blind-audit/evidence/offline_93uqb8ov/mcv_image_export_w1pou8vf/image.html']' died with <Signals.SIGTRAP: 5>.
+___________ HttpTests.test_bad_host_traversal_and_protocol_rejected ____________
+test/test_web_bridge.py:740: in setUp
+    self.server=Server(("127.0.0.1",0),self.bridge)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+__________________ HttpTests.test_external_bind_is_forbidden ___________________
+test/test_web_bridge.py:740: in setUp
+    self.server=Server(("127.0.0.1",0),self.bridge)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+__________ HttpTests.test_health_state_and_static_are_versioned_local __________
+test/test_web_bridge.py:740: in setUp
+    self.server=Server(("127.0.0.1",0),self.bridge)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+______________ HttpTests.test_sse_initial_snapshot_and_reconnect _______________
+test/test_web_bridge.py:740: in setUp
+    self.server=Server(("127.0.0.1",0),self.bridge)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+_________ HttpTests.test_write_requires_session_token_and_same_origin __________
+test/test_web_bridge.py:740: in setUp
+    self.server=Server(("127.0.0.1",0),self.bridge)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+___ RealBridgeTests.test_real_open_failure_is_reported_without_mock_fallback ___
+test/test_web_bridge.py:957: in test_real_open_failure_is_reported_without_mock_fallback
+    self.assertIn(self.port, state["error"])
+E   AssertionError: 'COM987' not found in 'ASSERTIONERROR: Offline audit prohibits device access'
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+_ RealBridgeTests.test_real_requires_configured_port_before_runtime_creation (port=None) _
+test/test_web_bridge.py:851: in test_real_requires_configured_port_before_runtime_creation
+    self.start(mode="real", serial_port=port)
+test/test_web_bridge.py:814: in start
+    self.bridge = Bridge(self.root / "output", timeout=3, tick=.01, config_path=self.config, **options)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:134: in __init__
+    f"{available_ports_message()}", 403)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/control_system/serial/serial_port.py:14: in available_ports_message
+    ports = ", ".join(sorted(port.device for port in list_ports.comports()))
+                                                     ^^^^^^^^^^^^^^^^^^^^^
+../../../isolation/sitecustomize.py:7: in denied
+    raise AssertionError("Offline audit prohibits device access")
+E   AssertionError: Offline audit prohibits device access
+__ RealBridgeTests.test_real_requires_configured_port_before_runtime_creation __
+test/test_web_bridge.py:852: in test_real_requires_configured_port_before_runtime_creation
+    self.assertIn("--serial-port", str(error.exception))
+                                       ^^^^^^^^^^^^^^^
+E   AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+----------------------------- Captured stdout call -----------------------------
+u
+_ ZLimitsReserveMockTests.test_both_false_omits_z_limits_rejects_home_z_and_keeps_jog_chain_unchanged _
+test/test_web_bridge.py:1237: in test_both_false_omits_z_limits_rejects_home_z_and_keeps_jog_chain_unchanged
+    body = self._get_http_state(bridge)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:1218: in _get_http_state
+    server = Server(("127.0.0.1", 0), bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+_ ZLimitsReserveMockTests.test_both_true_exposes_live_readz_state_in_http_api __
+test/test_web_bridge.py:1322: in test_both_true_exposes_live_readz_state_in_http_api
+    body = self._get_http_state(bridge)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:1218: in _get_http_state
+    server = Server(("127.0.0.1", 0), bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+_ ZLimitsReserveMockTests.test_lower_only_shows_down_only_and_allows_home_z_gate _
+test/test_web_bridge.py:1306: in test_lower_only_shows_down_only_and_allows_home_z_gate
+    body = self._get_http_state(bridge)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:1218: in _get_http_state
+    server = Server(("127.0.0.1", 0), bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+_ ZLimitsReserveMockTests.test_upper_only_shows_up_only_and_rejects_home_z_with_zero_serial_writes _
+test/test_web_bridge.py:1289: in test_upper_only_shows_up_only_and_rejects_home_z_with_zero_serial_writes
+    body = self._get_http_state(bridge)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:1218: in _get_http_state
+    server = Server(("127.0.0.1", 0), bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/web_bridge.py:2593: in __init__
+    super().__init__(address, Handler)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+------------------------------ Captured log call -------------------------------
+WARNING  demo.web_bridge:web_bridge.py:330 WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+=============================== warnings summary ===============================
+../../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_all_origins_remain_explicit
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_batch_discovery_and_skip
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_batch_failure_isolation
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_cli_export_verify_batch
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_complete_real_run
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_copy_failure_preserves_source_and_partial
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_corrupt_json_and_jsonl
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_existing_archive_corruption_refused
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_external_reference_never_copied
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_extra_archive_file_detected
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_failed_cancelled_and_incomplete
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_idempotent_export
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_interrupted_and_anonymous_startup
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_legacy_crlf_episode_hash_accepted
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_manual_region_not_ground_truth_and_no_sensor_inference
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_missing_image_retained_with_issue
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_missing_metadata_and_unknown_origin
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_missing_raw_directory_cannot_validate
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_mock_routing_and_eligibility
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_multiple_cycles_rechecks
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_origin_change_cannot_bypass_identity_conflict
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_original_image_mask_hashes
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_publish_interruption_never_validates_partial
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_repository_destination_rejected
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_same_identity_different_content_refused
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_same_pixels_preserve_observation_events
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_simulation_mask_keeps_simulation_semantics
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_source_change_during_copy_not_published
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_source_not_modified
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_unreviewed_ground_truth_and_coverage_not_labels
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_wrong_declared_hashes_and_episode_digest
+SUBFAILED(mode='real') test/test_web_bridge.py::BridgeTests::test_modes_rejected_before_runtime_creation
+FAILED test/test_web_bridge.py::BridgeTests::test_modes_rejected_before_runtime_creation
+FAILED test/test_web_bridge.py::BridgeTests::test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction
+FAILED test/test_web_bridge.py::BridgeTests::test_report_counts_only_included_targets_and_passed_can_retain_area
+FAILED test/test_web_bridge.py::BridgeTests::test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback
+FAILED test/test_web_bridge.py::BridgeTests::test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below
+FAILED test/test_web_bridge.py::BridgeTests::test_workflow_uses_reviewed_targets_and_archives_mock_evidence
+FAILED test/test_web_bridge.py::HttpTests::test_bad_host_traversal_and_protocol_rejected
+FAILED test/test_web_bridge.py::HttpTests::test_external_bind_is_forbidden - ...
+FAILED test/test_web_bridge.py::HttpTests::test_health_state_and_static_are_versioned_local
+FAILED test/test_web_bridge.py::HttpTests::test_sse_initial_snapshot_and_reconnect
+FAILED test/test_web_bridge.py::HttpTests::test_write_requires_session_token_and_same_origin
+FAILED test/test_web_bridge.py::RealBridgeTests::test_real_open_failure_is_reported_without_mock_fallback
+SUBFAILED(port=None) test/test_web_bridge.py::RealBridgeTests::test_real_requires_configured_port_before_runtime_creation
+FAILED test/test_web_bridge.py::RealBridgeTests::test_real_requires_configured_port_before_runtime_creation
+FAILED test/test_web_bridge.py::ZLimitsReserveMockTests::test_both_false_omits_z_limits_rejects_home_z_and_keeps_jog_chain_unchanged
+FAILED test/test_web_bridge.py::ZLimitsReserveMockTests::test_both_true_exposes_live_readz_state_in_http_api
+FAILED test/test_web_bridge.py::ZLimitsReserveMockTests::test_lower_only_shows_down_only_and_allows_home_z_gate
+FAILED test/test_web_bridge.py::ZLimitsReserveMockTests::test_upper_only_shows_up_only_and_rejects_home_z_with_zero_serial_writes
+50 failed, 952 passed, 1 warning, 396 subtests passed in 77.84s (0:01:17)

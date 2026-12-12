@@ -1,0 +1,227 @@
+{
+  "mode": "mock",
+  "status": "passed",
+  "stages": {
+    "python": {
+      "status": "passed",
+      "returncode": 0,
+      "main": 1159,
+      "subtests": 412,
+      "baseline_retained": 974,
+      "sha256": "9c501dbe5a6b0b5956fae26324b4462d1b38b683672b5f9d28f8a6fb4568921a"
+    },
+    "http": {
+      "status": "passed",
+      "returncode": 0,
+      "main": 4,
+      "subtests": 7,
+      "baseline_retained": 0,
+      "sha256": "d29beb26c2ab75b04246d7f8e997680bf824b743f9ed14f255c18a9d17e5c9be"
+    },
+    "synthetic": {
+      "status": "passed",
+      "returncode": 0,
+      "main": 102,
+      "subtests": 6,
+      "baseline_retained": 0,
+      "recheck": 120,
+      "focus_main": 72,
+      "focus_sweep": 520,
+      "focused": 500,
+      "sha256": "5f694e17383e2bd0f50d0af2d30d2ce81a9c84456ab5131229ac5310cecd861c",
+      "focus_cases": {
+        "tenengrad": {
+          "defocus": {
+            "n": 18,
+            "mae_um": 0.3889,
+            "max_um": 0.75,
+            "moves": [
+              48,
+              49
+            ],
+            "frames": [
+              44,
+              44
+            ]
+          },
+          "gaussian": {
+            "n": 18,
+            "mae_um": 0.2778,
+            "max_um": 0.5,
+            "moves": [
+              48,
+              53
+            ],
+            "frames": [
+              44,
+              48
+            ]
+          }
+        },
+        "laplacian_variance": {
+          "defocus": {
+            "n": 18,
+            "mae_um": 0.3889,
+            "max_um": 0.75,
+            "moves": [
+              48,
+              49
+            ],
+            "frames": [
+              44,
+              44
+            ]
+          },
+          "gaussian": {
+            "n": 18,
+            "mae_um": 0.2778,
+            "max_um": 0.5,
+            "moves": [
+              48,
+              53
+            ],
+            "frames": [
+              44,
+              48
+            ]
+          }
+        }
+      },
+      "recheck_rates": "SYNTHETIC n=120 max_error_pp=1.42e-14 mean_error_pp=2.84e-15 correct=120/120",
+      "xy_cases": [
+        "synthetic (0.2854, 612, -1): optical=0.00455% stage=0.00630%",
+        "synthetic (0.2845, 920, 1): optical=0.00263% stage=0.03960%",
+        "synthetic (0.291, 347.5, 1): optical=0.00321% stage=0.00391%",
+        "synthetic (0.293, 366.8, -1): optical=0.00008% stage=0.00496%"
+      ],
+      "focus_sweep_details": [
+        "width=2.55, focused=130/130, max error=0.5 um",
+        "width=7, focused=130/130, max error=0.5 um",
+        "width=18, focused=129/130, max error=0.5 um",
+        "width=38, focused=111/130, max error=0.75 um"
+      ]
+    },
+    "stitch-stress": {
+      "status": "passed",
+      "returncode": 0,
+      "aligned": 40,
+      "groups": [
+        {
+          "kind": "subpixel",
+          "shading": true,
+          "noise": 2.3,
+          "aligned": 10,
+          "max_pair_px": 0.6786795590000445,
+          "max_seam_mae": 5.706903416342206
+        },
+        {
+          "kind": "texture",
+          "shading": false,
+          "noise": 0,
+          "aligned": 10,
+          "max_pair_px": 0.0,
+          "max_seam_mae": 0.2505307207306226
+        },
+        {
+          "kind": "texture",
+          "shading": false,
+          "noise": 2.3,
+          "aligned": 10,
+          "max_pair_px": 0.0,
+          "max_seam_mae": 1.4458066784143448
+        },
+        {
+          "kind": "texture",
+          "shading": true,
+          "noise": 8,
+          "aligned": 10,
+          "max_pair_px": 0.0,
+          "max_seam_mae": 6.709707420137193
+        }
+      ],
+      "sha256": "78d98d66bcf624661ee562b84b085ad3c1c01df1fc8ab44df90015be8b3109ee"
+    },
+    "stitch-fullsize": {
+      "status": "passed",
+      "returncode": 0,
+      "sha256": "445847186ddc89a8a0da13f744bb58de3483e9fcc47c930fcd1573d25b4399a3",
+      "measurement": {
+        "max_position_px": 0.0,
+        "first_overlap_mae": [
+          16.594405594405593,
+          2.8835378894991415
+        ],
+        "accepted_edges": 4,
+        "size": [
+          5581,
+          3730
+        ]
+      }
+    },
+    "web": {
+      "status": "passed",
+      "returncode": 0,
+      "tests": 49,
+      "pass": 49,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "e43ec3dd139a9af848004aa58ccab740d066b1aacd1d08ce035159fd6c5ae27a"
+    },
+    "six-step": {
+      "status": "passed",
+      "returncode": 0,
+      "sha256": "552ac9a45b20b4e4bc52c5efe79a98a77eae26a8bad732e89ba7cc9e458bde09"
+    }
+  },
+  "versions": [
+    "git version 2.56.1",
+    "Python 3.12.14",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.14.0",
+    "PIL 13.0.0",
+    "numpy 2.3.5",
+    "matplotlib 3.10.8",
+    "Node v24.22.3 Playwright 1.62.1",
+    "chrome-headless-shell"
+  ],
+  "baseline_sha256": "d60a25d3c0b8fc661b66c4a1499b32f38704c7835d4764ce4896e5978ca63a13",
+  "commit": "e8dd9c52c13851333e00eedfccde445079810c29",
+  "screens_sha256": {
+    "01-compare.png": "b70c7832afdd32a0f75e94f86479737a8de2a99bb04be37332a1bc060f072cca",
+    "01-scan-failed-restored.png": "99eddbfc6495a522ad4efc8dade097cf0ffd7c2030539ed738f66d6fd2c3e876",
+    "01-scan-failed.png": "bea6f9f53de29dab681f2b1e261efe5a20e62707f99921d485eb1a8d4dea7eb2",
+    "01-scan.png": "f64702b12952e89d01adeef71b299eacc134a82e58db4e16062c763d3fff7422",
+    "02-draw.png": "fe0147a7e63affea6a12572f5367c8af80098c7c34893c269bb90854475bcbb2",
+    "02-targets.png": "8b6537b016b74ad3f9fba36ed89d872722995c977d6335487e5c1d34aa613db6",
+    "03-adaptive.png": "1e2451fea0c27a6ed1650d6fe82fa4cfcf6b2fd8f15e0d66adfe6dc41fcbcc1e",
+    "03-low-confidence.png": "a7ae35b34a2991818e9b945e325160c213125728112326da59b90237e51f7567",
+    "04-adjust.png": "cf6ae5ec223f79887652d9f4ae0dab50dec40c348ea4dfb4fa519ff7211fb585",
+    "04-checked.png": "b690670cd63daf1408752689ce9fb93aa7ee203f8eb48d16489b4b0687763f26",
+    "05-review.png": "bdeb0bfdea9a08d6356700e69ae07af5a248eaf10daf54964068065702b34506",
+    "06-force.png": "50170003866361480c3aebea25e6541fc39eb2a97f884eb89e464ff3021f379b",
+    "06-html.png": "b9a0b1f3e502c795c9fc6191bcd69bdd1e6082ba2cc72d38e58c85a0754dee01",
+    "06-restored.png": "d6510007cad1f70ca8a004ffe1ea88bddee0b425820fdad1295e25565bf8fd04",
+    "06-skip.png": "cf7b4d431134a3b3dd4f6a11353314383d45c3da5979cabaee29a89060bba545",
+    "maintenance-faint.png": "d1f7e346afc07f9e668a22834006277103bdc1f2c9d507101068a6758b0c6e2f",
+    "maintenance-normal.png": "6d2e5433493b8eb7d58042ca618d4325822b6a6707801e0a1f91bc08e1494f00"
+  },
+  "tree": "1103afceea7b77f3ba64e37c9d2200e029cb3a2c",
+  "runner_sha256": "5a7b57ea31060df45af590b7775559718c90849469252b494024ab70f8d24a6c",
+  "summary_sha256": "ace8367db931b76acf5bfa4b180b2387af8de487b89d390a03d776b31e1e9be5",
+  "junit_sha256": {
+    "http.xml": "9a6550a14f0bf1908325804f866731042c16f801978790d0880d2aa7ef84a944",
+    "python.xml": "27636ba6cf6c0258356772a04748c230c1947e0eed44d24d4df280828dd9a330",
+    "synthetic.xml": "144f05a82c72cdb220b7fc1163b1b01db55247051850d2a2b5715d941aabae46"
+  },
+  "screens_count": 17,
+  "full_test_identities_sha256": "6957db7e3b1265292798bc1347018bbae945e0678911dacb1de5f2db1132690f",
+  "kiosk_modules": {
+    "test_kiosk_evidence": 18,
+    "test_kiosk_integrity": 11,
+    "test_kiosk_interruption": 2,
+    "test_kiosk_six": 7
+  }
+}

@@ -1,0 +1,170 @@
+......................................................................................................... [ 10%]
+..................................................................................................... [ 20%]
+............................................................................................................................ [ 33%]
+.............................................................................................................. [ 44%]
+.........................................F......................................................... [ 53%]
+........................................................................ [ 61%]
+......................................................................................................... [ 71%]
+.......................................FF.......... [ 76%]
+..F.FF.............................................. [ 81%]
+.......................................... [ 86%]
+............................................................................................................... [ 97%]
+............................                                       [100%]
+=================================== FAILURES ===================================
+_____________ RunArchiveTests.test_repository_destination_rejected _____________
+test/data_learning/test_run_archive.py:238: in test_repository_destination_rejected
+    with self.assertRaisesRegex(ArchiveError, "INSIDE_REPOSITORY"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ArchiveError not raised
+_ BridgeTests.test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction _
+test/test_web_bridge.py:711: in test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction
+    self.send("recheck.finish")
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:2116: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1253: in _check_timeout
+    raise TimeoutExpired(
+E   subprocess.TimeoutExpired: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_r37qq48t/profile', '--window-size=1200,800', '--screenshot=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_r37qq48t/capture.png', 'file:///tmp/blind-audit-offline_n1ps5byv/mcv_image_export_r37qq48t/image.html']' timed out after 30 seconds
+----------------------------- Captured stdout call -----------------------------
+uuuu
+_ BridgeTests.test_report_counts_only_included_targets_and_passed_can_retain_area _
+test/test_web_bridge.py:616: in test_report_counts_only_included_targets_and_passed_can_retain_area
+    self.send("recheck.finish"); report = self.bridge.snapshot()["report"]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:2116: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1253: in _check_timeout
+    raise TimeoutExpired(
+E   subprocess.TimeoutExpired: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_k4q1fmdg/profile', '--window-size=1200,800', '--screenshot=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_k4q1fmdg/capture.png', 'file:///tmp/blind-audit-offline_n1ps5byv/mcv_image_export_k4q1fmdg/image.html']' timed out after 30 seconds
+_ BridgeTests.test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback _
+test/test_web_bridge.py:541: in test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback
+    self.send("recheck.finish")
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:2116: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1253: in _check_timeout
+    raise TimeoutExpired(
+E   subprocess.TimeoutExpired: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_qajcd41j/profile', '--window-size=1200,800', '--screenshot=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_qajcd41j/capture.png', 'file:///tmp/blind-audit-offline_n1ps5byv/mcv_image_export_qajcd41j/image.html']' timed out after 30 seconds
+_ BridgeTests.test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below _
+test/test_web_bridge.py:605: in test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below
+    self.send("recheck.finish"); report = self.bridge.snapshot()["report"]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:2116: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1253: in _check_timeout
+    raise TimeoutExpired(
+E   subprocess.TimeoutExpired: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_t89eb759/profile', '--window-size=1200,800', '--screenshot=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_t89eb759/capture.png', 'file:///tmp/blind-audit-offline_n1ps5byv/mcv_image_export_t89eb759/image.html']' timed out after 30 seconds
+__ BridgeTests.test_workflow_uses_reviewed_targets_and_archives_mock_evidence __
+test/test_web_bridge.py:259: in test_workflow_uses_reviewed_targets_and_archives_mock_evidence
+    self.send("recheck.finish");s=self.bridge.snapshot()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/test_web_bridge.py:29: in send
+    return self.bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()),
+demo/web_bridge.py:2554: in submit
+    self._finish_report()
+demo/web_bridge.py:1958: in _finish_report
+    package = self.dataset.create(report, self.dataset_sources)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:219: in create
+    if not image_exporter(source, folder / name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/run_package.py:107: in export_image
+    subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:2116: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1253: in _check_timeout
+    raise TimeoutExpired(
+E   subprocess.TimeoutExpired: Command '['/workspace/blind-audit/browser.sh', '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=1000', '--user-data-dir=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_vdnt4wqj/profile', '--window-size=1200,800', '--screenshot=/tmp/blind-audit-offline_n1ps5byv/mcv_image_export_vdnt4wqj/capture.png', 'file:///tmp/blind-audit-offline_n1ps5byv/mcv_image_export_vdnt4wqj/image.html']' timed out after 30 seconds
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_repository_destination_rejected
+FAILED test/test_web_bridge.py::BridgeTests::test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction
+FAILED test/test_web_bridge.py::BridgeTests::test_report_counts_only_included_targets_and_passed_can_retain_area
+FAILED test/test_web_bridge.py::BridgeTests::test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback
+FAILED test/test_web_bridge.py::BridgeTests::test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below
+FAILED test/test_web_bridge.py::BridgeTests::test_workflow_uses_reviewed_targets_and_archives_mock_evidence
+6 failed, 994 passed, 1 warning, 402 subtests passed in 227.75s (0:03:47)

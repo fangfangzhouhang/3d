@@ -1,0 +1,32 @@
+{
+  "base": "b748f3d7f489eb739fb0a40815ee22520bbdc078",
+  "head": "be42d93bc0092b46b3756342c49123017b3c045d",
+  "base_count": 974,
+  "count": 995,
+  "base_sha256": "42112c9e8c1b05c84c3ce0a5b83b03872c329fda31e82a49a8cc241c86f5b6ef",
+  "sorted_ids_sha256": "b37f20b0c8ba402cae54a2e7f5371bd15db27ed9f9b881718a4bf8729ace0984",
+  "missing": [],
+  "new": [
+    "test/test_recheck_recovery.py::AreaValidity::test_bad_areas_are_not_success",
+    "test/test_recheck_recovery.py::SessionRecovery::test_legacy_review_rebuilds_illustration",
+    "test/test_recheck_recovery.py::SessionRecovery::test_recheck_reopens_with_original_targets_and_frame",
+    "test/test_recheck_recovery.py::SessionRecovery::test_reset_round_trip_and_old_empty_object",
+    "test/vision/test_recheck_drift.py::RecheckGuardTests::test_global_brightening_cannot_remove_material",
+    "test/vision/test_recheck_drift.py::RecheckGuardTests::test_local_brightening_near_residual_is_inconclusive",
+    "test/vision/test_recheck_drift.py::RecheckGuardTests::test_partial_removal_under_shift_retains_near_threshold_pixels",
+    "test/vision/test_recheck_drift.py::RecheckGuardTests::test_reusing_nonadjacent_after_is_atomic",
+    "test/vision/test_recheck_drift.py::RecheckGuardTests::test_thin_cut_blocks_high_iou_pass",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_gold_conflict_blocks_pass_and_respray",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_inconclusive_images",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_low_contrast_requires_tuning",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_partial_displacement_or_clipping_invalidates_rate",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_rates_and_decisions",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_tunable_threshold_and_signed_growth",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_uint8_buffer_and_zero_and_full_removal",
+    "test/vision/test_recheck_ledger.py::PixelRecheck::test_validation",
+    "test/vision/test_recheck_ledger.py::RecheckArchive::test_cli_round_trip_and_truncation",
+    "test/vision/test_recheck_ledger.py::RecheckArchive::test_missing_image_and_record_corruption_detected",
+    "test/vision/test_recheck_ledger.py::RecheckArchive::test_preserve_frozen_inputs_and_unique_capture",
+    "test/vision/test_recheck_ledger.py::RecheckArchive::test_retry_and_replay_after_reopen"
+  ]
+}

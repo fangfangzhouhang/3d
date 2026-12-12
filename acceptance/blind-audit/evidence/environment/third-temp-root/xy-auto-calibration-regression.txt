@@ -1,0 +1,334 @@
+......................................................................................................... [ 10%]
+..................................................................................................... [ 20%]
+............................................................................................................................ [ 33%]
+.............................................................................................................. [ 44%]
+..................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.................................................. [ 53%]
+........................................................................ [ 61%]
+......................................................................................................... [ 71%]
+................................................... [ 76%]
+.................................................... [ 81%]
+.......................................... [ 86%]
+............................................................................................................... [ 97%]
+............................                                       [100%]
+=================================== FAILURES ===================================
+_______________ RunArchiveTests.test_all_origins_remain_explicit _______________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________________ RunArchiveTests.test_batch_discovery_and_skip _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________________ RunArchiveTests.test_batch_failure_isolation _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________________ RunArchiveTests.test_cli_export_verify_batch _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________________ RunArchiveTests.test_complete_real_run ____________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________ RunArchiveTests.test_copy_failure_preserves_source_and_partial ________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________________ RunArchiveTests.test_corrupt_json_and_jsonl __________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+___________ RunArchiveTests.test_existing_archive_corruption_refused ___________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____________ RunArchiveTests.test_external_reference_never_copied _____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_______________ RunArchiveTests.test_extra_archive_file_detected _______________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____________ RunArchiveTests.test_failed_cancelled_and_incomplete _____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________________ RunArchiveTests.test_idempotent_export ____________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________ RunArchiveTests.test_interrupted_and_anonymous_startup ____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________ RunArchiveTests.test_legacy_crlf_episode_hash_accepted ____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_ RunArchiveTests.test_manual_region_not_ground_truth_and_no_sensor_inference __
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+____________ RunArchiveTests.test_missing_image_retained_with_issue ____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+___________ RunArchiveTests.test_missing_metadata_and_unknown_origin ___________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+__________ RunArchiveTests.test_missing_raw_directory_cannot_validate __________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+______________ RunArchiveTests.test_mock_routing_and_eligibility _______________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________________ RunArchiveTests.test_multiple_cycles_rechecks _________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+______ RunArchiveTests.test_origin_change_cannot_bypass_identity_conflict ______
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_______________ RunArchiveTests.test_original_image_mask_hashes ________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+______ RunArchiveTests.test_publish_interruption_never_validates_partial _______
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____________ RunArchiveTests.test_repository_destination_rejected _____________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________ RunArchiveTests.test_same_identity_different_content_refused _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________ RunArchiveTests.test_same_pixels_preserve_observation_events _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_______ RunArchiveTests.test_simulation_mask_keeps_simulation_semantics ________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_________ RunArchiveTests.test_source_change_during_copy_not_published _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+___________________ RunArchiveTests.test_source_not_modified ___________________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+_____ RunArchiveTests.test_unreviewed_ground_truth_and_coverage_not_labels _____
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+________ RunArchiveTests.test_wrong_declared_hashes_and_episode_digest _________
+test/data_learning/test_run_archive.py:41: in setUp
+    self.exporter = RunArchiveExporter(self.data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+microcleaning/data_learning/run_archive.py:126: in __init__
+    self._validate_destination()
+microcleaning/data_learning/run_archive.py:135: in _validate_destination
+    raise ArchiveError("DATA_ROOT_INSIDE_REPOSITORY")
+E   microcleaning.data_learning.run_archive.ArchiveError: DATA_ROOT_INSIDE_REPOSITORY
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_all_origins_remain_explicit
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_batch_discovery_and_skip
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_batch_failure_isolation
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_cli_export_verify_batch
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_complete_real_run
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_copy_failure_preserves_source_and_partial
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_corrupt_json_and_jsonl
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_existing_archive_corruption_refused
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_external_reference_never_copied
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_extra_archive_file_detected
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_failed_cancelled_and_incomplete
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_idempotent_export
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_interrupted_and_anonymous_startup
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_legacy_crlf_episode_hash_accepted
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_manual_region_not_ground_truth_and_no_sensor_inference
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_missing_image_retained_with_issue
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_missing_metadata_and_unknown_origin
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_missing_raw_directory_cannot_validate
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_mock_routing_and_eligibility
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_multiple_cycles_rechecks
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_origin_change_cannot_bypass_identity_conflict
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_original_image_mask_hashes
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_publish_interruption_never_validates_partial
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_repository_destination_rejected
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_same_identity_different_content_refused
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_same_pixels_preserve_observation_events
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_simulation_mask_keeps_simulation_semantics
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_source_change_during_copy_not_published
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_source_not_modified
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_unreviewed_ground_truth_and_coverage_not_labels
+FAILED test/data_learning/test_run_archive.py::RunArchiveTests::test_wrong_declared_hashes_and_episode_digest
+31 failed, 969 passed, 1 warning, 402 subtests passed in 83.90s (0:01:23)

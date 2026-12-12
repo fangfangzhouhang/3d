@@ -1,0 +1,4 @@
+{"kind": "subpixel", "shading": true, "noise": 2.3, "aligned": 10, "max_pair_px": 0.6786795590000445, "max_seam_mae": 5.706903416342206}
+{"kind": "texture", "shading": false, "noise": 0, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 0.2505307207306226}
+{"kind": "texture", "shading": false, "noise": 2.3, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 1.4458066784143448}
+{"kind": "texture", "shading": true, "noise": 8, "aligned": 10, "max_pair_px": 0.0, "max_seam_mae": 6.709707420137193}

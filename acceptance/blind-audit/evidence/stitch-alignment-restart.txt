@@ -1,0 +1,12 @@
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+{"case": "panorama_write", "reopened": {"error": "扫描失败，请检查存储后重新扫描（offline panorama ENOSPC）", "has_frame": false, "has_panorama": false, "old_visible": false, "phase": "live", "status": "failed", "step": 1}, "runtime": {"error": "offline panorama ENOSPC", "has_frame": false, "has_panorama": false, "old_visible": false, "phase": "live", "status": "failed", "step": 1}}
+{"case": "publish_checkpoint", "reopened": {"error": "上次扫描中断，请核对位置后重新扫描", "has_frame": false, "has_panorama": false, "old_visible": false, "phase": "live", "status": "failed", "step": 1}, "runtime": {"error": "offline publish ENOSPC", "has_frame": true, "has_panorama": true, "old_visible": false, "phase": "review", "status": "captured", "step": 2}}
+{"case": "first_and_second_checkpoint", "reopened": {"error": null, "has_frame": true, "has_panorama": true, "old_visible": true, "phase": "review", "status": "captured", "step": -1}, "runtime": {"error": "offline session ENOSPC", "has_frame": false, "has_panorama": false, "old_visible": false, "phase": "live", "status": "failed", "step": 1}}
+{"case": "camera_empty", "reopened": {"error": null, "has_frame": false, "has_panorama": false, "old_visible": false, "phase": "live", "status": "missing", "step": -1}, "runtime": {"error": "扫描未取得有效图像，请检查相机", "has_frame": false, "has_panorama": false, "old_visible": false, "phase": "live", "status": "missing", "step": 1}}

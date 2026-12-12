@@ -1,0 +1,23 @@
+
+laplacian_variance {"defocus": {"n": 18, "mae_um": 0.3889, "max_um": 0.75, "moves": [48, 49], "frames": [44, 44]}, "gaussian": {"n": 18, "mae_um": 0.2778, "max_um": 0.5, "moves": [48, 53], "frames": [44, 48]}}
+.
+tenengrad {"defocus": {"n": 18, "mae_um": 0.3889, "max_um": 0.75, "moves": [48, 49], "frames": [44, 44]}, "gaussian": {"n": 18, "mae_um": 0.2778, "max_um": 0.5, "moves": [48, 53], "frames": [44, 48]}}
+.
+width=2.55, focused=130/130, max error=0.5 um
+
+width=7, focused=130/130, max error=0.5 um
+
+width=18, focused=129/130, max error=0.5 um
+
+width=38, focused=111/130, max error=0.75 um
+.
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 1 warning in 3.78s

@@ -1,0 +1,114 @@
+六步流程开发与验收摘录 · 2026-12-12 · 合成图像与临时 Mock
+每段列原始本地日志名称、字节 SHA-256 和摘要。原始日志含临时路径和测试会话，仅摘录相关行。
+日志没有记录提交号。以 DELIVERY 和末轮独立检出报告确认被测版本。各定向测试存在重叠，不叠加计数。
+单条 OK 代表完成一次截图。文件重名时保留后一次。断言在截图后仍可能失败。
+摘录版自身的哈希见总清单。
+
+kiosk-red.log  5cc642459a94bb2f3cbcb4ae41934b5204a038c02474c2382b591a41ec46687e
+首轮按钮重名，改为限定扫描面板。
+locator.click: Error: strict mode violation: getByRole('button', { name: '打开摄像头', exact: true }) resolved to 2 elements:
+
+kiosk-journey.log  f9d81e582bfb3e6207651344ad928de1829572ae173e7b14d33e9d27d03dc309
+扫描阶段等待状态超时。
+page.waitForFunction: Timeout 15000ms exceeded.
+
+kiosk-paths.log  e2a5ff5d85bba7a125e7fdfc417261e518874b51b4c8c5270bb34972f1899138
+对焦阶段等待状态超时。
+page.waitForFunction: Timeout 15000ms exceeded.
+
+kiosk-nav.log  4c926f780627b6aa012f7e594c16df13946200338bafb57c60beb9514ec07b35
+第二轮等待开启自适应超时。
+locator.click: Timeout 5500ms exceeded.
+
+kiosk-status-red.log  c69c6f262bdf6a320e89a0c064f2d16924b62faaf3b18d818f7ed6c7a0a5aa15
+并行运行期样例出现未知位置，后续串行检查。
+E   assert (None, None, None) == (0, 0, 0)
+FAILED test/test_workflow_end_to_end.py::test_mock_workflow_finish_early_archives_report_with_missing_stages
+1 failed, 1 deselected, 1 warning in 0.59s
+
+kiosk-status-red-isolated.log  0284b56258514b07e0158eb5f648542d5cb944c096d02cba815647605e55ef0c
+隔离后提早保存路径缺 status 字段。
+E   KeyError: 'status'
+FAILED test/test_workflow_end_to_end.py::test_mock_workflow_finish_early_archives_report_with_missing_stages
+1 failed, 1 deselected, 1 warning in 3.41s
+
+kiosk-status-red-mock.log  697d0cbc24db71cb81f22e0c8d98f247d495499fa84da2d87c1788469976d6a9
+Mock 复现同一缺字段。
+E   KeyError: 'status'
+FAILED test/test_workflow_end_to_end.py::test_mock_workflow_finish_early_archives_report_with_missing_stages
+1 failed, 1 deselected, 1 warning in 3.36s
+
+kiosk-layout-red.log  2c16cb5db155a8507cb24de1de1c7dac290e4b781f277befcecd2ae5c5747dc8
+等待人工零点超时。
+page.waitForFunction: Timeout 55000ms exceeded.
+
+kiosk-layout-red-solo.log  2b304442a60c92b698387b431eb08978c8fa94bec6820d8a4986ee8f0fd94233
+单独运行时扫描行程提示选择器为空。
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+assert.ok(await page.locator('.work .audit [data-scan-footprint]').count())
+
+kiosk-evidence-green.log  62462f967d8ef879fbfc482e3a3c81616879bd42d06878b9fabe0c3c4afe9b89
+证据路径定向测试。
+20 passed, 1 warning in 19.07s
+
+kiosk-integrity-first.log  45584cd08bcb29785d1239cbedd5a6d6acafe78926abe42006b5c7c19d546b16
+包含旧流程和扫描归档的定向检查。
+47 passed, 1 warning in 144.66s (0:02:24)
+
+kiosk-formal.log  0d22b1f1c099900e33bbb740c3cbabd5af70ab481fe48ffdc6797d28dd00d090
+扫描失败注入前等待超时，夹具图像通道与预览接口不匹配。
+page.waitForFunction: Timeout 55000ms exceeded.
+
+kiosk-metadata-red.log  f01f1e3f5523c9957ebf827f0a73aefa72e36655a9eb7f308631a5ea42f7f525
+访次元数据错误未全部降级，缺轮次时抛错。
+E   assert []
+E   KeyError: 'round'
+FAILED test/test_kiosk_six.py::test_mismatched_visit_metadata_cannot_reuse_a_pass[id]
+FAILED test/test_kiosk_six.py::test_mismatched_visit_metadata_cannot_reuse_a_pass[settings]
+FAILED test/test_kiosk_six.py::test_mismatched_visit_metadata_cannot_reuse_a_pass[attempt_id]
+FAILED test/test_kiosk_six.py::test_mismatched_visit_metadata_cannot_reuse_a_pass[destination]
+FAILED test/test_kiosk_six.py::test_mismatched_visit_metadata_cannot_reuse_a_pass[round]
+5 failed, 2 deselected, 1 warning in 0.58s
+
+kiosk-interrupt-red.log  9d4c372e5a73ac677cf046ff4f1dcbcb1c37834b0aab1291ad83a3b33a920766
+采像前中断报完成，丢失账本后仍显示通过。
+E   AssertionError: assert 'completed' == 'incomplete'
+E   AssertionError: assert 'pass' == 'review'
+FAILED test/test_kiosk_interruption.py::test_reboot_after_arrival_before_capture_is_incomplete
+FAILED test/test_kiosk_interruption.py::test_lost_ledger_with_previous_pass_is_unknown_on_screen_and_after_restart
+2 failed, 1 warning in 30.88s
+
+kiosk-interrupt-green.log  0521321e3a122b678f5ff44887a65fa7757438e9364e3190748b43918375fb7a
+补齐中断及失证处理后定向复测。
+9 passed, 11 deselected, 1 warning in 60.66s (0:01:00)
+
+kiosk-accept.log  7f65b886e8131fafbbc4a0a9199b0732b898e710fb491bf874c343f645478ab0
+首次全流程走通。此处尚未断言失败页状态一致和停止按钮完整。
+OK 01-scan-failed
+OK 01-scan-failed-restored
+
+kiosk-failure-view-red.log  3c44fa403cfc3d2e822fb7b69d31b3222be7241dec1a341226584db9a391c60b
+补断言后，写盘失败当次与重启后均未满足三项界面要求。
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+actual: failedStatus=false, failedCaption=false, stopFullyVisible=false
+
+kiosk-failure-view-green.log  f14b941a551936cadf4b034b3d9d31086d146cf27d4d559da25d4b64e52a30a5
+修复后的全流程记录。06-html 由另开页面直接截图，不调用 shot。重复场景使用同名文件。
+OK 01-scan
+OK 01-compare
+OK 02-draw
+OK 02-targets
+OK 03-adaptive
+OK 04-adjust
+OK 04-checked
+OK 05-review
+OK 06-force
+OK 06-restored
+OK maintenance-faint
+OK maintenance-normal
+OK 01-scan
+OK 02-draw
+OK 03-low-confidence
+OK 06-skip
+OK 01-scan-failed
+OK 01-scan-failed-restored

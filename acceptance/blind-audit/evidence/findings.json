@@ -1,0 +1,17 @@
+{
+  "required_observed_failures": {
+    "1B_accepted_wrong_axis_aligned_periodic_offsets": 3,
+    "1B_old_panorama_after_primary_write_failure": 0,
+    "1C_uniform_drift_false_passes": 0,
+    "1C_accepted_severed_structures": 2,
+    "1D_focused_on_secondary": 4,
+    "1D_rebound_after_dropping_target_field": 1
+  },
+  "additional_observations": {
+    "1A_periodic_candidate_reversed": true,
+    "1B_wrong_oblique_offsets": 6,
+    "1B_old_panorama_if_both_checkpoints_fail": true,
+    "1C_local_low_contrast_false_passes": 3
+  },
+  "acceptance": "HOLD"
+}

@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-12 · 坐标、测量与报告
+
+`integration/kiosk-six-step` 以 [坐标与证据契约 v1](../../../COORDINATES.md) 和 `e8dd9c5` 的桥接口为准。全图形状用 px，中心用 mm，台面账本用整数脉冲，焦栈用 µm。已确认的双轴量测记录只供查阅，定位仍用扫描清单内原尺度。复查图 `for_positioning=false`。同一对焦批次的复检固定参考系、XYZ 终点与成像设置。`workflow.visit` 接受目标编号，`workflow.decide` 记录操作者选择，`workflow.finish` 生成报告。去除率为比例，未知用 null，有效判定独立于跳过或强制继续，失证回写需复核。
+
 ## 2026-12-01：F407 候选接口发布
 
 F103 USART2 与旧回复继续由 [F103 串口协议](../硬件组/串口协议与参数.md) 定义。[F407 RC2 Host Contract](../../firmware/protocol/F407/Host_Integration_Contract_v1.0.0-rc2.md) 固定 USART3、Boot ID、一次性 ARM、状态及重启规则，供负责 Host 的成员适配。共同 STEP 回包、F407 增量和有意差异见 [协议索引](../../firmware/protocol/README.md)。

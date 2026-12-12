@@ -1,5 +1,9 @@
 # EXPERIMENTS｜做过什么，结果怎样
 
+## EXP-KIOSK-20261212 · 四模块合入、六步流程及独立盲审
+
+`integration/kiosk-six-step@49b0d86` 在项目目录运行 `python -m pytest -q test`，1121 主测试及 412 子测试通过，保留 `b748f3d` 的 974 个主测试身份。数据集 HTTP 另测 4+7，接入前 Web 串行 49/49。`b9ff799` 的 `python -m pytest -q test/test_kiosk_six.py` 曾因未知意图和缺字段失败，补齐后两例通过，覆盖强制继续后保存和低置信提前结束。`e8dd9c5` 以 `python acceptance/verify-six-step.py` 在独立检出复验，Python 1159+412，974 个身份齐全，数据集 HTTP 4+7。见 [过程检查点](../../../acceptance/six-step/checkpoint.txt) 和 [末轮结果](../../../acceptance/verification-e8dd9c5.md)。[四支独立盲审](../../../acceptance/blind-audit/INDEPENDENT_AUDIT.md) 另造反例，结论为暂缓通过。证据等级 E2，仅软件交接，使用合成图、Mock 和协议替身。未验证真机动作、精度、去除率或结构保护。
+
 ## EXP-FIRMWARE-LAYOUT-20261201：目录迁移与 RC2 离线复测
 
 基线为 GitHub `0033c6e0` 与已核验 SHA-256 的 RC2 发布件。F103 路径迁移和 F407 构建按 [入库验证记录](../../firmware/STM32F407ZGT6/Docs/Repository_Reorganization_Report.md) 核对。无新板卡、场地或负载证据。下方历史条目中的旧固件路径指各自记录时刻。

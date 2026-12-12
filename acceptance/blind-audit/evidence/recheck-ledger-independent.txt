@@ -1,0 +1,18 @@
+{"after_px": 720, "area_passed": false, "background_mae": 8.0, "before_px": 720, "case": "uniform_plus_8", "decision": "respray_then_recheck", "gold_passed": true, "reasons": [], "removal_rate": 0.0, "structure_iou_after": 1.0}
+{"after_px": 720, "area_passed": false, "background_mae": 12.0, "before_px": 720, "case": "uniform_plus_12", "decision": "respray_then_recheck", "gold_passed": true, "reasons": [], "removal_rate": 0.0, "structure_iou_after": 1.0}
+{"after_px": 720, "area_passed": null, "background_mae": 20.0, "before_px": 720, "case": "uniform_plus_20", "decision": "review", "gold_passed": true, "reasons": ["background_changed"], "removal_rate": null, "structure_iou_after": 1.0}
+{"after_px": 60, "area_passed": true, "background_mae": 0.0, "before_px": 720, "case": "intact_bar", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 1.0}
+{"after": [2, 0], "before": [1, 0], "case": "cut_bar_components_and_holes", "severed_pixels": 12}
+{"after_px": 60, "area_passed": true, "background_mae": 0.0, "before_px": 720, "case": "cut_bar", "decision": "review", "gold_passed": false, "reasons": ["gold_structure_mismatch"], "removal_rate": 0.9166666666666666, "structure_iou_after": 0.9659090909090909}
+{"after_px": 60, "area_passed": true, "background_mae": 0.0, "before_px": 720, "case": "intact_ring", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 1.0}
+{"after": [1, 0], "before": [1, 1], "case": "cut_ring_components_and_holes", "severed_pixels": 12}
+{"after_px": 60, "area_passed": true, "background_mae": 0.0, "before_px": 720, "case": "cut_ring", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 0.9870689655172413}
+{"after_px": 60, "area_passed": true, "background_mae": 0.0, "before_px": 720, "case": "intact_island", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 1.0}
+{"after": [2, 0], "before": [2, 0], "case": "cut_island_components_and_holes", "severed_pixels": 17}
+{"after_px": 60, "area_passed": true, "background_mae": 0.0, "before_px": 720, "case": "cut_island", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 0.9529085872576177}
+{"after_px": 60, "area_passed": true, "background_mae": 0.4413223140495868, "before_px": 720, "case": "local_plus_8_no_removal", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 1.0}
+{"after_px": 60, "area_passed": true, "background_mae": 0.6619834710743802, "before_px": 720, "case": "local_plus_12_no_removal", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 1.0}
+{"after_px": 60, "area_passed": true, "background_mae": 1.103305785123967, "before_px": 720, "case": "local_plus_20_no_removal", "decision": "pass", "gold_passed": true, "reasons": [], "removal_rate": 0.9166666666666666, "structure_iou_after": 1.0}
+{"case": "nonadjacent_identical_pixels_different_id", "rejected": "after image reused: a fresh capture is required"}
+{"case": "reopen", "count": 2, "linked": true, "physical": [false, false], "recomputed": true}
+{"case": "different_run_id", "reused_accepted": true}

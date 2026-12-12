@@ -1,0 +1,107 @@
+2026-12-12  施工单 1、2 与六步桥首次接入  |  离线日志摘录
+基线 main b748f3d7f489eb739fb0a40815ee22520bbdc078
+合成图、Mock、协议替身。pyserial 禁止打开，端口枚举返回空列表。未接实机，未接泵。
+基线 JUnit 以 (classname, name) 逐个比较，检查 974 个主测试身份是否保留。
+Python 总数不含子测试。HTTP 是另行执行的数据集状态专项。Web 为接入前的 49 项。
+分支行的交付提交用于定位文件，测试启动 HEAD 是当时含未提交修复的工作树基点。
+拼接、对焦、复检补充反例后重测 Python 与 HTTP，Web 采用同一桥与页面版本运行结果。
+合入行的 Python 与 HTTP 基于对应合入节点。Web 在对应节点的独立工作树串行复测。
+本记录不覆盖后续页面。最后全量测试、浏览器六步演示与异常注入请查 DELIVERY.md 顶部。
+
+工作目录 MicroCleaningVision/，临时目录和日志在仓外
+python -m pytest -q test --tb=short --junitxml=外部路径.xml
+python -m pytest -q webui/qa/test_dataset_status_delta12.py
+node --test --test-concurrency=1 webui/qa/test-*.mjs
+pytest 报 anyio 引用 CallSpec2 的弃用警告，拟在 pytest 10 移除该别名。
+
+feat/stitch-alignment  5c727a2e663defbf8da6af3676afccbecd512dee
+  Python 启动 HEAD  bd15867547934185597c263a408d430be3b76fca
+  Python  1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.05s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+feat/autofocus-scoring  37b45ced63760d892e7ed4148706457ab6e8cea4
+  Python 启动 HEAD  b11cd51e23ced325cf97f41ddf8ac0fde7bdddf5
+  Python  1034 passed, 1 warning, 396 subtests passed in 81.55s (0:01:21)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.46s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+feat/recheck-ledger  be42d93bc0092b46b3756342c49123017b3c045d
+  Python 启动 HEAD  f5751ef60a4eb1e52964429c06442481a59c509f
+  Python  995 passed, 1 warning, 406 subtests passed in 84.48s (0:01:24)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.47s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+feat/xy-auto-calibration  6f62ae0ad4c66ac05023a06b6778f3c54707e627
+  Python 启动 HEAD  aec12cf30178a90ae0ccb962f475722fbed38dca
+  Python  1000 passed, 1 warning, 402 subtests passed in 94.27s (0:01:34)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.29s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+合入 1 拼接  6511d43f22149dc5f51f6f3c7d968e9ed1e7596f
+  Python  1014 passed, 1 warning, 396 subtests passed in 83.04s (0:01:23)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.44s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+合入 2 对焦  299933922e65e5b36d7bfafaec882f0f173001bb
+  Python  1074 passed, 1 warning, 396 subtests passed in 90.53s (0:01:30)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.50s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+合入 3 复检  a382d6bc3a077c45cf71e51ba0c90dd9a963adb1
+  Python  1095 passed, 1 warning, 406 subtests passed in 93.15s (0:01:33)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.52s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+合入 4 标定  49b0d867e21bf6efec62b3489a13e9959c0342a9
+  Python  1121 passed, 1 warning, 412 subtests passed in 94.22s (0:01:34)
+  JUnit   974/974，失败、错误、跳过均 0
+  HTTP    4 passed, 1 warning, 7 subtests passed in 2.46s
+  Web     tests 49, suites 0, pass 49, fail 0, cancelled 0, skipped 0, todo 0
+
+首次失败与原断言复测摘要
+1E 排除后立即重启
+  FAILED test/test_review_restart.py::test_exclusion_survives_immediate_mock_restart
+  红 1 failed, 1 warning in 0.56s
+  绿 1 passed, 1 warning in 0.46s
+1B 高噪周期别名
+  FAILED test/test_stitch_alignment.py::test_noisy_seam_alias_against_nonrepeating_control[48]
+  FAILED test/test_stitch_alignment.py::test_noisy_seam_alias_against_nonrepeating_control[52]
+  FAILED test/test_stitch_alignment.py::test_noisy_seam_alias_against_nonrepeating_control[60]
+  红 3 failed, 30 passed, 1 warning in 6.37s
+  绿 33 passed, 1 warning in 6.66s
+1D 竞争主峰肩部采样
+  FAILED test/test_focus_competition.py::test_two_adjacent_shoulder_samples_can_hide_main_plane[2.55-60]
+  FAILED test/test_focus_competition.py::test_two_adjacent_shoulder_samples_can_hide_main_plane[2.1-50]
+  红 2 failed, 11 passed, 1 warning in 0.56s
+  绿 13 passed, 1 warning in 0.46s
+1C 局部提亮
+  FAILED test/vision/test_recheck_drift.py::RecheckGuardTests::test_local_brightening_near_residual_is_inconclusive
+  红 1 failed, 4 passed, 1 warning, 3 subtests passed in 0.09s
+  绿 5 passed, 1 warning, 3 subtests passed in 0.07s
+1D 第一轮并行全套与隔离复跑，原因未确认
+  FAILED test/test_scale_scan_guard_and_report.py::ScanTravelPrecheckTests::test_in_range_scan_starts_and_larger_preset_still_blocks
+  FAILED test/test_scan_workflow.py::test_scan_real_bridge_then_shape_review - ...
+  FAILED test/test_web_bridge.py::RealBridgeTests::test_real_without_explicit_mode_flag_remains_mock
+  FAILED test/test_web_bridge.py::ZLimitsReserveMockTests::test_both_false_omits_z_limits_rejects_home_z_and_keeps_jog_chain_unchanged
+  FAILED test/test_workflow_end_to_end.py::test_mock_workflow_scans_focuses_adjusts_simulates_and_archives
+  FAILED test/test_workflow_end_to_end.py::test_mock_workflow_finish_early_archives_report_with_missing_stages
+  FAILED test/test_workflow_focus.py::test_target_focus_moves_to_annotated_target_and_records_confirmed_z
+  7 failed, 1025 passed, 1 warning, 396 subtests passed in 83.73s (0:01:23)
+  1032 passed, 1 warning, 396 subtests passed in 91.54s (0:01:31)
+  上表另列追加竞争峰测试后的全量。
+合入 1 首轮 Web 等待「武装（持续）」按钮超时，原因未确认。串行复跑见上表。
+  ℹ pass 48
+  ℹ fail 1
+  locator.click: Timeout 30000ms exceeded.
+六步桥 b9ff799，test/test_kiosk_six.py 两条定向测试
+  E   demo.web_bridge.IntentError: 未知意图 2 failed, 1 warning in 6.35s
+  E   KeyError: 'xy_target_steps' 1 failed, 1 passed, 1 warning in 23.18s
+  2 passed, 1 warning in 23.55s

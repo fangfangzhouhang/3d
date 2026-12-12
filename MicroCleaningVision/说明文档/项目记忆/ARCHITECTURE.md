@@ -1,5 +1,9 @@
 # ARCHITECTURE｜整个系统怎么工作
 
+## 2026-12-12 · 六步工作流的控制和证据
+
+`integration/kiosk-six-step@e8dd9c5` 的 `webui/six-step.js` 提供流程和维护页，`demo/web_bridge.py` 处理工作流意图，`demo/kiosk_evidence.py` 处理重建、量测版本、复检和人工决定。名义图用于标点，复查图另存。第五步根据同一参考会话内的已核准目标核对回位，沿用原控制链。未接泵，算法不给动作许可。前后图与判定入本机 SQLite，报告写入 `workflow-runs/<run_id>/`。外部同步状态与本机保存分列。[流程与边界](../../../DELIVERY.md)
+
 ## 2026-12-01：固件入口分离
 
 F103 的 pump/motion/common 作为同一子树移到 `firmware/STM32F103C8T6/`。F407 RC2 的 Core/Drivers/USER 独立，板级为 M144Z-M4、USART3 DMA。共享校准输入与实物记录独立于固件编译目录。主机模块的业务和授权逻辑保持，仅校准路径同步。[双平台导航](../../firmware/README.md)

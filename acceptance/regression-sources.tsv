@@ -1,0 +1,97 @@
+日志标识	SHA-256（原始字节）	摘要或原始计数行
+review/main.pylog	4c959d4dd04f2df9a40f268f7ccffbf5e281050930c1e1242ba8bb2ea00403c6	5 failed, 971 passed, 1 warning, 390 subtests passed in 94.83s (0:01:34)
+review/final/main.xml	29408a28c7cc3309a16891236536175de49daff1dd23fad6301a8f4018df893c	JUnit，主测试 974，子测试 396，974/974，零失败、错误及跳过
+review/final/main.pylog	c201a74bd07df7374c77d5caba34af80da3f1439344428a157f1eb28537a0405	974 passed, 1 warning, 396 subtests passed in 97.54s (0:01:37)
+review/final/main.http	5e4937c87ae6be285eb5616ddd9b91d60233e73771631670eab731276df5e66c	4 passed, 1 warning, 7 subtests passed in 2.56s
+review/xy-auto-calibration.pylog	0da081d47dc784b515df3c900f236fff9ce5173e0f94be12b3937a4fcdb8b7a1	5 failed, 986 passed, 1 warning, 396 subtests passed in 97.02s (0:01:37)
+review/final/xy-auto-calibration.xml	62e02f53936e6d887a797eb33d208460fe1b61fe35e7f6926d9dfe69e929b82d	JUnit，主测试 989，子测试 402，974/974，零失败、错误及跳过
+review/final/xy-auto-calibration.pylog	a853f10c7a1a0f25c6b2c837aae57f4622126ba4cefa7665a44fa8816ab7ba65	989 passed, 1 warning, 402 subtests passed in 92.19s (0:01:32)
+review/final/xy-auto-calibration.http	20877253e95a61d11892347a51d2dc3cb9c22538a96d653e97947f047e2e71b0	4 passed, 1 warning, 7 subtests passed in 2.78s
+review/final/xy-auto-calibration.node	b2fb28200a84972ee2785928c4728f5997f93a93b997ea5819acd34ab322f5fb	ℹ pass 49 / ℹ fail 0
+review/stitch-alignment.pylog	9cf7d542a585cc0f61c278b580e9481867c005057c488270867dfbf08f477040	5 failed, 997 passed, 1 warning, 390 subtests passed in 94.80s (0:01:34)
+review/final/stitch-alignment.xml	a21299dff466096b608e1265efa9cc0def1fc742a44d816b001ecd3bf4ab5180	JUnit，主测试 1000，子测试 396，974/974，零失败、错误及跳过
+review/final/stitch-alignment.pylog	b799545b69bacc17698f0e9206c5dc42541207129c3f784140d487cd0da39b48	1000 passed, 1 warning, 396 subtests passed in 106.44s (0:01:46)
+review/final/stitch-alignment.http	1354097adef17e924169d003a3669898ce84c83f745ba0701e77168112d3dfcd	4 passed, 1 warning, 7 subtests passed in 2.81s
+review/final/stitch-alignment.node	510dd82e1938b0aedd0d7a8b125bbd3abcc2e8d64410852e7c8ba9beaff69869	ℹ pass 49 / ℹ fail 0
+review/recheck-ledger.pylog	d9c16416a0c796621836b20d5993a9458375ccf09c40706882c3c63dc6ab0a4c	5 failed, 987 passed, 1 warning, 397 subtests passed in 91.75s (0:01:31)
+review/final/recheck-ledger.xml	7b31c4e1e46d62a4a12d78377da739dc60d41a8577092a42455e43d10b93e70c	JUnit，主测试 990，子测试 403，974/974，零失败、错误及跳过
+review/final/recheck-ledger.pylog	cc79c6179cdb90ae9e3211289a738f76122e25fdeed6df90604a088356eee7e1	990 passed, 1 warning, 403 subtests passed in 89.71s (0:01:29)
+review/final/recheck-ledger.http	dc31216b23e87bd8dd9c91ec28388c89c6efca6355bc49ba9e59236a0fb53afe	4 passed, 1 warning, 7 subtests passed in 2.97s
+review/final/recheck-ledger.node	4e3fe7c541d3662d5eb9a9d64ef50232889d9f6246a51ed127f36588c9d8fdbd	ℹ pass 49 / ℹ fail 0
+review/autofocus-scoring.pylog	0cc4be8dc2484805e3330baa227f645709454cee43b58fed2be773e8ea2c4b68	5 failed, 1018 passed, 1 warning, 390 subtests passed in 99.58s (0:01:39)
+review/final/autofocus-scoring.xml	c672447adfc7a00dc71c8464f96df5ee15cdfa12c181982195d604a4d1004222	JUnit，主测试 1021，子测试 396，974/974，零失败、错误及跳过
+review/final/autofocus-scoring.pylog	a0075bca213d5bbe88f1c1187a82666707f14162042aac9c09a37353b2d86022	1021 passed, 1 warning, 396 subtests passed in 99.13s (0:01:39)
+review/final/autofocus-scoring.http	5e4937c87ae6be285eb5616ddd9b91d60233e73771631670eab731276df5e66c	4 passed, 1 warning, 7 subtests passed in 2.56s
+review/final/autofocus-scoring.node	a717eb6d647eb78c5dbf42e877f6b887b5e5e1edd87a59cc3b7d834723e8e34c	ℹ pass 49 / ℹ fail 0
+review/xy-red.log	e3e7d5f4f18088c597b4a5c5b7ca1bc9b173b0d26fca291fedad0ca9ef11c72c	8 failed, 1 warning in 0.43s
+review/xy-green.log	ecf6c996f013bb7a1526c1f6578c2656ed4033d6b39646661e26d3eb5187c005	23 passed, 1 warning, 6 subtests passed in 5.84s
+review/stitch-red.log	e7fbdcf7f345906cab01b85128a410e4543a4880855ff962886d9dc44731c36a	7 failed, 26 deselected, 1 warning in 1.34s / 2 failed, 4 deselected, 1 warning in 1.32s
+review/stitch-green.log	4384ee657b3f7464eddbbc0778b110eaeb388b107eff8566bed488d34aaf0444	38 passed, 1 warning in 12.14s
+review/recheck-red.log	2eefdb480eeb11712693a47e0723c26adf10464d1de0f4e7fc0415690eea06fe	Ran 4 tests in 0.017s / FAILED (failures=6)
+review/recheck-green.log	cfaec6128847c3ee82fa7c60fff8116eb9d769f2859f8a1fa16e7b939fc1549f	Ran 16 tests in 0.951s / OK / SYNTHETIC n=120 max_error_pp=1.42e-14 mean_error_pp=2.84e-15 correct=120/120
+review/focus-red.log	634d987bb93a27d74d3ed52242fa92682365fed2da08e3837a07c00237be7951	11 failed, 1 warning in 0.51s
+review/focus-green.log	a37794da5866e69020ffb89b6c2ffd3309a8891f0c5ba97be4174e15a7e85834	81 passed, 1 warning in 14.12s
+review/xy-final.log	5e266e07abef385a88fe2f534df32ab0a45a95ce566fb84d3d71480b26de35a0	26 passed, 1 warning, 6 subtests passed in 4.62s
+review/xy-native-retest.log	d5db6237ada72e253e3b2282cacea321db898aa5e3a5ac595cfafc212f4cc354	分辨率原例复测，隔条变淡触发尺度偏差门禁
+engineering/stitch-alignment-red.log	75134856ff92901674a57a1b2f5d0d0f82f47efb6fac116d59e6a3e845b9731f	3 failed, 30 passed, 1 warning in 6.37s
+engineering/stitch-alignment-green.log	9ea399f70229259dcc0d6f541f90d07eb02e079dbb37590f98fcc710e996da86	33 passed, 1 warning in 6.66s
+engineering/recheck-ledger-red.log	09f98df8ba6caa71fa8519216ec7d54d58001ae669ca014f66f38892d22a8f5c	1 failed, 4 passed, 1 warning, 3 subtests passed in 0.09s
+engineering/recheck-ledger-green.log	82ace5c5dd3c9c0dce02a8813a4657bdbd25e5609d4b6b5c9beb33cd8ff2ccce	5 passed, 1 warning, 3 subtests passed in 0.07s
+engineering/autofocus-scoring-red.log	ad5754d989bdcc7a19a5756f00bb8e44997a3183a0deff83065ee1e51871b4af	2 failed, 11 passed, 1 warning in 0.56s
+engineering/autofocus-scoring-green.log	31411cfd450762682b7fe23f311b6cab63ffb915729c3b68e8943ec273d39903	13 passed, 1 warning in 0.46s
+engineering/review-red.log	0d11638a29d244091c10201fc391aa886c8867deac9a030dd5cb9c941a958e94	1 failed, 1 warning in 0.56s
+engineering/review-green.log	96ce87c0a3878b45fd459bf98860b46424de55d36d4085cf6624f26bb6ef6ad8	1 passed, 1 warning in 0.46s
+engineering/stitch-extra	470f8e562046a474b63ce0745c651dc246a976451e054794b5767e81ff53839b	拼接 4 组各 10/10，整幅最大误差 0 px，第一重叠带 MAE 16.5944 → 2.8835
+engineering/independent/verified.log	328fb96dab05c89f3f7135bfddaa8a742c80fd08b28886c787c8ebde6b3f6405	独立扩展例，见反例摘要
+engineering/independent/after.log	417e53a289d827542aeccff6d234e00eb05a5be5f4e1894ac67d93f2b028a788	扩展修复复验，见反例摘要
+engineering/independent/restart.log	4221bc4b41773d13da06598fd02724a94b587aac3292947e0fc49968f7e2c179	模拟编码失败重开仍失败，排除 T5 后重开仍排除
+engineering/focus.pylog	d4586fcd2c4bc3c0ff038a64e4bf3d553a2065256127858006558429db2b5f89	7 failed, 1025 passed, 1 warning, 396 subtests passed in 83.73s (0:01:23)
+engineering/xy.xml	49c9e9dae9436f76fb15daa30f0059cb72168b1471eb84c4db7a5fd651bd2d32	JUnit，主测试 1000，子测试 402，974/974，零失败、错误及跳过
+engineering/xy.pylog	eccb0bceb7bbec8d97a1b1d17dd3d89e7418c475ae61751019c9c9fda519946c	1000 passed, 1 warning, 402 subtests passed in 94.27s (0:01:34)
+engineering/xy.http	9996fde773a66fcc8d1e3ad4040f66ec9b12b01282ba1114c7f0bb39d0ab8bd6	4 passed, 1 warning, 7 subtests passed in 2.29s
+engineering/xy.node	88fcf2f9086e1cc63c299f2be9a3ebdfeb24da3884f541aacded07897b158a2e	ℹ pass 49 / ℹ fail 0
+engineering/stitch.xml	fe98250254333d938190940ad614fca827037672f012d820edb4637d3c9acd17	JUnit，主测试 1009，子测试 396，974/974，零失败、错误及跳过
+engineering/stitch.pylog	d3306bf4d19fafec177a8879b834f01d0894cdff2c352c208da3b1e3d7bcd811	1009 passed, 1 warning, 396 subtests passed in 98.43s (0:01:38)
+engineering/stitch.http	efce3ad27d760868a2470e3c9a68589609c9b9b87f9658135b9a98ae7f9601c3	4 passed, 1 warning, 7 subtests passed in 2.60s
+engineering/stitch.node	49ac75688d3a4d487ba72a56711679014075aa5333808836a9a58bd75d680ea2	ℹ pass 49 / ℹ fail 0
+engineering/stitch3.xml	e918a5002a56e51f08291ba3a284e33d0b27cd18fa87744200cd27553739fa30	JUnit，主测试 1013，子测试 396，974/974，零失败、错误及跳过
+engineering/stitch3.pylog	7aab884b805a5351a44420f3705d475f0644e4b5ac6cfe1ba2d29535d442a0da	1013 passed, 1 warning, 396 subtests passed in 90.75s (0:01:30)
+engineering/stitch3.http	641ad3a3d92cd1dbc73c87560dff3cbcdc872055de63ebf0e4de0197a1696e42	4 passed, 1 warning, 7 subtests passed in 2.05s
+engineering/recheck.xml	24b8051bb29e9c30b902d1a782b05ba0c3c04ae544cc22c170137b2392d4e6fe	JUnit，主测试 994，子测试 406，974/974，零失败、错误及跳过
+engineering/recheck.pylog	d6cb8b3fa896676682b021a71371226fe28b6ec5e1b9fc4d2155f56149c751d1	994 passed, 1 warning, 406 subtests passed in 80.23s (0:01:20)
+engineering/recheck.http	4f40916eb05f710e640a8305f172d721bf2cd3457ce9205bff01f3a3506975a9	4 passed, 1 warning, 7 subtests passed in 2.72s
+engineering/recheck.node	a9575607c7b7d334b754cb45a0ab3ab5bf3dcd2c48c11764618a8bb5a4027c57	ℹ pass 49 / ℹ fail 0
+engineering/recheck3.xml	cc09bd2b5f60e31b9cde42416b6ac55366f008c133b137f95d74ae1ab357fc74	JUnit，主测试 995，子测试 406，974/974，零失败、错误及跳过
+engineering/recheck3.pylog	f97587f9539b3a193db064c2d2cbb54e67e09701832e660a263a7fa4135bc060	995 passed, 1 warning, 406 subtests passed in 84.48s (0:01:24)
+engineering/recheck3.http	19f45c5e08fed931c5a5c26bd00932e16434eb642ec77c74d765ec69b35a5381	4 passed, 1 warning, 7 subtests passed in 2.47s
+engineering/focus2.xml	08108402f795188bcb23a2c2c01c31278765b83d48210a082d3378a88ae8911f	JUnit，主测试 1032，子测试 396，974/974，零失败、错误及跳过
+engineering/focus2.pylog	ed1ef110d8d0f727203f94f7ec5293d020d285ead81bcbbea66f55269f99fc2f	1032 passed, 1 warning, 396 subtests passed in 91.54s (0:01:31)
+engineering/focus2.http	5271442f848210b0ad6eb1dc281bdeda3311707edd0b70c4d525a028444506a8	4 passed, 1 warning, 7 subtests passed in 2.52s
+engineering/focus3.xml	b6eddab58f42b0c2b550d4009aebd735a47347e0cc40d82d383cdd3fe484ba65	JUnit，主测试 1034，子测试 396，974/974，零失败、错误及跳过
+engineering/focus3.pylog	8889a2547c6a6faf96879c773f32539d5a61ecaaad9081f736bc4d16e12c7cc2	1034 passed, 1 warning, 396 subtests passed in 81.55s (0:01:21)
+engineering/focus3.http	f375220d26e3da8578c30d93bad692beb543df8a89057cf7661fd07c567b9280	4 passed, 1 warning, 7 subtests passed in 2.46s
+engineering/focus.node	c1efb28ccc3ff426fa8c4a26ff0b21c944a844d07df934c9c668a54011148645	ℹ pass 49 / ℹ fail 0
+engineering/m1.node	545c41a9b6c426f24682d37ab8add62bc3c05034247c908d7631718795ebd0e7	ℹ pass 48 / ℹ fail 1
+engineering/m1.xml	361bde59cd6e9377365765b0c5a3d792894e7f649391c7b4bf9683e4cf9fce46	JUnit，主测试 1014，子测试 396，974/974，零失败、错误及跳过
+engineering/m1.pylog	5108a3cb3bc2891f814a40f9e435dcbf9fe5307f07b39aeb49dc4f2d25a652ef	1014 passed, 1 warning, 396 subtests passed in 83.04s (0:01:23)
+engineering/m1.http	a76f2fd33ca1cf7aabc68832770813b57cb78a1bf1451c42b79e70c96ddf3ce2	4 passed, 1 warning, 7 subtests passed in 2.44s
+engineering/web1.node	eb4d6722e72a5831e5d5f9e3e62fabc2abc72af9099a7489ffeec20a45971574	ℹ pass 49 / ℹ fail 0
+engineering/m2.xml	7230a51c1907a8fe08bc4ead7d859bfb3ac62bdbcebf1f1d5288ad62201c0cd8	JUnit，主测试 1074，子测试 396，974/974，零失败、错误及跳过
+engineering/m2.pylog	644f6bc1fa1b84d683447866abf8a5ed266e98d132708e2dba101f94f90abc52	1074 passed, 1 warning, 396 subtests passed in 90.53s (0:01:30)
+engineering/m2.http	a3879bb4600fe4ea3337048001f126cbd25915f70bfe660fcf9367746250f207	4 passed, 1 warning, 7 subtests passed in 2.50s
+engineering/web2.node	1d57c010d7e6be8d398581aa16ee3bcbec53f352cbdea902a8f2606db5e8a161	ℹ pass 49 / ℹ fail 0
+engineering/m3.xml	453bb8238921c59129426e9f7aeecb6ec56aab27abc4201b25c2bbeb1f247665	JUnit，主测试 1095，子测试 406，974/974，零失败、错误及跳过
+engineering/m3.pylog	fa4dd1b91495407c9a51150d8bd9eb99267e7d828b632a2d997b325dcbce3e08	1095 passed, 1 warning, 406 subtests passed in 93.15s (0:01:33)
+engineering/m3.http	5271442f848210b0ad6eb1dc281bdeda3311707edd0b70c4d525a028444506a8	4 passed, 1 warning, 7 subtests passed in 2.52s
+engineering/web3.node	6317d85f034991b6643a8a9c7ddff564f8672fa1c43081d6cd9111a29a16f6b9	ℹ pass 49 / ℹ fail 0
+engineering/m4.xml	f7e54dde7f52cb2f1f43796b697f5b1b45a07629d1f0cf71e40226e5fc8af185	JUnit，主测试 1121，子测试 412，974/974，零失败、错误及跳过
+engineering/m4.pylog	7be685649c71c4f651f91523d1a8d352138d8a3261d434fb985504a6e725b14b	1121 passed, 1 warning, 412 subtests passed in 94.22s (0:01:34)
+engineering/m4.http	f375220d26e3da8578c30d93bad692beb543df8a89057cf7661fd07c567b9280	4 passed, 1 warning, 7 subtests passed in 2.46s
+engineering/web4.node	ec0af9e1a746c2898ffe810e6592525427f3919b35aa7ea0eb1dbb6683459486	ℹ pass 49 / ℹ fail 0
+engineering/six-red.log	d5a711efbbac4fbfea4c8ab07887578c9d094cd155ce5a0e97bbab33d7a53ef4	2 failed, 1 warning in 6.35s
+engineering/six1.log	ec61a42753e8ff3feb4fb16b0adf16066cb3882fb207e40eb82bc62bd42ea163	1 failed, 1 passed, 1 warning in 23.18s
+engineering/six2.log	2431a3b7fc2b3af8fbea36bd79b8d777a340c417f62f10575e56d5d7cf15139b	2 passed, 1 warning in 23.55s
+engineering/kiosk-journey.log	f9d81e582bfb3e6207651344ad928de1829572ae173e7b14d33e9d27d03dc309	扫描等待 15 秒超时
+engineering/kiosk-paths.log	e2a5ff5d85bba7a125e7fdfc417261e518874b51b4c8c5270bb34972f1899138	对焦等待 15 秒超时
+engineering/kiosk-red.log	5cc642459a94bb2f3cbcb4ae41934b5204a038c02474c2382b591a41ec46687e	打开摄像头按钮严格查询匹配到两项
+engineering/kiosk-nav.log	4c926f780627b6aa012f7e594c16df13946200338bafb57c60beb9514ec07b35	开启自适应按钮等待 5.5 秒超时
