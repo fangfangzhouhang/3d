@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from bisect import bisect_left, bisect_right
 from dataclasses import asdict, dataclass
+from itertools import groupby
 import json
 import math
 from pathlib import Path
@@ -22,6 +23,7 @@ _MICROMETERS_PER_MM = 1000
 _Z_MIN_UM = Z_MIN_STEPS * _MICROMETERS_PER_MM / Z_STEPS_PER_MM
 _Z_MAX_UM = Z_MAX_STEPS * _MICROMETERS_PER_MM / Z_STEPS_PER_MM
 _MIN_PEAK_SAMPLES = 3  # A peak needs a sample on both sides.
+_COMPETING_RISE_FRACTION = .5  # Provisional half-power rebound beyond a valley.
 
 
 class FrameSource(Protocol):
@@ -322,6 +324,16 @@ def _peak(samples, config):
         return None, best, 0.0, "peak_at_sweep_edge"
     if len(high) != right - left + 1:
         return None, best, 0.0, "multiple_competing_peaks"
+    if config.search_mode == "adaptive":
+        # A narrow peak between coarse samples may fall below the high band.
+        # Walk outwards from both edges. A rebound by half the peak power
+        # after a valley is substantial even if its apex wasn't sampled.
+        for flank in (reversed(values[:left]), values[right + 1:]):
+            valley = best
+            for score in flank:
+                valley = min(valley, score)
+                if score - valley >= best * _COMPETING_RISE_FRACTION:
+                    return None, best, 0.0, "multiple_competing_peaks"
     prominence = (best - max(min(values[:left]), min(values[right + 1:]))) / best
     # Use an actually measured point near the center of a broad high-score band.
     center_z = (samples[left]["z_um"] + samples[right]["z_um"]) / 2
@@ -366,10 +378,14 @@ def _refine(run, coarse, z_coarse):
     return None
 
 
-def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: False):
+def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: False, target_id=None):
     """Run ordered sweeps and report a Z only after a guarded final approach."""
     report = {"status": "failed", "z_focus_um": None, "peak_score": None, "confidence": None, "reason": None,
               "samples": [], "moves": [], "travel_um": 0.0, "settings": asdict(config)}
+    if target_id is not None:
+        if not isinstance(target_id, str) or not target_id.strip():
+            raise ValueError("invalid focus target ID")
+        report["target_id"] = target_id
     try:
         if cancelled():
             raise _Cancelled
@@ -410,24 +426,71 @@ def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: Fal
     return report
 
 
+def _validate_focus_curve(report, requested_z):
+    """Recheck the recorded phases and final observation before publishing a candidate."""
+    settings = report.get("settings")
+    if not isinstance(settings, dict) or set(settings) != set(FocusConfig.__dataclass_fields__):
+        raise ValueError("missing focus settings")
+    config = FocusConfig.from_config(settings)
+    samples = report["samples"]
+    z = report["z_focus_um"]
+    if (not _numeric(requested_z) or abs(requested_z - z) > config.readback_tolerance_um
+            or not _numeric(report.get("peak_score")) or report["peak_score"] <= 0
+            or any(not isinstance(s, dict) or not _numeric(s.get("z_um"))
+                   or not _Z_MIN_UM <= s["z_um"] <= _Z_MAX_UM
+                   or not _numeric(s.get("score")) or s["score"] < 0 for s in samples)):
+        raise ValueError("invalid recorded focus curve")
+    expected = ["coarse", "fine"]
+    if config.search_mode == "adaptive":
+        refinements = report.get("refinements")
+        if (not isinstance(refinements, list) or not 1 <= len(refinements) <= config.max_refinements
+                or not all(isinstance(r, dict) for r in refinements)
+                or refinements[-1].get("step_um") != config.min_step_um):
+            raise ValueError("incomplete autofocus refinement")
+        expected.extend(f"refine_{i}" for i in range(2, len(refinements) + 1))
+        if [r.get("phase") for r in refinements] != expected[1:]:
+            raise ValueError("invalid refinement order")
+        last = samples[-1]
+        if (last.get("phase") != "verify" or abs(last["z_um"] - z) > config.readback_tolerance_um
+                or last["score"] < config.min_final_score_fraction * report["peak_score"]):
+            raise ValueError("missing or inconsistent final verification")
+        samples = samples[:-1]
+    elif "refinements" in report:
+        raise ValueError("unexpected refinement for frozen autofocus")
+    phases = [(name, list(rows)) for name, rows in groupby(samples, key=lambda s: s.get("phase"))]
+    if [name for name, _ in phases] != expected:
+        raise ValueError("missing, duplicate or out-of-order focus phase")
+    sign = 1 if config.approach_direction == "up" else -1
+    for name, rows in phases:
+        if (not _MIN_PEAK_SAMPLES <= len(rows) <= config.max_samples_per_phase
+                or any(sign * (b["z_um"] - a["z_um"]) <= 0 for a, b in zip(rows, rows[1:]))):
+            raise ValueError("invalid focus sweep")
+        selected, score, prominence, reason = _peak(rows, config)
+        limit = config.min_coarse_prominence if name == "coarse" else config.min_fine_prominence
+        if reason or prominence < limit:
+            raise ValueError("unconfirmed focus peak")
+    if selected != requested_z or score != report["peak_score"]:
+        raise ValueError("final focus disagrees with measured peak")
+
+
 def save_focus(path, target_id, report, *, evidence):
     """Atomically save a measured offline candidate, with its curve and units."""
     from demo.capture_store import _write_json
 
     if (evidence not in ("synthetic", "offline_replay") or not isinstance(target_id, str)
             or not target_id.strip() or not isinstance(report, dict)
-            or report.get("evidence", evidence) != evidence):
+            or report.get("evidence", evidence) != evidence or report.get("target_id", target_id) != target_id):
         raise ValueError("an offline evidence label and target ID are required")
     z = report.get("z_focus_um")
     moves = report.get("moves") or []
     samples = report.get("samples") or []
-    if (report.get("status") != "focused" or not _numeric(z) or not _Z_MIN_UM <= z <= _Z_MAX_UM
+    if (report.get("status") != "focused" or report.get("reason") is not None
+            or not _numeric(z) or not _Z_MIN_UM <= z <= _Z_MAX_UM
             or not isinstance(moves, list) or not moves or not isinstance(moves[-1], dict)
             or moves[-1].get("phase") != "focus_approach" or moves[-1].get("z_um") != z
-            or not isinstance(samples, list) or not any(
-                isinstance(row, dict) and row.get("z_um") == moves[-1].get("requested_z_um")
-                and _numeric(row.get("score")) and row["score"] > 0 for row in samples)):
+            or not isinstance(samples, list) or not samples):
         raise ValueError("cannot save an unconfirmed focus")
+    _validate_focus_curve(report, moves[-1].get("requested_z_um"))
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     _write_json(destination, dict(report, target_id=target_id, Z_focus=z, unit="um",
