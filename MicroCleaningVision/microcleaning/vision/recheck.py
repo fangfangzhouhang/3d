@@ -18,6 +18,7 @@ class RecheckPolicy:
     structure_min: int = 180
     min_structure_pixels: int = 8
     min_structure_iou: float = .95
+    min_residual_overlap: float = .95
     max_background_mae: float = 15.0
 
     def __post_init__(self):
@@ -26,7 +27,8 @@ class RecheckPolicy:
                 or not 0 <= self.residual_max < self.structure_min <= 255
                 or self.min_structure_pixels < 1
                 or any(type(v) not in (int, float) or not isfinite(v)
-                       for v in (self.min_structure_iou, self.max_background_mae))
+                       for v in (self.min_structure_iou, self.max_background_mae, self.min_residual_overlap))
+                or not 0 < self.min_residual_overlap <= 1
                 or not 0 < self.min_structure_iou <= 1 or not 0 <= self.max_background_mae < 255):
             raise ValueError("invalid contrast or quality limits")
 
@@ -120,17 +122,25 @@ def _cluster(name, box, before, after, gold, policy, issues):
         background_mae = total / count if count else None
         if background_mae is None or background_mae > policy.max_background_mae:
             errors.append("background_changed")
-        if n and m and not any(a <= threshold and b <= threshold for a, b in zip(pre, post)):
+
+    overlap = None
+    if n and m:
+        common = sum(a <= threshold and b <= threshold for a, b in zip(pre, post))
+        overlap = common / min(n, m)
+        if overlap < policy.min_residual_overlap:
             errors.append("residual_displaced")
 
     # Compare exact counts at the inclusive 90% line, never a rounded display.
-    rate = removal_fraction(n, m) if n and m else None
+    unreliable = {"residual_displaced", "unconfirmed_comparability", "clipped_cluster",
+                  "background_changed", "baseline_structure_mismatch"}
+    rate = removal_fraction(n, m) if n and m and unreliable.isdisjoint(errors) else None
     area_passed = 10 * m <= n if rate is not None else None
     decision = "review" if errors else ("pass" if area_passed else "respray_then_recheck")
     return dict(target_id=name, roi_xywh=list(box), before_px=n, after_px=m,
                 removal_rate=rate, area_passed=area_passed, gold_passed=gold_passed,
                 structure_iou_before=before_iou, structure_iou_after=after_iou,
-                background_mae=background_mae, decision=decision, reasons=errors)
+                background_mae=background_mae, residual_overlap=overlap,
+                decision=decision, reasons=errors)
 
 
 def recheck(before, after, gold, targets, *, comparable=False, policy=RecheckPolicy()):

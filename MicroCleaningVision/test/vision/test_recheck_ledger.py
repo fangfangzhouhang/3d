@@ -61,6 +61,17 @@ class PixelRecheck(unittest.TestCase):
             self.assertFalse(row["gold_passed"])
             self.assertEqual(other["decision"], "pass")
 
+    def test_partial_displacement_or_clipping_invalidates_rate(self):
+        pre = frame((400, 1000))
+        for x, reason in [(22, "residual_displaced"), (0, "clipped_cluster")]:
+            post = [bytearray(row) for row in frame((1, 50))]
+            post[27][x] = 30  # One of two remaining pixels is unrelated.
+            a, b = recheck(pre, post, frame(), BOXES, comparable=True)
+            self.assertEqual(a["decision"], "review")
+            self.assertIn(reason, a["reasons"])
+            self.assertIsNone(a["removal_rate"])
+            self.assertEqual(b["decision"], "pass")
+
     def test_inconclusive_images(self):
         pre, post, gold = frame((1000, 1000)), frame((50, 50)), frame()
         for before, after, ref, aligned, reason in (
@@ -143,6 +154,9 @@ class RecheckArchive(unittest.TestCase):
         db.close()
         with self.assertRaisesRegex(ValueError, "damaged frame"):
             read_ledger(self.path, "run-2")
+        with self.assertRaisesRegex(ValueError, "damaged frame"):
+            record_round(self.path, **dict(self.args, run_id="run-2", capture_id="B",
+                                           after=frame((11, 80))))
 
 
 if __name__ == "__main__":

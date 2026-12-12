@@ -27,7 +27,9 @@ def _store(db, gray):
     # Bind dimensions as well as bytes. Frames use the binary PGM format.
     blob = f"P5\n{len(gray[0])} {len(gray)}\n255\n".encode() + b"".join(gray)
     key = _digest(blob)
-    db.execute("INSERT OR IGNORE INTO images VALUES (?, ?)", (key, blob))
+    written = db.execute("INSERT OR IGNORE INTO images VALUES (?, ?)", (key, blob))
+    if not written.rowcount:
+        _frame(db, key)
     return key
 
 
@@ -60,6 +62,13 @@ def _history(db, run_id):
         data["sha256"] = checksum
         records.append(data)
     return records
+
+
+def _check_existing_images(db, records):
+    keys = {event[name] for event in records
+            for name in ("before_sha256", "gold_sha256", "after_sha256")}
+    for key in keys:
+        _frame(db, key)
 
 
 def read_ledger(path, run_id):
@@ -102,6 +111,7 @@ def record_round(path, *, run_id, capture_id, before, after, gold, targets,
             run_id TEXT, seq INTEGER, capture_id TEXT, payload TEXT, sha256 TEXT,
             PRIMARY KEY(run_id, seq), UNIQUE(run_id, capture_id))""")
         history = _history(db, run_id)
+        _check_existing_images(db, history)
         prior = history[-1] if history else None
         if any(row["capture_id"] == capture_id for row in history):
             raise ValueError("capture ID reused")
