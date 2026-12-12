@@ -23,6 +23,10 @@ def load_config(config_path):
         local = json.loads(local_config_path(path).read_text(encoding="utf-8-sig"))
         if not isinstance(local, dict):
             raise ValueError("Local config must be an object")
+        # Partial deployment overrides must preserve the configured directions,
+        # overlap and travel box. Explicit keys (including null) still override.
+        if isinstance(config.get("scan"), dict) and isinstance(local.get("scan"), dict):
+            local["scan"] = {**config["scan"], **local["scan"]}
         config.update({key: value for key, value in local.items() if key != "pin"})
         pin = local.get("pin")
         if isinstance(pin, str) and 4 <= len(pin) <= 12 and pin.isascii() and pin.isdecimal():

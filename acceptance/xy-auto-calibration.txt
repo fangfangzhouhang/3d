@@ -1,0 +1,85 @@
+2026-12-12 / feat/xy-auto-calibration / synthetic, mock or substitute only
+MicroCleaningVision tree 3c7cf09dae4802a69e0c90c5fbd87992fca6aba0
+pytest test -q / dc84616a17c60ef66edf5e398ff273fb7548f82d
+989 passed, 1 warning, 402 subtests passed in 197.06s (0:03:17)
+JUnit comparison: all 974 baseline test identities retained
+pytest -q webui/qa/test_dataset_status_delta12.py
+4 passed, 1 warning, 7 subtests passed in 3.49s
+node --test --test-concurrency=1 webui/qa/test-*.mjs / dc84616a17c60ef66edf5e398ff273fb7548f82d
+✔ Delta 12 real bridge: confirm/cancel, queued, actual pull receipt and four formal captures (31400.063072ms)
+✔ Delta 12 controlled clock/transport: 2s then 5s, retries, status-only success and lifecycle isolation (13915.594288ms)
+✔ Mock live lighting controls, failure feedback and in-viewport photos (18730.511058ms)
+✔ drag requests keep a 200 ms interval and retain the released tail (10.085657ms)
+✔ one request remains in flight and a failed latest write is not retried (0.54864ms)
+✔ clearing unavailable or unmounted controls cannot emit an old tail (2.551554ms)
+✔ archive hint reflects only bridge state and remains true before the first scan (0.536215ms)
+✔ Real console uses explicit one-shot confirmation, ledger and same-connection STOP (11497.734965ms)
+✔ Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog (10290.845151ms)
+✔ Real Z shares sustained arm and ledger across rotary and buttons, with confirmation, clipping and limits (11441.569355ms)
+✔ Real console Z limit indicators show only fitted axis independently (8606.567749ms)
+✔ Real console Z limit indicators appear and highlight when both switches are true (4548.436375ms)
+✔ S1: configured xy_steps_per_mm updates jog labels, DRO mm, and scan preview step counts together (4988.687312ms)
+✔ S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes (3303.308044ms)
+✔ S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button (24514.111052ms)
+✔ Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、切轴清队列与急停 (7057.935364ms)
+✔ Real 模式独立测试页保留归零确认及急停，持续武装旋钮逐笔免确认 (4155.561146ms)
+✔ 一次性武装消费后禁用旋钮；未武装 Z 请求记录 JOG_NOT_ARMED 原码和原文 (4131.896654ms)
+✔ 发送拒绝和网络失败恢复原笔并与同向 pending 叠加，暂停后不自动重试，disarm 明确取消 (6313.941626ms)
+✔ stop 在途取消后，迟到失败不得复活待发队列 (3795.122458ms)
+✔ reset 在途取消后，迟到失败不得复活待发队列 (4218.526315ms)
+✔ disarm 在途取消后，迟到失败不得复活待发队列 (3590.174882ms)
+✔ confirm 在途取消后，迟到失败不得复活待发队列 (2910.511197ms)
+✔ 桥会话切换清掉之前已恢复的发送失败笔和暂停状态 (3199.185006ms)
+✔ 桥会话切换后，迟到的旧会话失败不能恢复点动 (3323.255301ms)
+✔ Z 计数下限吞格、反向复跑，桥削边和 0 步回执更新原笔记录 (3480.668444ms)
+✔ 旋钮合并日志明确显示已入笔格数、总格数与累计丢格 (3945.301946ms)
+✔ 6.1.1 格 → 意图映射：顺/逆时针与三种输入（拖动/滚轮/方向键）一致，且覆盖 X/Y/Z 与 invert 开关 (13.589712ms)
+✔ 6.1.2 队列封顶：运动忙时合并为最多 1 笔，封顶为 4 倍有效档位并服从轴上限 (0.446311ms)
+✔ 6.1.3 反向清队列：正向攒量后反向转，未发量立即清零，落定不发出旧方向 (0.583232ms)
+✔ 6.1.4 快转升档与回落：同向快转升一档（封顶最大档）、慢转回落、已发出笔不变 (0.526176ms)
+✔ 6.1.5 四种禁用态：未 arm / 非 real / 位置未知 / 急停触发中，零发出且视觉态明确 (1.763392ms)
+✔ 6.1.6 切轴清队列：攒量后切轴，未发量立即清零，新轴从零计数 (0.271465ms)
+✔ 默认配置检查：invert 默认 false，快转阈值暴露在 TOUCH_KNOB_CONFIG (0.132432ms)
+✔ 合并封顶三例：1000×8→4000、Z5000×3→10000、XY1600×8→6400，展示与发出一致 (1.824337ms)
+✔ restoreLastEmitted 恢复方向与完整格数且仅恢复一次；同向待发叠加 (0.426142ms)
+✔ restoreLastEmitted 遇反向已有待发返回 false；显式取消和切轴使旧笔不可恢复 (0.286961ms)
+✔ 桥失败状态先到仍可恢复最近发出笔，并保持该笔快转档位的待发显示 (0.409936ms)
+✔ 一次性武装 busy 落定保留 awaitingReArm；明确 false/null 稳定空闲才清队列 (0.261508ms)
+✔ hard safety block 在已武装或 busy 落定窗口保留待发但零发出 (0.340179ms)
+✔ 发送失败暂停保留恢复量与真实武装状态；人工重新武装解除暂停后才发出 (1.907612ms)
+✔ Z 到边只吞向外格，反向照发，重复到边按两端分别累计 (0.43329ms)
+✔ Z 忙时待发用落定后的账本重新判边，沿边吞完整待发方向的格数 (0.320498ms)
+✔ 同会话 Z 暂缺运动中读回时只计待发，恢复已知位置后才允许实际发送 (1.913262ms)
+✔ 发出笔保留实际档位和已入笔、丢弃、部分入笔的格数分解 (0.543812ms)
+✔ Delta 12 every registered page and manual mode has explicit computed scroll permission (46443.543381ms)
+✔ live view renders the shared Mock preview, saves its exact PNG and links back into the workflow (5873.003162ms)
+✔ the cover has only a start exit and all other routes keep the global header without navigation intents (37702.548338ms)
+✔ header reads real and mock modes from successive bridge state responses (4716.01637ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 294438.011294
+
+Synthetic checks (commands in HANDOFF.md)
+test_bad_measurements (test_xy_calibration.AutoCalibrationTests.test_bad_measurements) ... ok
+test_blank_periodic_and_broken_rulers (test_xy_calibration.AutoCalibrationTests.test_blank_periodic_and_broken_rulers) ... ok
+test_candidate_integrity_and_synthetic_isolation (test_xy_calibration.AutoCalibrationTests.test_candidate_integrity_and_synthetic_isolation) ... ok
+test_comparison_api_on_fixture_only (test_xy_calibration.AutoCalibrationTests.test_comparison_api_on_fixture_only) ... ok
+test_extreme_angles_and_gain (test_xy_calibration.AutoCalibrationTests.test_extreme_angles_and_gain) ... ok
+test_full_sensor_pitch (test_xy_calibration.AutoCalibrationTests.test_full_sensor_pitch) ... ok
+test_noisy_tilted_and_shaded (test_xy_calibration.AutoCalibrationTests.test_noisy_tilted_and_shaded) ... ok
+test_png_batch_command (test_xy_calibration.AutoCalibrationTests.test_png_batch_command) ... ok
+test_recomputed_integrity_and_cross_machine_tolerance (test_xy_calibration.AutoCalibrationTests.test_recomputed_integrity_and_cross_machine_tolerance) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 8.935s
+
+OK
+synthetic (0.2854, 612, -1): optical=0.00142% stage=0.00137% tick_RMS_max=0.0929px motion_RMS_max=0.0255px pitch_CV=0.01283% stage_CV=0.00160%
+synthetic (0.2845, 920, 1): optical=0.00042% stage=0.04454% tick_RMS_max=0.1359px motion_RMS_max=0.0336px pitch_CV=0.01057% stage_CV=0.06252%
+synthetic (0.291, 347.5, 1): optical=0.00321% stage=0.00391% tick_RMS_max=0.0545px motion_RMS_max=0.0070px pitch_CV=0.00356% stage_CV=0.00145%
+synthetic (0.293, 366.8, -1): optical=0.00135% stage=0.00135% tick_RMS_max=0.0543px motion_RMS_max=0.0189px pitch_CV=0.00507% stage_CV=0.00085%

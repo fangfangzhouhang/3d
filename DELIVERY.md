@@ -43,6 +43,15 @@ test/vision/test_recheck_drift.py 的 test_global_brightening_cannot_remove_mate
 994 passed, 1 warning, 406 subtests passed in 80.23s (0:01:20)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。见 acceptance/recheck-ledger-repair.txt 和 recheck-ledger.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
 
 
+# 2026-12-12　施工单第 1 步 · xy-auto-calibration
+
+功能提交 ee66078580bdc1c58df995aebd1e535129f6a526，原分支起点 aec12cf30178a90ae0ccb962f475722fbed38dca。独立离线测试，无实机、无部署。
+
+test/vision/test_xy_registration.py 的 test_unindexed_registration 覆盖无长线普通尺和纯纹理，步数相对误差分别低于 0.016% 与 0.048%。test_faint_alternate_ticks_rejected 拒绝隔条变淡。test_indexed_stress_result_cannot_be_saved 防止高步数研究结果成为候选。详见 XY-CALIBRATION.md。纹理模式用配置光学尺度，不声称测得光学尺度。
+
+1000 passed, 1 warning, 402 subtests passed in 94.27s (0:01:34)。基线 JUnit 主测试身份 974/974 保留。HTTP 4+7，Web 49/49。见 acceptance/xy-auto-calibration-repair.txt 和 xy-auto-calibration.sha256。按 HANDOFF 的环境运行 python -m pytest test -q、python -m pytest -q webui/qa/test_dataset_status_delta12.py、node --test --test-concurrency=1 webui/qa/test-*.mjs，新增反例由 test 自动收集。串口打开禁用，枚举为空列表替身，仓外临时目录。清单相对 b748f3d，排除自身。
+
+
 ---
 
 # 显影设备离线算法验收 · 2026-12-12

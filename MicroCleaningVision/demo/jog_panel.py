@@ -218,16 +218,17 @@ def position_text(position) -> str:
     return f"X {x:,} 步（≈{x / scale:.2f} mm） · Y {y:,} 步（≈{y / scale:.2f} mm） · {z_text} · 账本估算"
 
 
-def _axis_text(steps: int, direction: str, axis: str) -> str:
+def _axis_text(steps: int, direction: str, axis: str, scale: float) -> str:
     if steps == 0:
         return f"{axis} 轴不移动"
-    scale = _xy_scale.xy_steps_per_mm()
     way = "正向" if direction == "FWD" else "反向"
     return f"{axis} 轴{way} {steps:,} 步（≈{steps / scale:.2f} mm）"
 
 
-def plan_display_lines(request, plan: dict) -> list[str]:
+def plan_display_lines(request, plan: dict, *, xy_steps_per_mm: float | None = None) -> list[str]:
     """确认弹窗展示行：方向/步数/毫米/位置前→后，全部来自 request 与 plan。"""
+    scale = (_xy_scale.xy_steps_per_mm() if xy_steps_per_mm is None
+             else _xy_scale.validate_steps_per_mm(xy_steps_per_mm))
     lines: list[str] = []
     for line in request.lines:
         if line.startswith("PULSEZ "):
@@ -237,8 +238,8 @@ def plan_display_lines(request, plan: dict) -> list[str]:
             lines.append(f"Z 轴{way} {steps:,} 步（≈{steps / Z_STEPS_PER_MM:.3f} mm）")
         else:
             dx, dy = parse_movexy_line(line)
-            lines.append(_axis_text(abs(dx), "FWD" if dx >= 0 else "REV", "X"))
-            lines.append(_axis_text(abs(dy), "FWD" if dy >= 0 else "REV", "Y"))
+            lines.append(_axis_text(abs(dx), "FWD" if dx >= 0 else "REV", "X", scale))
+            lines.append(_axis_text(abs(dy), "FWD" if dy >= 0 else "REV", "Y", scale))
     before, after = plan.get("position_before"), plan.get("position_after")
     if before is not None and after is not None:
         lines.append(
@@ -260,6 +261,8 @@ class JogConfirmBridge:
     """
 
     def __init__(self, timeout: float = CONFIRM_TIMEOUT_SECONDS) -> None:
+        self.xy_display_scale: float | None = None
+        self.xy_scale_warning: str | None = None
         self.timeout = float(timeout)
         self.cancel_event = threading.Event()
         self._incoming: queue.Queue = queue.Queue()
@@ -271,8 +274,14 @@ class JogConfirmBridge:
         self._pending_ui: dict | None = None
 
     # ---- worker 线程侧 ----
+    def motion_lines(self, request, plan: dict) -> list[str]:
+        lines = plan_display_lines(request, plan, xy_steps_per_mm=self.xy_display_scale)
+        if self.xy_scale_warning:
+            lines.insert(0, self.xy_scale_warning)
+        return lines
+
     def ask(self, request, plan: dict) -> bool:
-        return self._ask("motion", plan_display_lines(request, plan))
+        return self._ask("motion", self.motion_lines(request, plan))
 
     def ask_zero(self, *, include_z: bool = False) -> bool:
         lines = [

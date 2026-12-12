@@ -7,7 +7,7 @@ import math
 
 # 待实测标定——驱动现为 5000 脉冲/转，导程待 5000 步行程实测定案，标定后只改此处
 STEPS_PER_MM = 320.0
-Z_STEPS_PER_MM = 1000.0  # 5000 脉冲/转 ÷ 5 mm/转，标称值，待实测校准
+Z_STEPS_PER_MM = 1000.0  # 5000 脉冲/转 ÷ 5 mm/转，Z 轴已定版
 
 XY_GEAR_MM = (0.1, 0.5, 1.0, 5.0, 10.0, 20.0)
 KNOB_XY_GEAR_MM = (0.1, 0.5, 1.0, 5.0)
@@ -65,7 +65,8 @@ def xy_step_presets(
 ) -> tuple[int, ...]:
     """Compute XY discrete pulse presets from physical millimetre targets."""
     scale = xy_steps_per_mm() if steps_per_mm is None else validate_steps_per_mm(steps_per_mm)
-    return tuple(max(1, round(mm * scale)) for mm in mm_values)
+    # Positive gear presets use the same half-up rule as webui/xy-scale.js.
+    return tuple(max(1, math.floor(mm * scale + 0.5)) for mm in mm_values)
 
 
 def xy_step_labels(
