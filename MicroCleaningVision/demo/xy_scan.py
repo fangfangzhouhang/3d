@@ -319,13 +319,14 @@ def _preview_samples(size: int, longest_axis: int) -> np.ndarray:
 
 
 def _write_panorama(plan: ScanPlan, sources: list[tuple[ScanTile, Path]], destination: Path,
-                    preview_path: Path) -> tuple[int, int, int]:
+                    preview_path: Path, *, canvas_size=None, render_tile=None) -> tuple[int, int, int]:
     """Blend and write master and preview by stripes, without decoding the master."""
+    width, height = canvas_size or (plan.width_px, plan.height_px)
     weights_x = _axis_weights(plan.column_offsets_px, plan.frame_width_px)
     weights_y = _axis_weights(plan.row_offsets_px, plan.frame_height_px)
-    longest_axis = max(plan.width_px, plan.height_px)
-    preview_x = _preview_samples(plan.width_px, longest_axis)
-    preview_y = _preview_samples(plan.height_px, longest_axis)
+    longest_axis = max(width, height)
+    preview_x = _preview_samples(width, longest_axis)
+    preview_y = _preview_samples(height, longest_axis)
     preview_width, preview_height = len(preview_x), len(preview_y)
     preview_columns = 1 + 2 * preview_x
     uncovered = 0
@@ -333,13 +334,13 @@ def _write_panorama(plan: ScanPlan, sources: list[tuple[ScanTile, Path]], destin
     preview_temporary = preview_path.with_suffix(".png.part")
     try:
         with temporary.open("xb") as png, preview_temporary.open("xb") as preview:
-            _write_png_header(png, plan.width_px, plan.height_px)
+            _write_png_header(png, width, height)
             _write_png_header(preview, preview_width, preview_height)
             compressor = zlib.compressobj(level=3)
             preview_compressor = zlib.compressobj(level=3)
-            for top in range(0, plan.height_px, STRIPE_HEIGHT):
-                bottom = min(top + STRIPE_HEIGHT, plan.height_px)
-                shape = (bottom - top, plan.width_px)
+            for top in range(0, height, STRIPE_HEIGHT):
+                bottom = min(top + STRIPE_HEIGHT, height)
+                shape = (bottom - top, width)
                 total = np.zeros(shape, dtype=np.float32)
                 weights = np.zeros(shape, dtype=np.float32)
                 for tile, source in sources:
@@ -360,6 +361,8 @@ def _write_panorama(plan: ScanPlan, sources: list[tuple[ScanTile, Path]], destin
                     if len(raw) != count:
                         raise OSError(f"Incomplete saved scan tile {source.name}")
                     pixels = np.frombuffer(raw, dtype=np.uint8).reshape(y1 - y0, plan.frame_width_px)
+                    if render_tile is not None:
+                        pixels, tile_weights = render_tile(tile, source_rows, pixels)
                     total[target_rows, target_columns] += pixels * tile_weights
                     weights[target_rows, target_columns] += tile_weights
                 valid = weights > 0

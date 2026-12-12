@@ -1,0 +1,126 @@
+"""Synthetic-only registration, independent PNG seam metrics and explicit fallback."""
+
+from hashlib import sha256
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image
+import pytest
+
+from demo.stitch_alignment import AlignmentConfig, rebuild
+from demo.xy_scan import execute_scan, plan_scan
+from stitch_synthetic import generate
+
+
+def _read(path):
+    with Image.open(path) as image:
+        assert image.mode == "LA"
+        return np.asarray(image)
+
+
+def _seams(truth, before, after, origin, world):
+    # Same physical pixels for both PNGs. Remove exterior, include interiors
+    # covered by at least two nominal frames minus the jitter margin.
+    h, w = before.shape[:2]
+    count = np.zeros((h, w), np.uint8)
+    tw, th = truth["size"]
+    for tile in truth["tiles"]:
+        x, y = tile["nominal"]
+        count[y+8:y+th-8, x+8:x+tw-8] += 1
+    y, x = np.where(count >= 2)
+    ref = world[y + truth["margin"], x + truth["margin"]]
+    assert len(ref) > 10000
+    selected = after[y-origin[1], x-origin[0]]
+    assert np.all(selected[:, 1] == 255)
+    return [float(np.mean(abs(p.astype(float) - ref))) for p in (before[y, x, 0], selected[:, 0])]
+
+
+@pytest.mark.parametrize("kind", ["texture", "subpixel"])
+def test_known_shifts_vignetting_and_seams(tmp_path, kind):
+    source, truth, world = generate(tmp_path, kind)
+    output = tmp_path / "reconstruction"
+    before = _read(source.panorama_path)
+    result = rebuild(source.manifest_path, output)
+    assert result == json.loads((output / "alignment.json").read_text("utf8"))
+    assert result["source_manifest_sha256"] == sha256(source.manifest_path.read_bytes()).hexdigest()
+    assert not result["for_positioning"] and result["mode"] == "aligned"
+    assert result["success_rate"] == 1 and result["accepted_edges"] == 12
+    assert np.array_equal(before, _read(source.panorama_path))
+    errors, positions = [], []
+    for edge, reference in zip(result["edges"], truth["edges"], strict=True):
+        assert (edge["a"], edge["b"]) == (reference["a"], reference["b"])
+        assert edge["accepted"] and edge["score"] >= .65 and edge["margin"] >= .08
+        errors.append(math.dist(edge["correction_px"], reference["correction"]))
+    for tile, target in zip(result["tiles"], truth["tiles"], strict=True):
+        location = np.array([tile["left_px"], tile["top_px"]]) + result["origin_px"]
+        positions.append(math.dist(location, target["true"]))
+    after = _read(output / "review.png")
+    assert np.array_equal(_read(output / "preview.png"), after)
+    assert np.count_nonzero(after[:, :, 1] == 0) == result["uncovered_pixel_count"]
+    old, new = _seams(truth, before, after, result["origin_px"], world)
+    print(json.dumps(dict(case=kind, accepted=len(errors), max_pair_px=max(errors),
+                          max_position_px=max(positions), seam_before=old, seam_after=new)))
+    assert max(errors) <= (.75 if kind == "subpixel" else 0)
+    assert max(positions) <= (1.25 if kind == "subpixel" else 0)
+    assert new < .5 * old and new < 8
+
+
+@pytest.mark.parametrize("case", ["blank", "periodic", "outlier", "missing"])
+def test_unsafe_matches_explicitly_reproduce_nominal_png(tmp_path, case):
+    source, truth, _ = generate(tmp_path, case)
+    output = tmp_path / "out"
+    result = rebuild(source.manifest_path, output)
+    assert result["mode"] == "step_fallback" and result["success_rate"] < 1
+    assert result["fallback_reason"] == ("incomplete_scan" if case == "missing" else "rejected_edges")
+    for edge, expected in zip(result["edges"], truth["edges"], strict=True):
+        assert edge["accepted"] == (expected["expected"] == "measure")
+        assert bool(edge["reason"]) != edge["accepted"]
+    assert (output / "review.png").read_bytes() == source.panorama_path.read_bytes()
+    assert (output / "preview.png").read_bytes() == source.preview_path.read_bytes()
+    print(case, result["accepted_edges"], "/", result["total_edges"], result["fallback_reason"])
+
+
+def test_cli_reports_insufficient_overlap_and_nonzero_exit(tmp_path):
+    plan = plan_scan(.1, 1.3, overlap=0, frame_width_px=386, frame_height_px=258,
+                     pixel_pitch_mm=8 * .0002854)
+    source = execute_scan(plan, tmp_path / "scan", move_to=lambda _: True,
+                          capture=lambda _: np.zeros((258, 386), np.uint8))
+    output = tmp_path / "out"
+    proc = subprocess.run([sys.executable, "-m", "demo.stitch_alignment", source.manifest_path, output],
+                          cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+    assert proc.returncode == 2 and json.loads(proc.stdout)["mode"] == "step_fallback"
+    result = json.loads((output / "alignment.json").read_text("utf8"))
+    assert result["uncovered_pixel_count"] == 386
+    assert all(e["reason"] == "insufficient_overlap" for e in result["edges"])
+
+
+def test_reject_corrupt_artifacts_and_existing_destination(tmp_path):
+    source, _, _ = generate(tmp_path, "blank", n=2)
+    with pytest.raises(FileExistsError):
+        rebuild(source.manifest_path, source.manifest_path.parent)
+    original = json.loads(source.manifest_path.read_text("utf8"))
+    output = tmp_path / "out"
+    for field, value in [("gray8_file", "../external.gray"), ("left_px", 5)]:
+        bad = json.loads(json.dumps(original))
+        bad["tiles"][0][field] = value
+        alternate = source.manifest_path.parent / "invalid.json"
+        alternate.write_text(json.dumps(bad), encoding="utf8")
+        with pytest.raises(ValueError):
+            rebuild(alternate, output)
+        assert not output.exists()
+    first = source.manifest_path.parent / original["tiles"][0]["gray8_file"]
+    first.write_bytes(b"truncated")
+    with pytest.raises(ValueError):
+        rebuild(source.manifest_path, output)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("settings", [dict(radius_px=True), dict(min_score=float("nan")),
+                                      dict(min_texture=-1), dict(min_margin=2)])
+def test_reject_invalid_thresholds(settings):
+    with pytest.raises(ValueError):
+        AlignmentConfig(**settings)
