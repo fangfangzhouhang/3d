@@ -49,6 +49,13 @@ class FocusConfig:
     fine_half_window_um: float
     settle_seconds: float
     score_method: str
+    search_mode: str
+    min_step_um: int
+    refinement_ratio: int
+    samples_across_peak: int
+    refinement_padding_steps: int
+    max_refinements: int
+    min_final_score_fraction: float
     roi_px: tuple[int, int, int, int] | None
     approach_direction: str
     takeup_um: float
@@ -75,8 +82,14 @@ class FocusConfig:
             overrides = {}
         if not isinstance(overrides, dict) or set(overrides).difference(defaults):
             raise ValueError("invalid autofocus configuration fields")
-        values = {**defaults, **overrides}
-        integer_limits = ("max_samples_per_phase", "max_views", "max_xy_step_pulses", "max_xy_travel_pulses")
+        # Do not combine the frozen 25 µm pitch with extra refinement sweeps:
+        # their return travel alone can exhaust the frozen travel budget.
+        profile = {}
+        if overrides.get("search_mode") == "adaptive":
+            profile = json.loads(path.with_name("autofocus_adaptive.json").read_text(encoding="utf-8"))
+        values = {**defaults, **profile, **overrides}
+        integer_limits = ("max_samples_per_phase", "max_views", "max_xy_step_pulses", "max_xy_travel_pulses",
+                          "max_refinements")
         for key in integer_limits:
             if type(values[key]) is not int or not 0 < values[key] <= defaults[key]:
                 raise ValueError(f"invalid autofocus limit: {key}")
@@ -84,7 +97,7 @@ class FocusConfig:
                    "takeup_um", "min_coarse_prominence", "min_fine_prominence", "peak_band_fraction", "max_move_um",
                    "max_travel_um", "readback_tolerance_um", "replay_max_sample_offset_um",
                    "frame_timeout_seconds", "mock_peak_offset_um",
-                   "mock_blur_scale_um")
+                   "mock_blur_scale_um", "min_final_score_fraction")
         for key in numeric:
             value = values[key]
             if not _numeric(value) or (value <= 0 and key not in ("settle_seconds", "mock_peak_offset_um")):
@@ -97,9 +110,19 @@ class FocusConfig:
                 raise ValueError("roi_px must be [x, y, width, height] in pixels")
             values["roi_px"] = tuple(roi)
         config = cls(**values)
-        if (config.score_method != "laplacian_variance" or config.approach_direction not in ("up", "down")
+        if (config.score_method not in ("laplacian_variance", "tenengrad")
+                or config.approach_direction not in ("up", "down")
                 or config.calibration_status != defaults["calibration_status"]):
             raise ValueError("unsupported autofocus scoring method, approach direction or calibration status")
+        # The calibrated 1 µm pulse is the resolution floor for the adaptive sweep.
+        if (config.search_mode not in ("frozen", "adaptive")
+                or any(type(v) is not int or not 1 <= v <= _Z_MAX_UM for v in (
+                    config.min_step_um, config.refinement_ratio, config.samples_across_peak,
+                    config.refinement_padding_steps))
+                or min(config.refinement_ratio, config.samples_across_peak) < 2
+                or config.min_final_score_fraction > 1
+                or (config.search_mode == "adaptive" and config.min_step_um > config.fine_step_um)):
+            raise ValueError("invalid autofocus refinement settings")
         if not (config.settle_seconds >= 0 and 0 < config.fine_step_um <= config.coarse_step_um <= config.max_move_um
                 and config.fine_step_um <= config.fine_half_window_um <= config.search_half_window_um
                 and config.readback_tolerance_um < min(config.fine_step_um, config.takeup_um)
@@ -121,6 +144,11 @@ def score_gray(gray, config):
         if x + width > gray.shape[1] or y + height > gray.shape[0]:
             raise FocusSourceError("invalid_roi", "focus ROI is outside the frame")
         gray = gray[y:y + height, x:x + width]
+    if config.score_method == "tenengrad":
+        # Mean squared gradient, averaged over the ROI so scores are independent of area.
+        gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0)
+        gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1)
+        return float(np.mean(gx * gx + gy * gy, dtype=np.float64))
     return laplacian_variance(gray)
 
 
@@ -159,12 +187,13 @@ class _FocusRun:
         if not _numeric(z_um) or not self.lower <= z_um <= self.upper:
             raise FocusSourceError("search_window_exceeded", f"Z {z_um} is outside the autofocus search window")
 
-    def quantize(self, z_um, *, sample=False):
+    def quantize(self, z_um, *, sample_step=None):
         self.check_window(z_um)
         recorded = getattr(self.source, "quantize_sample_um", None)
         bounded = getattr(self.source, "quantize_within_um", None)
-        if sample and recorded is not None:
-            tolerance = min(self.config.replay_max_sample_offset_um, self.config.fine_step_um / 2)
+        if sample_step is not None and recorded is not None:
+            tolerance = min(self.config.replay_max_sample_offset_um, self.config.fine_step_um / 2,
+                            sample_step / 2)
             z_um = recorded(z_um, self.lower, self.upper, tolerance)
         elif bounded is not None:
             z_um = bounded(z_um, self.lower, self.upper)
@@ -238,12 +267,12 @@ class _FocusRun:
     def sweep(self, phase, lower, upper, step):
         nominal = self._points(lower, upper, step)
         start = self.quantize(min(self.upper, max(self.lower, nominal[0] - self.sign * self.config.takeup_um)))
-        positions = [self.quantize(z, sample=True) for z in nominal]
+        positions = [self.quantize(z, sample_step=step) for z in nominal]
         if hasattr(self.source, "quantize_sample_um"):
             positions = list(dict.fromkeys(positions))  # Two requests may resolve to the same recorded plane.
         if self.sign * (positions[0] - start) <= self.tolerance:
             # At a hard edge it is impossible to approach the edge from the outside.
-            accessible = self.quantize(nominal[0] + self.sign * self.config.takeup_um, sample=True)
+            accessible = self.quantize(nominal[0] + self.sign * self.config.takeup_um, sample_step=step)
             rest = [z for z in positions[1:] if self.sign * (z - accessible) > self.tolerance]
             positions = [accessible, *rest]
         if (len(positions) < _MIN_PEAK_SAMPLES or self.sign * (positions[0] - start) <= self.tolerance
@@ -253,17 +282,20 @@ class _FocusRun:
         samples = []
         for target in positions:
             self.move(target, phase)
-            self.check_running()
-            gray = self.source.capture_gray(self.config.settle_seconds)
-            self.check_running()
-            position = self.read_position()
-            self.check_window(position)
-            if abs(position - self.position) > self.tolerance:
-                raise FocusSourceError("z_position_changed", "Z changed while sampling the frame")
-            row = {"phase": phase, "z_um": position, "score": score_gray(gray, self.config)}
-            self.report["samples"].append(row)
-            samples.append(row)
+            samples.append(self.sample(phase))
         return samples
+
+    def sample(self, phase):
+        self.check_running()
+        gray = self.source.capture_gray(self.config.settle_seconds)
+        self.check_running()
+        position = self.read_position()
+        self.check_window(position)
+        if abs(position - self.position) > self.tolerance:
+            raise FocusSourceError("z_position_changed", "Z changed while sampling the frame")
+        row = {"phase": phase, "z_um": position, "score": score_gray(gray, self.config)}
+        self.report["samples"].append(row)
+        return row
 
     def final_approach(self, z_um):
         start = self.quantize(min(self.upper, max(self.lower, z_um - self.sign * self.config.takeup_um)))
@@ -292,8 +324,45 @@ def _peak(samples, config):
     return samples[picked]["z_um"], best, prominence, None
 
 
+def _refine(run, coarse, z_coarse):
+    """Adapt the sampling pitch to the measured high-score band, in whole µm."""
+    config = run.config
+    step = config.coarse_step_um
+    center, samples = z_coarse, coarse
+    report = run.report
+    report["refinements"] = []
+    for index in range(config.max_refinements):
+        threshold = config.peak_band_fraction * max(row["score"] for row in samples)
+        band = [row["z_um"] for row in samples if row["score"] >= threshold]
+        width = max(band) - min(band)
+        # A single near-maximum sample resolves the width only to one old interval.
+        pitch = min(config.fine_step_um, step / config.refinement_ratio,
+                    max(step, width) / config.samples_across_peak)
+        next_step = max(config.min_step_um, math.floor(pitch))
+        radius = max(abs(z - center) for z in band) + config.refinement_padding_steps * step
+        if index == 0:
+            radius = max(radius, config.fine_half_window_um)
+        radius = math.ceil(radius / next_step) * next_step
+        lower = max(run.lower, center - radius)
+        upper = min(run.upper, center + radius)
+        phase = "fine" if index == 0 else f"refine_{index + 1}"
+        report["refinements"].append(dict(phase=phase, previous_band_um=width, step_um=next_step,
+                                            window_um=[lower, upper]))
+        samples = run.sweep(phase, lower, upper, next_step)
+        center, score, prominence, reason = _peak(samples, config)
+        report.update(peak_score=score, confidence=min(report["confidence"], prominence))
+        if reason is not None or prominence < config.min_fine_prominence:
+            report.update(status="low_confidence", reason=f"{phase}_{reason or 'relative_prominence'}")
+            return None
+        if next_step == config.min_step_um:
+            return center
+        step = next_step
+    report.update(status="low_confidence", reason="refinement_budget_exhausted")
+    return None
+
+
 def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: False):
-    """Search two ordered sweeps and report a Z only after a guarded final approach."""
+    """Run ordered sweeps and report a Z only after a guarded final approach."""
     report = {"status": "failed", "z_focus_um": None, "peak_score": None, "confidence": None, "reason": None,
               "samples": [], "moves": [], "travel_um": 0.0, "settings": asdict(config)}
     try:
@@ -306,15 +375,26 @@ def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: Fal
         if reason is not None or confidence < config.min_coarse_prominence:
             report.update(status="low_confidence", reason=f"coarse_{reason or 'relative_prominence'}")
             return report
-        lower = max(run.lower, z_coarse - config.fine_half_window_um)
-        upper = min(run.upper, z_coarse + config.fine_half_window_um)
-        fine = run.sweep("fine", lower, upper, config.fine_step_um)
-        z_fine, score, prominence, reason = _peak(fine, config)
-        report.update(peak_score=score, confidence=min(confidence, prominence))
-        if reason is not None or prominence < config.min_fine_prominence:
-            report.update(status="low_confidence", reason=f"fine_{reason or 'relative_prominence'}")
-            return report
+        if config.search_mode == "adaptive":
+            z_fine = _refine(run, coarse, z_coarse)
+            if z_fine is None:
+                return report
+        else:
+            lower = max(run.lower, z_coarse - config.fine_half_window_um)
+            upper = min(run.upper, z_coarse + config.fine_half_window_um)
+            fine = run.sweep("fine", lower, upper, config.fine_step_um)
+            z_fine, score, prominence, reason = _peak(fine, config)
+            report.update(peak_score=score, confidence=min(confidence, prominence))
+            if reason is not None or prominence < config.min_fine_prominence:
+                report.update(status="low_confidence", reason=f"fine_{reason or 'relative_prominence'}")
+                return report
         final = run.final_approach(z_fine)
+        if config.search_mode == "adaptive":
+            verification = run.sample("verify")
+            if verification["score"] < report["peak_score"] * config.min_final_score_fraction:
+                report.update(status="low_confidence", reason="final_score_drop")
+                return report
+            run.check_running()
         report.update(status="focused", z_focus_um=final)
     except _Cancelled:
         report.update(status="cancelled", reason="stop_requested")
@@ -323,6 +403,23 @@ def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: Fal
         report.update(status="cancelled" if stopped else "failed",
                       reason="stop_requested" if stopped else getattr(exc, "reason", "source_error"), detail=str(exc))
     return report
+
+
+def save_focus(path, target_id, report, *, evidence):
+    """Atomically save a measured offline candidate, with its curve and units."""
+    from demo.capture_store import _write_json
+
+    if evidence not in ("synthetic", "offline_replay") or not isinstance(target_id, str) or not target_id.strip():
+        raise ValueError("an offline evidence label and target ID are required")
+    z = report.get("z_focus_um")
+    moves = report.get("moves") or []
+    if (report.get("status") != "focused" or not _numeric(z) or not _Z_MIN_UM <= z <= _Z_MAX_UM
+            or not moves or moves[-1]["phase"] != "focus_approach" or moves[-1]["z_um"] != z):
+        raise ValueError("cannot save an unconfirmed focus")
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    _write_json(destination, dict(report, target_id=target_id, Z_focus=z, unit="um",
+                                  evidence=evidence, physical_effect_verified=False))
 
 
 class ReplayFrameSource:

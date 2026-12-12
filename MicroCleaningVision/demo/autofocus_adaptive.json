@@ -1,0 +1,9 @@
+{
+  "search_mode": "adaptive",
+  "score_method": "tenengrad",
+  "search_half_window_um": 60,
+  "coarse_step_um": 6,
+  "fine_step_um": 3,
+  "fine_half_window_um": 12,
+  "min_step_um": 1
+}
