@@ -1,0 +1,1 @@
+{"mode": "mock", "camera_provider": null, "serial_class": "MockF103Serial", "timeout": 20, "confirm_timeout": 20.0, "compact": true}

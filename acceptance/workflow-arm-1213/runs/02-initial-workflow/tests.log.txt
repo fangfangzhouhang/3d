@@ -1,0 +1,78 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.2.0, pluggy-1.7.0
+cachedir: .pytest_cache
+rootdir: [isolated copy]
+plugins: anyio-4.11.0
+collecting ... collected 61 items
+
+test/test_kiosk_workflow_arm.py::test_scope_activity_and_idle_boundary PASSED [  1%]
+test/test_kiosk_workflow_arm.py::test_reset_cannot_transfer_arm_to_another_workflow PASSED [  3%]
+test/test_kiosk_workflow_arm.py::test_no_implicit_grant_before_scan_or_on_adjustment_exit PASSED [  4%]
+test/test_kiosk_workflow_arm.py::test_still_active_after_old_15s_timer_and_late_in_session PASSED [  6%]
+test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[idle] PASSED [  8%]
+test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[disarm] PASSED [  9%]
+test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[stop] PASSED [ 11%]
+test/test_kiosk_workflow_arm.py::test_partial_return_reports_already_sent_leg PASSED [ 13%]
+test/test_kiosk_workflow_arm.py::test_revoke_after_confirm_before_actual_write[xy] PASSED [ 14%]
+test/test_kiosk_workflow_arm.py::test_revoke_after_confirm_before_actual_write[z] PASSED [ 16%]
+test/test_kiosk_six.py::test_scan_to_force_continue_seals_history PASSED [ 18%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_arm_rejects_all_noncontract_arguments 
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_arm_rejects_all_noncontract_arguments PASSED [ 19%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_busy_reset_clears_before_existing_busy_rejection PASSED [ 21%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_busy_snapshot_uses_cache_and_explicit_disarm_is_immediate PASSED [ 22%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_countdown_snapshot_publishes_revision_for_existing_sse PASSED [ 24%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_duplicate_arm_does_not_refresh_expired_session PASSED [ 26%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_execution_failure_clears_and_logs_original_reason PASSED [ 27%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_expiry_is_checked_before_intent_without_snapshot PASSED [ 29%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_idle_boundary_floor_and_snapshot_expiry PASSED [ 31%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_invalid_jog_arguments_clear_session 
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_invalid_jog_arguments_clear_session PASSED [ 32%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_jog_start_refreshes_idle_clock_for_xy_and_z 
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_jog_start_refreshes_idle_clock_for_xy_and_z PASSED [ 34%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_omitted_arm_args_still_arms_once PASSED [ 36%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_once_mode_keeps_both_legacy_consumption_paths 
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_once_mode_keeps_both_legacy_consumption_paths PASSED [ 37%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_outer_worker_exception_clears_session PASSED [ 39%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_position_becoming_unknown_clears_session PASSED [ 40%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_position_precondition_and_unarmed_state_types PASSED [ 42%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_session_does_not_cross_adjustment_controllers PASSED [ 44%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_session_runs_two_xy_jogs_without_rearm PASSED [ 45%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_session_runs_two_z_jogs_without_rearm PASSED [ 47%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_stop_disarm_and_reset_each_clear_and_log 
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_stop_disarm_and_reset_each_clear_and_log PASSED [ 49%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_stopped_state_clears_session_on_snapshot PASSED [ 50%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_unrelated_and_invalid_intents_do_not_refresh_idle_clock PASSED [ 52%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_unrelated_worker_failure_preserves_legacy_one_shot_arm PASSED [ 54%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_xy_jog_returns_timeout_rejection_to_the_request 
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_xy_jog_returns_timeout_rejection_to_the_request PASSED [ 55%]
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_z_range_and_both_firmware_caps_clear_and_log 
+test/test_web_bridge_arm_session.py::ArmSessionTests::test_z_range_and_both_firmware_caps_clear_and_log PASSED [ 57%]
+test/test_jog_stop.py::JogStopTests::test_canceller_error_does_not_skip_serial_stop PASSED [ 59%]
+test/test_jog_stop.py::JogStopTests::test_closed_link_stop_does_not_reconnect_or_write PASSED [ 60%]
+test/test_jog_stop.py::JogStopTests::test_controller_lock_is_free_during_serial_stop_write PASSED [ 62%]
+test/test_jog_stop.py::JogStopTests::test_failed_stop_ack_does_not_replace_operator_reason PASSED [ 63%]
+test/test_jog_stop.py::JogStopTests::test_failed_stop_flush_preserves_operator_reason PASSED [ 65%]
+test/test_jog_stop.py::JogStopTests::test_failed_stop_write_preserves_operator_reason PASSED [ 67%]
+test/test_jog_stop.py::JogStopTests::test_foreign_reply_flood_hits_read_limit_without_motion PASSED [ 68%]
+test/test_jog_stop.py::JogStopTests::test_handshake_stop_restores_reference_without_attempting_motion PASSED [ 70%]
+test/test_jog_stop.py::JogStopTests::test_idle_stop_never_opens_port_or_zeros PASSED [ 72%]
+test/test_jog_stop.py::JogStopTests::test_link_registration_is_cleared_after_success_and_failure PASSED [ 73%]
+test/test_jog_stop.py::JogStopTests::test_link_stop_before_transmit_latches_without_opening PASSED [ 75%]
+test/test_jog_stop.py::JogStopTests::test_mcv1_interleaving_is_tolerated_in_link_but_not_parser PASSED [ 77%]
+test/test_jog_stop.py::JogStopTests::test_repeated_stops_have_one_immediate_write_and_one_cleanup PASSED [ 78%]
+test/test_jog_stop.py::JogStopTests::test_serial_error_without_operator_stop_keeps_original_code PASSED [ 80%]
+test/test_jog_stop.py::JogStopTests::test_serial_read_error_after_stop_keeps_operator_reason PASSED [ 81%]
+test/test_jog_stop.py::JogStopTests::test_stop_before_link_registration_prevents_open PASSED [ 83%]
+test/test_jog_stop.py::JogStopTests::test_stop_before_movexy_write_does_not_mark_motion_attempted PASSED [ 85%]
+test/test_jog_stop.py::JogStopTests::test_stop_between_segments_suppresses_later_movexy PASSED [ 86%]
+test/test_jog_stop.py::JogStopTests::test_stop_cancels_pending_confirm_even_if_callback_returns_true PASSED [ 88%]
+test/test_jog_stop.py::JogStopTests::test_stop_confirmation_read_limit_keeps_operator_reason PASSED [ 90%]
+test/test_jog_stop.py::JogStopTests::test_stop_confirmation_tolerates_mcv1_and_queued_step_replies PASSED [ 91%]
+test/test_jog_stop.py::JogStopTests::test_stop_during_factory_open_is_latched_and_no_movexy_follows PASSED [ 93%]
+test/test_jog_stop.py::JogStopTests::test_stop_preempts_blocked_move_ack_before_reader_returns PASSED [ 95%]
+test/test_jog_stop.py::JogStopTests::test_stop_preempts_readxy_and_full_counts_do_not_commit PASSED [ 96%]
+test/test_jog_stop.py::JogStopTests::test_unknown_blocks_retry_until_explicit_zero_then_new_link_succeeds PASSED [ 98%]
+test/test_jog_stop.py::JogStopTests::test_write_flush_pairs_are_serialized_with_stop PASSED [100%]
+
+JUnit: tests.xml
+============= 61 passed, 22 subtests passed in 129.81s (0:02:09) ==============

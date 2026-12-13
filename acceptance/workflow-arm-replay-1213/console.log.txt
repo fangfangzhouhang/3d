@@ -1,0 +1,51 @@
+Results [isolated evidence]
+git version 2.55.0.windows.2
+Python 3.12.4
+pytest 9.2.0
+serial 3.5
+cv2 4.13.0
+PIL 13.0.0
+numpy 2.5.5
+matplotlib 3.11.2
+Node v24.15.0 Playwright 1.62.1
+chrome.exe
+................................. [ 28%]
+.................................................. [ 70%]
+..................................                                       [100%]
+117 passed, 61 subtests passed in 161.57s (0:02:41)
+{'main': 117, 'subtests': 61, 'baseline_retained': 117}
+✔ workflow exit waits for release on both routes, including after adjustment (44884.9379ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44890.3268
+WARNING: maintenance configuration unavailable; maintenance unlock disabled
+edge checks {"adjust":false,"outside":true,"points":[{"id":"T1","hit":true,"error":0.000007544308346041362},{"id":"T3","hit":true,"error":0.000013236539928129787}]}
+appearance marks {"fonts":{".step-menu summary strong":["Source Han Serif SC Heavy"],".mark-id strong":["Source Han Serif SC Heavy"],".mark-edit":["Source Han Serif SC Heavy"],".six .d8-shape-label":["Source Han Serif SC Heavy"]},"color":{"tones":["emergency","ink","white"],"other":[],"red":["停止"]}}
+mark layout {"width":1440,"height":760.984375,"count":9,"ratioError":0.00000230888855279332,"usable":true}
+mark layout {"width":1024,"height":467.984375,"count":9,"ratioError":0.00000992249858167149,"usable":true}
+mark layout {"width":800,"height":351.984375,"count":9,"ratioError":0.00002674167170746422,"usable":true}
+selected hover contrast {"hovered":true,"ratios":[20.253427649058384,20.253427649058384]}
+press and reduced {"pressed":"rgba(255, 255, 255, 0.15) 0px 0px 0px 29.9377px inset","reduced":{"animation":"none","active":true}}
+held target {"id":"T2","natural":true,"ms":980,"from":499,"beforeUp":{"mounted":true,"revision":500,"selected":"T3","shellArmed":false,"workArmed":false,"mode":null,"authorized":false}}
+held target {"id":"T1","natural":false,"ms":450,"from":503,"beforeUp":{"mounted":true,"revision":505,"selected":"T2","shellArmed":false,"workArmed":false,"mode":null,"authorized":false}}
+editor 800 {"s":0.9028614457831325,"l":374.56513554216866,"t":164.1875,"corners":[{"x":610,"y":174,"hit":true},{"x":610,"y":382,"hit":true},{"x":382,"y":382,"hit":true},{"x":382,"y":171,"hit":true}],"outside":true,"touch":true,"height":262.8125}
+appearance dialog {"fonts":{"#annotation-discard-title":["Source Han Serif SC Heavy","Noto Serif SC"],"#modal .dialog button[data-action=\"annotation.discard\"]":["Source Han Serif SC Heavy"]},"color":{"tones":["emergency","ink","white"],"other":[],"red":["停止"]}}
+editor 1024 {"s":1.3687248995983936,"l":401.90650100401604,"t":168.1875,"corners":[{"x":763,"y":178,"hit":true},{"x":763,"y":502,"hit":true},{"x":409,"y":502,"hit":true},{"x":409,"y":175,"hit":true}],"outside":true,"touch":true,"height":378.8125}
+editor 1280 {"s":2.1237449799196786,"l":444.3563002008032,"t":180.1875,"corners":[{"x":1009,"y":190,"hit":true},{"x":1009,"y":702,"hit":true},{"x":451,"y":702,"hit":true},{"x":451,"y":187,"hit":true}],"outside":true,"touch":true,"height":566.8125}
+editor 1440 {"s":2.493222891566265,"l":474.6615210843373,"t":184.1875,"corners":[{"x":1138,"y":194,"hit":true},{"x":1138,"y":798,"hit":true},{"x":482,"y":798,"hit":true},{"x":482,"y":191,"hit":true}],"outside":true,"touch":true,"height":658.8125}
+appearance focus {"fonts":{".six-chart h2":["Source Han Serif SC Heavy","Noto Serif SC"]},"color":{"tones":["emergency","ink","white"],"other":[],"red":["停止"]}}
+motion frames [{"kind":"menu","name":"d6-row-in","frames":61,"values":2,"first":[0,"0.156948"],"last":[454,"1"]},{"kind":"menu","name":"d6-row-in","frames":74,"values":5,"first":[-1,"0.159944"],"last":[454,"1"]},{"kind":"menu","name":"d6-row-in","frames":76,"values":43,"first":[0,"0.16402"],"last":[509,"1"]},{"kind":"menu","name":"d6-row-in","frames":66,"values":36,"first":[-4,"0.162275"],"last":[451,"1"]},{"kind":"selection","name":"mark-picked","frames":73,"values":67,"first":[0,"oklab(0.435776 0.000399378 -0.00228222)"],"last":[454,"rgb(35, 37, 45)"]},{"kind":"guide","name":"d6-row-in","frames":76,"values":36,"first":[-1,"0.161592"],"last":[454,"1"]},{"kind":"selection","name":"mark-picked","frames":76,"values":70,"first":[-3,"oklab(0.436301 0.000397094 -0.00224255)"],"last":[452,"rgb(35, 37, 45)"]},{"kind":"selection","name":"mark-picked","frames":76,"values":70,"first":[-1,"oklab(0.435986 0.000398465 -0.00226636)"],"last":[453,"rgb(35, 37, 45)"]},{"kind":"selection","name":"mark-picked","frames":43,"values":43,"first":[-2,"oklab(0.436301 0.000397094 -0.00224255)"],"last":[253,"oklab(0.267718 0.0011316 -0.0149967)"]},{"kind":"selection","name":"mark-picked","frames":7,"values":7,"first":[-2,"oklab(0.435536 0.000400427 -0.00230043)"],"last":[34,"oklab(0.359466 0.00073186 -0.00805547)"]},{"kind":"selection","name":"mark-picked","frames":10,"values":10,"first":[-1,"oklab(0.436038 0.000398236 -0.00226239)"],"last":[54,"oklab(0.334506 0.000840608 -0.00994378)"]},{"kind":"step","name":"d6-view-in","frames":4,"values":4,"first":[-1,"0.158676"],"last":[17,"0.529124"]}]
+edge checks {"adjust":false,"outside":true,"points":[{"id":"T1","hit":true,"error":0.000003970688602805694},{"id":"T3","hit":true,"error":0.000006495709385490045}]}
+appearance adjustment {"fonts":{},"color":{"tones":["emergency","ink","white"],"other":[],"red":["停止"]}}
+edge checks {"adjust":true,"outside":true,"points":[{"id":"T1","hit":true,"error":0.01086198884758005},{"id":"T3","hit":true,"error":0.015436746987944616}]}
+{"entrance":true,"matrix":[{"width":1440,"clearTarget":true,"fitted":true,"x":{"ticks":13,"labels":13,"minGap":26.78125,"titleGap":5},"y":{"ticks":13,"labels":13,"minGap":33.046875,"titleGap":11.734375}},{"width":1280,"clearTarget":true,"fitted":true,"x":{"ticks":13,"labels":13,"minGap":18.453125,"titleGap":5},"y":{"ticks":13,"labels":13,"minGap":24.71875,"titleGap":11.734375}},{"width":1024,"clearTarget":true,"fitted":true,"x":{"ticks":13,"labels":7,"minGap":31.890625,"titleGap":5},"y":{"ticks":13,"labels":13,"minGap":10.578125,"titleGap":11.734375}},{"width":800,"clearTarget":true,"fitted":true,"x":{"ticks":13,"labels":7,"minGap":12.5625,"titleGap":5},"y":{"ticks":13,"labels":7,"minGap":18.828125,"titleGap":11.734375}}]}
+appearance sliders {"fonts":{},"color":{"tones":["emergency","ink","white"],"other":[],"red":["停止"]}}
+appearance recheck {"fonts":{},"color":{"tones":["emergency","ink","white"],"other":[],"red":["停止"]}}
+{"deltaX":161,"activeTreatment":false,"jogVisible":true,"skipSecondary":true}
+appearance report {"fonts":{},"color":{"tones":["emergency","ink","white"],"other":[],"red":["停止"]}}
+touch visit and report passed

@@ -1,0 +1,45 @@
+{
+  "archived_files_redacted": true,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "cases": [
+    "test/test_kiosk_workflow_arm.py",
+    "test/test_kiosk_six.py::test_scan_to_force_continue_seals_history",
+    "test/test_web_bridge_arm_session.py",
+    "test/test_jog_stop.py"
+  ],
+  "counts": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "failed": [],
+  "main": 61,
+  "mode": "mock",
+  "returncode": 0,
+  "source_manifest_sha256": "4ac90d32b7dfa5b930390b582bc979ae0f309c5d38ced027624a2b1a671ca383",
+  "source_paths": 1314,
+  "source_run": "session-current-5ren2jdc",
+  "status": "passed",
+  "subtests": 22,
+  "test_sha256": {
+    "test_kiosk_evidence.py": "fc82374c1e26bd5518350f6f6a46bd08693d56a50a0cc04a224aab5091f80f13",
+    "test_kiosk_integrity.py": "c281cd6b222836279c1c227281f3b2c237de64e976f8e452754ec249883ba78d",
+    "test_kiosk_interruption.py": "b7ba3dde48d91be98d347b5b1eef37b2a37ac159af819da22b7030ea0f057ef6",
+    "test_kiosk_six.py": "afd3c8f40a33e973bca642a0ac25b1c680d9a97bc24e4090765218f36691b377",
+    "test_kiosk_workflow_arm.py": "078fca9f48d737abffc3495494a3681aefdee571f95885d119a02c2742a11873"
+  },
+  "version": "current",
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "wall_seconds": "129.291"
+}

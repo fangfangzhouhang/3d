@@ -1,0 +1,172 @@
+{
+  "browser": {
+    "ux-exit.mjs": {
+      "event_injection": true,
+      "navigation_combinations": 12,
+      "status": "passed",
+      "tests": 1
+    },
+    "ux-visit.mjs": {
+      "screens_generated": 39,
+      "screens_included": [
+        "05-expired.png",
+        "05-arrived.png",
+        "05-suggestion.png",
+        "06-complete.png",
+        "06-complete-wide.png"
+      ],
+      "status": "passed"
+    }
+  },
+  "python": {
+    "errors": 0,
+    "failures": 0,
+    "observed": {
+      "dialog_elapsed_s": 20.078,
+      "fresh_retry": {
+        "arrived": true,
+        "destination": [
+          -9,
+          -37,
+          315
+        ],
+        "history_retained": true,
+        "ledger_after": [
+          -9,
+          -37,
+          315
+        ],
+        "moves": 1,
+        "same_target": true
+      },
+      "late_confirmation": {
+        "arrived": true,
+        "dialog_timeout_s": 20.0,
+        "idle_remaining_s": 583,
+        "ledger_after": [
+          -9,
+          -37,
+          315
+        ],
+        "moves": 1,
+        "wall_s": 17.016
+      },
+      "revoked_visit_disarm": {
+        "board_after": [
+          23,
+          -37
+        ],
+        "board_before": [
+          23,
+          -37
+        ],
+        "cause": "disarm",
+        "confirm": "CONFIRM_EXPIRED",
+        "known_after": true,
+        "ledger_after": [
+          23,
+          -37,
+          315
+        ],
+        "ledger_before": [
+          23,
+          -37,
+          315
+        ],
+        "moves": 0,
+        "reply_calls": 0
+      },
+      "revoked_visit_idle": {
+        "board_after": [
+          23,
+          -37
+        ],
+        "board_before": [
+          23,
+          -37
+        ],
+        "cause": "idle",
+        "confirm": "CONFIRM_EXPIRED",
+        "known_after": true,
+        "ledger_after": [
+          23,
+          -37,
+          315
+        ],
+        "ledger_before": [
+          23,
+          -37,
+          315
+        ],
+        "moves": 0,
+        "reply_calls": 0
+      },
+      "revoked_visit_stop": {
+        "board_after": [
+          23,
+          -37
+        ],
+        "board_before": [
+          23,
+          -37
+        ],
+        "cause": "stop",
+        "confirm": "CONFIRM_EXPIRED",
+        "known_after": false,
+        "ledger_after": [
+          null,
+          null,
+          null
+        ],
+        "ledger_before": [
+          23,
+          -37,
+          315
+        ],
+        "moves": 0,
+        "reply_calls": 0
+      }
+    },
+    "passed_main": 117,
+    "passed_subtests": 61,
+    "required_identities_matched": 117,
+    "skipped": 0,
+    "wall_seconds": 159.328
+  },
+  "raw_bytes_before_privacy_redaction": {
+    "console_log_sha256": "ad4f9ec87fea2fc2c2ec048464e55e7e060a2bff162d9dcc93fc848f350ff439",
+    "tests_xml_sha256": "54377fafc93461abd8cbd3f8c9fa8240690a1b549230ff02ad1a4a3331782678"
+  },
+  "redacted": [
+    "local output path",
+    "machine name",
+    "local maintenance configuration warning"
+  ],
+  "revision": {
+    "app_files_verified": 155,
+    "app_sha256": "12a31c05d716277a373ed3fbb63692fb62257696b5667e96cc5e215bbdf34d5a",
+    "copied_runtime_and_test_files_verified_during_run": 276,
+    "head": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+    "original_evidence_files_verified": 55,
+    "original_evidence_manifest_sha256": "f79620ca08bf859203f36383fec8fa471dfc5e86162b33cc0cd44674c318f1d7",
+    "serial_guard_sha256": "63ea129407f0d452d401ccf193066ea0c4afe3f2f6bd354252b92fa20acd6340",
+    "session_patch_files_verified": 12,
+    "support_files_verified": 2,
+    "uncommitted_changes_included": true
+  },
+  "run": {
+    "command": [
+      "python",
+      "-B",
+      "acceptance/workflow-arm-1213/replay.py"
+    ],
+    "elapsed_s": 251.141,
+    "files": 278,
+    "finish": "2026-12-13T20:57:17+08:00",
+    "inputs_unchanged": true,
+    "preflight": true,
+    "returncode": 0,
+    "start": "2026-12-13T20:53:06+08:00"
+  },
+  "scope": "Targeted offline replay in a disposable source copy, no connected devices"
+}

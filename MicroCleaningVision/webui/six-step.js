@@ -89,6 +89,21 @@ function supersededVisit(s,v,t){
 function history(s,panorama){
   const w=s.workflow, visits=w.visits||[],decisions=w.decisions||[];
   const active=(s.targets||[]).filter(t=>t.included);
+  function warning(issue){
+    // The archive emits this summary once for each attempt without a
+    // capture hash. Keep it current unless ALL such attempts are identified
+    // pre-motion aborts and a newer matching, verified receipt exists.
+    const target=active.find(t=>issue===t.id+' 复检未完成');
+    if(w.stage==='done'&&target){
+      const same=visits.filter(v=>v.id===target.id),last=same.at(-1);
+      const missing=same.filter(v=>!v.sha256);
+      if(last?.sha256&&!last.record_error&&!last.unverified_result_sha256&&missing.length&&
+         missing.every(v=>supersededVisit(s,v,target))){
+        return '<p class="muted" data-previous-warning>此前尝试 · '+e(issue)+'</p>';
+      }
+    }
+    return '<p role="alert">'+e(issue)+'</p>';
+  }
   const arrived=active.filter(t=>visits.some(v=>v.id===t.id&&v.arrived&&current(v,t))).length;
   const excluded=(s.targets||[]).length-active.length;
   const automatic=decisions.filter(d=>d.early_finish).length;
@@ -100,7 +115,7 @@ function history(s,panorama){
     '<p class="muted">按回执计数，未核验实际位置。</p><p class="six-warn">未接泵，无真实喷射。</p></div>';
   return '<section class="six-history"><div class="six-overview">'+metrics+
     (panorama?'<figure inert>'+panorama+'<figcaption>扫描原图 · 仅供核对目标</figcaption></figure>':'')+'</div>'+
-    (w.warnings||[]).map(issue=>'<p role="alert">'+e(issue)+'</p>').join('')+
+    (w.warnings||[]).map(warning).join('')+
     (s.targets||[]).map(t=>{
       const items=visits.filter(v=>v.id===t.id),actions=decisions.filter(d=>d.id===t.id);
       return '<article class="card" data-included="'+!!t.included+'"><h3>'+e(t.id)+'　'+(t.included?items.length+' 次记录':'已排除')+'</h3>'+
@@ -205,10 +220,11 @@ export function workspace(s,{online,deviceControls,views}){
         d.id===r.id&&d.visit_id===(visit?.visit_id??null)&&d.attempt_id===(r.focus?.attempt_id??null)&&
         ['skip','force'].includes(d.choice));
     }).length;
-    actions=step('← 人工微调',4)+(unresolved?
-      '<p class="six-finish-note">保存将自动跳过 '+unresolved+' 个未作最终决定的目标，已完成的回位记录保留。</p>':'');
+    actions=step('← 人工微调',4)+'<p class="six-finish-note">保存将结束本轮并解除武装。'+
+      (unresolved?'未作最终决定的 '+unresolved+' 团自动跳过，回位记录保留。':'')+'</p>';
   }else{
-    left+=views.report;
+    left+=views.report+(w.stage==='done'?'<p class="muted" data-run-ended>本轮已结束'+
+      (s.armed?'':' · 武装已解除')+'</p>':'');
     right=history(s,views.panorama);
   }
   if(n!==6) actions+=btn(n===5?'保存报告 →':'提前结束并保存','workflow.finish',{},

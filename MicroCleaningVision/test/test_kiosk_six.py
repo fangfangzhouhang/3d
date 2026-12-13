@@ -34,7 +34,9 @@ def test_scan_to_force_continue_seals_history(tmp_path, monkeypatch):
             send(b, "workflow.visit", {"id": key, "x": 0})
         send(b, "workflow.step", {"step": 3})
         send(b, "workflow.adaptive", {"enabled": True})
-        send(b, "arm", {"mode": "session"})
+        # _scan_and_annotate armed once. No additional grant may be needed
+        # for focus, the temporary adjustment controller or the return.
+        assert b.snapshot()["armed"] and b.snapshot()["arm_scope"] == "workflow"
         send(b, "jog", {"direction": "UP", "steps": START_Z})
         answer_until_idle(b)
         send(b, "target.focus", {"id": key})
@@ -44,11 +46,10 @@ def test_scan_to_force_continue_seals_history(tmp_path, monkeypatch):
         assert focus["status"] == "focused" and focus["samples"][-1]["phase"] == "verify"
         send(b, "workflow.step", {"step": 4})
         send(b, "adjust.enter")
+        assert b.snapshot()["armed"] and b.snapshot()["arm_scope"] == "workflow"
         send(b, "adjust.exit")
         send(b, "workflow.step", {"step": 5})
-        with pytest.raises(IntentError):
-            send(b, "workflow.visit", {"id": key})
-        send(b, "arm", {"mode": "session"})
+        assert b.snapshot()["armed"] and b.snapshot()["arm_scope"] == "workflow"
         with pytest.raises(IntentError, match="已在"):
             send(b, "workflow.visit", {"id": key})
         send(b, "jog", {"dx": 1, "dy": 0, "steps": 8})
@@ -63,6 +64,11 @@ def test_scan_to_force_continue_seals_history(tmp_path, monkeypatch):
         assert entry["result"]["removal_rate"] is None
         records = read_ledger(tmp_path / "recheck.db", entry["ledger_id"])
         assert records[0]["sha256"] == entry["sha256"]
+        assert state["armed"]
+        send(b, "disarm")
+        with pytest.raises(IntentError) as denied:
+            send(b, "workflow.visit", {"id": key})
+        assert denied.value.code == "VISIT_NOT_READY"
         send(b, "workflow.decide", {"id": key, "choice": "respray"})
         send(b, "workflow.decide", {"id": key, "choice": "force"})
         assert not b.snapshot()["busy"]

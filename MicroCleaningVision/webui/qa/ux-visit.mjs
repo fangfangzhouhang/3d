@@ -18,9 +18,13 @@ const fixture=`
 import sys,threading,pytest
 from pathlib import Path
 sys.path.insert(0,'test')
-from test_kiosk_six import setup_scan,send,answer_until_idle,START_Z
-from demo.web_bridge import Server
-b,key,_,_=setup_scan(Path(sys.argv[1])/'bridge',pytest.MonkeyPatch())
+from test_kiosk_six import send,answer_until_idle,START_Z,fixture_scan_plan,_scan_and_annotate
+from test_web_bridge_arm_session import FakeClock
+from demo.web_bridge import Bridge,Server
+clock=FakeClock()
+b=Bridge(Path(sys.argv[1])/'bridge',mode='mock',tick=.01,arm_clock=clock)
+targets,_,_=_scan_and_annotate(b,fixture_scan_plan(pytest.MonkeyPatch()))
+key=targets[0]['id']
 assert b.mode=='mock'
 h=b.snapshot()['panorama']['height_px']
 send(b,'target.annotate',{'geometry':{'shape':'rect','points':[[24,h-32],[48,h-32],[48,h-8],[24,h-8]]}})
@@ -35,26 +39,15 @@ send(b,'target.focus',{'id':key})
 state,_=answer_until_idle(b,timeout=45)
 assert state['target_focus']['status']=='focused'
 send(b,'workflow.step',{'step':2})
-b.timeout=20
-# Only the first step-5 return in this isolated Mock fixture needs the
-# normal 20 s dialog. setup_scan's other dialogs, including retry, use 6 s.
-fixture_ask=b.confirm._ask
-def first_visit_dialog(kind,lines):
-    w=b.state.get('workflow') or {}
-    if kind!='motion' or w.get('page')!=5 or len(w.get('visits',[]))!=1:
-        return fixture_ask(kind,lines)
-    del b.confirm._ask
-    original=b.confirm.timeout
-    try:
-        b.confirm.timeout=20
-        return fixture_ask(kind,lines)
-    finally:
-        b.confirm.timeout=original
-b.confirm._ask=first_visit_dialog
+assert b.confirm.timeout==20
 server=Server(('127.0.0.1',0),b)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 print('http://127.0.0.1:'+str(server.server_port),flush=True)
-try: sys.stdin.buffer.read(1)
+try:
+    # Advance only the injected idle clock. Keep the real confirmation
+    # deadline, HTTP dispatch and all worker/serial behavior intact.
+    while signal:=sys.stdin.buffer.read(1):
+        clock.advance({b'I':600,b'L':17}[signal])
 finally:
     b.close()
     server.shutdown()
@@ -209,9 +202,9 @@ async function checkHeldTarget(id,natural){
     return shell.send(intent,intent==='arm'?{mode:'session'}:{});
   },action);
   assert.ok(await mockCommand('arm'));
-  if(natural)await page.waitForTimeout(14300);
   const prior=await state(),requests=[];
   assert.ok(prior.armed&&prior.focus_requirements.armed_session&&prior.selected!==id);
+  assert.equal(prior.arm_scope,'workflow');
   const record=r=>{
     if(r.method()==='POST'&&new URL(r.url()).pathname==='/api/intents'){
       const body=r.postDataJSON();
@@ -224,7 +217,8 @@ async function checkHeldTarget(id,natural){
   await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
   await page.mouse.down();
   const start=Date.now();
-  if(!natural)assert.ok(await mockCommand('disarm'));
+  if(natural)child.stdin.write('I');
+  else assert.ok(await mockCommand('disarm'));
   await page.waitForTimeout(natural?950:420);
   await page.evaluate(()=>document.querySelector('mcv-shell').load());
   const beforeUp=await held.evaluate(el=>{
@@ -449,6 +443,9 @@ try{
   await wait(()=>document.querySelector('mcv-shell').state.selected==='T1');
   await tap('去对焦 →');
   await page.locator('.six[data-step="3"]').waitFor();
+  await tap('持续武装');
+  await wait(()=>document.querySelector('mcv-shell').state.arm_scope==='workflow');
+  assert.equal(await page.locator('[data-arm-status]').innerText(),'流程已武装');
   await page.waitForTimeout(300);
   await appearance('focus',['.six-chart h2']);
   await snap('03-curve');
@@ -505,8 +502,8 @@ try{
     assert.ok(item.fitted,'both axes must fit without scrolling the diagram');
     for(const d of [item.x,item.y])assert.ok(d.ticks===13&&d.labels>=7&&d.minGap>=3&&d.titleGap>=5,JSON.stringify(item));
   }
-  await tap('武装一次');
-  await wait(()=>document.querySelector('mcv-shell').state.armed);
+  assert.equal((await state()).arm_scope,'workflow');
+  assert.equal(await page.locator('[data-arm-status]').innerText(),'流程已武装');
   const marker=page.locator('mcv-slide-align [data-marker="x"]');
   await marker.scrollIntoViewIfNeeded();
   const b=await marker.boundingBox(),cdp=await page.context().newCDPSession(page);
@@ -553,8 +550,8 @@ try{
     return {jogVisible:jog.top>=rail.top&&jog.bottom<=rail.bottom,skipSecondary:!document.querySelector('.six [data-action="workflow.finish"]').classList.contains('primary')};
   });
   console.log(JSON.stringify({deltaX:record.delta_steps.x,activeTreatment:!!s.treatment?.active,...view}));
-  await tap('持续武装');
-  await wait(()=>document.querySelector('mcv-shell').state.armed);
+  assert.equal((await state()).arm_scope,'workflow');
+  assert.equal(await page.locator('[data-arm-status]').innerText(),'流程已武装');
   await tap('手动点动');
   const jump=page.locator('[data-directions-jump]');
   await jump.waitFor();
@@ -578,19 +575,27 @@ try{
   await page.waitForFunction(x=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.position.x_steps!==x},record.position.x_steps);
   await tap('← 返回流程');
   await page.locator('.six[data-step="5"]').waitFor();
-  if(!(await state()).armed)await tap('持续武装');
-  // The real 15 s idle clock restarts when the movement is requested.
-  // Only this first return uses the standard 20 s confirmation window.
-  await page.waitForFunction(()=>{
-    const s=document.querySelector('mcv-shell').state;
-    return s.armed&&s.arm_idle_remaining_s!=null&&s.arm_idle_remaining_s<=2;
-  },null,{timeout:16000});
+  const beforeReturn=await state();
+  assert.equal(beforeReturn.arm_scope,'workflow');
   await tap('确认回位并复检');
   await page.locator('#modal mcv-confirm').waitFor();
+  const stale=(await state()).confirmation.id;
+  child.stdin.write('I');
   await page.waitForFunction(()=>!document.querySelector('mcv-shell').state.armed,null,{timeout:5000});
-  assert.ok((await state()).confirmation);
-  await confirm();
+  const rejectStale=async()=>{
+    const result=await page.evaluate(async id=>{
+      const s=document.querySelector('mcv-shell').state;
+      if(s.mode!=='mock')throw Error('Mock fixture required');
+      const res=await fetch('/api/intents',{method:'POST',headers:{'Content-Type':'application/json','X-MCV-Token':s.csrf_token},
+        body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent:'confirm',args:{id,answer:true}})});
+      return [res.ok,(await res.json()).error];
+    },stale);
+    assert.deepEqual(result,[false,'CONFIRM_EXPIRED']);
+  };
+  await rejectStale();
   await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.workflow.visits.length===1});
+  assert.deepEqual((await state()).position,beforeReturn.position);
+  assert.equal(await page.locator('[data-arm-status]').innerText(),'未武装');
   const failed=(await state()).workflow.visits[0];
   assert.equal(failed.arrived,false);
   assert.match(failed.error,/位置或授权变化，已中止本团走位/);
@@ -600,6 +605,14 @@ try{
   await tap('持续武装');
   await wait(()=>document.querySelector('mcv-shell').state.focus_requirements.armed_session);
   await tap('确认回位并复检');
+  await page.locator('#modal mcv-confirm').waitFor();
+  const retry=(await state()).confirmation.id;
+  assert.notEqual(retry,stale);
+  await rejectStale();
+  assert.equal((await state()).confirmation.id,retry);
+  child.stdin.write('L');
+  await wait(()=>document.querySelector('mcv-shell').state.arm_idle_remaining_s===583);
+  assert.equal((await state()).arm_scope,'workflow');
   await confirm();
   await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.workflow.visits.length===2});
   const [old,visit]=(await state()).workflow.visits;
@@ -631,6 +644,7 @@ try{
   const notice=await page.locator('.six-finish-note').boundingBox();
   assert.ok(notice.y>=0&&notice.y+notice.height<=480);
   assert.match(await page.locator('.six-finish-note').innerText(),/自动跳过.*回位.*保留/);
+  assert.match(await page.locator('.six-finish-note').innerText(),/保存将结束本轮并解除武装/);
   await tap('登记补喷');
   await wait(()=>document.querySelector('mcv-shell').state.workflow.decisions.length===1);
   await snap('05-suggestion');
@@ -641,6 +655,24 @@ try{
   await wait(()=>document.querySelector('mcv-shell').state.workflow?.stage==='done');
   await wait(()=>!document.querySelector('mcv-shell').state.busy);
   await snap('06-complete');
+  assert.equal((await state()).armed,false);
+  assert.equal(await page.locator('[data-arm-status]').innerText(),'未武装');
+  assert.equal(await page.locator('[data-run-ended]').innerText(),'本轮已结束 · 武装已解除');
+  assert.equal(await page.locator('[data-previous-warning]').innerText(),'此前尝试 · T1 复检未完成');
+  assert.equal(await page.locator('.six-history [role="alert"]').filter({hasText:'T1 复检未完成'}).count(),0);
+  assert.deepEqual(await page.evaluate(async()=>{
+    const {sixHTML}=await import('/loop.js');
+    const s=structuredClone(document.querySelector('mcv-shell').state),v=s.workflow.visits.at(-1);
+    const current=change=>{
+      const snap=structuredClone(s);
+      Object.assign(snap.workflow.visits.at(-1),change);
+      const tmp=document.createElement('template');
+      tmp.innerHTML=sixHTML(snap,true,'');
+      return [...tmp.content.querySelectorAll('.six-history [role="alert"]')].some(el=>el.textContent==='T1 复检未完成');
+    };
+    return [current({sha256:null}),current({record_error:'本轮记录损坏'}),current({id:'T2'}),
+      current({destination:{...v.destination,reference_epoch:'changed'}}),current({attempt_id:'changed'})];
+  }),[true,true,true,true,true]);
   const map=await page.locator('.six-overview>figure').elementHandle();
   await page.setViewportSize({width:1280,height:800});
   await page.locator('.six .panorama-rail>figure').waitFor();
@@ -674,6 +706,7 @@ try{
   await wait(()=>document.querySelector('#modal [data-report-json]')?.textContent?.trim().startsWith('{'));
   await snap('06-json');
   const raw=JSON.parse(await page.locator('#modal [data-report-json]').textContent());
+  assert.ok(raw.warnings.includes('T1 复检未完成'),'the archive must retain the original warning');
   assert.equal(raw.recheck.decisions.length,2);
   assert.equal(raw.recheck.decisions[1].early_finish,true);
   await page.locator('#modal [data-action="overlay.close"]').tap();

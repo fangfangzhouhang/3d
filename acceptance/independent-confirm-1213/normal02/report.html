@@ -1,0 +1,743 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>运行报告 acf3c8581c7f6497e1f3e92c</title><style>body{margin:0 auto;padding:5.5rem 1.25rem 1.5rem;max-width:65rem;overflow-wrap:anywhere;color:#15222e;background:#f7f9fb;font:16px/1.55 "Microsoft YaHei UI",system-ui,sans-serif}h1{margin:0;font-size:26px}h2{margin:1rem 0 .25rem;font-size:20px}p{margin:.4rem 0}img{display:block;max-width:100%;max-height:60vh;margin:auto;object-fit:contain}details{background:white;padding:0 .6rem;margin:.4rem 0;border-radius:8px}summary{cursor:pointer;min-height:44px;line-height:44px;color:#005da3;font-weight:600}dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.4rem 1rem}dd{margin:0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:.5rem;vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f6;padding:.5rem;margin:.2rem 0}.table{overflow:auto;background:#fff;margin:.75rem 0}a{color:#005da3}th{background:#edf3f8;text-align:left}th,td{border-color:#d6dfe8;overflow-wrap:anywhere}td details{margin:0;padding:0}pre{max-height:45vh;overflow:auto;font-size:14px}.inspection td:nth-child(6){font-weight:700;color:#734100}.inspection :is(th,td):not(:last-child){white-space:nowrap}.workbench-bar{position:fixed;top:0;left:0;right:0;min-height:4rem;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 1.25rem;background:#fff;border-bottom:1px solid #d0d7de;box-shadow:0 2px 8px rgba(0,0,0,.06);z-index:100}.workbench-back{display:inline-flex;align-items:center;justify-content:center;min-width:11rem;min-height:48px;padding:.6rem 1.25rem;background:#005da3;color:#fff;font:600 16px/1.2 system-ui,sans-serif;border-radius:8px;text-decoration:none;touch-action:pan-y}.workbench-back:hover{background:#004a82}.workbench-offline{color:#57606a;font-size:14px}.workbench-bar [hidden]{display:none!important}@media print{.workbench-bar{display:none}body{padding-top:0}}</style></head><body><nav class="workbench-bar" id="workbench-nav" aria-label="工作台导航"><a class="workbench-back" id="workbench-back-link" href="/" hidden>← 返回工作台</a><span class="workbench-offline" id="workbench-offline-note">独立归档报告 · 仅在工作台服务内可返回工作台</span></nav><h1>运行报告</h1><h2>复检记录</h2><p>未接泵 · 模拟喷射。位置来自脉冲账本，未验证材料去除。</p><div class="table"><table class="inspection"><tr><th>团</th><th>轮</th><th>走位</th><th>去除率</th><th>金标准</th><th>建议</th><th>原因</th></tr><tr><td>T1</td><td>1</td><td>回执到位</td><td>未知</td><td>未核验</td><td>需复核</td><td>图像可比性待确认、无金标准、前图无暗残余、后图无暗残余</td></tr></table></div><p>T1 · 结束时自动跳过 · 2026-12-13T12:59:46.433807+00:00</p><details><summary>运行信息与原始文件</summary><dl><dt>运行编号</dt><dd>acf3c8581c7f6497e1f3e92c</dd><dt>开始时间</dt><dd>2026-12-13T12:58:18+00:00</dd><dt>结束时间</dt><dd>2026-12-13T12:59:46+00:00</dd><dt>模式</dt><dd>mock</dd><dt>运行状态</dt><dd>completed</dd></dl><p><a href="report.json" download>机读报告 JSON</a> · <a href="sha256.json" download>文件 SHA-256 清单</a></p></details><details><summary>目标与执行记录</summary><div class="table"><table><thead><tr><th>编号</th><th>形状</th><th>坐标 mm</th><th>原始面积</th><th>审核</th><th>Z_focus µm</th><th>对焦记录</th><th>微调记录</th></tr></thead><tbody><tr><td>T1</td><td>rect</td><td>X 1.8429135888192885 / Y 1.7019760888192885</td><td>0.16417348065593257</td><td>已纳入</td><td>515.0</td><td><details><summary>查看明细</summary><pre>{
+  &quot;Z_focus&quot;: 515.0,
+  &quot;attempt_id&quot;: &quot;9d45212301533bd423fab6c8&quot;,
+  &quot;confidence&quot;: 0.969173859432799,
+  &quot;evidence&quot;: &quot;mock_focus&quot;,
+  &quot;message&quot;: &quot;已对焦&quot;,
+  &quot;reason&quot;: null,
+  &quot;record&quot;: &quot;focus/9d45212301533bd423fab6c8.json&quot;,
+  &quot;record_error&quot;: null,
+  &quot;record_sha256&quot;: &quot;ff6bd082a2598c07102f8f421da8dfe85b30f5bcacf8ac7be46caa353afcb10a&quot;,
+  &quot;result&quot;: {
+    &quot;attempt_id&quot;: &quot;9d45212301533bd423fab6c8&quot;,
+    &quot;confidence&quot;: 0.969173859432799,
+    &quot;evidence&quot;: &quot;mock_focus&quot;,
+    &quot;exposure_us&quot;: null,
+    &quot;gain&quot;: null,
+    &quot;light&quot;: {
+      &quot;enabled&quot;: false,
+      &quot;percent&quot;: 50
+    },
+    &quot;moves&quot;: [
+      {
+        &quot;from_z_um&quot;: 500.0,
+        &quot;phase&quot;: &quot;coarse_setup&quot;,
+        &quot;requested_z_um&quot;: 400.0,
+        &quot;z_um&quot;: 400.0
+      },
+      {
+        &quot;from_z_um&quot;: 400.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 405.0,
+        &quot;z_um&quot;: 405.0
+      },
+      {
+        &quot;from_z_um&quot;: 405.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 425.0,
+        &quot;z_um&quot;: 425.0
+      },
+      {
+        &quot;from_z_um&quot;: 425.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 450.0,
+        &quot;z_um&quot;: 450.0
+      },
+      {
+        &quot;from_z_um&quot;: 450.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 475.0,
+        &quot;z_um&quot;: 475.0
+      },
+      {
+        &quot;from_z_um&quot;: 475.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 500.0,
+        &quot;z_um&quot;: 500.0
+      },
+      {
+        &quot;from_z_um&quot;: 500.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 525.0,
+        &quot;z_um&quot;: 525.0
+      },
+      {
+        &quot;from_z_um&quot;: 525.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 550.0,
+        &quot;z_um&quot;: 550.0
+      },
+      {
+        &quot;from_z_um&quot;: 550.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 575.0,
+        &quot;z_um&quot;: 575.0
+      },
+      {
+        &quot;from_z_um&quot;: 575.0,
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;requested_z_um&quot;: 600.0,
+        &quot;z_um&quot;: 600.0
+      },
+      {
+        &quot;from_z_um&quot;: 600.0,
+        &quot;phase&quot;: &quot;fine_setup&quot;,
+        &quot;requested_z_um&quot;: 548.0,
+        &quot;z_um&quot;: 548.0
+      },
+      {
+        &quot;from_z_um&quot;: 548.0,
+        &quot;phase&quot;: &quot;fine_setup&quot;,
+        &quot;requested_z_um&quot;: 495.0,
+        &quot;z_um&quot;: 495.0
+      },
+      {
+        &quot;from_z_um&quot;: 495.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 500.0,
+        &quot;z_um&quot;: 500.0
+      },
+      {
+        &quot;from_z_um&quot;: 500.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 505.0,
+        &quot;z_um&quot;: 505.0
+      },
+      {
+        &quot;from_z_um&quot;: 505.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 510.0,
+        &quot;z_um&quot;: 510.0
+      },
+      {
+        &quot;from_z_um&quot;: 510.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 515.0,
+        &quot;z_um&quot;: 515.0
+      },
+      {
+        &quot;from_z_um&quot;: 515.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 520.0,
+        &quot;z_um&quot;: 520.0
+      },
+      {
+        &quot;from_z_um&quot;: 520.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 525.0,
+        &quot;z_um&quot;: 525.0
+      },
+      {
+        &quot;from_z_um&quot;: 525.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 530.0,
+        &quot;z_um&quot;: 530.0
+      },
+      {
+        &quot;from_z_um&quot;: 530.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 535.0,
+        &quot;z_um&quot;: 535.0
+      },
+      {
+        &quot;from_z_um&quot;: 535.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 540.0,
+        &quot;z_um&quot;: 540.0
+      },
+      {
+        &quot;from_z_um&quot;: 540.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 545.0,
+        &quot;z_um&quot;: 545.0
+      },
+      {
+        &quot;from_z_um&quot;: 545.0,
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;requested_z_um&quot;: 550.0,
+        &quot;z_um&quot;: 550.0
+      },
+      {
+        &quot;from_z_um&quot;: 550.0,
+        &quot;phase&quot;: &quot;focus_setup&quot;,
+        &quot;requested_z_um&quot;: 510.0,
+        &quot;z_um&quot;: 510.0
+      },
+      {
+        &quot;from_z_um&quot;: 510.0,
+        &quot;phase&quot;: &quot;focus_approach&quot;,
+        &quot;requested_z_um&quot;: 515.0,
+        &quot;z_um&quot;: 515.0
+      }
+    ],
+    &quot;peak_score&quot;: 162.2,
+    &quot;physical_effect_verified&quot;: false,
+    &quot;reason&quot;: null,
+    &quot;samples&quot;: [
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 0.1,
+        &quot;z_um&quot;: 405.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 0.1,
+        &quot;z_um&quot;: 425.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 0.1,
+        &quot;z_um&quot;: 450.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 0.5,
+        &quot;z_um&quot;: 475.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 5.0,
+        &quot;z_um&quot;: 500.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 27.1,
+        &quot;z_um&quot;: 525.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 0.8,
+        &quot;z_um&quot;: 550.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 0.2,
+        &quot;z_um&quot;: 575.0
+      },
+      {
+        &quot;phase&quot;: &quot;coarse&quot;,
+        &quot;score&quot;: 0.1,
+        &quot;z_um&quot;: 600.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 5.0,
+        &quot;z_um&quot;: 500.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 27.1,
+        &quot;z_um&quot;: 505.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 162.2,
+        &quot;z_um&quot;: 510.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 162.2,
+        &quot;z_um&quot;: 515.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 162.2,
+        &quot;z_um&quot;: 520.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 27.1,
+        &quot;z_um&quot;: 525.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 5.0,
+        &quot;z_um&quot;: 530.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 2.7,
+        &quot;z_um&quot;: 535.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 1.8,
+        &quot;z_um&quot;: 540.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 1.2,
+        &quot;z_um&quot;: 545.0
+      },
+      {
+        &quot;phase&quot;: &quot;fine&quot;,
+        &quot;score&quot;: 0.8,
+        &quot;z_um&quot;: 550.0
+      }
+    ],
+    &quot;search_window_um&quot;: [
+      400.0,
+      600.0
+    ],
+    &quot;settings&quot;: {
+      &quot;approach_direction&quot;: &quot;up&quot;,
+      &quot;calibration_status&quot;: &quot;provisional_pending_focus_stack&quot;,
+      &quot;coarse_step_um&quot;: 25.0,
+      &quot;fine_half_window_um&quot;: 25.0,
+      &quot;fine_step_um&quot;: 5.0,
+      &quot;frame_timeout_seconds&quot;: 2.0,
+      &quot;max_move_um&quot;: 100.0,
+      &quot;max_refinements&quot;: 5,
+      &quot;max_samples_per_phase&quot;: 201,
+      &quot;max_travel_um&quot;: 600.0,
+      &quot;max_views&quot;: 32,
+      &quot;max_xy_step_pulses&quot;: 320,
+      &quot;max_xy_travel_pulses&quot;: 3200,
+      &quot;min_coarse_prominence&quot;: 0.15,
+      &quot;min_final_score_fraction&quot;: 0.9,
+      &quot;min_fine_prominence&quot;: 0.03,
+      &quot;min_step_um&quot;: 1,
+      &quot;mock_blur_scale_um&quot;: 18.0,
+      &quot;mock_peak_offset_um&quot;: 15.0,
+      &quot;peak_band_fraction&quot;: 0.97,
+      &quot;readback_tolerance_um&quot;: 0.001,
+      &quot;refinement_padding_steps&quot;: 2,
+      &quot;refinement_ratio&quot;: 2,
+      &quot;replay_max_sample_offset_um&quot;: 2.5,
+      &quot;roi_px&quot;: null,
+      &quot;samples_across_peak&quot;: 3,
+      &quot;score_method&quot;: &quot;laplacian_variance&quot;,
+      &quot;search_half_window_um&quot;: 100.0,
+      &quot;search_mode&quot;: &quot;frozen&quot;,
+      &quot;settle_seconds&quot;: 0.15,
+      &quot;takeup_um&quot;: 5.0
+    },
+    &quot;start_z_um&quot;: 500.0,
+    &quot;status&quot;: &quot;focused&quot;,
+    &quot;target_id&quot;: &quot;T1&quot;,
+    &quot;travel_um&quot;: 505.0,
+    &quot;xy_target_steps&quot;: [
+      449,
+      -450
+    ],
+    &quot;z_focus_um&quot;: 515.0
+  },
+  &quot;samples&quot;: [
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 0.1,
+      &quot;z_um&quot;: 405.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 0.1,
+      &quot;z_um&quot;: 425.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 0.1,
+      &quot;z_um&quot;: 450.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 0.5,
+      &quot;z_um&quot;: 475.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 5.0,
+      &quot;z_um&quot;: 500.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 27.1,
+      &quot;z_um&quot;: 525.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 0.8,
+      &quot;z_um&quot;: 550.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 0.2,
+      &quot;z_um&quot;: 575.0
+    },
+    {
+      &quot;phase&quot;: &quot;coarse&quot;,
+      &quot;score&quot;: 0.1,
+      &quot;z_um&quot;: 600.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 5.0,
+      &quot;z_um&quot;: 500.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 27.1,
+      &quot;z_um&quot;: 505.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 162.2,
+      &quot;z_um&quot;: 510.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 162.2,
+      &quot;z_um&quot;: 515.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 162.2,
+      &quot;z_um&quot;: 520.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 27.1,
+      &quot;z_um&quot;: 525.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 5.0,
+      &quot;z_um&quot;: 530.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 2.7,
+      &quot;z_um&quot;: 535.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 1.8,
+      &quot;z_um&quot;: 540.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 1.2,
+      &quot;z_um&quot;: 545.0
+    },
+    {
+      &quot;phase&quot;: &quot;fine&quot;,
+      &quot;score&quot;: 0.8,
+      &quot;z_um&quot;: 550.0
+    }
+  ],
+  &quot;settings&quot;: {
+    &quot;approach_direction&quot;: &quot;up&quot;,
+    &quot;calibration_status&quot;: &quot;provisional_pending_focus_stack&quot;,
+    &quot;coarse_step_um&quot;: 25.0,
+    &quot;fine_half_window_um&quot;: 25.0,
+    &quot;fine_step_um&quot;: 5.0,
+    &quot;frame_timeout_seconds&quot;: 2.0,
+    &quot;max_move_um&quot;: 100.0,
+    &quot;max_refinements&quot;: 5,
+    &quot;max_samples_per_phase&quot;: 201,
+    &quot;max_travel_um&quot;: 600.0,
+    &quot;max_views&quot;: 32,
+    &quot;max_xy_step_pulses&quot;: 320,
+    &quot;max_xy_travel_pulses&quot;: 3200,
+    &quot;min_coarse_prominence&quot;: 0.15,
+    &quot;min_final_score_fraction&quot;: 0.9,
+    &quot;min_fine_prominence&quot;: 0.03,
+    &quot;min_step_um&quot;: 1,
+    &quot;mock_blur_scale_um&quot;: 18.0,
+    &quot;mock_peak_offset_um&quot;: 15.0,
+    &quot;peak_band_fraction&quot;: 0.97,
+    &quot;readback_tolerance_um&quot;: 0.001,
+    &quot;refinement_padding_steps&quot;: 2,
+    &quot;refinement_ratio&quot;: 2,
+    &quot;replay_max_sample_offset_um&quot;: 2.5,
+    &quot;roi_px&quot;: null,
+    &quot;samples_across_peak&quot;: 3,
+    &quot;score_method&quot;: &quot;laplacian_variance&quot;,
+    &quot;search_half_window_um&quot;: 100.0,
+    &quot;search_mode&quot;: &quot;frozen&quot;,
+    &quot;settle_seconds&quot;: 0.15,
+    &quot;takeup_um&quot;: 5.0
+  },
+  &quot;status&quot;: &quot;focused&quot;,
+  &quot;target_id&quot;: &quot;T1&quot;,
+  &quot;xy_target_steps&quot;: [
+    449,
+    -450
+  ],
+  &quot;z_focus_um&quot;: 515.0
+}
+</pre></details></td><td><details><summary>查看明细</summary><pre>[
+  {
+    &quot;base_position&quot;: {
+      &quot;coordinate_frame&quot;: &quot;stage2_steps_from_human_zero&quot;,
+      &quot;format&quot;: &quot;stage2-position-v0&quot;,
+      &quot;known&quot;: true,
+      &quot;last_run_id&quot;: &quot;jog_551d146f9d97424199ae008a1911f236&quot;,
+      &quot;note&quot;: &quot;按固件确认走完的 PULSEZ 累加；不是位移实测&quot;,
+      &quot;pending_motion&quot;: null,
+      &quot;reference_epoch&quot;: &quot;f306db89cac04ed69efca937a8751b16&quot;,
+      &quot;status&quot;: &quot;READY&quot;,
+      &quot;updated_at&quot;: &quot;2026-12-13T12:59:39.545955+00:00&quot;,
+      &quot;x_steps&quot;: 449,
+      &quot;y_steps&quot;: -450,
+      &quot;z_steps&quot;: 515,
+      &quot;zero_set_at&quot;: &quot;2026-12-13T12:58:17.485092+00:00&quot;
+    },
+    &quot;cancelled_delta_steps&quot;: null,
+    &quot;delta_steps&quot;: {
+      &quot;x&quot;: 58,
+      &quot;y&quot;: 0
+    },
+    &quot;evidence&quot;: &quot;mock_pulse_ledger&quot;,
+    &quot;focus_attempt&quot;: &quot;9d45212301533bd423fab6c8&quot;,
+    &quot;moves&quot;: [],
+    &quot;outcome&quot;: &quot;committed&quot;,
+    &quot;physical_effect_verified&quot;: false,
+    &quot;position&quot;: {
+      &quot;coordinate_frame&quot;: &quot;stage2_steps_from_human_zero&quot;,
+      &quot;format&quot;: &quot;stage2-position-v0&quot;,
+      &quot;known&quot;: true,
+      &quot;last_run_id&quot;: &quot;jog_ae73a087301740d18d07f1389b3ce15e&quot;,
+      &quot;note&quot;: &quot;按固件确认走完的 MOVEXY 累加；不是位移实测&quot;,
+      &quot;pending_motion&quot;: null,
+      &quot;reference_epoch&quot;: &quot;f306db89cac04ed69efca937a8751b16&quot;,
+      &quot;status&quot;: &quot;READY&quot;,
+      &quot;updated_at&quot;: &quot;2026-12-13T12:59:42.945321+00:00&quot;,
+      &quot;x_steps&quot;: 507,
+      &quot;y_steps&quot;: -450,
+      &quot;z_steps&quot;: 515,
+      &quot;zero_set_at&quot;: &quot;2026-12-13T12:58:17.485092+00:00&quot;
+    },
+    &quot;reversed_intents&quot;: 0,
+    &quot;target_id&quot;: &quot;T1&quot;,
+    &quot;time&quot;: 1797166783.5706253
+  }
+]
+</pre></details></td></tr></tbody></table></div></details><details><summary>扫描与全图预览</summary><p><a href="panorama.png" download>原尺寸全图 PNG</a> · <a href="scan_manifest.json" download>扫描清单 JSON</a></p><img src="panorama_preview.png" alt="全图预览"><details><summary>查看明细</summary><pre>{
+  &quot;aborted&quot;: false,
+  &quot;artifact_id&quot;: &quot;acf3c8581c7f6497e1f3e92c&quot;,
+  &quot;attempted&quot;: 35,
+  &quot;captured&quot;: 35,
+  &quot;completed&quot;: 35,
+  &quot;done&quot;: 35,
+  &quot;evidence&quot;: &quot;mock_scan&quot;,
+  &quot;footprint&quot;: {
+    &quot;disclosure&quot;: &quot;3×3 mm：将从起点往 +X 约 2.82 mm（+902 步）、−Y 约 2.83 mm（-905 步）铺格，共 35 格；请确认起点离行程边缘有足够余量&quot;,
+    &quot;ledger_bounds_steps&quot;: {
+      &quot;x_max&quot;: 902,
+      &quot;x_min&quot;: 0,
+      &quot;y_max&quot;: 0,
+      &quot;y_min&quot;: -905
+    },
+    &quot;steps_per_mm&quot;: 320,
+    &quot;tile_count&quot;: 35,
+    &quot;x_dir_label&quot;: &quot;+X&quot;,
+    &quot;x_direction&quot;: 1,
+    &quot;x_max_offset_steps&quot;: 902,
+    &quot;x_min_offset_steps&quot;: 0,
+    &quot;x_offset_steps&quot;: 902,
+    &quot;x_span_mm&quot;: 2.82,
+    &quot;y_dir_label&quot;: &quot;−Y&quot;,
+    &quot;y_direction&quot;: -1,
+    &quot;y_max_offset_steps&quot;: 0,
+    &quot;y_min_offset_steps&quot;: -905,
+    &quot;y_offset_steps&quot;: -905,
+    &quot;y_span_mm&quot;: 2.83
+  },
+  &quot;frame_count&quot;: 35,
+  &quot;manifest&quot;: &quot;scan_manifest.json&quot;,
+  &quot;missing&quot;: 0,
+  &quot;panorama&quot;: &quot;panorama.png&quot;,
+  &quot;parameters&quot;: {
+    &quot;calibration&quot;: {
+      &quot;field_height_mm&quot;: 0.589,
+      &quot;field_width_mm&quot;: 0.881,
+      &quot;frame_height_px&quot;: 86,
+      &quot;frame_width_px&quot;: 128,
+      &quot;pixel_pitch_mm&quot;: 0.006875,
+      &quot;steps_per_mm&quot;: 320.0
+    },
+    &quot;completed_at&quot;: &quot;2026-12-13T12:59:05.946516+00:00&quot;,
+    &quot;duration_seconds&quot;: 47.843,
+    &quot;grid&quot;: {
+      &quot;columns&quot;: 5,
+      &quot;order&quot;: &quot;serpentine&quot;,
+      &quot;overlap&quot;: 0.2,
+      &quot;rows&quot;: 7,
+      &quot;stride_mm&quot;: {
+        &quot;x&quot;: 0.7048000000000001,
+        &quot;y&quot;: 0.4712
+      }
+    },
+    &quot;range_mm&quot;: {
+      &quot;height&quot;: 3.416875,
+      &quot;width&quot;: 3.69875
+    },
+    &quot;requested_range_mm&quot;: {
+      &quot;height&quot;: 3.0,
+      &quot;width&quot;: 3.0
+    },
+    &quot;stage_directions&quot;: {
+      &quot;x&quot;: 1,
+      &quot;y&quot;: -1
+    },
+    &quot;stage_origin_steps&quot;: {
+      &quot;x&quot;: 0,
+      &quot;y&quot;: 0
+    },
+    &quot;started_at&quot;: &quot;2026-12-13T12:58:18.104407+00:00&quot;
+  },
+  &quot;source_sha256&quot;: {
+    &quot;panorama.png&quot;: &quot;ea1c8667f74555989e23aa3c71d5c6f2946dd8c7b40d74038f7ac1a541d1122d&quot;,
+    &quot;panorama_preview.png&quot;: &quot;ea1c8667f74555989e23aa3c71d5c6f2946dd8c7b40d74038f7ac1a541d1122d&quot;,
+    &quot;scan_manifest.json&quot;: &quot;d536f71be435611fe75391ca84c6f6255898833e191c7685f30715b037ea3f28&quot;,
+    &quot;tiles/tile-001.gray&quot;: &quot;97c203dc5bce13d045f0bc7a44d6b61fdf46deb08804bf55e6be88d2b014bd70&quot;,
+    &quot;tiles/tile-002.gray&quot;: &quot;ac53c7330728c32714360311cd666b5d991d5028513fb3d7e7a5d693f66eaaf0&quot;,
+    &quot;tiles/tile-003.gray&quot;: &quot;8eb07246d5ec061bc6350186ecc567f3b4e3222886799603decf349750f3db54&quot;,
+    &quot;tiles/tile-004.gray&quot;: &quot;0df9fd44c622ea0b0caec752391e1230bba66895348a7775b7bf518fa9b029e8&quot;,
+    &quot;tiles/tile-005.gray&quot;: &quot;0949e1eafab28e52e4e84c2d0be2c87ba68291a0999b605cb7077984e078bff1&quot;,
+    &quot;tiles/tile-006.gray&quot;: &quot;43f0d5c306ac15e55592537aa3ea7fc31478db4d6a19aeb94c9c07cd9762e3f0&quot;,
+    &quot;tiles/tile-007.gray&quot;: &quot;4c7b643450f2362a442a8e6dadaeafb7393d7c0d737e6f25a7edb00a074c09ce&quot;,
+    &quot;tiles/tile-008.gray&quot;: &quot;3bd70a292a9755d33a87cf02f2c0f2aff9be93a7939c04fea3779b70ea2344ef&quot;,
+    &quot;tiles/tile-009.gray&quot;: &quot;5aa3df8ae32b374c9c3cfb38ac247fdc7850eb8145e48e94494011888b792cbd&quot;,
+    &quot;tiles/tile-010.gray&quot;: &quot;364526bbf83632f58baa5c07d1c52590d90462ec0b6e346a94f5865ddc258cb1&quot;,
+    &quot;tiles/tile-011.gray&quot;: &quot;c31242ae8e8517098ff4fa4a2d4abf2d2c6b82bc3f8092cf5f6b199a6d7f956b&quot;,
+    &quot;tiles/tile-012.gray&quot;: &quot;33d21ff27aef5b8a0d8ea57ec4ac691ba8e67af781a4bfad2024e8a176c11b2c&quot;,
+    &quot;tiles/tile-013.gray&quot;: &quot;d86840f060fd05a2244d38aa64675a7b25eb1885110225f2b5b0e40a28e6c07a&quot;,
+    &quot;tiles/tile-014.gray&quot;: &quot;56685670bfe4680eaf707578e8b5c8f16c409152bc86e929ee84ae638aba2078&quot;,
+    &quot;tiles/tile-015.gray&quot;: &quot;ccc17cbaa346718161ca7ab8ca40867b3e5d16db0e0870ce17fb016c084499fc&quot;,
+    &quot;tiles/tile-016.gray&quot;: &quot;c83a5f69fa18e0726d6e5cf14ea4d44b3568164be815f6d245a1b49ebede60e8&quot;,
+    &quot;tiles/tile-017.gray&quot;: &quot;19ccb3e7930f57e1895aa0ecf6f97587c4db679edeaec658e70502b15e09425e&quot;,
+    &quot;tiles/tile-018.gray&quot;: &quot;7f3530d2095db388b4c0d01d2db395eab3a051fa43b516046fc5f94341577f7f&quot;,
+    &quot;tiles/tile-019.gray&quot;: &quot;585775fb93d578c4d83ca4b1db101d69a9a208b2b9b4d37ceb2b861a3f2b76c3&quot;,
+    &quot;tiles/tile-020.gray&quot;: &quot;099689af77b0782443dd33428c3823ace206e402f9e6705ef69f7e119ef1c5dc&quot;,
+    &quot;tiles/tile-021.gray&quot;: &quot;ed4249330644a3fd328b3fc282ee9dd240f1a2aeded8803cc3b8679b934f50f5&quot;,
+    &quot;tiles/tile-022.gray&quot;: &quot;070101fbcde2aab1b8a8f7a6bb31dd6d2e4e6193ffae1480119685a902117549&quot;,
+    &quot;tiles/tile-023.gray&quot;: &quot;ab4da323fd6b8f5fd71924e2e630436853dd927cdea7344ff101984d92eda0fb&quot;,
+    &quot;tiles/tile-024.gray&quot;: &quot;679937b537e206217fae81607b2ecd3cca684892c936c841b9c4e5d69f012a09&quot;,
+    &quot;tiles/tile-025.gray&quot;: &quot;810caefcf44a57740cda787e1a0cd5c1e1b9250ee93496a1c27675028487366b&quot;,
+    &quot;tiles/tile-026.gray&quot;: &quot;71669282bce2f7cbe57764891c70832bcfa9ffa577f844da5818ca3730c0d8d5&quot;,
+    &quot;tiles/tile-027.gray&quot;: &quot;7a4a30dbf4dc99220107082d75f1c74ac9e3f42ed6ebf5b643ba32d363ca71f0&quot;,
+    &quot;tiles/tile-028.gray&quot;: &quot;5d8579f2882e588808e1c46a07572c8c4404c6c37134646232577c4aeb8d01cd&quot;,
+    &quot;tiles/tile-029.gray&quot;: &quot;6095fdf54222e8e766748e9528c05481e8b716648eccfb3329d0d73dc62729aa&quot;,
+    &quot;tiles/tile-030.gray&quot;: &quot;5c4fec8655829c54a242c639e24d18b6e81219925d52dcc2898735bc4046f147&quot;,
+    &quot;tiles/tile-031.gray&quot;: &quot;5aff0bd51335e9a1d91bdca91579fad26f7f73c9a922acbb8480de12b3c279de&quot;,
+    &quot;tiles/tile-032.gray&quot;: &quot;1099a33f8eb030afb5ad2a3c6f6da35cb0cf7d3796d8dae0b64dd66c284ec340&quot;,
+    &quot;tiles/tile-033.gray&quot;: &quot;0f7b0407cbc0b64dbeaf352f3039d3e15792c2719fb47044cb8c4894a3e78d63&quot;,
+    &quot;tiles/tile-034.gray&quot;: &quot;1f1ebb0aa5e8e7b0259f33e17ec03cded4aec214d55dcbe1be1ea77c69313308&quot;,
+    &quot;tiles/tile-035.gray&quot;: &quot;0b78529ba8a6f142eb8fad61033bb6184ed37ef1860af4e176d7e607efa53b93&quot;
+  },
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;stopped&quot;: false,
+  &quot;successful&quot;: 35,
+  &quot;tile_index&quot;: 34,
+  &quot;total&quot;: 35,
+  &quot;uncovered_pixel_count&quot;: 0
+}
+</pre></details></details><details><summary>模拟喷洗与模拟复检原始数据</summary><h2>模拟喷洗</h2><details><summary>查看明细</summary><pre>{
+  &quot;pump_connected&quot;: false,
+  &quot;source&quot;: &quot;mock&quot;,
+  &quot;status&quot;: &quot;simulated&quot;,
+  &quot;target_ids&quot;: [
+    &quot;T1&quot;
+  ]
+}
+</pre></details><h2>模拟复检</h2><details><summary>查看明细</summary><pre>{
+  &quot;current_visit_ids&quot;: [
+    &quot;2617b05ac10686546efe39ca&quot;
+  ],
+  &quot;decisions&quot;: [
+    {
+      &quot;at&quot;: &quot;2026-12-13T12:59:46.433807+00:00&quot;,
+      &quot;attempt_id&quot;: &quot;9d45212301533bd423fab6c8&quot;,
+      &quot;choice&quot;: &quot;skip&quot;,
+      &quot;early_finish&quot;: true,
+      &quot;feeds_action_request&quot;: false,
+      &quot;id&quot;: &quot;T1&quot;,
+      &quot;visit_id&quot;: &quot;2617b05ac10686546efe39ca&quot;
+    }
+  ],
+  &quot;physical_effect_verified&quot;: false,
+  &quot;rounds&quot;: [],
+  &quot;source&quot;: &quot;mock&quot;,
+  &quot;status&quot;: &quot;recorded&quot;,
+  &quot;visits&quot;: [
+    {
+      &quot;arrival&quot;: &quot;2026-12-13T12:59:46.063266+00:00&quot;,
+      &quot;arrived&quot;: true,
+      &quot;attempt_id&quot;: &quot;9d45212301533bd423fab6c8&quot;,
+      &quot;destination&quot;: {
+        &quot;coordinate_frame&quot;: &quot;stage2_steps_from_human_zero&quot;,
+        &quot;format&quot;: &quot;stage2-position-v0&quot;,
+        &quot;known&quot;: true,
+        &quot;last_run_id&quot;: &quot;jog_ae73a087301740d18d07f1389b3ce15e&quot;,
+        &quot;note&quot;: &quot;按固件确认走完的 MOVEXY 累加；不是位移实测&quot;,
+        &quot;pending_motion&quot;: null,
+        &quot;reference_epoch&quot;: &quot;f306db89cac04ed69efca937a8751b16&quot;,
+        &quot;status&quot;: &quot;READY&quot;,
+        &quot;updated_at&quot;: &quot;2026-12-13T12:59:42.945321+00:00&quot;,
+        &quot;x_steps&quot;: 507,
+        &quot;y_steps&quot;: -450,
+        &quot;z_steps&quot;: 515,
+        &quot;zero_set_at&quot;: &quot;2026-12-13T12:58:17.485092+00:00&quot;
+      },
+      &quot;id&quot;: &quot;T1&quot;,
+      &quot;ledger_id&quot;: &quot;acf3c8581c7f6497e1f3e92c-9d45212301533bd423fab6c8&quot;,
+      &quot;pump_connected&quot;: false,
+      &quot;recorded_utc&quot;: &quot;2026-12-13T12:59:46.095312+00:00&quot;,
+      &quot;registered_by&quot;: null,
+      &quot;result&quot;: {
+        &quot;after_px&quot;: 0,
+        &quot;area_passed&quot;: null,
+        &quot;background_mae&quot;: null,
+        &quot;before_px&quot;: 0,
+        &quot;decision&quot;: &quot;review&quot;,
+        &quot;gold_passed&quot;: null,
+        &quot;reasons&quot;: [
+          &quot;unconfirmed_comparability&quot;,
+          &quot;missing_gold&quot;,
+          &quot;empty_baseline&quot;,
+          &quot;empty_post&quot;
+        ],
+        &quot;removal_rate&quot;: null,
+        &quot;residual_overlap&quot;: null,
+        &quot;roi_xywh&quot;: [
+          0,
+          0,
+          320,
+          240
+        ],
+        &quot;structure_iou_after&quot;: null,
+        &quot;structure_iou_before&quot;: null,
+        &quot;target_id&quot;: &quot;T1&quot;
+      },
+      &quot;round&quot;: 1,
+      &quot;settings&quot;: {
+        &quot;light&quot;: [
+          false,
+          50
+        ],
+        &quot;source&quot;: &quot;mock&quot;
+      },
+      &quot;sha256&quot;: &quot;17cd9af14743ad97d320e97864fa2b64d7e42e51207210ad1f355fdabab81491&quot;,
+      &quot;source&quot;: &quot;mock&quot;,
+      &quot;start&quot;: {
+        &quot;coordinate_frame&quot;: &quot;stage2_steps_from_human_zero&quot;,
+        &quot;format&quot;: &quot;stage2-position-v0&quot;,
+        &quot;known&quot;: true,
+        &quot;last_run_id&quot;: &quot;jog_02387d5561b8432c8285dc45abd90f2a&quot;,
+        &quot;note&quot;: &quot;按固件确认走完的 MOVEXY 累加；不是位移实测&quot;,
+        &quot;pending_motion&quot;: null,
+        &quot;reference_epoch&quot;: &quot;f306db89cac04ed69efca937a8751b16&quot;,
+        &quot;status&quot;: &quot;READY&quot;,
+        &quot;updated_at&quot;: &quot;2026-12-13T12:59:44.561791+00:00&quot;,
+        &quot;x_steps&quot;: 507,
+        &quot;y_steps&quot;: -770,
+        &quot;z_steps&quot;: 515,
+        &quot;zero_set_at&quot;: &quot;2026-12-13T12:58:17.485092+00:00&quot;
+      },
+      &quot;started&quot;: &quot;2026-12-13T12:59:45.085195+00:00&quot;,
+      &quot;visit_id&quot;: &quot;2617b05ac10686546efe39ca&quot;
+    }
+  ]
+}
+</pre></details></details><script src="/report-nav.js" defer></script></body></html>

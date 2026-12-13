@@ -701,7 +701,12 @@ mcv-shell:has(#modal .overlay) #content .safety-pill{z-index:100}
 .kiosk-subpage .step-menu strong{font-size:16px;font-weight:500}
 .kiosk-header .header-safety .safety-pill{position:static;transform:none;padding:6px 10px;font-size:13px;white-space:nowrap;border:none;color:var(--ink)}
 mcv-shell:has(.kiosk-menu[open]):not(:has(#modal .overlay)) #header::after{content:"";position:fixed;inset:var(--kiosk-header-size,60px) 0 0;z-index:298;background:#0003;touch-action:none}
-.kiosk-header .header-safety{flex:none}
+.kiosk-header .header-safety{flex:none;display:grid;justify-items:center;gap:1px}
+.kiosk-header .header-safety .safety-pill{padding-block:0}
+.kiosk-header [data-arm-status]{color:var(--ink);font-size:14px;line-height:1.35;padding:1px 9px;border-radius:5px;white-space:nowrap}
+.kiosk-header [data-arm-status].is-armed{background:var(--paper);color:var(--bg)}
+mcv-shell:has(#modal .overlay) .kiosk-header [data-arm-status]{position:relative;z-index:310;pointer-events:none}
+mcv-shell:has(#modal .overlay) .kiosk-header [data-arm-status]:not(.is-armed){background:var(--bg)}
 .six-preview .preview-meta{justify-content:flex-end}
 .adjust-view .adjust-modebar.compact{border:none;background:transparent;padding:0 8px}
 .adjust-view .adjust-modebar.compact strong{color:var(--ink);font-size:17px}

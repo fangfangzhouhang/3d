@@ -1,0 +1,182 @@
+{
+  "width": 800,
+  "height": 480,
+  "version": "after",
+  "images": {
+    "01-zero": {
+      "armed": false,
+      "scope": null,
+      "stopped": false,
+      "dialog": "zero",
+      "label": "未武装",
+      "pointer": "none",
+      "rect": {
+        "x": 451.765625,
+        "y": 6.546875,
+        "width": 60,
+        "height": 20.890625,
+        "top": 6.546875,
+        "right": 511.765625,
+        "bottom": 27.4375,
+        "left": 451.765625
+      },
+      "hit": {
+        "logo": "scrim",
+        "steps": "scrim",
+        "mode": "scrim",
+        "tools": "scrim",
+        "arm": "scrim",
+        "stop": "control",
+        "confirm": "control",
+        "cancel": "control"
+      },
+      "pixels": {
+        "pixels": 714,
+        "lower": 0.001843076549505251,
+        "upper": 0.8957100190544661,
+        "contrast": 18.24
+      },
+      "sha256": "2e370e9be565c0f3daab0d52947e878d8cd5f99be4b17793407d40eeb7a7fcfb"
+    },
+    "02-armed": {
+      "armed": true,
+      "scope": "workflow",
+      "stopped": false,
+      "label": "流程已武装",
+      "pointer": "auto",
+      "rect": {
+        "x": 437.765625,
+        "y": 6.546875,
+        "width": 88,
+        "height": 20.890625,
+        "top": 6.546875,
+        "right": 525.765625,
+        "bottom": 27.4375,
+        "left": 437.765625
+      },
+      "hit": {
+        "logo": "control",
+        "steps": "control",
+        "mode": "control",
+        "tools": "control",
+        "arm": "control",
+        "stop": "control"
+      },
+      "pixels": {
+        "pixels": 1106,
+        "lower": 0.001843076549505251,
+        "upper": 1,
+        "contrast": 20.25
+      },
+      "sha256": "789462d4fe1b8b26080c96d07aa4cd354fd4bc3b0cbcc3c0dffc749adeb4a843"
+    },
+    "03-pending": {
+      "armed": true,
+      "scope": "workflow",
+      "stopped": false,
+      "dialog": "motion",
+      "label": "流程已武装",
+      "pointer": "none",
+      "rect": {
+        "x": 437.765625,
+        "y": 6.546875,
+        "width": 88,
+        "height": 20.890625,
+        "top": 6.546875,
+        "right": 525.765625,
+        "bottom": 27.4375,
+        "left": 437.765625
+      },
+      "hit": {
+        "logo": "scrim",
+        "steps": "scrim",
+        "mode": "scrim",
+        "tools": "scrim",
+        "arm": "scrim",
+        "stop": "control",
+        "confirm": "control",
+        "cancel": "control"
+      },
+      "pixels": {
+        "pixels": 1106,
+        "lower": 0.001843076549505251,
+        "upper": 1,
+        "contrast": 20.25
+      },
+      "sha256": "7f4b6821b3f9cce09be8f73d52ba5f64a8c1716c93df155a8a27b50a9fafe8f8"
+    },
+    "04-stopped": {
+      "armed": false,
+      "scope": null,
+      "stopped": true,
+      "label": "未武装",
+      "pointer": "auto",
+      "rect": {
+        "x": 451.765625,
+        "y": 6.546875,
+        "width": 60,
+        "height": 20.890625,
+        "top": 6.546875,
+        "right": 511.765625,
+        "bottom": 27.4375,
+        "left": 451.765625
+      },
+      "hit": {
+        "logo": "control",
+        "steps": "control",
+        "mode": "control",
+        "tools": "control",
+        "arm": "control",
+        "stop": "control"
+      },
+      "pixels": {
+        "pixels": 714,
+        "lower": 0.001843076549505251,
+        "upper": 0.8957100190544661,
+        "contrast": 18.24
+      },
+      "sha256": "28febbab58d2a8961611f3426b085c241426c9d4c9b180c4c4aaf591aed1a96f"
+    }
+  },
+  "intents": [
+    {
+      "intent": "camera.open",
+      "status": 200
+    },
+    {
+      "intent": "zero",
+      "status": 200
+    },
+    {
+      "intent": "confirm",
+      "answer": true,
+      "status": 200
+    },
+    {
+      "intent": "arm",
+      "status": 200
+    },
+    {
+      "intent": "workflow.activity",
+      "status": 200
+    },
+    {
+      "intent": "detect",
+      "status": 200
+    },
+    {
+      "intent": "stop",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "runtime": {
+    "mode": "mock",
+    "camera_provider": null,
+    "serial_class": "MockF103Serial",
+    "timeout": 20,
+    "confirm_timeout": 20,
+    "compact": true
+  },
+  "loadedCss": "c1533b27814bfa602dd08899c874b849f6bfbd262c636c5bc36091fc118a40c7"
+}

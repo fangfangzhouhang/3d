@@ -1,0 +1,839 @@
+{
+  "active_adjustment": null,
+  "alignment": null,
+  "artifacts": {
+    "panorama": "panorama.png",
+    "preview": "panorama_preview.png",
+    "scan_manifest": "scan_manifest.json"
+  },
+  "ended_at": 1797166786.4487987,
+  "light_at_finish": {
+    "enabled": false,
+    "evidence": null,
+    "percent": 50
+  },
+  "mode": "mock",
+  "operator_error": null,
+  "physical_effect_verified": false,
+  "recheck": {
+    "current_visit_ids": [
+      "2617b05ac10686546efe39ca"
+    ],
+    "decisions": [
+      {
+        "at": "2026-12-13T12:59:46.433807+00:00",
+        "attempt_id": "9d45212301533bd423fab6c8",
+        "choice": "skip",
+        "early_finish": true,
+        "feeds_action_request": false,
+        "id": "T1",
+        "visit_id": "2617b05ac10686546efe39ca"
+      }
+    ],
+    "physical_effect_verified": false,
+    "rounds": [],
+    "source": "mock",
+    "status": "recorded",
+    "visits": [
+      {
+        "arrival": "2026-12-13T12:59:46.063266+00:00",
+        "arrived": true,
+        "attempt_id": "9d45212301533bd423fab6c8",
+        "destination": {
+          "coordinate_frame": "stage2_steps_from_human_zero",
+          "format": "stage2-position-v0",
+          "known": true,
+          "last_run_id": "jog_ae73a087301740d18d07f1389b3ce15e",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "pending_motion": null,
+          "reference_epoch": "f306db89cac04ed69efca937a8751b16",
+          "status": "READY",
+          "updated_at": "2026-12-13T12:59:42.945321+00:00",
+          "x_steps": 507,
+          "y_steps": -450,
+          "z_steps": 515,
+          "zero_set_at": "2026-12-13T12:58:17.485092+00:00"
+        },
+        "id": "T1",
+        "ledger_id": "acf3c8581c7f6497e1f3e92c-9d45212301533bd423fab6c8",
+        "pump_connected": false,
+        "recorded_utc": "2026-12-13T12:59:46.095312+00:00",
+        "registered_by": null,
+        "result": {
+          "after_px": 0,
+          "area_passed": null,
+          "background_mae": null,
+          "before_px": 0,
+          "decision": "review",
+          "gold_passed": null,
+          "reasons": [
+            "unconfirmed_comparability",
+            "missing_gold",
+            "empty_baseline",
+            "empty_post"
+          ],
+          "removal_rate": null,
+          "residual_overlap": null,
+          "roi_xywh": [
+            0,
+            0,
+            320,
+            240
+          ],
+          "structure_iou_after": null,
+          "structure_iou_before": null,
+          "target_id": "T1"
+        },
+        "round": 1,
+        "settings": {
+          "light": [
+            false,
+            50
+          ],
+          "source": "mock"
+        },
+        "sha256": "17cd9af14743ad97d320e97864fa2b64d7e42e51207210ad1f355fdabab81491",
+        "source": "mock",
+        "start": {
+          "coordinate_frame": "stage2_steps_from_human_zero",
+          "format": "stage2-position-v0",
+          "known": true,
+          "last_run_id": "jog_02387d5561b8432c8285dc45abd90f2a",
+          "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+          "pending_motion": null,
+          "reference_epoch": "f306db89cac04ed69efca937a8751b16",
+          "status": "READY",
+          "updated_at": "2026-12-13T12:59:44.561791+00:00",
+          "x_steps": 507,
+          "y_steps": -770,
+          "z_steps": 515,
+          "zero_set_at": "2026-12-13T12:58:17.485092+00:00"
+        },
+        "started": "2026-12-13T12:59:45.085195+00:00",
+        "visit_id": "2617b05ac10686546efe39ca"
+      }
+    ]
+  },
+  "run_id": "acf3c8581c7f6497e1f3e92c",
+  "scan": {
+    "aborted": false,
+    "artifact_id": "acf3c8581c7f6497e1f3e92c",
+    "attempted": 35,
+    "captured": 35,
+    "completed": 35,
+    "done": 35,
+    "evidence": "mock_scan",
+    "footprint": {
+      "disclosure": "3×3 mm：将从起点往 +X 约 2.82 mm（+902 步）、−Y 约 2.83 mm（-905 步）铺格，共 35 格；请确认起点离行程边缘有足够余量",
+      "ledger_bounds_steps": {
+        "x_max": 902,
+        "x_min": 0,
+        "y_max": 0,
+        "y_min": -905
+      },
+      "steps_per_mm": 320,
+      "tile_count": 35,
+      "x_dir_label": "+X",
+      "x_direction": 1,
+      "x_max_offset_steps": 902,
+      "x_min_offset_steps": 0,
+      "x_offset_steps": 902,
+      "x_span_mm": 2.82,
+      "y_dir_label": "−Y",
+      "y_direction": -1,
+      "y_max_offset_steps": 0,
+      "y_min_offset_steps": -905,
+      "y_offset_steps": -905,
+      "y_span_mm": 2.83
+    },
+    "frame_count": 35,
+    "manifest": "scan_manifest.json",
+    "missing": 0,
+    "panorama": "panorama.png",
+    "parameters": {
+      "calibration": {
+        "field_height_mm": 0.589,
+        "field_width_mm": 0.881,
+        "frame_height_px": 86,
+        "frame_width_px": 128,
+        "pixel_pitch_mm": 0.006875,
+        "steps_per_mm": 320.0
+      },
+      "completed_at": "2026-12-13T12:59:05.946516+00:00",
+      "duration_seconds": 47.843,
+      "grid": {
+        "columns": 5,
+        "order": "serpentine",
+        "overlap": 0.2,
+        "rows": 7,
+        "stride_mm": {
+          "x": 0.7048000000000001,
+          "y": 0.4712
+        }
+      },
+      "range_mm": {
+        "height": 3.416875,
+        "width": 3.69875
+      },
+      "requested_range_mm": {
+        "height": 3.0,
+        "width": 3.0
+      },
+      "stage_directions": {
+        "x": 1,
+        "y": -1
+      },
+      "stage_origin_steps": {
+        "x": 0,
+        "y": 0
+      },
+      "started_at": "2026-12-13T12:58:18.104407+00:00"
+    },
+    "source_sha256": {
+      "panorama.png": "ea1c8667f74555989e23aa3c71d5c6f2946dd8c7b40d74038f7ac1a541d1122d",
+      "panorama_preview.png": "ea1c8667f74555989e23aa3c71d5c6f2946dd8c7b40d74038f7ac1a541d1122d",
+      "scan_manifest.json": "d536f71be435611fe75391ca84c6f6255898833e191c7685f30715b037ea3f28",
+      "tiles/tile-001.gray": "97c203dc5bce13d045f0bc7a44d6b61fdf46deb08804bf55e6be88d2b014bd70",
+      "tiles/tile-002.gray": "ac53c7330728c32714360311cd666b5d991d5028513fb3d7e7a5d693f66eaaf0",
+      "tiles/tile-003.gray": "8eb07246d5ec061bc6350186ecc567f3b4e3222886799603decf349750f3db54",
+      "tiles/tile-004.gray": "0df9fd44c622ea0b0caec752391e1230bba66895348a7775b7bf518fa9b029e8",
+      "tiles/tile-005.gray": "0949e1eafab28e52e4e84c2d0be2c87ba68291a0999b605cb7077984e078bff1",
+      "tiles/tile-006.gray": "43f0d5c306ac15e55592537aa3ea7fc31478db4d6a19aeb94c9c07cd9762e3f0",
+      "tiles/tile-007.gray": "4c7b643450f2362a442a8e6dadaeafb7393d7c0d737e6f25a7edb00a074c09ce",
+      "tiles/tile-008.gray": "3bd70a292a9755d33a87cf02f2c0f2aff9be93a7939c04fea3779b70ea2344ef",
+      "tiles/tile-009.gray": "5aa3df8ae32b374c9c3cfb38ac247fdc7850eb8145e48e94494011888b792cbd",
+      "tiles/tile-010.gray": "364526bbf83632f58baa5c07d1c52590d90462ec0b6e346a94f5865ddc258cb1",
+      "tiles/tile-011.gray": "c31242ae8e8517098ff4fa4a2d4abf2d2c6b82bc3f8092cf5f6b199a6d7f956b",
+      "tiles/tile-012.gray": "33d21ff27aef5b8a0d8ea57ec4ac691ba8e67af781a4bfad2024e8a176c11b2c",
+      "tiles/tile-013.gray": "d86840f060fd05a2244d38aa64675a7b25eb1885110225f2b5b0e40a28e6c07a",
+      "tiles/tile-014.gray": "56685670bfe4680eaf707578e8b5c8f16c409152bc86e929ee84ae638aba2078",
+      "tiles/tile-015.gray": "ccc17cbaa346718161ca7ab8ca40867b3e5d16db0e0870ce17fb016c084499fc",
+      "tiles/tile-016.gray": "c83a5f69fa18e0726d6e5cf14ea4d44b3568164be815f6d245a1b49ebede60e8",
+      "tiles/tile-017.gray": "19ccb3e7930f57e1895aa0ecf6f97587c4db679edeaec658e70502b15e09425e",
+      "tiles/tile-018.gray": "7f3530d2095db388b4c0d01d2db395eab3a051fa43b516046fc5f94341577f7f",
+      "tiles/tile-019.gray": "585775fb93d578c4d83ca4b1db101d69a9a208b2b9b4d37ceb2b861a3f2b76c3",
+      "tiles/tile-020.gray": "099689af77b0782443dd33428c3823ace206e402f9e6705ef69f7e119ef1c5dc",
+      "tiles/tile-021.gray": "ed4249330644a3fd328b3fc282ee9dd240f1a2aeded8803cc3b8679b934f50f5",
+      "tiles/tile-022.gray": "070101fbcde2aab1b8a8f7a6bb31dd6d2e4e6193ffae1480119685a902117549",
+      "tiles/tile-023.gray": "ab4da323fd6b8f5fd71924e2e630436853dd927cdea7344ff101984d92eda0fb",
+      "tiles/tile-024.gray": "679937b537e206217fae81607b2ecd3cca684892c936c841b9c4e5d69f012a09",
+      "tiles/tile-025.gray": "810caefcf44a57740cda787e1a0cd5c1e1b9250ee93496a1c27675028487366b",
+      "tiles/tile-026.gray": "71669282bce2f7cbe57764891c70832bcfa9ffa577f844da5818ca3730c0d8d5",
+      "tiles/tile-027.gray": "7a4a30dbf4dc99220107082d75f1c74ac9e3f42ed6ebf5b643ba32d363ca71f0",
+      "tiles/tile-028.gray": "5d8579f2882e588808e1c46a07572c8c4404c6c37134646232577c4aeb8d01cd",
+      "tiles/tile-029.gray": "6095fdf54222e8e766748e9528c05481e8b716648eccfb3329d0d73dc62729aa",
+      "tiles/tile-030.gray": "5c4fec8655829c54a242c639e24d18b6e81219925d52dcc2898735bc4046f147",
+      "tiles/tile-031.gray": "5aff0bd51335e9a1d91bdca91579fad26f7f73c9a922acbb8480de12b3c279de",
+      "tiles/tile-032.gray": "1099a33f8eb030afb5ad2a3c6f6da35cb0cf7d3796d8dae0b64dd66c284ec340",
+      "tiles/tile-033.gray": "0f7b0407cbc0b64dbeaf352f3039d3e15792c2719fb47044cb8c4894a3e78d63",
+      "tiles/tile-034.gray": "1f1ebb0aa5e8e7b0259f33e17ec03cded4aec214d55dcbe1be1ea77c69313308",
+      "tiles/tile-035.gray": "0b78529ba8a6f142eb8fad61033bb6184ed37ef1860af4e176d7e607efa53b93"
+    },
+    "status": "completed",
+    "stopped": false,
+    "successful": 35,
+    "tile_index": 34,
+    "total": 35,
+    "uncovered_pixel_count": 0
+  },
+  "schema": "mcv-workflow-report-v1",
+  "spray": {
+    "pump_connected": false,
+    "source": "mock",
+    "status": "simulated",
+    "target_ids": [
+      "T1"
+    ]
+  },
+  "started_at": 1797166698.0944195,
+  "status": "completed",
+  "targets": [
+    {
+      "Z_focus": 515.0,
+      "approved": true,
+      "area": 3473.4224006544414,
+      "area_before": 0.16417348065593257,
+      "area_px2": 3473.4224006544414,
+      "area_unit": "mm2",
+      "cleaned": false,
+      "coordinate_evidence": "mock_scan",
+      "focus": {
+        "Z_focus": 515.0,
+        "attempt_id": "9d45212301533bd423fab6c8",
+        "confidence": 0.969173859432799,
+        "evidence": "mock_focus",
+        "message": "已对焦",
+        "reason": null,
+        "record": "focus/9d45212301533bd423fab6c8.json",
+        "record_error": null,
+        "record_sha256": "ff6bd082a2598c07102f8f421da8dfe85b30f5bcacf8ac7be46caa353afcb10a",
+        "result": {
+          "attempt_id": "9d45212301533bd423fab6c8",
+          "confidence": 0.969173859432799,
+          "evidence": "mock_focus",
+          "exposure_us": null,
+          "gain": null,
+          "light": {
+            "enabled": false,
+            "percent": 50
+          },
+          "moves": [
+            {
+              "from_z_um": 500.0,
+              "phase": "coarse_setup",
+              "requested_z_um": 400.0,
+              "z_um": 400.0
+            },
+            {
+              "from_z_um": 400.0,
+              "phase": "coarse",
+              "requested_z_um": 405.0,
+              "z_um": 405.0
+            },
+            {
+              "from_z_um": 405.0,
+              "phase": "coarse",
+              "requested_z_um": 425.0,
+              "z_um": 425.0
+            },
+            {
+              "from_z_um": 425.0,
+              "phase": "coarse",
+              "requested_z_um": 450.0,
+              "z_um": 450.0
+            },
+            {
+              "from_z_um": 450.0,
+              "phase": "coarse",
+              "requested_z_um": 475.0,
+              "z_um": 475.0
+            },
+            {
+              "from_z_um": 475.0,
+              "phase": "coarse",
+              "requested_z_um": 500.0,
+              "z_um": 500.0
+            },
+            {
+              "from_z_um": 500.0,
+              "phase": "coarse",
+              "requested_z_um": 525.0,
+              "z_um": 525.0
+            },
+            {
+              "from_z_um": 525.0,
+              "phase": "coarse",
+              "requested_z_um": 550.0,
+              "z_um": 550.0
+            },
+            {
+              "from_z_um": 550.0,
+              "phase": "coarse",
+              "requested_z_um": 575.0,
+              "z_um": 575.0
+            },
+            {
+              "from_z_um": 575.0,
+              "phase": "coarse",
+              "requested_z_um": 600.0,
+              "z_um": 600.0
+            },
+            {
+              "from_z_um": 600.0,
+              "phase": "fine_setup",
+              "requested_z_um": 548.0,
+              "z_um": 548.0
+            },
+            {
+              "from_z_um": 548.0,
+              "phase": "fine_setup",
+              "requested_z_um": 495.0,
+              "z_um": 495.0
+            },
+            {
+              "from_z_um": 495.0,
+              "phase": "fine",
+              "requested_z_um": 500.0,
+              "z_um": 500.0
+            },
+            {
+              "from_z_um": 500.0,
+              "phase": "fine",
+              "requested_z_um": 505.0,
+              "z_um": 505.0
+            },
+            {
+              "from_z_um": 505.0,
+              "phase": "fine",
+              "requested_z_um": 510.0,
+              "z_um": 510.0
+            },
+            {
+              "from_z_um": 510.0,
+              "phase": "fine",
+              "requested_z_um": 515.0,
+              "z_um": 515.0
+            },
+            {
+              "from_z_um": 515.0,
+              "phase": "fine",
+              "requested_z_um": 520.0,
+              "z_um": 520.0
+            },
+            {
+              "from_z_um": 520.0,
+              "phase": "fine",
+              "requested_z_um": 525.0,
+              "z_um": 525.0
+            },
+            {
+              "from_z_um": 525.0,
+              "phase": "fine",
+              "requested_z_um": 530.0,
+              "z_um": 530.0
+            },
+            {
+              "from_z_um": 530.0,
+              "phase": "fine",
+              "requested_z_um": 535.0,
+              "z_um": 535.0
+            },
+            {
+              "from_z_um": 535.0,
+              "phase": "fine",
+              "requested_z_um": 540.0,
+              "z_um": 540.0
+            },
+            {
+              "from_z_um": 540.0,
+              "phase": "fine",
+              "requested_z_um": 545.0,
+              "z_um": 545.0
+            },
+            {
+              "from_z_um": 545.0,
+              "phase": "fine",
+              "requested_z_um": 550.0,
+              "z_um": 550.0
+            },
+            {
+              "from_z_um": 550.0,
+              "phase": "focus_setup",
+              "requested_z_um": 510.0,
+              "z_um": 510.0
+            },
+            {
+              "from_z_um": 510.0,
+              "phase": "focus_approach",
+              "requested_z_um": 515.0,
+              "z_um": 515.0
+            }
+          ],
+          "peak_score": 162.2,
+          "physical_effect_verified": false,
+          "reason": null,
+          "samples": [
+            {
+              "phase": "coarse",
+              "score": 0.1,
+              "z_um": 405.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.1,
+              "z_um": 425.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.1,
+              "z_um": 450.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.5,
+              "z_um": 475.0
+            },
+            {
+              "phase": "coarse",
+              "score": 5.0,
+              "z_um": 500.0
+            },
+            {
+              "phase": "coarse",
+              "score": 27.1,
+              "z_um": 525.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.8,
+              "z_um": 550.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.2,
+              "z_um": 575.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.1,
+              "z_um": 600.0
+            },
+            {
+              "phase": "fine",
+              "score": 5.0,
+              "z_um": 500.0
+            },
+            {
+              "phase": "fine",
+              "score": 27.1,
+              "z_um": 505.0
+            },
+            {
+              "phase": "fine",
+              "score": 162.2,
+              "z_um": 510.0
+            },
+            {
+              "phase": "fine",
+              "score": 162.2,
+              "z_um": 515.0
+            },
+            {
+              "phase": "fine",
+              "score": 162.2,
+              "z_um": 520.0
+            },
+            {
+              "phase": "fine",
+              "score": 27.1,
+              "z_um": 525.0
+            },
+            {
+              "phase": "fine",
+              "score": 5.0,
+              "z_um": 530.0
+            },
+            {
+              "phase": "fine",
+              "score": 2.7,
+              "z_um": 535.0
+            },
+            {
+              "phase": "fine",
+              "score": 1.8,
+              "z_um": 540.0
+            },
+            {
+              "phase": "fine",
+              "score": 1.2,
+              "z_um": 545.0
+            },
+            {
+              "phase": "fine",
+              "score": 0.8,
+              "z_um": 550.0
+            }
+          ],
+          "search_window_um": [
+            400.0,
+            600.0
+          ],
+          "settings": {
+            "approach_direction": "up",
+            "calibration_status": "provisional_pending_focus_stack",
+            "coarse_step_um": 25.0,
+            "fine_half_window_um": 25.0,
+            "fine_step_um": 5.0,
+            "frame_timeout_seconds": 2.0,
+            "max_move_um": 100.0,
+            "max_refinements": 5,
+            "max_samples_per_phase": 201,
+            "max_travel_um": 600.0,
+            "max_views": 32,
+            "max_xy_step_pulses": 320,
+            "max_xy_travel_pulses": 3200,
+            "min_coarse_prominence": 0.15,
+            "min_final_score_fraction": 0.9,
+            "min_fine_prominence": 0.03,
+            "min_step_um": 1,
+            "mock_blur_scale_um": 18.0,
+            "mock_peak_offset_um": 15.0,
+            "peak_band_fraction": 0.97,
+            "readback_tolerance_um": 0.001,
+            "refinement_padding_steps": 2,
+            "refinement_ratio": 2,
+            "replay_max_sample_offset_um": 2.5,
+            "roi_px": null,
+            "samples_across_peak": 3,
+            "score_method": "laplacian_variance",
+            "search_half_window_um": 100.0,
+            "search_mode": "frozen",
+            "settle_seconds": 0.15,
+            "takeup_um": 5.0
+          },
+          "start_z_um": 500.0,
+          "status": "focused",
+          "target_id": "T1",
+          "travel_um": 505.0,
+          "xy_target_steps": [
+            449,
+            -450
+          ],
+          "z_focus_um": 515.0
+        },
+        "samples": [
+          {
+            "phase": "coarse",
+            "score": 0.1,
+            "z_um": 405.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.1,
+            "z_um": 425.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.1,
+            "z_um": 450.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.5,
+            "z_um": 475.0
+          },
+          {
+            "phase": "coarse",
+            "score": 5.0,
+            "z_um": 500.0
+          },
+          {
+            "phase": "coarse",
+            "score": 27.1,
+            "z_um": 525.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.8,
+            "z_um": 550.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.2,
+            "z_um": 575.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.1,
+            "z_um": 600.0
+          },
+          {
+            "phase": "fine",
+            "score": 5.0,
+            "z_um": 500.0
+          },
+          {
+            "phase": "fine",
+            "score": 27.1,
+            "z_um": 505.0
+          },
+          {
+            "phase": "fine",
+            "score": 162.2,
+            "z_um": 510.0
+          },
+          {
+            "phase": "fine",
+            "score": 162.2,
+            "z_um": 515.0
+          },
+          {
+            "phase": "fine",
+            "score": 162.2,
+            "z_um": 520.0
+          },
+          {
+            "phase": "fine",
+            "score": 27.1,
+            "z_um": 525.0
+          },
+          {
+            "phase": "fine",
+            "score": 5.0,
+            "z_um": 530.0
+          },
+          {
+            "phase": "fine",
+            "score": 2.7,
+            "z_um": 535.0
+          },
+          {
+            "phase": "fine",
+            "score": 1.8,
+            "z_um": 540.0
+          },
+          {
+            "phase": "fine",
+            "score": 1.2,
+            "z_um": 545.0
+          },
+          {
+            "phase": "fine",
+            "score": 0.8,
+            "z_um": 550.0
+          }
+        ],
+        "settings": {
+          "approach_direction": "up",
+          "calibration_status": "provisional_pending_focus_stack",
+          "coarse_step_um": 25.0,
+          "fine_half_window_um": 25.0,
+          "fine_step_um": 5.0,
+          "frame_timeout_seconds": 2.0,
+          "max_move_um": 100.0,
+          "max_refinements": 5,
+          "max_samples_per_phase": 201,
+          "max_travel_um": 600.0,
+          "max_views": 32,
+          "max_xy_step_pulses": 320,
+          "max_xy_travel_pulses": 3200,
+          "min_coarse_prominence": 0.15,
+          "min_final_score_fraction": 0.9,
+          "min_fine_prominence": 0.03,
+          "min_step_um": 1,
+          "mock_blur_scale_um": 18.0,
+          "mock_peak_offset_um": 15.0,
+          "peak_band_fraction": 0.97,
+          "readback_tolerance_um": 0.001,
+          "refinement_padding_steps": 2,
+          "refinement_ratio": 2,
+          "replay_max_sample_offset_um": 2.5,
+          "roi_px": null,
+          "samples_across_peak": 3,
+          "score_method": "laplacian_variance",
+          "search_half_window_um": 100.0,
+          "search_mode": "frozen",
+          "settle_seconds": 0.15,
+          "takeup_um": 5.0
+        },
+        "status": "focused",
+        "target_id": "T1",
+        "xy_target_steps": [
+          449,
+          -450
+        ],
+        "z_focus_um": 515.0
+      },
+      "geometry_evidence": "synthetic_ui_scenario",
+      "gx": 1.8429135888192885,
+      "gy": 1.7019760888192885,
+      "history": [
+        {
+          "area_after": 0.16417348065593257,
+          "area_before": 0.16417348065593257,
+          "area_evidence": "Mock 全景几何面积，非实测标定",
+          "area_unit": "mm2",
+          "evidence": "synthetic_ui_scenario",
+          "kind": "initial",
+          "passed": false,
+          "physical_effect_verified": false,
+          "rate": 0.0,
+          "rate_display": 0,
+          "round": 0,
+          "sequence": 0,
+          "source": "脚本轮次"
+        }
+      ],
+      "id": "T1",
+      "included": true,
+      "latest": {
+        "area_after": 0.16417348065593257,
+        "area_before": 0.16417348065593257,
+        "area_evidence": "Mock 全景几何面积，非实测标定",
+        "area_unit": "mm2",
+        "evidence": "synthetic_ui_scenario",
+        "kind": "initial",
+        "passed": false,
+        "physical_effect_verified": false,
+        "rate": 0.0,
+        "rate_display": 0,
+        "round": 0,
+        "sequence": 0,
+        "source": "脚本轮次"
+      },
+      "manual_adjustments": [
+        {
+          "base_position": {
+            "coordinate_frame": "stage2_steps_from_human_zero",
+            "format": "stage2-position-v0",
+            "known": true,
+            "last_run_id": "jog_551d146f9d97424199ae008a1911f236",
+            "note": "按固件确认走完的 PULSEZ 累加；不是位移实测",
+            "pending_motion": null,
+            "reference_epoch": "f306db89cac04ed69efca937a8751b16",
+            "status": "READY",
+            "updated_at": "2026-12-13T12:59:39.545955+00:00",
+            "x_steps": 449,
+            "y_steps": -450,
+            "z_steps": 515,
+            "zero_set_at": "2026-12-13T12:58:17.485092+00:00"
+          },
+          "cancelled_delta_steps": null,
+          "delta_steps": {
+            "x": 58,
+            "y": 0
+          },
+          "evidence": "mock_pulse_ledger",
+          "focus_attempt": "9d45212301533bd423fab6c8",
+          "moves": [],
+          "outcome": "committed",
+          "physical_effect_verified": false,
+          "position": {
+            "coordinate_frame": "stage2_steps_from_human_zero",
+            "format": "stage2-position-v0",
+            "known": true,
+            "last_run_id": "jog_ae73a087301740d18d07f1389b3ce15e",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "pending_motion": null,
+            "reference_epoch": "f306db89cac04ed69efca937a8751b16",
+            "status": "READY",
+            "updated_at": "2026-12-13T12:59:42.945321+00:00",
+            "x_steps": 507,
+            "y_steps": -450,
+            "z_steps": 515,
+            "zero_set_at": "2026-12-13T12:58:17.485092+00:00"
+          },
+          "reversed_intents": 0,
+          "target_id": "T1",
+          "time": 1797166783.5706253
+        }
+      ],
+      "name": "人工补标目标",
+      "physical_effect_verified": false,
+      "points": [
+        [
+          227.30863922519498,
+          226.25161286897236
+        ],
+        [
+          308.81167752223433,
+          226.25161286897236
+        ],
+        [
+          308.81167752223433,
+          268.86870387845704
+        ],
+        [
+          227.30863922519498,
+          268.86870387845704
+        ]
+      ],
+      "shape": "rect",
+      "source": "manual",
+      "verdicts": [],
+      "x": 49.825308247902356,
+      "y": 49.81089705708545
+    }
+  ],
+  "warnings": []
+}

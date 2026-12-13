@@ -1,0 +1,35 @@
+✖ workflow exit waits for release on both routes, including after adjustment (29370.2115ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29376.3999
+
+✖ failing tests:
+
+test at webui\qa\ux-exit.mjs:7:1
+✖ workflow exit waits for release on both routes, including after adjustment (29370.2115ms)
+  AssertionError [ERR_ASSERTION]: {"id":"home","adjustment":true,"success":false,"exit":true,"held":["home","#home",true],"after":["home","#home",false],"intents":["disarm"],"failed":false}
+  + actual - expected
+  
+    [
+  +   'home',
+  +   '#home',
+  -   'work',
+  -   '#work',
+      true
+    ]
+  
+      at TestContext.<anonymous> (app/webui/qa/ux-exit.mjs:67:22)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

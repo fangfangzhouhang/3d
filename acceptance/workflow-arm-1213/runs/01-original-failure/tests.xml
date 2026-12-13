@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="21.242" timestamp="2026-12-13T20:15:24.838562+08:00" hostname="offline"><testcase classname="test.test_kiosk_workflow_arm" name="test_revoked_visit_never_reaches_board_or_approved_reply[idle]" time="20.489"><failure message="AssertionError: ((23, -37, 315), (-9, -37, 315), [b'HELLO\r&#10;  ', b'MCV1|INFO\r&#10;  ', b'MCV1|STATUS\r&#10;  ', b'MOVEXY 32 REV 0 FWD\r&#10;  ', b'READXY\r&#10;  '])&#10;assert [b'MOVEXY 32 REV 0 FWD\r\n'] == []&#10;  &#10;  Left contains one more item: b'MOVEXY 32 REV 0 FWD\r\n'&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;  - []&#10;  + [&#10;  +     b'MOVEXY 32 REV 0 FWD\r\n',&#10;  + ]">test\test_kiosk_workflow_arm.py:187: in test_revoked_visit_never_reaches_board_or_approved_reply
+    unmoved(b, before, state)
+test\test_kiosk_workflow_arm.py:96: in unmoved
+    assert motion(b, start) == [], (ledger, xyz(state["position"]), b.serial.writes[start:])
+E   AssertionError: ((23, -37, 315), (-9, -37, 315), [b'HELLO\r
+E     ', b'MCV1|INFO\r
+E     ', b'MCV1|STATUS\r
+E     ', b'MOVEXY 32 REV 0 FWD\r
+E     ', b'READXY\r
+E     '])
+E   assert [b'MOVEXY 32 REV 0 FWD\r\n'] == []
+E     
+E     Left contains one more item: b'MOVEXY 32 REV 0 FWD\r\n'
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E     - []
+E     + [
+E     +     b'MOVEXY 32 REV 0 FWD\r\n',
+E     + ]</failure></testcase></testsuite></testsuites>

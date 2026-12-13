@@ -1,0 +1,91 @@
+{
+  "added": 780,
+  "after_count": 714,
+  "base_head": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "before_count": 712,
+  "changed": 12,
+  "deleted": 93,
+  "files": {
+    "MicroCleaningVision/demo/manual_jog.py": {
+      "added": 101,
+      "after": "27282e10f4171e794e6eb63cce333c29b6202a6c4bd130e7fb4efed003099519",
+      "before": "fd71fc6d0b8d4eec1b4653e7ea80d5a71a057ed2119b80374cb0e9dc4a1a9adb",
+      "deleted": 19
+    },
+    "MicroCleaningVision/demo/web_bridge.py": {
+      "added": 90,
+      "after": "214b571a3d9cac63a939acde4ed0f51416897082a90c992a178bba888aad48cc",
+      "before": "d2be1934097f87eb5d209b281a9f058b482556dfcc8085982702d94cca297a22",
+      "deleted": 14
+    },
+    "MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py": {
+      "added": 8,
+      "after": "0d38fddccf0fb4b462beada1b7777c35d165521291f151b7c982c61114615c0a",
+      "before": "0e1e80256a8337b7a0f8182eb2cb113bacc3222176af9632f3ed2ac91525743f",
+      "deleted": 5
+    },
+    "MicroCleaningVision/test/test_kiosk_six.py": {
+      "added": 10,
+      "after": "afd3c8f40a33e973bca642a0ac25b1c680d9a97bc24e4090765218f36691b377",
+      "before": "7bab8a5e7f6eb5c2fe2ac341cf2954a0ed72e4527912649f1f2fbdef4b533026",
+      "deleted": 4
+    },
+    "MicroCleaningVision/test/test_kiosk_workflow_arm.py": {
+      "added": 342,
+      "after": "453281f02c8376d09158e979201d3b1a04e4e0d87034156f02de247d0ea749b7",
+      "before": null,
+      "deleted": 0
+    },
+    "MicroCleaningVision/webui/adjust.js": {
+      "added": 2,
+      "after": "f9139fe488024a6b6462c0a5d3cb8aed0793b622e780f37a6e9dfe429c71d3cf",
+      "before": "3baef8e203a107c9d5ba92b3f2d0321ad8e1449d18896071bccf91eae3f57116",
+      "deleted": 2
+    },
+    "MicroCleaningVision/webui/app.js": {
+      "added": 56,
+      "after": "6a344164c78e2a4c12983eaedbc76865ee7130cb759d12e5e5b4149c0e5432b9",
+      "before": "20349beb1d3c81345d93036ac44faee3a9041bbd0bba4109ea8fab6c3c403e3e",
+      "deleted": 6
+    },
+    "MicroCleaningVision/webui/qa/ux-exit.mjs": {
+      "added": 73,
+      "after": "4ace11a6aa1a27d1186365c7381a0145ff71b57ed08353914240b5df21465d6d",
+      "before": null,
+      "deleted": 0
+    },
+    "MicroCleaningVision/webui/qa/ux-visit.mjs": {
+      "added": 68,
+      "after": "0506fc76a5546de791d5712085f70e254835e7db942a12282e091302cde5a59b",
+      "before": "839c9864e0a218823aa208857573ad8a70692bd2c51832074aa12f255cdfc86d",
+      "deleted": 35
+    },
+    "MicroCleaningVision/webui/six-step.js": {
+      "added": 20,
+      "after": "b59293615f1d32f8e33fcbd4278f304dca98a4607acdbaa96985861c779e9ea5",
+      "before": "a0a6023814bc8f29db58d2939d1cab21f10ab43f99a722cba064d58f57f42ffa",
+      "deleted": 4
+    },
+    "MicroCleaningVision/webui/slide-align.js": {
+      "added": 4,
+      "after": "53cbbc6a66b238249c28e99fdff95c3b23a0d6fabc29dd4c4a6f07b9cc308ccd",
+      "before": "e7a49e18a4d3166b5082b0b160f2ff6e7b02e3b494527fb446546e315f0e9bd9",
+      "deleted": 3
+    },
+    "MicroCleaningVision/webui/styles.css": {
+      "added": 6,
+      "after": "c1533b27814bfa602dd08899c874b849f6bfbd262c636c5bc36091fc118a40c7",
+      "before": "166d2c71b42d54f667a9284cadc9bd956b714dadd895ca947bad6223adad0ba6",
+      "deleted": 1
+    }
+  },
+  "folders": [
+    "MicroCleaningVision/demo",
+    "MicroCleaningVision/webui",
+    "MicroCleaningVision/microcleaning",
+    "MicroCleaningVision/test"
+  ],
+  "from_backup": "before-session-d6188b99",
+  "patch_sha256": "17eb1519fa0b1444587bde132d35c913706691e909db31ef442c988b02f8881c",
+  "verified_in_disposable_copy": true
+}

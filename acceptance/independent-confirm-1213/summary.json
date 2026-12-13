@@ -1,0 +1,134 @@
+{
+  "session": "e6cbd832dec1961167f7f8fa",
+  "tiles": 35,
+  "target": "T1",
+  "focus_um": 515,
+  "adjustment": {
+    "x": 58,
+    "y": 0
+  },
+  "visit": {
+    "target_id": "T1",
+    "roi_xywh": [
+      0,
+      0,
+      320,
+      240
+    ],
+    "before_px": 0,
+    "after_px": 0,
+    "removal_rate": null,
+    "area_passed": null,
+    "gold_passed": null,
+    "structure_iou_before": null,
+    "structure_iou_after": null,
+    "background_mae": null,
+    "residual_overlap": null,
+    "decision": "review",
+    "reasons": [
+      "unconfirmed_comparability",
+      "missing_gold",
+      "empty_baseline",
+      "empty_post"
+    ]
+  },
+  "steps": [
+    {
+      "name": "01-armed",
+      "step": "1 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "delay-start",
+      "step": "1 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "delay-over15",
+      "step": "1 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "01-scanned",
+      "step": "2 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "02-marked",
+      "step": "2 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "03-before",
+      "step": "3 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "03-focused",
+      "step": "3 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "04-adjust",
+      "step": "4 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "04-preview",
+      "step": "4 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "04-correction",
+      "step": "4 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "04-adjusted",
+      "step": "4 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "05-before",
+      "step": "5 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "05-away",
+      "step": "5 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "05-visited",
+      "step": "5 / 6",
+      "label": "流程已武装"
+    },
+    {
+      "name": "06-report",
+      "step": "6 / 6",
+      "label": "未武装"
+    }
+  ],
+  "arms": 1,
+  "motion_prompts": {
+    "scan": 34,
+    "coarse": 1,
+    "focus": 29,
+    "adjust": 1,
+    "return": 1
+  },
+  "delay_ms": 16555,
+  "left_at_tap_ms": 3356.00048828125,
+  "first_write_at": 1797166714.796837,
+  "before_revocation": 0,
+  "after_revocation": 0,
+  "stale": {
+    "status": 409,
+    "code": "CONFIRM_EXPIRED",
+    "message": "确认已处理"
+  },
+  "report_sha256": {
+    "html": "640fd23f1733f5a9da27780f8152e9442d5804ce039076b81888a090579a16b8",
+    "json": "51fd18e53d3e9d82a303a9b62b4809220df2c190060a5fa0450aaec789c5b7d2"
+  }
+}

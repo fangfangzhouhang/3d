@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.2.0, pluggy-1.7.0
+cachedir: .pytest_cache
+rootdir: [isolated copy]
+plugins: anyio-4.11.0
+collecting ... collected 13 items
+
+test/test_kiosk_workflow_arm.py::test_scope_activity_and_idle_boundary PASSED [  7%]
+test/test_kiosk_workflow_arm.py::test_reset_cannot_transfer_arm_to_another_workflow PASSED [ 15%]
+test/test_kiosk_workflow_arm.py::test_real_20_second_dialog_expires_without_revoking_workflow PASSED [ 23%]
+test/test_kiosk_workflow_arm.py::test_exit_while_confirming_does_not_keep_or_restore_grant PASSED [ 30%]
+test/test_kiosk_workflow_arm.py::test_no_implicit_grant_before_scan_or_on_adjustment_exit PASSED [ 38%]
+test/test_kiosk_workflow_arm.py::test_still_active_after_old_15s_timer_and_late_in_session PASSED [ 46%]
+test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[idle] PASSED [ 53%]
+test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[disarm] PASSED [ 61%]
+test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[stop] PASSED [ 69%]
+test/test_kiosk_workflow_arm.py::test_partial_return_reports_already_sent_leg PASSED [ 76%]
+test/test_kiosk_workflow_arm.py::test_revoke_after_confirm_before_actual_write[xy] PASSED [ 84%]
+test/test_kiosk_workflow_arm.py::test_revoke_after_confirm_before_actual_write[z] PASSED [ 92%]
+test/test_kiosk_six.py::test_scan_to_force_continue_seals_history PASSED [100%]
+
+JUnit: tests.xml
+======================= 13 passed in 163.74s (0:02:43) ========================

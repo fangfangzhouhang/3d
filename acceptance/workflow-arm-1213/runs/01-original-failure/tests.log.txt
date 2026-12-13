@@ -1,0 +1,50 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.2.0, pluggy-1.7.0
+cachedir: .pytest_cache
+rootdir: [isolated copy]
+plugins: anyio-4.11.0
+collecting ... collected 1 item
+
+test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[idle] FAILED [100%]
+
+================================== FAILURES ===================================
+_______ test_revoked_visit_never_reaches_board_or_approved_reply[idle] ________
+test\test_kiosk_workflow_arm.py:187: in test_revoked_visit_never_reaches_board_or_approved_reply
+    unmoved(b, before, state)
+test\test_kiosk_workflow_arm.py:96: in unmoved
+    assert motion(b, start) == [], (ledger, xyz(state["position"]), b.serial.writes[start:])
+E   AssertionError: ((23, -37, 315), (-9, -37, 315), [b'HELLO\r
+E     ', b'MCV1|INFO\r
+E     ', b'MCV1|STATUS\r
+E     ', b'MOVEXY 32 REV 0 FWD\r
+E     ', b'READXY\r
+E     '])
+E   assert [b'MOVEXY 32 REV 0 FWD\r\n'] == []
+E     
+E     Left contains one more item: b'MOVEXY 32 REV 0 FWD\r\n'
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E     - []
+E     + [
+E     +     b'MOVEXY 32 REV 0 FWD\r\n',
+E     + ]
+----------------------------- Captured log setup ------------------------------
+WARNING  demo.web_bridge:web_bridge.py:389 WARNING: maintenance configuration unavailable; maintenance unlock disabled
+JUnit: tests.xml
+=========================== short test summary info ===========================
+FAILED test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[idle] - AssertionError: ((23, -37, 315), (-9, -37, 315), [b'HELLO\r
+  ', b'MCV1|INFO\r
+  ', b'MCV1|STATUS\r
+  ', b'MOVEXY 32 REV 0 FWD\r
+  ', b'READXY\r
+  '])
+assert [b'MOVEXY 32 REV 0 FWD\r\n'] == []
+  
+  Left contains one more item: b'MOVEXY 32 REV 0 FWD\r\n'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     b'MOVEXY 32 REV 0 FWD\r\n',
+  + ]
+============================= 1 failed in 21.59s ==============================

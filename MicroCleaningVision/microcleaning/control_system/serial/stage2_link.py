@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from threading import Event, Lock
 from typing import Any, Callable
@@ -153,6 +153,7 @@ class Stage2SerialLink:
         # Only writes (including flush) and close share this lock. The sole
         # reader must never hold it while waiting for a board response.
         self._write_lock = Lock()
+        self.motion_write_guard = None
         self._stop_requested = Event()
         self._stop_sent = False
         self._motion_attempted = False
@@ -402,10 +403,12 @@ class Stage2SerialLink:
         with self._locked_write() as written:
             if not stopping:
                 self._check_stop()
-            if payload.startswith(b"MOVEXY "):
-                # An attempted write can fail after sending a partial command.
-                self._motion_attempted = True
-            self._write_payload(connection, payload, written)
+            guard = self.motion_write_guard if payload.startswith((b"MOVEXY ", b"PULSEZ ")) else None
+            with guard() if guard is not None else nullcontext():
+                if payload.startswith(b"MOVEXY "):
+                    # An attempted write can fail after sending a partial command.
+                    self._motion_attempted = True
+                self._write_payload(connection, payload, written)
         sent = payload.decode("ascii", errors="replace").strip()
         self._emit("tx", sent)
         foreign_seen = False

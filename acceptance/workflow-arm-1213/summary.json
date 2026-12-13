@@ -1,0 +1,523 @@
+{
+  "app_changes_after_python": [
+    "webui/app.js",
+    "webui/six-step.js"
+  ],
+  "archive_runs": {
+    "01-original-failure": "session-before-a343f1d8",
+    "02-initial-workflow": "session-current-5ren2jdc",
+    "03-legacy-failure": "session-current-x8ji4guj",
+    "04-legacy-fixed": "session-current-qocce7wh",
+    "05-clock-crosscheck": "session-current-m6b1vbju",
+    "06-workflow-final": "session-current-_awy58ii",
+    "07-browser-initial": "browser-np4zevbk",
+    "08-browser-final": "browser-i9jdro9e",
+    "09-exit-before": "browser-ezrau_i4",
+    "10-exit-fixed": "browser-oo4l2xhq",
+    "11-visit-final": "browser-atwa77rl"
+  },
+  "browser_input": "12a31c05d716277a373ed3fbb63692fb62257696b5667e96cc5e215bbdf34d5a",
+  "browser_previous": "22e4968fc7d3b9540fcf7cf4a56fa508f1a3ce66ec1bc7ab13dc563a7a95706f",
+  "browser_selected_screens_sha256": {
+    "04-entry.png": "450205664ffdfa7fe4af9d6dea09a06ad2a54009e1f5e7cc3695b48dd2bb5251",
+    "05-arrived.png": "cafa3cdff11dc202a8564326483ab382551ad1808b342f6d611a457a9e38c317",
+    "05-expired.png": "862a79f0f3bb52a3c38ec1f518eb3bfc645b7188e6b8f9b8f42094205765ad7a",
+    "05-first.png": "43a8a97450e2dceceb269e138680546b1f2b535333f9a7219d197e84b4ccf7b1",
+    "05-suggestion.png": "5a1e3d7554462e35bfda52076be633978b8a7fb307e376dae001ff7ff86e6d31",
+    "06-complete-wide.png": "61711a3fa53c7953af4fc63b037cd879f7f5e1143e1085fc34c347c868761346",
+    "06-complete.png": "338d842aa68206d3155a0bb03bed61c84fb7331b7f71e433ec3edfcd7b60417e"
+  },
+  "checks": [
+    "test.test_manual_jog.JogControllerTests::test_all_single_axis_directions_and_diagonals_update_same_ledger",
+    "test.test_manual_jog.JogControllerTests::test_arbitrary_steps_above_old_panel_cap_are_sent",
+    "test.test_manual_jog.JogControllerTests::test_arm_allows_only_one_jog_and_explicit_disarm_blocks",
+    "test.test_manual_jog.JogControllerTests::test_bad_serial_parameters_and_calibration_use_existing_validation",
+    "test.test_manual_jog.JogControllerTests::test_callback_cannot_reenter_jog_rearm_or_zero",
+    "test.test_manual_jog.JogControllerTests::test_callback_error_and_interrupt_disarm_without_opening_port",
+    "test.test_manual_jog.JogControllerTests::test_constructor_has_no_zero_arm_or_serial_side_effect",
+    "test.test_manual_jog.JogControllerTests::test_decline_never_opens_port_and_next_rearmed_jog_succeeds",
+    "test.test_manual_jog.JogControllerTests::test_existing_gate_denies_missing_or_warned_calibration",
+    "test.test_manual_jog.JogControllerTests::test_import_and_constructor_work_when_gui_imports_are_blocked",
+    "test.test_manual_jog.JogControllerTests::test_incomplete_motion_stops_invalidates_ledger_and_disarms",
+    "test.test_manual_jog.JogControllerTests::test_invalid_presets_axes_and_injection_consume_arm",
+    "test.test_manual_jog.JogControllerTests::test_missing_callback_never_self_approves",
+    "test.test_manual_jog.JogControllerTests::test_missing_serial_configuration_is_denied_without_scanning",
+    "test.test_manual_jog.JogControllerTests::test_non_boolean_confirmation_is_not_approval",
+    "test.test_manual_jog.JogControllerTests::test_over_firmware_cap_is_rejected_whole_without_dispatch_or_confirmation",
+    "test.test_manual_jog.JogControllerTests::test_preset_1600_steps_5_mm",
+    "test.test_manual_jog.JogControllerTests::test_preset_160_steps_05_mm",
+    "test.test_manual_jog.JogControllerTests::test_preset_3200_steps_10_mm",
+    "test.test_manual_jog.JogControllerTests::test_preset_320_steps_1_mm",
+    "test.test_manual_jog.JogControllerTests::test_preset_32_steps_01_mm",
+    "test.test_manual_jog.JogControllerTests::test_preset_6400_steps_20_mm",
+    "test.test_manual_jog.JogControllerTests::test_resource_busy_blocks_jog_and_zero_without_port",
+    "test.test_manual_jog.JogControllerTests::test_set_zero_requires_explicit_boolean_human_confirmation",
+    "test.test_manual_jog.JogControllerTests::test_unknown_corrupt_and_pending_position_are_denied",
+    "test.test_manual_jog_z::test_z_commits_full_segment_only_and_keeps_xy",
+    "test.test_manual_jog_z::test_z_short_segment_is_never_recorded",
+    "test.test_manual_jog_z::test_z_rejects_entire_move_beyond_either_boundary",
+    "test.test_manual_jog_z::test_z_requires_arming_and_a_known_z_reference",
+    "test.test_manual_jog_z::test_z_rejects_over_cap_without_opening_port",
+    "test.test_manual_jog_z::test_z_declined_confirmation_never_opens_port",
+    "test.test_manual_jog_z::test_z_firmware_limit_is_recorded_without_repeating_the_command",
+    "test.test_manual_jog_z::test_z_firmware_estop_invalidates_shared_reference",
+    "test.test_manual_jog_z::test_z_stop_uses_same_connection_while_reading_and_blocks_xy",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_arm_rejects_all_noncontract_arguments",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_busy_reset_clears_before_existing_busy_rejection",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_busy_snapshot_uses_cache_and_explicit_disarm_is_immediate",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_countdown_snapshot_publishes_revision_for_existing_sse",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_duplicate_arm_does_not_refresh_expired_session",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_execution_failure_clears_and_logs_original_reason",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_expiry_is_checked_before_intent_without_snapshot",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_idle_boundary_floor_and_snapshot_expiry",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_invalid_jog_arguments_clear_session",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_jog_start_refreshes_idle_clock_for_xy_and_z",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_omitted_arm_args_still_arms_once",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_once_mode_keeps_both_legacy_consumption_paths",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_outer_worker_exception_clears_session",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_position_becoming_unknown_clears_session",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_position_precondition_and_unarmed_state_types",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_session_does_not_cross_adjustment_controllers",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_session_runs_two_xy_jogs_without_rearm",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_session_runs_two_z_jogs_without_rearm",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_stop_disarm_and_reset_each_clear_and_log",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_stopped_state_clears_session_on_snapshot",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_unrelated_and_invalid_intents_do_not_refresh_idle_clock",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_unrelated_worker_failure_preserves_legacy_one_shot_arm",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_xy_jog_returns_timeout_rejection_to_the_request",
+    "test.test_web_bridge_arm_session.ArmSessionTests::test_z_range_and_both_firmware_caps_clear_and_log",
+    "test.test_jog_stop.JogStopTests::test_canceller_error_does_not_skip_serial_stop",
+    "test.test_jog_stop.JogStopTests::test_closed_link_stop_does_not_reconnect_or_write",
+    "test.test_jog_stop.JogStopTests::test_controller_lock_is_free_during_serial_stop_write",
+    "test.test_jog_stop.JogStopTests::test_failed_stop_ack_does_not_replace_operator_reason",
+    "test.test_jog_stop.JogStopTests::test_failed_stop_flush_preserves_operator_reason",
+    "test.test_jog_stop.JogStopTests::test_failed_stop_write_preserves_operator_reason",
+    "test.test_jog_stop.JogStopTests::test_foreign_reply_flood_hits_read_limit_without_motion",
+    "test.test_jog_stop.JogStopTests::test_handshake_stop_restores_reference_without_attempting_motion",
+    "test.test_jog_stop.JogStopTests::test_idle_stop_never_opens_port_or_zeros",
+    "test.test_jog_stop.JogStopTests::test_link_registration_is_cleared_after_success_and_failure",
+    "test.test_jog_stop.JogStopTests::test_link_stop_before_transmit_latches_without_opening",
+    "test.test_jog_stop.JogStopTests::test_mcv1_interleaving_is_tolerated_in_link_but_not_parser",
+    "test.test_jog_stop.JogStopTests::test_repeated_stops_have_one_immediate_write_and_one_cleanup",
+    "test.test_jog_stop.JogStopTests::test_serial_error_without_operator_stop_keeps_original_code",
+    "test.test_jog_stop.JogStopTests::test_serial_read_error_after_stop_keeps_operator_reason",
+    "test.test_jog_stop.JogStopTests::test_stop_before_link_registration_prevents_open",
+    "test.test_jog_stop.JogStopTests::test_stop_before_movexy_write_does_not_mark_motion_attempted",
+    "test.test_jog_stop.JogStopTests::test_stop_between_segments_suppresses_later_movexy",
+    "test.test_jog_stop.JogStopTests::test_stop_cancels_pending_confirm_even_if_callback_returns_true",
+    "test.test_jog_stop.JogStopTests::test_stop_confirmation_read_limit_keeps_operator_reason",
+    "test.test_jog_stop.JogStopTests::test_stop_confirmation_tolerates_mcv1_and_queued_step_replies",
+    "test.test_jog_stop.JogStopTests::test_stop_during_factory_open_is_latched_and_no_movexy_follows",
+    "test.test_jog_stop.JogStopTests::test_stop_preempts_blocked_move_ack_before_reader_returns",
+    "test.test_jog_stop.JogStopTests::test_stop_preempts_readxy_and_full_counts_do_not_commit",
+    "test.test_jog_stop.JogStopTests::test_unknown_blocks_retry_until_explicit_zero_then_new_link_succeeds",
+    "test.test_jog_stop.JogStopTests::test_write_flush_pairs_are_serialized_with_stop",
+    "test.control_system.serial.test_stage2_link.Stage2DispatchTests::test_budget_keeps_later_moves_off_the_list",
+    "test.control_system.serial.test_stage2_link.Stage2DispatchTests::test_budget_stops_instead_of_skipping_to_a_later_short_leg",
+    "test.control_system.serial.test_stage2_link.Stage2DispatchTests::test_mcv1_ping_is_not_a_pulse_line",
+    "test.control_system.serial.test_stage2_link.Stage2DispatchTests::test_unwired_slot_still_rejected",
+    "test.control_system.serial.test_stage2_link.Stage2DispatchTests::test_xy_both_planned_and_present_on_wire",
+    "test.control_system.serial.test_stage2_link.Stage2DispatchTests::test_y_slot_is_wired_and_transmit_allowed",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_approval_token_cannot_be_replayed",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_armed_link_refuses_human_decision_before_opening_com",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_boot_banner_is_cleared_before_hello",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_ctrl_c_during_move_still_sends_stop",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_idle_wait_follows_firmware_speed",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_idle_with_short_count_is_not_completed_motion",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_lines_changed_after_approval_are_refused",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_movexy_commands_are_written",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_timeout_mid_move_sends_stop_and_keeps_partial_record",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_unarmed_does_not_construct_serial",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_wrong_hello_sends_no_movexy",
+    "test.control_system.serial.test_stage2_link.Stage2LinkTests::test_zero_axis_may_retain_previous_count",
+    "test.control_system.serial.test_stage2_link.Stage2LineHelperTests::test_parse_movexy_line_signs",
+    "test.control_system.serial.test_stage2_link.Stage2LineHelperTests::test_single_move_dispatch_shares_budget_rule",
+    "test.test_kiosk_workflow_arm::test_scope_activity_and_idle_boundary",
+    "test.test_kiosk_workflow_arm::test_reset_cannot_transfer_arm_to_another_workflow",
+    "test.test_kiosk_workflow_arm::test_real_20_second_dialog_expires_without_revoking_workflow",
+    "test.test_kiosk_workflow_arm::test_exit_while_confirming_does_not_keep_or_restore_grant",
+    "test.test_kiosk_workflow_arm::test_no_implicit_grant_before_scan_or_on_adjustment_exit",
+    "test.test_kiosk_workflow_arm::test_still_active_after_old_15s_timer_and_late_in_session",
+    "test.test_kiosk_workflow_arm::test_revoked_visit_never_reaches_board_or_approved_reply[idle]",
+    "test.test_kiosk_workflow_arm::test_revoked_visit_never_reaches_board_or_approved_reply[disarm]",
+    "test.test_kiosk_workflow_arm::test_revoked_visit_never_reaches_board_or_approved_reply[stop]",
+    "test.test_kiosk_workflow_arm::test_partial_return_reports_already_sent_leg",
+    "test.test_kiosk_workflow_arm::test_revoke_after_confirm_before_actual_write[xy]",
+    "test.test_kiosk_workflow_arm::test_revoke_after_confirm_before_actual_write[z]",
+    "test.test_kiosk_six::test_scan_to_force_continue_seals_history"
+  ],
+  "final_browser_runs": [
+    "10-exit-fixed",
+    "11-visit-final"
+  ],
+  "hardware_verified": false,
+  "offline": true,
+  "passed_main": 117,
+  "passed_subtests": 61,
+  "patch": "session-diff-sf2j2mkb",
+  "patch_sha256": "19c8338c835f0e87e3091aff0919468a5d6fc41f08c6da14f5ceada2ebc8bf31",
+  "python_input": "f8fea34ff209fd73f9e3042107bcd85290e1b5e38b690b910f4d523b69749ff1",
+  "runs": {
+    "browser-atwa77rl": {
+      "app_matching": 155,
+      "app_mismatches": [],
+      "different_from_patch": [],
+      "log_sha256": "d3e4ff609f7cb65bdc373e61537b9d1e1b7be836ede8c6e1c2bc122c76d32d9b",
+      "source_manifest_sha256": "21f8a3ae24d8ab6494bdb1760de3bd1994f290518311ecaca754d54c88d4f88b",
+      "status": "passed"
+    },
+    "browser-ezrau_i4": {
+      "app_matching": 154,
+      "app_mismatches": [
+        "webui/app.js"
+      ],
+      "combination_count": 12,
+      "different_from_patch": [
+        "MicroCleaningVision/webui/app.js"
+      ],
+      "log_sha256": "be78de6e4d9579295d6b9806416309be2c8e8768237b0a00badaff26dfcd70f1",
+      "source_manifest_sha256": "147b14626a91ec7928bb8866d841fc6997e720ad0c046075c0ba2c3af3b17447",
+      "status": "failed",
+      "test_count": 1
+    },
+    "browser-i9jdro9e": {
+      "app_matching": 154,
+      "app_mismatches": [
+        "webui/app.js"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs"
+      ],
+      "log_sha256": "47aedbc4bb0e15d2d6d806afef0f61ff533a6537af579643477662355910d0a2",
+      "source_manifest_sha256": "51f1504ff9287e3624e012c1b0b1c8d2e9c4d579a8fc5e9c4faecea30b2bb51e",
+      "status": "passed"
+    },
+    "browser-np4zevbk": {
+      "app_matching": 153,
+      "app_mismatches": [
+        "webui/app.js",
+        "webui/six-step.js"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/test/test_kiosk_workflow_arm.py",
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs",
+        "MicroCleaningVision/webui/qa/ux-visit.mjs",
+        "MicroCleaningVision/webui/six-step.js"
+      ],
+      "log_sha256": "4806c29b23a9b3000e801d753955ee200e95a31e7d22848b16b6926b282d2057",
+      "source_manifest_sha256": "5e615f6bfc172b4cbce91138c07c486167cf74104a5d1485b34edac6391aeae3",
+      "status": "passed"
+    },
+    "browser-oo4l2xhq": {
+      "app_matching": 155,
+      "app_mismatches": [],
+      "combination_count": 12,
+      "different_from_patch": [],
+      "log_sha256": "bbe92e3c9702b1d6a65552797e061f8f562c7b73fcc6eccc661215f717eb3dbb",
+      "source_manifest_sha256": "21f8a3ae24d8ab6494bdb1760de3bd1994f290518311ecaca754d54c88d4f88b",
+      "status": "passed",
+      "test_count": 1
+    },
+    "session-before-a343f1d8": {
+      "app_matching": 147,
+      "app_mismatches": [
+        "demo/manual_jog.py",
+        "demo/web_bridge.py",
+        "microcleaning/control_system/serial/stage2_link.py",
+        "webui/adjust.js",
+        "webui/app.js",
+        "webui/six-step.js",
+        "webui/slide-align.js",
+        "webui/styles.css"
+      ],
+      "cases": [
+        "test/test_kiosk_workflow_arm.py::test_revoked_visit_never_reaches_board_or_approved_reply[idle]"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/demo/manual_jog.py",
+        "MicroCleaningVision/demo/web_bridge.py",
+        "MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py",
+        "MicroCleaningVision/test/test_kiosk_six.py",
+        "MicroCleaningVision/test/test_kiosk_workflow_arm.py",
+        "MicroCleaningVision/webui/adjust.js",
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs",
+        "MicroCleaningVision/webui/qa/ux-visit.mjs",
+        "MicroCleaningVision/webui/six-step.js",
+        "MicroCleaningVision/webui/slide-align.js",
+        "MicroCleaningVision/webui/styles.css"
+      ],
+      "failed": [
+        "test_revoked_visit_never_reaches_board_or_approved_reply[idle]"
+      ],
+      "log_sha256": "3c222245a509fd1fc84fa6f23a964a16f87ccc2b94766ff871d099600029fafa",
+      "main": 1,
+      "source_manifest_sha256": "e27236a0e18066d0e3f3dd55abcd98d3633b68ba3c46674774cc9ba6b2a3b752",
+      "status": "failed",
+      "subtests": 0,
+      "wall_seconds": "21.242",
+      "xml_sha256": "4066dfbd85cbfa4d7d345a02a4dd4598bd58e5bd7c9dac0dc0ad633a420e81a7"
+    },
+    "session-current-5ren2jdc": {
+      "app_matching": 149,
+      "app_mismatches": [
+        "demo/manual_jog.py",
+        "webui/adjust.js",
+        "webui/app.js",
+        "webui/six-step.js",
+        "webui/slide-align.js",
+        "webui/styles.css"
+      ],
+      "cases": [
+        "test/test_kiosk_workflow_arm.py",
+        "test/test_kiosk_six.py::test_scan_to_force_continue_seals_history",
+        "test/test_web_bridge_arm_session.py",
+        "test/test_jog_stop.py"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/demo/manual_jog.py",
+        "MicroCleaningVision/test/test_kiosk_workflow_arm.py",
+        "MicroCleaningVision/webui/adjust.js",
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs",
+        "MicroCleaningVision/webui/qa/ux-visit.mjs",
+        "MicroCleaningVision/webui/six-step.js",
+        "MicroCleaningVision/webui/slide-align.js",
+        "MicroCleaningVision/webui/styles.css"
+      ],
+      "failed": [],
+      "log_sha256": "e91536e4d180e8945fe6db5c8da1260daa34ca73021c398792e0593126178b36",
+      "main": 61,
+      "source_manifest_sha256": "4ac90d32b7dfa5b930390b582bc979ae0f309c5d38ced027624a2b1a671ca383",
+      "status": "passed",
+      "subtests": 22,
+      "wall_seconds": "129.291",
+      "xml_sha256": "c20cc1b6567c90ce359d3d0645fb817f15ae005f0579bd9c959fb7a4af0d1942"
+    },
+    "session-current-_awy58ii": {
+      "app_matching": 153,
+      "app_mismatches": [
+        "webui/app.js",
+        "webui/six-step.js"
+      ],
+      "cases": [
+        "test/test_kiosk_workflow_arm.py",
+        "test/test_kiosk_six.py::test_scan_to_force_continue_seals_history"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs",
+        "MicroCleaningVision/webui/qa/ux-visit.mjs",
+        "MicroCleaningVision/webui/six-step.js"
+      ],
+      "failed": [],
+      "log_sha256": "6f8d2f57b1358474f1badfc33adf2c0552e34ace0c114b2c88508df67f6d7b1d",
+      "main": 13,
+      "observed": {
+        "test.test_kiosk_workflow_arm::test_real_20_second_dialog_expires_without_revoking_workflow": {
+          "dialog_elapsed_s": 20.062
+        },
+        "test.test_kiosk_workflow_arm::test_revoked_visit_never_reaches_board_or_approved_reply[disarm]": {
+          "revoked_visit": {
+            "board_after": [
+              23,
+              -37
+            ],
+            "board_before": [
+              23,
+              -37
+            ],
+            "cause": "disarm",
+            "confirm": "CONFIRM_EXPIRED",
+            "known_after": true,
+            "ledger_after": [
+              23,
+              -37,
+              315
+            ],
+            "ledger_before": [
+              23,
+              -37,
+              315
+            ],
+            "moves": 0,
+            "reply_calls": 0
+          }
+        },
+        "test.test_kiosk_workflow_arm::test_revoked_visit_never_reaches_board_or_approved_reply[idle]": {
+          "fresh_retry": {
+            "arrived": true,
+            "destination": [
+              -9,
+              -37,
+              315
+            ],
+            "history_retained": true,
+            "ledger_after": [
+              -9,
+              -37,
+              315
+            ],
+            "moves": 1,
+            "same_target": true
+          },
+          "revoked_visit": {
+            "board_after": [
+              23,
+              -37
+            ],
+            "board_before": [
+              23,
+              -37
+            ],
+            "cause": "idle",
+            "confirm": "CONFIRM_EXPIRED",
+            "known_after": true,
+            "ledger_after": [
+              23,
+              -37,
+              315
+            ],
+            "ledger_before": [
+              23,
+              -37,
+              315
+            ],
+            "moves": 0,
+            "reply_calls": 0
+          }
+        },
+        "test.test_kiosk_workflow_arm::test_revoked_visit_never_reaches_board_or_approved_reply[stop]": {
+          "revoked_visit": {
+            "board_after": [
+              23,
+              -37
+            ],
+            "board_before": [
+              23,
+              -37
+            ],
+            "cause": "stop",
+            "confirm": "CONFIRM_EXPIRED",
+            "known_after": false,
+            "ledger_after": [
+              null,
+              null,
+              null
+            ],
+            "ledger_before": [
+              23,
+              -37,
+              315
+            ],
+            "moves": 0,
+            "reply_calls": 0
+          }
+        },
+        "test.test_kiosk_workflow_arm::test_still_active_after_old_15s_timer_and_late_in_session": {
+          "late_confirmation": {
+            "arrived": true,
+            "dialog_timeout_s": 20.0,
+            "idle_remaining_s": 583,
+            "ledger_after": [
+              -9,
+              -37,
+              315
+            ],
+            "moves": 1,
+            "wall_s": 17.015
+          }
+        }
+      },
+      "source_manifest_sha256": "5438370acbe595df2d500ec194b63db820502aa1cf29bc1fb04adda52a22a77f",
+      "status": "passed",
+      "subtests": 0,
+      "wall_seconds": "163.233",
+      "xml_sha256": "71a7eee43c98d210cfb13c3e79a497100edb55cf9b0b94b82cf04daa5fd12247"
+    },
+    "session-current-m6b1vbju": {
+      "app_matching": 153,
+      "app_mismatches": [
+        "webui/app.js",
+        "webui/six-step.js"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/test/test_kiosk_workflow_arm.py",
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs",
+        "MicroCleaningVision/webui/qa/ux-visit.mjs",
+        "MicroCleaningVision/webui/six-step.js"
+      ],
+      "source_manifest_sha256": "5e615f6bfc172b4cbce91138c07c486167cf74104a5d1485b34edac6391aeae3",
+      "status": "passed"
+    },
+    "session-current-qocce7wh": {
+      "app_matching": 153,
+      "app_mismatches": [
+        "webui/app.js",
+        "webui/six-step.js"
+      ],
+      "cases": [
+        "test/test_manual_jog.py",
+        "test/test_manual_jog_z.py",
+        "test/test_web_bridge_arm_session.py",
+        "test/test_jog_stop.py",
+        "test/control_system/serial/test_stage2_link.py"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/test/test_kiosk_workflow_arm.py",
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs",
+        "MicroCleaningVision/webui/qa/ux-visit.mjs",
+        "MicroCleaningVision/webui/six-step.js"
+      ],
+      "failed": [],
+      "log_sha256": "974f2be8b1b008aa62f8fcee664d84f509f4b9e3eb754994a0f335aee5f99ee7",
+      "main": 104,
+      "source_manifest_sha256": "a32158366ffdd26e2151b5c38cb8af663587cea82600d080d637f63b227857ac",
+      "status": "passed",
+      "subtests": 61,
+      "wall_seconds": "4.133",
+      "xml_sha256": "2b3d5c61e5570df98c751da15618ee3c48a15cea613cdce40ebdd693cd2654f2"
+    },
+    "session-current-x8ji4guj": {
+      "app_matching": 150,
+      "app_mismatches": [
+        "demo/manual_jog.py",
+        "webui/adjust.js",
+        "webui/app.js",
+        "webui/six-step.js",
+        "webui/slide-align.js"
+      ],
+      "cases": [
+        "test/test_kiosk_workflow_arm.py::test_real_20_second_dialog_expires_without_revoking_workflow",
+        "test/test_kiosk_workflow_arm.py::test_exit_while_confirming_does_not_keep_or_restore_grant",
+        "test/test_manual_jog.py",
+        "test/test_manual_jog_z.py",
+        "test/control_system/serial/test_stage2_link.py"
+      ],
+      "different_from_patch": [
+        "MicroCleaningVision/demo/manual_jog.py",
+        "MicroCleaningVision/test/test_kiosk_workflow_arm.py",
+        "MicroCleaningVision/webui/adjust.js",
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/qa/ux-exit.mjs",
+        "MicroCleaningVision/webui/qa/ux-visit.mjs",
+        "MicroCleaningVision/webui/six-step.js",
+        "MicroCleaningVision/webui/slide-align.js"
+      ],
+      "failed": [
+        "test_callback_cannot_reenter_jog_rearm_or_zero"
+      ],
+      "log_sha256": "ddd21125761ebf61a64301f1aaa889ff672bf0e3518c135aaeefe546fc50121d",
+      "main": 56,
+      "source_manifest_sha256": "4ae93f1b69cd1d928999e15c63604fdb1c2734f6ed8e30f39613a7d668b1a978",
+      "status": "failed",
+      "subtests": 39,
+      "wall_seconds": "23.179",
+      "xml_sha256": "4b7cc8c1845fa58f8fcff4ef507bd3f75d734f7f5d6bcea74fd9206bd6dd8daa"
+    }
+  }
+}

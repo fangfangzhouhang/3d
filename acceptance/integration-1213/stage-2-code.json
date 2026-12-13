@@ -1,0 +1,114 @@
+{
+  "branch": "integration/kiosk-six-step",
+  "parent": "8e8cb0de8d23b04ffa045a551d9466f7c73cf4ea",
+  "application_files_verified": 155,
+  "original_source_files_verified": 712,
+  "production": {
+    "count": 8,
+    "added": 287,
+    "deleted": 54
+  },
+  "test": {
+    "count": 4,
+    "added": 493,
+    "deleted": 39
+  },
+  "files": [
+    {
+      "path": "MicroCleaningVision/demo/manual_jog.py",
+      "plus": 101,
+      "minus": 19,
+      "before": "fd71fc6d0b8d4eec1b4653e7ea80d5a71a057ed2119b80374cb0e9dc4a1a9adb",
+      "after": "27282e10f4171e794e6eb63cce333c29b6202a6c4bd130e7fb4efed003099519",
+      "git_blob": "49a91354b38714507297c7e115db25bd33915d86"
+    },
+    {
+      "path": "MicroCleaningVision/demo/web_bridge.py",
+      "plus": 90,
+      "minus": 14,
+      "before": "d2be1934097f87eb5d209b281a9f058b482556dfcc8085982702d94cca297a22",
+      "after": "214b571a3d9cac63a939acde4ed0f51416897082a90c992a178bba888aad48cc",
+      "git_blob": "129a48c7f578dc9563abec08144ff7c9a94acd80"
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py",
+      "plus": 8,
+      "minus": 5,
+      "before": "0e1e80256a8337b7a0f8182eb2cb113bacc3222176af9632f3ed2ac91525743f",
+      "after": "0d38fddccf0fb4b462beada1b7777c35d165521291f151b7c982c61114615c0a",
+      "git_blob": "8e234f6bac92cbe94b9cc56ed351221239668ced"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_kiosk_six.py",
+      "plus": 10,
+      "minus": 4,
+      "before": "7bab8a5e7f6eb5c2fe2ac341cf2954a0ed72e4527912649f1f2fbdef4b533026",
+      "after": "afd3c8f40a33e973bca642a0ac25b1c680d9a97bc24e4090765218f36691b377",
+      "git_blob": "88faebc76efca10aadc3ff063aee834bc5d376d5"
+    },
+    {
+      "path": "MicroCleaningVision/test/test_kiosk_workflow_arm.py",
+      "plus": 342,
+      "minus": 0,
+      "before": null,
+      "after": "453281f02c8376d09158e979201d3b1a04e4e0d87034156f02de247d0ea749b7",
+      "git_blob": "83076c475d23e852b5416330785f34e99f9178cd"
+    },
+    {
+      "path": "MicroCleaningVision/webui/adjust.js",
+      "plus": 2,
+      "minus": 2,
+      "before": "3baef8e203a107c9d5ba92b3f2d0321ad8e1449d18896071bccf91eae3f57116",
+      "after": "f9139fe488024a6b6462c0a5d3cb8aed0793b622e780f37a6e9dfe429c71d3cf",
+      "git_blob": "74fe406a9163ccf3a8aedc81e11b367be56b9a84"
+    },
+    {
+      "path": "MicroCleaningVision/webui/app.js",
+      "plus": 56,
+      "minus": 6,
+      "before": "20349beb1d3c81345d93036ac44faee3a9041bbd0bba4109ea8fab6c3c403e3e",
+      "after": "6a344164c78e2a4c12983eaedbc76865ee7130cb759d12e5e5b4149c0e5432b9",
+      "git_blob": "78589d9394cd321bedc047bbfaf1e050f1b42cd6"
+    },
+    {
+      "path": "MicroCleaningVision/webui/qa/ux-exit.mjs",
+      "plus": 73,
+      "minus": 0,
+      "before": null,
+      "after": "4ace11a6aa1a27d1186365c7381a0145ff71b57ed08353914240b5df21465d6d",
+      "git_blob": "5567e2793e3cdf26f37012d80dc331f7f1d8c1b0"
+    },
+    {
+      "path": "MicroCleaningVision/webui/qa/ux-visit.mjs",
+      "plus": 68,
+      "minus": 35,
+      "before": "839c9864e0a218823aa208857573ad8a70692bd2c51832074aa12f255cdfc86d",
+      "after": "0506fc76a5546de791d5712085f70e254835e7db942a12282e091302cde5a59b",
+      "git_blob": "aad42abf0ff5f52fff0b663c5b398ca3113e1699"
+    },
+    {
+      "path": "MicroCleaningVision/webui/six-step.js",
+      "plus": 20,
+      "minus": 4,
+      "before": "a0a6023814bc8f29db58d2939d1cab21f10ab43f99a722cba064d58f57f42ffa",
+      "after": "b59293615f1d32f8e33fcbd4278f304dca98a4607acdbaa96985861c779e9ea5",
+      "git_blob": "6a6bc787edf0d94eb4768a30436a4114eccdf533"
+    },
+    {
+      "path": "MicroCleaningVision/webui/slide-align.js",
+      "plus": 4,
+      "minus": 3,
+      "before": "e7a49e18a4d3166b5082b0b160f2ff6e7b02e3b494527fb446546e315f0e9bd9",
+      "after": "53cbbc6a66b238249c28e99fdff95c3b23a0d6fabc29dd4c4a6f07b9cc308ccd",
+      "git_blob": "73471c74586888c27ed797817ebd2b38f6c87667"
+    },
+    {
+      "path": "MicroCleaningVision/webui/styles.css",
+      "plus": 6,
+      "minus": 1,
+      "before": "166d2c71b42d54f667a9284cadc9bd956b714dadd895ca947bad6223adad0ba6",
+      "after": "c1533b27814bfa602dd08899c874b849f6bfbd262c636c5bc36091fc118a40c7",
+      "git_blob": "43249f72efd84cf7c1127e3aa23cd445ebe0248c"
+    }
+  ]
+}

@@ -1,0 +1,1481 @@
+diff --git a/MicroCleaningVision/demo/manual_jog.py b/MicroCleaningVision/demo/manual_jog.py
+index 6367fc0..5ee9769 100644
+--- a/MicroCleaningVision/demo/manual_jog.py
++++ b/MicroCleaningVision/demo/manual_jog.py
+@@ -11,6 +11,7 @@ from __future__ import annotations
+ 
+ import math
+ import time
++from contextlib import contextmanager
+ from dataclasses import asdict, dataclass
+ from datetime import datetime, timezone
+ from pathlib import Path
+@@ -51,6 +52,7 @@ STEP_LABELS = step_labels()
+ # at the project lead's request (1600 steps per jog was too small).
+ Direction = Literal["FWD", "REV"]
+ ARM_SESSION_IDLE_SECONDS = 15.0
++WORKFLOW_IDLE_SECONDS = 10 * 60
+ 
+ 
+ class JogConfirm(Protocol):
+@@ -112,6 +114,13 @@ class JogController:
+         self._confirm = confirm
+         self._confirm_canceller = confirm_canceller
+         self._lock = Lock()
++        # Serializes revocation with the final command write only. The state
++        # lock is never held across I/O or an application callback.
++        self._dispatch_lock = Lock()
++        self._workflow_arm = False
++        self._grant = 0
++        self._attempt_grant = None
++        self._attempt_workflow = False
+         self._armed = False
+         self._arm_mode: Literal["once", "session"] | None = None
+         self._arm_last_started: float | None = None
+@@ -143,11 +152,45 @@ class JogController:
+         with self._lock:
+             remaining = None
+             if self._arm_mode == "session":
+-                remaining = max(0, math.floor(ARM_SESSION_IDLE_SECONDS
++                remaining = max(0, math.floor(self._idle_limit()
+                     - (self._arm_clock() - self._arm_last_started)))
+             return self._armed, self._arm_mode, remaining
+ 
+-    def arm(self, *, mode: Literal["once", "session"] = "once") -> bool:
++    def _idle_limit(self):
++        return WORKFLOW_IDLE_SECONDS if self._workflow_arm else ARM_SESSION_IDLE_SECONDS
++
++    @property
++    def workflow_armed(self):
++        with self._lock:
++            return self._workflow_arm
++
++    def workflow_activity(self, *, begin=False):
++        """Only accepted human input, never snapshots or automated motion."""
++        with self._dispatch_lock, self._lock:
++            if self._arm_mode != "session" or not (self._workflow_arm or begin):
++                return False
++            now = self._arm_clock()
++            if now - self._arm_last_started >= self._idle_limit():
++                return False
++            self._workflow_arm = True
++            self._arm_last_started = now
++            return True
++
++    def transfer_workflow_arm(self, destination):
++        """Move a live grant, not a copy, between idle work/adjustment ledgers."""
++        with self._lock, destination._lock:
++            if (self._busy or destination._busy or not self._workflow_arm
++                    or self._arm_clock() - self._arm_last_started >= self._idle_limit()):
++                return False
++            destination._grant += 1
++            destination._armed = destination._workflow_arm = True
++            destination._arm_mode = "session"
++            destination._arm_session_timed_out = False
++            destination._arm_last_started = self._arm_last_started
++            self._clear_arm_locked()
++            return True
++
++    def arm(self, *, mode: Literal["once", "session"] = "once", workflow=False) -> bool:
+         """Arm one attempt or a session; cannot rearm an active operation."""
+         if mode not in ("once", "session"):
+             raise ValueError("arm mode must be once or session")
+@@ -155,6 +198,8 @@ class JogController:
+             if self._busy:
+                 return False
+             changed = self._arm_mode == "session" and mode != "session"
++            self._grant += 1
++            self._workflow_arm = workflow and mode == "session"
+             self._armed = True
+             self._arm_mode = mode
+             self._arm_session_timed_out = False
+@@ -164,6 +209,11 @@ class JogController:
+ 
+     def _clear_arm_locked(self) -> bool:
+         was_session = self._arm_mode == "session"
++        # A busy nested request cannot revoke an already consumed one-shot
++        # grant. STOP still cancels that attempt through _stop_requested.
++        if self._armed:
++            self._grant += 1
++        self._workflow_arm = False
+         self._armed = False
+         self._arm_mode = None
+         self._arm_last_started = None
+@@ -176,12 +226,12 @@ class JogController:
+             self._on_session_disarm(reason)
+ 
+     def disarm(self, reason: str = "DISARM") -> None:
+-        with self._lock:
++        with self._dispatch_lock, self._lock:
+             was_session = self._clear_arm_locked()
+         self._notify_session_disarm(was_session, reason)
+ 
+     def _expire_arm_locked(self) -> bool:
+-        if self._arm_mode != "session" or self._arm_clock() - self._arm_last_started < ARM_SESSION_IDLE_SECONDS:
++        if self._arm_mode != "session" or self._arm_clock() - self._arm_last_started < self._idle_limit():
+             return False
+         self._clear_arm_locked()
+         # Preserve the timeout reason even if an HTTP/SSE snapshot saw it first.
+@@ -191,7 +241,7 @@ class JogController:
+ 
+     def expire_arm_session(self) -> bool:
+         """Expire lazily without a timer or an extra device worker."""
+-        with self._lock:
++        with self._dispatch_lock, self._lock:
+             expired = self._expire_arm_locked()
+         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
+         return expired
+@@ -202,7 +252,7 @@ class JogController:
+         解除武装、取消待确认，并在当前连接写 STOP。返回值只是此时账本
+         快照；在途执行器随后完成回执/未知位置处理，并非物理停止证明。
+         """
+-        with self._lock:
++        with self._dispatch_lock, self._lock:
+             was_session = self._clear_arm_locked()
+             if self._busy:
+                 self._stop_requested = True
+@@ -227,24 +277,28 @@ class JogController:
+         """Record human-aligned zero using the existing ledger; never home.
+ 
+         ``confirmed=True`` must come from the operator after alignment. This
+-        operation needs no serial connection and always clears motion arming.
++        operation needs no serial connection. Only a live six-step grant
++        survives a successful manual reference; it never arms a new grant.
+         """
+-        with self._lock:
+-            was_session = self._clear_arm_locked()
++        with self._dispatch_lock, self._lock:
+             error = "JOG_BUSY" if self._busy else (
+                 "POSITION_REFERENCE_NOT_CONFIRMED" if confirmed is not True else None)
++            preserve = not error and self._workflow_arm and not self._expire_arm_locked()
++            was_session = False if preserve else self._clear_arm_locked()
+             if error is None:
+                 self._busy = True
+         self._notify_session_disarm(was_session, "ZERO")
+         if error is not None:
+             raise PermissionError(error)
++        completed = False
+         try:
+             with ResourceLease(device_resources(self._serial_port, self._position_path)):
+-                if include_z:
+-                    return stage2_position.set_zero(self._position_path)
+-                return stage2_position.set_zero(self._position_path, include_z=False)
++                position = (stage2_position.set_zero(self._position_path) if include_z else
++                            stage2_position.set_zero(self._position_path, include_z=False))
++                completed = True
++                return position
+         finally:
+-            self._finish()
++            self._finish(completed=completed)
+ 
+     def jog(self, dx_dir: Direction | None, dy_dir: Direction | None, steps: int,
+             *, axis_steps: tuple[int, int] | None = None, from_knob: bool = False) -> JogResult:
+@@ -438,7 +492,7 @@ class JogController:
+                          actual_steps=steps if status == "sent" else None, knob_session=knob_session)
+ 
+     def _claim_attempt(self, *, from_knob: bool) -> tuple[bool, bool, bool]:
+-        with self._lock:
++        with self._dispatch_lock, self._lock:
+             expired = self._expire_arm_locked()
+             was_armed = self._armed
+             busy = self._busy
+@@ -446,13 +500,17 @@ class JogController:
+             was_session = False
+             if self._arm_mode != "session" or busy:
+                 was_session = self._clear_arm_locked()
+-            elif was_armed and not knob_session:
++            elif was_armed and not knob_session and not self._workflow_arm:
+                 # A refused/failed attempt clears this session before returning;
+                 # only an accepted start can leave the refreshed clock alive.
+                 self._arm_last_started = self._arm_clock()
+             if not busy:
+                 self._busy = True
+                 self._stop_requested = False
++                # A once grant has already been consumed. Bind the pending
++                # operation to this version, not to a later arm with the same mode.
++                self._attempt_grant = self._grant if was_armed else None
++                self._attempt_workflow = self._workflow_arm
+         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
+         self._notify_session_disarm(was_session, "JOG_BUSY")
+         return was_armed, busy, knob_session
+@@ -465,25 +523,46 @@ class JogController:
+         with self._lock:
+             expired = self._expire_arm_locked()
+             allowed = self._arm_mode == "session" and self._armed and not self._stop_requested
+-            if allowed and start:
++            if allowed and start and not self._workflow_arm:
+                 self._arm_last_started = self._arm_clock()
+         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
+         if not allowed:
+             raise PermissionError("JOG_NOT_ARMED")
+ 
++    def _authorized_locked(self):
++        if not self._busy or self._stop_requested or self._attempt_grant != self._grant:
++            return False
++        return (self._arm_mode != "session" or
++                self._armed and self._arm_clock() - self._arm_last_started < self._idle_limit())
++
++    def motion_authorized(self):
++        with self._lock:
++            return self._authorized_locked()
++
++    @contextmanager
++    def motion_authorization(self):
++        # No Bridge lock, disk access, motion logging or reply wait in this
++        # section. A disarm either wins before write or follows a started write.
++        with self._dispatch_lock:
++            if not self.motion_authorized():
++                raise PermissionError("JOG_AUTHORIZATION_REVOKED")
++            yield
++
+     def _confirm_motion(self, request: MotionRequest, plan: dict) -> bool:
+         # Strings/objects must not silently become a human approval through bool().
+         with self._lock:
+-            if self._stop_requested:
++            if not self._authorized_locked():
+                 return False
+         confirmed = self._confirm(request, plan) is True
+         with self._lock:
+-            return confirmed and not self._stop_requested
++            return confirmed and self._authorized_locked()
+ 
+     def _register_link(self, link: Stage2SerialLink | None) -> None:
+         with self._lock:
+             self._active_link = link
+             stopping = self._stop_requested
++            if link is not None and self._attempt_workflow:
++                link.motion_write_guard = self.motion_authorization
+         # stop() may have happened after confirmation but before registration.
+         if link is not None and stopping:
+             link.request_stop()
+@@ -495,8 +574,11 @@ class JogController:
+     def _finish(self, *, completed: bool = False, reason: str = "JOG_EXECUTION_ERROR") -> None:
+         with self._lock:
+             was_session = False
+-            if not completed or self._arm_mode != "session":
++            cancelled = self._workflow_arm and reason == "JOG_HUMAN_DECLINED"
++            if (not completed and not cancelled) or self._arm_mode != "session":
+                 was_session = self._clear_arm_locked()
++            self._attempt_grant = None
++            self._attempt_workflow = False
+             self._busy = False
+             self._active_link = None
+         self._notify_session_disarm(was_session, reason)
+diff --git a/MicroCleaningVision/demo/web_bridge.py b/MicroCleaningVision/demo/web_bridge.py
+index c2148fb..34b0324 100644
+--- a/MicroCleaningVision/demo/web_bridge.py
++++ b/MicroCleaningVision/demo/web_bridge.py
+@@ -435,6 +435,19 @@ class Bridge:
+         with self.lock:
+             self._log("持续武装已解除：" + reason)
+ 
++    def _workflow_arm_context(self, *, preparing=False):
++        """Validate the live bridge and reference, never a client-supplied run."""
++        s, w = self.state, self.state.get("workflow")
++        p = self.adjust_position_cache if self.adjust_sink else self.position_cache
++        if (s["stopped"] or not p or not p.get("known") or not p.get("reference_epoch")
++                or s.get("treatment") and not self.adjust_sink):
++            return False
++        if w is None:
++            return bool(preparing and not self.adjust_sink and s["phase"] == "live" and s["camera"])
++        return (w.get("stage") == "ready" and isinstance(w.get("visits"), list)
++                and w.get("session") == self.session and not w.get("history_only")
++                and w.get("reference_epoch") == p["reference_epoch"])
++
+     def _check_arm_session(self, *, refresh_positions=False):
+         """Run at request/state boundaries, using the published cache while busy."""
+         controller = self.adjust_controller or self.controller
+@@ -740,7 +753,15 @@ class Bridge:
+         last_z_poll = time.monotonic()
+         while not self.closed.wait(.08):
+             with self.lock:
++                controller = self.adjust_controller or self.controller
++                if controller.workflow_armed:
++                    controller.expire_arm_session()
+                 request = self.confirm.poll_request()
++                if request and request["kind"] == "motion" and not controller.motion_authorized():
++                    # Independent cleanup: a rejected HTTP answer must not
++                    # signal the worker or be recast as a negative reply.
++                    self.confirm.cancel_event.set()
++                    request = None
+                 current = None
+                 if request and request["deadline"] > time.monotonic():
+                     current = dict(id=request["id"], kind=request["kind"], lines=request["lines"],
+@@ -810,6 +831,7 @@ class Bridge:
+             z_steps = position["z_steps"]
+             position["z_mm"] = None if z_steps is None else z_steps / z_steps_per_mm
+             data.update(position=position, armed=armed, arm_mode=arm_mode,
++                arm_scope="workflow" if active_controller.workflow_armed else None,
+                 arm_idle_remaining_s=remaining,
+                 busy=self.worker_busy, steps_per_mm=xy_scale.scale_number(xy_steps_per_mm),
+                 z_steps_per_mm=xy_scale.scale_number(z_steps_per_mm), max_steps=20000,
+@@ -880,7 +902,9 @@ class Bridge:
+             self.state["treatment"] = None
+         if self.state["phase"] not in ("idle", "live", "review", "done", "recheck_decision"):
+             raise IntentError("INVALID_PHASE", "请等待当前流程结束后再进入人工微调")
+-        self.sink.disarm()
++        preserve = self.controller.workflow_armed and self._workflow_arm_context()
++        if not preserve:
++            self.sink.disarm()
+         base = self.sink.position()
+         self._copy_position(base, self.adjust_position_path)
+         self.adjust_controller = JogController(
+@@ -891,6 +915,8 @@ class Bridge:
+             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
+             on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
+         self.adjust_sink = ControllerJogSink(self.adjust_controller)
++        if preserve and not self.controller.transfer_workflow_arm(self.adjust_controller):
++            self.controller.disarm("ADJUSTMENT_AUTH_EXPIRED")
+         self.adjust_moves = []
+         target_id = self.state["selected"]
+         if not target_id and self.state["targets"]:
+@@ -999,7 +1025,9 @@ class Bridge:
+                 record["focus_attempt"] = (target.get("focus") or {}).get("attempt_id")
+                 target.setdefault("manual_adjustments", []).append(copy.deepcopy(record))
+         self.state["adjustment_history"].append(record)
+-        self.adjust_sink.disarm()
++        if not (not adjustment.get("invalidated") and self._workflow_arm_context()
++                and self.adjust_controller.transfer_workflow_arm(self.controller)):
++            self.adjust_sink.disarm()
+         self.adjust_sink = self.adjust_controller = None
+         self.adjust_moves = []
+         treatment = self.state["treatment"]
+@@ -1027,7 +1055,8 @@ class Bridge:
+         delta = adjustment["delta_steps"]
+         moved = any(delta.values())
+         if action == "adjust.exit":
+-            self._active_sink().disarm()
++            if not self.adjust_controller.workflow_armed:
++                self._active_sink().disarm()
+             if moved or adjustment["invalidated"]:
+                 adjustment["step"] = "confirm"
+                 self._publish()
+@@ -1042,10 +1071,12 @@ class Bridge:
+         if action == "adjust.next":
+             if not moved:
+                 raise IntentError("NO_ADJUSTMENT", "偏移为零，无需确认修正")
+-            self.adjust_sink.disarm()
++            if not self.adjust_controller.workflow_armed:
++                self.adjust_sink.disarm()
+             adjustment["step"] = "confirm"
+         elif action == "adjust.back":
+-            self.adjust_sink.disarm()
++            if not self.adjust_controller.workflow_armed:
++                self.adjust_sink.disarm()
+             adjustment["step"] = "align"
+         elif action == "adjust.commit":
+             if adjustment["step"] != "confirm" or not moved:
+@@ -1196,6 +1227,7 @@ class Bridge:
+             raise IntentError("BUSY", "上一项操作尚未结束")
+         self._refresh_positions()
+         self.worker_busy = True
++        self._motion_cancelled = False
+         self.confirm.reset_cancel()
+         generation = self.generation
+         def run():
+@@ -1203,7 +1235,7 @@ class Bridge:
+                 operation(generation)
+             except Exception as exc:
+                 with self.lock:
+-                    if (self.adjust_controller or self.controller).arm_mode == "session":
++                    if not self._motion_cancelled and (self.adjust_controller or self.controller).arm_mode == "session":
+                         self._active_sink().disarm("WORKER_EXECUTION_ERROR: " + str(exc))
+                     self.state["error"] = str(exc)
+                     self._log("操作失败：" + str(exc))
+@@ -1363,7 +1395,9 @@ class Bridge:
+                 if completed:
+                     action += f"（{intent.steps / xy_steps_per_mm:.2f} mm）"
+             controller = self.adjust_controller or self.controller
+-            if not completed and not at_boundary and controller.arm_mode == "session":
++            cancelled = controller.workflow_armed and result and result.status == "declined"
++            self._motion_cancelled = bool(cancelled)
++            if not completed and not at_boundary and not cancelled and controller.arm_mode == "session":
+                 sink.disarm(", ".join(result.reason_codes) if result else "JOG_EXECUTION_FAILED")
+             adjustment = self.state["adjustment"]
+             if adjustment is not None:
+@@ -1635,6 +1669,10 @@ class Bridge:
+                             self._log(f"扫描失败记录未能保存（{write_error}）")
+                 raise  # Retain the normal worker error path.
+ 
++        # A legacy caller may already have a live continuous grant. Promote
++        # it only after this bridge has validated an actual six-step scan.
++        if not self.controller.workflow_activity(begin=True):
++            raise IntentError("SCAN_NOT_ARMED", "扫描前请重新持续武装")
+         self._launch(run_scan)
+ 
+     def _scan(self, generation, plan, signs, *, footprint=None):
+@@ -2038,11 +2076,17 @@ class Bridge:
+         from demo.jog_panel import JogIntent
+ 
+         expected = visit["start"].copy()
++        sent_any = False
++        def interrupted():
++            if sent_any:
++                raise ValueError("本团已有走位下发，后续操作未完成，请核对位置")
++            raise ValueError("位置或授权变化，已中止本团走位")
++
+         def verify():
+             pos = self.sink.position().to_dict()
+             if (not self._alive(generation) or not self.controller.armed or self.controller.arm_mode != "session"
+                     or any(pos[k] != expected[k] for k in ("known", "reference_epoch", "x_steps", "y_steps", "z_steps"))):
+-                raise ValueError("位置或授权变化，已中止本团走位")
++                interrupted()
+ 
+         def light():
+             lamp = self.light_controller.snapshot()
+@@ -2067,7 +2111,14 @@ class Bridge:
+                                                    sign if key == "y_steps" else 0, abs(delta)))
+                     result = self.sink.last_result
+                     if result is None or result.status != "sent":
++                        if self._motion_cancelled and not sent_any:
++                            raise ValueError("本次回位已取消或确认已超时，未下发走位")
++                        if result and result.status in ("declined", "denied") and not self.controller.armed:
++                            interrupted()
++                        if sent_any:
++                            interrupted()
+                         raise ValueError("未收到成功走位回执，请检查位置后重试")
++                    sent_any = True
+                     expected[key] += delta
+                     verify()
+             with self.lock:
+@@ -2381,7 +2432,8 @@ class Bridge:
+                 image_source="synthetic_residual_from_history" if target else "platform_ledger",
+                 evidence="synthetic_ui_scenario", physical_effect_verified=False)
+         context["readonly"] = bool(target and (not target["included"] or self.state["recheck"] is None) and not self.adjust_sink)
+-        self._active_sink().disarm()
++        if not (self.adjust_controller and self.adjust_controller.workflow_armed and self._workflow_arm_context()):
++            self._active_sink().disarm()
+         self.state["treatment"] = context
+         if target:
+             self.state["selected"] = target_id
+@@ -2693,7 +2745,7 @@ class Bridge:
+         args = payload.get("args", {})
+         if not isinstance(args, dict):
+             raise IntentError("INVALID_ARGS", "args 必须是对象", 400)
+-        if action == "arm" and args != {} and args != {"mode": "session"}:
++        if action == "arm" and args not in ({}, {"mode": "session"}, {"mode": "session", "scope": "workflow"}):
+             raise IntentError("INVALID_ARGS", "arm 仅接受空参数或 mode=session", 400)
+         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+         if action == "camera.capture":
+@@ -2713,6 +2765,7 @@ class Bridge:
+             # Explicit session cancellation is immediate even if the existing
+             # workflow/busy gate subsequently refuses reset or disarm itself.
+             active_controller = self.adjust_controller or self.controller
++            was_workflow = active_controller.workflow_armed
+             if action == "jog" and active_controller.arm_session_timed_out and not self.state["stopped"]:
+                 raise IntentError("JOG_NOT_ARMED", "持续武装已空闲超时，请重新武装")
+             if action in ("disarm", "reset") and active_controller.arm_mode == "session":
+@@ -2733,6 +2786,11 @@ class Bridge:
+                     self._log("已请求停止实机点动；重新归零后才能点动")
+                 else:
+                     self._log("已停止 Mock 流转；重新归零后才能点动")
++            elif action == "disarm" and was_workflow:
++                self._publish()
++            elif action == "workflow.activity":
++                if args or not active_controller.workflow_activity():
++                    raise IntentError("NOT_ARMED", "流程未武装或已过期")
+             elif action == "confirm":
+                 pending = self.confirm.poll_request()
+                 answer = args.get("answer")
+@@ -2740,7 +2798,15 @@ class Bridge:
+                     raise IntentError("INVALID_ANSWER", "确认必须是布尔值", 400)
+                 if not pending or pending["id"] != args.get("id") or pending["deadline"] <= time.monotonic():
+                     raise IntentError("CONFIRM_EXPIRED", "确认已过期或编号不匹配")
+-                if not self.confirm.reply(answer):
++                if pending["kind"] == "motion":
++                    try:
++                        with active_controller.motion_authorization():
++                            accepted = pending["deadline"] > time.monotonic() and self.confirm.reply(answer)
++                    except PermissionError:
++                        accepted = False
++                else:
++                    accepted = self.confirm.reply(answer)
++                if not accepted:
+                     raise IntentError("CONFIRM_EXPIRED", "确认已处理")
+                 self.state["confirmation"] = None
+                 self._publish()
+@@ -2829,9 +2895,17 @@ class Bridge:
+                     if self._active_sink().position().xy() is None:
+                         raise IntentError("POSITION_UNKNOWN", "位置未知：先人工对位并归零")
+                     mode = "session" if args else "once"
+-                    self._active_sink().arm(mode=mode)
+-                    self._log("已持续武装：空闲 15 秒后自动解除" if mode == "session"
+-                        else "已武装：只放行下一次点动尝试")
++                    preparing = args.get("scope") == "workflow"
++                    workflow = mode == "session" and self._workflow_arm_context(preparing=preparing)
++                    if preparing and not workflow:
++                        raise IntentError("WORKFLOW_NOT_READY", "请先准备本轮扫描并确认参考点")
++                    if workflow:
++                        active_controller.arm(mode="session", workflow=True)
++                        self._log("流程已武装：停止、退出流程或连续 10 分钟无操作时解除")
++                    else:
++                        self._active_sink().arm(mode=mode)
++                        self._log("已持续武装：空闲 15 秒后自动解除" if mode == "session"
++                            else "已武装：只放行下一次点动尝试")
+                 elif action == "disarm":
+                     self._active_sink().disarm()
+                     self._publish()
+@@ -2967,6 +3041,8 @@ class Bridge:
+                     self._publish()
+                 else:
+                     raise IntentError("UNKNOWN_INTENT", "未知意图", 400)
++            if action not in ("arm", "disarm", "stop", "reset", "workflow.activity"):
++                (self.adjust_controller or self.controller).workflow_activity()
+             self.seen[request_id] = signature
+             while len(self.seen) > 512:
+                 self.seen.popitem(last=False)
+diff --git a/MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py b/MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py
+index 4ce9d19..c50534b 100644
+--- a/MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py
++++ b/MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py
+@@ -10,7 +10,7 @@ from __future__ import annotations
+ 
+ import logging
+ import time
+-from contextlib import contextmanager
++from contextlib import contextmanager, nullcontext
+ from dataclasses import dataclass
+ from threading import Event, Lock
+ from typing import Any, Callable
+@@ -153,6 +153,7 @@ class Stage2SerialLink:
+         # Only writes (including flush) and close share this lock. The sole
+         # reader must never hold it while waiting for a board response.
+         self._write_lock = Lock()
++        self.motion_write_guard = None
+         self._stop_requested = Event()
+         self._stop_sent = False
+         self._motion_attempted = False
+@@ -402,10 +403,12 @@ class Stage2SerialLink:
+         with self._locked_write() as written:
+             if not stopping:
+                 self._check_stop()
+-            if payload.startswith(b"MOVEXY "):
+-                # An attempted write can fail after sending a partial command.
+-                self._motion_attempted = True
+-            self._write_payload(connection, payload, written)
++            guard = self.motion_write_guard if payload.startswith((b"MOVEXY ", b"PULSEZ ")) else None
++            with guard() if guard is not None else nullcontext():
++                if payload.startswith(b"MOVEXY "):
++                    # An attempted write can fail after sending a partial command.
++                    self._motion_attempted = True
++                self._write_payload(connection, payload, written)
+         sent = payload.decode("ascii", errors="replace").strip()
+         self._emit("tx", sent)
+         foreign_seen = False
+diff --git a/MicroCleaningVision/test/test_kiosk_six.py b/MicroCleaningVision/test/test_kiosk_six.py
+index 686ed89..223372f 100644
+--- a/MicroCleaningVision/test/test_kiosk_six.py
++++ b/MicroCleaningVision/test/test_kiosk_six.py
+@@ -34,7 +34,9 @@ def test_scan_to_force_continue_seals_history(tmp_path, monkeypatch):
+             send(b, "workflow.visit", {"id": key, "x": 0})
+         send(b, "workflow.step", {"step": 3})
+         send(b, "workflow.adaptive", {"enabled": True})
+-        send(b, "arm", {"mode": "session"})
++        # _scan_and_annotate armed once. No additional grant may be needed
++        # for focus, the temporary adjustment controller or the return.
++        assert b.snapshot()["armed"] and b.snapshot()["arm_scope"] == "workflow"
+         send(b, "jog", {"direction": "UP", "steps": START_Z})
+         answer_until_idle(b)
+         send(b, "target.focus", {"id": key})
+@@ -44,11 +46,10 @@ def test_scan_to_force_continue_seals_history(tmp_path, monkeypatch):
+         assert focus["status"] == "focused" and focus["samples"][-1]["phase"] == "verify"
+         send(b, "workflow.step", {"step": 4})
+         send(b, "adjust.enter")
++        assert b.snapshot()["armed"] and b.snapshot()["arm_scope"] == "workflow"
+         send(b, "adjust.exit")
+         send(b, "workflow.step", {"step": 5})
+-        with pytest.raises(IntentError):
+-            send(b, "workflow.visit", {"id": key})
+-        send(b, "arm", {"mode": "session"})
++        assert b.snapshot()["armed"] and b.snapshot()["arm_scope"] == "workflow"
+         with pytest.raises(IntentError, match="已在"):
+             send(b, "workflow.visit", {"id": key})
+         send(b, "jog", {"dx": 1, "dy": 0, "steps": 8})
+@@ -63,6 +64,11 @@ def test_scan_to_force_continue_seals_history(tmp_path, monkeypatch):
+         assert entry["result"]["removal_rate"] is None
+         records = read_ledger(tmp_path / "recheck.db", entry["ledger_id"])
+         assert records[0]["sha256"] == entry["sha256"]
++        assert state["armed"]
++        send(b, "disarm")
++        with pytest.raises(IntentError) as denied:
++            send(b, "workflow.visit", {"id": key})
++        assert denied.value.code == "VISIT_NOT_READY"
+         send(b, "workflow.decide", {"id": key, "choice": "respray"})
+         send(b, "workflow.decide", {"id": key, "choice": "force"})
+         assert not b.snapshot()["busy"]
+diff --git a/MicroCleaningVision/test/test_kiosk_workflow_arm.py b/MicroCleaningVision/test/test_kiosk_workflow_arm.py
+new file mode 100644
+index 0000000..83076c4
+--- /dev/null
++++ b/MicroCleaningVision/test/test_kiosk_workflow_arm.py
+@@ -0,0 +1,342 @@
++"""Six-step software authorization. Real workers, isolated Mock board, no devices."""
++
++import json
++import threading
++import time
++from unittest.mock import patch
++
++import pytest
++
++from demo.web_bridge import Bridge, IntentError
++from microcleaning.control_system.serial.stage2_link import Stage2SerialLink
++from test_kiosk_integrity import action, offline
++from test_scan_workflow import fixture_scan_plan, send
++from test_web_bridge_arm_session import FakeClock
++from test_workflow_end_to_end import _scan_and_annotate
++from test_workflow_focus import START_Z
++
++
++@pytest.fixture
++def station(tmp_path, offline):
++    # Advance only the software idle timer. The independent dialog keeps its
++    # production deadline, and the worker must still wait for an actual answer.
++    clock = FakeClock()
++    bridge = Bridge(tmp_path, mode="mock", arm_clock=clock, tick=.01)
++    try:
++        assert bridge.confirm.timeout == 20
++        yield bridge, clock
++    finally:
++        bridge.close()
++
++
++@pytest.fixture
++def live(station):
++    b, clock = station
++    action(b, "zero")
++    action(b, "camera.open")
++    action(b, "arm", mode="session", scope="workflow")
++    return b, clock
++
++
++@pytest.fixture
++def visit(station, monkeypatch):
++    b, clock = station
++    targets, _, _ = _scan_and_annotate(b, fixture_scan_plan(monkeypatch))
++    key = targets[0]["id"]
++    action(b, "workflow.step", step=3)
++    action(b, "workflow.adaptive", enabled=True)
++    action(b, "arm", mode="session")
++    action(b, "jog", direction="UP", steps=START_Z)
++    assert action(b, "target.focus", id=key)["target_focus"]["status"] == "focused"
++    action(b, "workflow.step", step=4)
++    action(b, "adjust.enter")
++    action(b, "adjust.exit")
++    assert action(b, "workflow.step", step=5)["workflow"]["ready"]
++    # Set up an actual nonzero return, independent of the scan-to-visit
++    # continuity case in test_kiosk_six. A zero-distance visit proves nothing.
++    action(b, "arm", mode="session")
++    action(b, "jog", dx=1, dy=0, steps=32)
++    return b, clock, key
++
++
++def pending(b):
++    with b.changed:
++        assert b.changed.wait_for(lambda: b.snapshot()["confirmation"] is not None, timeout=4)
++        request = b.snapshot()["confirmation"]
++        assert request["kind"] == "motion"
++        assert 0 < request["expires_at"] - time.time() <= 20.1
++        return request["id"]
++
++
++def settle(b):
++    # Never auto-confirm anything after the interruption under test.
++    with b.changed:
++        assert b.changed.wait_for(lambda: not b.worker_busy, timeout=5)
++        state = b.snapshot()
++        assert state["confirmation"] is None
++        return state
++
++
++def xyz(position):
++    return tuple(position[k] for k in ("x_steps", "y_steps", "z_steps"))
++
++
++def checkpoint(b):
++    pos = b.snapshot()["position"]
++    assert pos["known"] and None not in xyz(pos)
++    return len(b.serial.writes), xyz(pos), b.serial.position, b.serial.z_sent
++
++
++def motion(b, start):
++    return [line for line in b.serial.writes[start:]
++            if line.startswith((b"MOVEXY ", b"PULSEZ", b"MCV1|PUMP|"))]
++
++
++def unmoved(b, before, state):
++    start, ledger, board_xy, board_z = before
++    assert motion(b, start) == [], (ledger, xyz(state["position"]), b.serial.writes[start:])
++    assert (b.serial.position, b.serial.z_sent) == (board_xy, board_z)
++    assert b.serial.pending == (0, 0) and b.serial._z_pending == 0
++    if state["stopped"]:
++        # STOP deliberately invalidates the human reference. Never fabricate
++        # known coordinates to make the pre/post comparison pass.
++        assert not state["position"]["known"]
++    else:
++        assert state["position"]["known"] and xyz(state["position"]) == ledger
++        assert xyz(b.sink.position().to_dict()) == ledger
++
++
++def confirm(b, token):
++    send(b, "confirm", {"id": token, "answer": True})
++
++
++def reject_replay(b, token):
++    # send() supplies a fresh request_id, so this tests the stale confirmation
++    # itself, independently of transport de-duplication.
++    with pytest.raises(IntentError) as caught:
++        confirm(b, token)
++    assert caught.value.code == "CONFIRM_EXPIRED"
++
++
++def test_scope_activity_and_idle_boundary(live):
++    b, clock = live
++    assert b.snapshot()["arm_scope"] == "workflow"
++    assert b.snapshot()["arm_idle_remaining_s"] == 600
++    clock.advance(599.75)
++    assert b.snapshot()["armed"]
++    send(b, "workflow.activity")
++    assert b.snapshot()["arm_idle_remaining_s"] == 600
++    for _ in range(4):
++        clock.advance(149)
++        assert b.snapshot()["armed"]
++    clock.advance(3.75)
++    assert b.snapshot()["armed"]
++    clock.advance(.25)
++    assert not b.snapshot()["armed"]
++    assert b.snapshot()["arm_idle_remaining_s"] is None
++    with pytest.raises(IntentError) as expired:
++        send(b, "workflow.activity")
++    assert expired.value.code == "NOT_ARMED" and not b.snapshot()["armed"]
++
++
++def test_reset_cannot_transfer_arm_to_another_workflow(live):
++    b, _ = live
++    assert not action(b, "reset")["armed"]
++    action(b, "zero")
++    assert not action(b, "camera.open")["armed"]
++
++
++def test_real_20_second_dialog_expires_without_revoking_workflow(live, request):
++    b, _ = live
++    before = checkpoint(b)
++    started = time.monotonic()
++    send(b, "jog", {"dx": 1, "dy": 0, "steps": 32})
++    token = pending(b)
++    # No time patching: let the production confirmation bridge expire this
++    # request. The software authorization clock is independent and unexpired.
++    with b.changed:
++        assert b.changed.wait_for(lambda: not b.worker_busy, timeout=24)
++    elapsed = time.monotonic() - started
++    assert 20 <= elapsed < 25
++    state = settle(b)
++    assert state["armed"] and state["arm_scope"] == "workflow"
++    with patch.object(b.confirm, "reply", wraps=b.confirm.reply) as reply:
++        reject_replay(b, token)
++        reply.assert_not_called()
++    unmoved(b, before, state)
++    request.node.user_properties.append(("dialog_elapsed_s", round(elapsed, 3)))
++
++
++def test_exit_while_confirming_does_not_keep_or_restore_grant(live):
++    b, _ = live
++    before = checkpoint(b)
++    send(b, "jog", {"direction": "UP", "steps": 32})
++    old = pending(b)
++    # The six-step home and script-exit buttons both use this exact intent.
++    send(b, "disarm")
++    reject_replay(b, old)
++    state = settle(b)
++    assert not state["armed"]
++    unmoved(b, before, state)
++    action(b, "arm", mode="session", scope="workflow")
++    reject_replay(b, old)
++    unmoved(b, before, b.snapshot())
++
++
++def test_no_implicit_grant_before_scan_or_on_adjustment_exit(station, monkeypatch):
++    b, _ = station
++    action(b, "zero")
++    with pytest.raises(IntentError) as rejected:
++        send(b, "arm", {"mode": "session", "scope": "workflow"})
++    assert rejected.value.code == "WORKFLOW_NOT_READY" and not b.snapshot()["armed"]
++    _scan_and_annotate(b, fixture_scan_plan(monkeypatch))
++    action(b, "disarm")
++    assert not action(b, "adjust.enter")["armed"]
++    assert not action(b, "adjust.exit")["armed"]
++
++
++def test_still_active_after_old_15s_timer_and_late_in_session(visit, request):
++    b, clock, key = visit
++    before = checkpoint(b)
++    clock.advance(575)
++    send(b, "workflow.visit", {"id": key})
++    token = pending(b)
++    # Cross the retired 15-second threshold on both clocks. The actual
++    # production dialog must still be open, with the original token.
++    start = time.monotonic()
++    time.sleep(17)
++    clock.advance(17)
++    waiting = b.snapshot()
++    assert waiting["armed"] and waiting["arm_idle_remaining_s"] == 583
++    assert waiting["confirmation"]["id"] == token
++    elapsed = time.monotonic() - start
++    assert 17 <= elapsed < 20
++    confirm(b, token)
++    state = settle(b)
++    event = state["workflow"]["visits"][-1]
++    assert event["id"] == key and event["arrived"] and not event.get("error")
++    assert xyz(state["position"]) == xyz(event["destination"])
++    assert xyz(event["start"]) == before[1] != xyz(event["destination"])
++    assert len(motion(b, before[0])) == 1
++    assert state["armed"] and state["arm_scope"] == "workflow"
++    request.node.user_properties.append(("late_confirmation", json.dumps({
++        "wall_s": round(elapsed, 3), "dialog_timeout_s": b.confirm.timeout,
++        "idle_remaining_s": waiting["arm_idle_remaining_s"], "arrived": event["arrived"],
++        "moves": len(motion(b, before[0])), "ledger_after": xyz(state["position"]),
++    })))
++
++
++@pytest.mark.parametrize("cause", ["idle", "disarm", "stop"])
++def test_revoked_visit_never_reaches_board_or_approved_reply(visit, cause, request):
++    b, clock, key = visit
++    before = checkpoint(b)
++    send(b, "workflow.visit", {"id": key})
++    token = pending(b)
++    event = b.snapshot()["workflow"]["visits"][-1]
++    assert xyz(event["start"]) == before[1] != xyz(event["destination"])
++    with patch.object(b.confirm, "reply", wraps=b.confirm.reply) as reply:
++        if cause == "idle":
++            clock.advance(600)
++            # No intervening snapshot: the confirmation path itself must
++            # notice expiry even while the 20-second dialog is still open.
++        else:
++            send(b, cause)
++            if cause == "stop":
++                # STOP has its own cancellation path. It may issue a negative
++                # reply; the subsequent expired confirmation must issue none.
++                assert all(call.args == (False,) for call in reply.call_args_list)
++                reply.reset_mock()
++        code = None
++        try:
++            confirm(b, token)
++        except IntentError as error:
++            code = error.code
++        state = settle(b)
++        request.node.user_properties.append(("revoked_visit", json.dumps({
++            "cause": cause, "confirm": code, "reply_calls": reply.call_count,
++            "ledger_before": before[1], "ledger_after": xyz(state["position"]),
++            "known_after": state["position"]["known"], "board_before": before[2],
++            "board_after": b.serial.position, "moves": len(motion(b, before[0])),
++        })))
++        unmoved(b, before, state)
++        assert not state["armed"] and code == "CONFIRM_EXPIRED"
++        reply.assert_not_called()
++    failed = state["workflow"]["visits"][-1]
++    assert not failed["arrived"] and failed.get("error")
++    assert failed["result"]["reasons"] == ["motion_interrupted"]
++    if cause != "idle":
++        return
++
++    action(b, "arm", mode="session")
++    reject_replay(b, token)
++    unmoved(b, before, b.snapshot())
++    send(b, "workflow.visit", {"id": key})
++    retry = pending(b)
++    assert retry != token
++    reject_replay(b, token)
++    assert b.snapshot()["confirmation"]["id"] == retry
++    assert motion(b, before[0]) == []
++    confirm(b, retry)
++    state = settle(b)
++    old, new = state["workflow"]["visits"][-2:]
++    assert old == failed and new["id"] == failed["id"] == key
++    assert new["visit_id"] != failed["visit_id"]
++    assert new["arrived"] and not new.get("error")
++    assert xyz(state["position"]) == xyz(new["destination"])
++    assert len(motion(b, before[0])) == 1
++    reject_replay(b, retry)
++    assert len(motion(b, before[0])) == 1
++    request.node.user_properties.append(("fresh_retry", json.dumps({
++        "same_target": old["id"] == new["id"], "arrived": new["arrived"],
++        "destination": xyz(new["destination"]), "ledger_after": xyz(state["position"]),
++        "moves": len(motion(b, before[0])), "history_retained": old == failed,
++    })))
++
++
++def test_partial_return_reports_already_sent_leg(visit):
++    b, clock, key = visit
++    action(b, "jog", dx=0, dy=1, steps=8)
++    start, position, _, _ = checkpoint(b)
++    send(b, "workflow.visit", {"id": key})
++    confirm(b, pending(b))
++    second = pending(b)
++    assert len(motion(b, start)) == 1
++    clock.advance(600)
++    reject_replay(b, second)
++    state = settle(b)
++    event = state["workflow"]["visits"][-1]
++    assert not event["arrived"] and len(motion(b, start)) == 1
++    assert xyz(state["position"]) == (event["destination"]["x_steps"], *position[1:])
++    assert "已中止" not in event["error"] and "已有走位下发" in event["error"]
++
++
++@pytest.mark.parametrize("axis", ["xy", "z"])
++def test_revoke_after_confirm_before_actual_write(live, monkeypatch, axis):
++    b, clock = live
++    before = checkpoint(b)
++    entered, release = threading.Event(), threading.Event()
++    original = Stage2SerialLink._exchange
++
++    def hold_before_write(link, payload):
++        if payload.startswith((b"MOVEXY ", b"PULSEZ ")):
++            entered.set()
++            assert release.wait(5), "test did not release the worker"
++        return original(link, payload)
++
++    monkeypatch.setattr(Stage2SerialLink, "_exchange", hold_before_write)
++    args = dict(dx=1, dy=0, steps=32) if axis == "xy" else dict(direction="UP", steps=32)
++    send(b, "jog", args)
++    token = pending(b)
++    try:
++        confirm(b, token)
++        assert entered.wait(4), "worker never reached the real dispatch boundary"
++        if axis == "xy":
++            clock.advance(600)  # No UI poll to revoke on the worker's behalf.
++        else:
++            send(b, "disarm")
++    finally:
++        release.set()
++    state = settle(b)
++    unmoved(b, before, state)
++    assert not state["armed"]
++    reject_replay(b, token)
+diff --git a/MicroCleaningVision/webui/adjust.js b/MicroCleaningVision/webui/adjust.js
+index 512e643..37dbe53 100644
+--- a/MicroCleaningVision/webui/adjust.js
++++ b/MicroCleaningVision/webui/adjust.js
+@@ -151,12 +151,12 @@ export function adjustmentHTML(s,{gearMm=.5,gearGroup='fine'}={}) {
+   return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false,false,Array.isArray(s.workflow?.visits))+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
+     positionCard(s).replace('</section>','<div class="adjust-delta"><span class="adjust-delta-heading">本次偏移 </span><b'+rollAttrs('adjust-delta-x',a.delta_mm?.x,{decimals:2,prefix:'ΔX ',suffix:' mm',signed:true})+'>ΔX '+signed(a.delta_mm?.x,2)+' mm</b><span class="adjust-delta-separator"> · </span><b'+rollAttrs('adjust-delta-y',a.delta_mm?.y,{decimals:2,prefix:'ΔY ',suffix:' mm',signed:true})+'>ΔY '+signed(a.delta_mm?.y,2)+' mm</b><small>'+signed(a.delta_steps?.x)+' / '+signed(a.delta_steps?.y)+' 步</small></div></section>')+
+     '<section class="card adjust-reference"><h3>参考点</h3>'+(recovery||button('人工归零 · 以当前为参考点','zero',{},'',busy||hasDelta)+'<p class="muted">只重记参考点，不自动回零。</p>')+'</section>'+
+-    '<section class="card stack adjust-slide-entry"><h3>'+(a.target_id?'当前目标 '+e(a.target_id):'无目标平台微调')+'</h3><p>'+(a.target_id?'按编号进入，滑动预览后确认移动。无需修正可直接退出。':'无目标时只移动平台。')+'</p>'+button('滑动微调 →','slide.open',{id:a.target_id??null},'primary',busy||s.stopped||a.invalidated)+'<p class="muted">每次提交须武装一次并人工确认。</p></section></aside>'+adjustmentScene(s)+'</div><div class="loop-actionbar">'+
++    '<section class="card stack adjust-slide-entry"><h3>'+(a.target_id?'当前目标 '+e(a.target_id):'无目标平台微调')+'</h3><p>'+(a.target_id?'按编号进入，滑动预览后确认移动。无需修正可直接退出。':'无目标时只移动平台。')+'</p>'+button('滑动微调 →','slide.open',{id:a.target_id??null},'primary',busy||s.stopped||a.invalidated)+'<p class="muted">'+(s.arm_scope==='workflow'?'沿用流程武装，每次移动仍须确认。':'每次提交须武装一次并人工确认。')+'</p></section></aside>'+adjustmentScene(s)+'</div><div class="loop-actionbar">'+
+     button('退出微调','adjust.exit',{},'ghost',busy)+'<span class="grow"></span>'+button('下一步：确认修正 →','adjust.next',{},'primary',busy||!hasDelta||s.stopped||a.invalidated)+'</div></section>';
+ }
+ 
+ export function renderAdjustment(root,data) {
+   const s=data.state||{},a=s.adjustment||{},pad=adjustmentPadData(s);
+   root.innerHTML=adjustmentHTML(s,data);
+-  fill(root,'#adjust-arm','mcv-arm',{armed:s.armed&&!a.invalidated,disabled:!!s.busy||!a.base_position?.known||s.stopped||a.invalidated,reason:pad.reason});
++  if(s.arm_scope!=='workflow')fill(root,'#adjust-arm','mcv-arm',{armed:s.armed&&!a.invalidated,disabled:!!s.busy||!a.base_position?.known||s.stopped||a.invalidated,reason:pad.reason});
+ }
+diff --git a/MicroCleaningVision/webui/app.js b/MicroCleaningVision/webui/app.js
+index 4344b5f..c8c1ab0 100644
+--- a/MicroCleaningVision/webui/app.js
++++ b/MicroCleaningVision/webui/app.js
+@@ -45,6 +45,19 @@ if(globalThis.ResizeObserver){
+   this.headerObserver.observe(header);
+ }
+ this.addEventListener('click',event=>this.click(event));
++// Local interactions such as drawing and scrolling need not send an intent.
++// Record only trusted input, never SSE, video, timers or simulated clicks.
++const activity=event=>{
++  if(!event.isTrusted||!this.online||this.state?.arm_scope!=='workflow'||this.state.confirmation||
++     this.state.busy||event.target.closest?.('[data-action="stop"],[data-action="disarm"],[data-action="reset"],[data-action="confirm"]'))return;
++  const now=performance.now();
++  if(now-this.lastActivity<1000)return;
++  this.lastActivity=now;
++  this.workflowSignal('workflow.activity');
++};
++for(const event of ['pointerdown','keydown','wheel'])this.addEventListener(event,activity,{capture:true,passive:true});
++this.leavePage=()=>{if(this.state?.arm_scope==='workflow')this.workflowSignal('disarm',true)};
++window.addEventListener('pagehide',this.leavePage);
+ this.addEventListener('annotation-save',event=>this.saveAnnotation(event));
+ this.addEventListener('annotation-cancel',()=>this.cancelAnnotation());
+ this.addEventListener('pointerdown',event=>this.holdStart(event));
+@@ -82,7 +95,12 @@ this.events.onopen=()=>{this.online=true;this.network();this.renderHeader()};
+ this.events.onerror=()=>{this.online=false;this.network();this.renderHeader()};
+ this.renderPage();
+ }
+-disconnectedCallback(){window.removeEventListener('popstate',this.historyTrap);window.removeEventListener('blur',this.stopInteraction);document.removeEventListener?.('visibilitychange',this.visibilityStop);stopHoldVisual(this.holdTarget);this.headerObserver?.disconnect();this.events?.close();clearInterval(this.clockTimer);clearTimeout(this.holdTimer)}
++disconnectedCallback(){window.removeEventListener('pagehide',this.leavePage);window.removeEventListener('popstate',this.historyTrap);window.removeEventListener('blur',this.stopInteraction);document.removeEventListener?.('visibilitychange',this.visibilityStop);stopHoldVisual(this.holdTarget);this.headerObserver?.disconnect();this.events?.close();clearInterval(this.clockTimer);clearTimeout(this.holdTimer)}
++workflowSignal(intent,keepalive=false){
++  fetch('/api/intents',{method:'POST',keepalive,headers:{'Content-Type':'application/json','X-MCV-Token':this.state.csrf_token},
++    body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent,args:{}})})
++    .then(r=>{if(!r.ok&&!keepalive)this.load()}).catch(()=>{if(!keepalive)this.load()});
++}
+ async load(){try{const r=await fetch('/api/state');if(!r.ok)throw Error();this.accept(await r.json())}catch{this.online=false;this.network();this.renderHeader()}}
+ accept(s){
+   const previous=this.state;
+@@ -107,11 +125,19 @@ accept(s){
+     if(this.overlay==='annotation-discard'){this.overlay=null;this.closeModal(false)}
+   }
+   if(['treatment','slide-align'].includes(this.route)&&!s.treatment?.active)route='work';
++  let pendingExit;
+   if(this.pendingNavigation&&previous?.adjustment?.active&&!s.adjustment?.active){
+-    route=this.pendingNavigation.id;
+-    this.reviewMode=this.pendingNavigation.mode||null;
+-    this.flowStep=this.pendingNavigation.step??null;
++    const next=this.pendingNavigation;
+     this.pendingNavigation=null;
++    if(['home','gallery'].includes(next.id)){
++      // Keep the workspace visible until normal navigation verifies release.
++      route='work';
++      pendingExit=next;
++    }else{
++      route=next.id;
++      this.reviewMode=next.mode||null;
++      this.flowStep=next.step??null;
++    }
+   }
+   const nextScale=validStepsPerMm(s.steps_per_mm,DEFAULT_XY_STEPS_PER_MM);
+   if(nextScale!==this._lastStepsPerMm){
+@@ -125,6 +151,7 @@ accept(s){
+   if(route!==this.route){this.route=route;history.replaceState(null,'','#'+route)}
+   this.online=true;this.network();this.renderPage();this.renderConfirmation();
+   if(this.logOpen)this.renderLogs();
++  if(pendingExit)void this.navigate(pendingExit.id,pendingExit.mode,{step:pendingExit.step});
+ }
+ network(){this.querySelector('#network').innerHTML=this.online?'':'<div class="offline" role="status">桥未连接 · 操作暂停 · 正在重连</div>';this.querySelector('mcv-slide-align')?.updateState(this.state,{online:this.online});if(!this.online){this.querySelector('mcv-jog')?.setOffline();this.querySelector('mcv-live-view')?.setOffline()}}
+ currentFlowStep(){
+@@ -164,7 +191,7 @@ renderHeader(){
+   header.innerHTML='<header class="topbar'+(compact?' kiosk-header':'')+'">'+
+   '<button type="button" class="logo" data-logo data-action="nav" data-args="{&quot;id&quot;:&quot;home&quot;}" aria-label="回主页" title="点按回主页 · 长按 4 秒进入维护">MCV</button>'+
+   '<div class="topbar-workflow"></div><div class="topbar-controls">'+
+-  (compact?'<div class="header-safety">'+scanSafetyHTML(state,true)+'</div>'+
++  (compact?'<div class="header-safety"><strong data-arm-status role="status"></strong>'+scanSafetyHTML(state,true)+'</div>'+
+     '<details class="kiosk-menu mode-menu"><summary><span data-bridge-mode></span></summary>'+
+     '<div class="menu-panel">'+status+'<p>'+(state.mode==='real'?'采像与运动使用实机。电源、硬件 ARM 和实际位置无信号。':'仅在本机演练，不驱动设备。')+'</p></div></details>'+
+     '<details class="kiosk-menu tools-menu"><summary>工具</summary><div class="menu-panel">'+toolItems+
+@@ -176,6 +203,14 @@ renderHeader(){
+   header.querySelector('header').classList.toggle('kiosk-subpage',
+     ['annotation','slide-align','detect','jog'].includes(this.route)||!!state.adjustment?.active);
+   const mode=header.querySelector('[data-bridge-mode]');
++  const authorization=header.querySelector('[data-arm-status]');
++  if(authorization){
++    const label=!this.online?'武装状态未知':!state.armed?'未武装':state.arm_scope==='workflow'?'流程已武装':
++      state.arm_mode==='session'?'持续武装中':'单次已武装';
++    if(authorization.textContent!==label)authorization.textContent=label;
++    authorization.classList.toggle('is-armed',!!(this.online&&state.armed));
++    authorization.title=state.arm_scope==='workflow'?'停止、退出流程或连续 10 分钟无操作后解除':'';
++  }
+   const modeLabel=state.mode==='real'?'实机':state.mode==='mock'?(compact?'模拟':'MOCK'):'待连接';
+   const camera=header.querySelector('[data-camera-status]');
+   const cameraLabel=cameraStatus(this.state,this.online);
+@@ -220,6 +255,14 @@ if(leavingAdjustment){this.pendingNavigation=destination;if(!['work','slide-alig
+  if(!pages.has(id))id='home';if(id==='annotation'&&!this.annotationDraft)id=this.reviewRoute();if(id==='treatment'&&!this.state?.treatment?.active)id=this.reviewRoute();
+ if(id==='slide-align'&&!this.state?.treatment?.active){await this.openSlide(null);return}
+ if(id==='gallery'&&!this.state?.maintenance){this.notify('请先解锁维护菜单');return}
++if(['home','gallery'].includes(id)&&this.state?.arm_scope==='workflow'){
++  const session=this.state.session,origin=this.route;
++  if(!await this.send('disarm')||this.route!==origin)return;
++  if(!this.online||this.state?.session!==session||this.state?.armed!==false){
++    this.notify('未能确认武装已解除，请核对状态后再退出');return;
++  }
++  if(id==='gallery'&&!this.state.maintenance){this.notify('请先解锁维护菜单');return}
++}
+ this.reviewMode=mode;this.flowStep=step;history.replaceState(null,'','#'+id);this.route=id;this.renderPage();
+ if(id==='jog')await this.querySelector?.('mcv-jog')?.loading;
+ }
+@@ -310,6 +353,10 @@ if(intent==='stop'||(intent==='confirm'&&args.answer===false)){
+ }
+ if(['target.spray','target.recheck'].includes(intent)&&this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return false}
+ if(!this.online||!this.state){this.notify('桥未连接，未发送操作');return false}
++if(intent==='arm'&&args.mode==='session'&&this.route==='work'&&!this.state.workflow&&
++   this.state.phase==='live'&&this.state.camera&&(this.mockWorkflowEntry||this.state.mode==='real')){
++  args={mode:'session',scope:'workflow'};
++}
+ if(intent==='target.enter')return this.treatmentRequest('enter',{id:args.id??null},source);
+ if(['slide-align','treatment'].includes(this.route)){
+  if(intent==='arm')return this.treatmentRequest('move',{phase:'arm'},source);
+@@ -427,7 +474,10 @@ if(action==='calibration.measure'||action==='calibration.approve'){
+   return;
+ }
+ if(action==='workflow.image'){this.workspaceFrame=args.kind;this.renderPage();return}
+-if(action==='workflow.mock-entry'){this.mockWorkflowEntry=!this.mockWorkflowEntry;this.renderPage();return}
++if(action==='workflow.mock-entry'){
++  if(this.mockWorkflowEntry&&this.state.arm_scope==='workflow'&&!await this.send('disarm'))return;
++  this.mockWorkflowEntry=!this.mockWorkflowEntry;this.renderPage();return
++}
+ if(action==='slide.open'){await this.openSlide(Object.hasOwn(args,'id')?args.id:this.state?.adjustment?.target_id??this.state?.treatment?.target_id??null);return}
+ if(action==='slide.close'){if(this.querySelector('mcv-slide-align')?.hasPending||this.state?.busy){this.notify('位置未落账：请先确认或撤销');return}await this.navigate(this.slideSource||'work');return}
+ if(action==='treatment.select'){await this.send('target.enter',{id:args.id});return}
+diff --git a/MicroCleaningVision/webui/qa/ux-exit.mjs b/MicroCleaningVision/webui/qa/ux-exit.mjs
+new file mode 100644
+index 0000000..5567e27
+--- /dev/null
++++ b/MicroCleaningVision/webui/qa/ux-exit.mjs
+@@ -0,0 +1,73 @@
++// Navigation only. Feed the shell the adjustment completion event, then hold
++// the disarm reply so a premature change of either route or URL is observable.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {startQA} from './qa-delta12.mjs';
++
++test('workflow exit waits for release on both routes, including after adjustment', async t => {
++  const qa = await startQA('workflow-exit', {viewport:{width:800,height:480}});
++  t.after(() => qa.close());
++  await qa.unlockGallery();
++  await qa.sync();
++  const results = await qa.page.evaluate(async () => {
++    const shell = document.querySelector('mcv-shell');
++    shell.events.close();
++    const original = window.fetch;
++    const initial = shell.state;
++    const snapshot = () => [shell.route,location.hash,shell.state.armed];
++    const rows = [];
++    for (const id of ['home','gallery','jog','detect']) {
++      for (const adjustment of [true,false]) {
++        const exit = ['home','gallery'].includes(id);
++        for (const success of exit ? [false,true] : [true]) {
++          const gate = Promise.withResolvers(), intents = [];
++          window.fetch = async (url,options) => {
++            if (url !== '/api/intents') return original(url,options);
++            intents.push(JSON.parse(options.body).intent);
++            await gate.promise;
++            if (!success) return Response.json({message:'解除失败'},{status:409});
++            return original(url,options);
++          };
++          shell.state = initial;
++          await shell.navigate('work');
++          shell.state = {...initial, armed:true,arm_mode:'session',arm_scope:'workflow',
++            adjustment:{active:adjustment,step:'confirm'}};
++          const navigation = shell.navigate(id);
++          if (adjustment) {
++            if (shell.overlay !== 'adjust-navigation') throw Error('Missing adjustment prompt');
++            shell.overlay = null;
++            shell.closeModal(false);
++            shell.accept({...shell.state,adjustment:{active:false}});
++          }
++          const held = snapshot();
++          gate.resolve();
++          await navigation;
++          // A pending destination resumes in the state handler, independently
++          // of the promise that opened the original adjustment dialog.
++          if (intents.length) {
++            const limit = performance.now()+3000;
++            while (performance.now()<limit && (success ? shell.route!==id :
++              !shell.querySelector('mcv-toast')?.textContent.includes('解除失败'))) {
++              await new Promise(resolve=>setTimeout(resolve,10));
++            }
++          }
++          rows.push({id,adjustment,success,exit,held,after:snapshot(),intents,
++            failed:shell.querySelector('mcv-toast')?.textContent.includes('解除失败')||false});
++        }
++      }
++    }
++    window.fetch = original;
++    return rows;
++  });
++  assert.equal(results.length,12);
++  for (const row of results) {
++    const {id,success,exit,held,after,intents,failed} = row;
++    const detail = JSON.stringify(row);
++    assert.deepEqual(intents,exit ? ['disarm'] : [],detail);
++    if (exit) assert.deepEqual(held,['work','#work',true],detail);
++    if (!success) assert.ok(failed,detail);
++    const destination = success ? id : 'work';
++    assert.deepEqual(after,[destination,'#'+destination,!exit||!success],detail);
++  }
++  assert.deepEqual(qa.pageErrors,[]);
++});
+diff --git a/MicroCleaningVision/webui/qa/ux-visit.mjs b/MicroCleaningVision/webui/qa/ux-visit.mjs
+index a8fdf57..aad42ab 100644
+--- a/MicroCleaningVision/webui/qa/ux-visit.mjs
++++ b/MicroCleaningVision/webui/qa/ux-visit.mjs
+@@ -18,9 +18,13 @@ const fixture=`
+ import sys,threading,pytest
+ from pathlib import Path
+ sys.path.insert(0,'test')
+-from test_kiosk_six import setup_scan,send,answer_until_idle,START_Z
+-from demo.web_bridge import Server
+-b,key,_,_=setup_scan(Path(sys.argv[1])/'bridge',pytest.MonkeyPatch())
++from test_kiosk_six import send,answer_until_idle,START_Z,fixture_scan_plan,_scan_and_annotate
++from test_web_bridge_arm_session import FakeClock
++from demo.web_bridge import Bridge,Server
++clock=FakeClock()
++b=Bridge(Path(sys.argv[1])/'bridge',mode='mock',tick=.01,arm_clock=clock)
++targets,_,_=_scan_and_annotate(b,fixture_scan_plan(pytest.MonkeyPatch()))
++key=targets[0]['id']
+ assert b.mode=='mock'
+ h=b.snapshot()['panorama']['height_px']
+ send(b,'target.annotate',{'geometry':{'shape':'rect','points':[[24,h-32],[48,h-32],[48,h-8],[24,h-8]]}})
+@@ -35,26 +39,15 @@ send(b,'target.focus',{'id':key})
+ state,_=answer_until_idle(b,timeout=45)
+ assert state['target_focus']['status']=='focused'
+ send(b,'workflow.step',{'step':2})
+-b.timeout=20
+-# Only the first step-5 return in this isolated Mock fixture needs the
+-# normal 20 s dialog. setup_scan's other dialogs, including retry, use 6 s.
+-fixture_ask=b.confirm._ask
+-def first_visit_dialog(kind,lines):
+-    w=b.state.get('workflow') or {}
+-    if kind!='motion' or w.get('page')!=5 or len(w.get('visits',[]))!=1:
+-        return fixture_ask(kind,lines)
+-    del b.confirm._ask
+-    original=b.confirm.timeout
+-    try:
+-        b.confirm.timeout=20
+-        return fixture_ask(kind,lines)
+-    finally:
+-        b.confirm.timeout=original
+-b.confirm._ask=first_visit_dialog
++assert b.confirm.timeout==20
+ server=Server(('127.0.0.1',0),b)
+ threading.Thread(target=server.serve_forever,daemon=True).start()
+ print('http://127.0.0.1:'+str(server.server_port),flush=True)
+-try: sys.stdin.buffer.read(1)
++try:
++    # Advance only the injected idle clock. Keep the real confirmation
++    # deadline, HTTP dispatch and all worker/serial behavior intact.
++    while signal:=sys.stdin.buffer.read(1):
++        clock.advance({b'I':600,b'L':17}[signal])
+ finally:
+     b.close()
+     server.shutdown()
+@@ -209,9 +202,9 @@ async function checkHeldTarget(id,natural){
+     return shell.send(intent,intent==='arm'?{mode:'session'}:{});
+   },action);
+   assert.ok(await mockCommand('arm'));
+-  if(natural)await page.waitForTimeout(14300);
+   const prior=await state(),requests=[];
+   assert.ok(prior.armed&&prior.focus_requirements.armed_session&&prior.selected!==id);
++  assert.equal(prior.arm_scope,'workflow');
+   const record=r=>{
+     if(r.method()==='POST'&&new URL(r.url()).pathname==='/api/intents'){
+       const body=r.postDataJSON();
+@@ -224,7 +217,8 @@ async function checkHeldTarget(id,natural){
+   await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
+   await page.mouse.down();
+   const start=Date.now();
+-  if(!natural)assert.ok(await mockCommand('disarm'));
++  if(natural)child.stdin.write('I');
++  else assert.ok(await mockCommand('disarm'));
+   await page.waitForTimeout(natural?950:420);
+   await page.evaluate(()=>document.querySelector('mcv-shell').load());
+   const beforeUp=await held.evaluate(el=>{
+@@ -449,6 +443,9 @@ try{
+   await wait(()=>document.querySelector('mcv-shell').state.selected==='T1');
+   await tap('去对焦 →');
+   await page.locator('.six[data-step="3"]').waitFor();
++  await tap('持续武装');
++  await wait(()=>document.querySelector('mcv-shell').state.arm_scope==='workflow');
++  assert.equal(await page.locator('[data-arm-status]').innerText(),'流程已武装');
+   await page.waitForTimeout(300);
+   await appearance('focus',['.six-chart h2']);
+   await snap('03-curve');
+@@ -505,8 +502,8 @@ try{
+     assert.ok(item.fitted,'both axes must fit without scrolling the diagram');
+     for(const d of [item.x,item.y])assert.ok(d.ticks===13&&d.labels>=7&&d.minGap>=3&&d.titleGap>=5,JSON.stringify(item));
+   }
+-  await tap('武装一次');
+-  await wait(()=>document.querySelector('mcv-shell').state.armed);
++  assert.equal((await state()).arm_scope,'workflow');
++  assert.equal(await page.locator('[data-arm-status]').innerText(),'流程已武装');
+   const marker=page.locator('mcv-slide-align [data-marker="x"]');
+   await marker.scrollIntoViewIfNeeded();
+   const b=await marker.boundingBox(),cdp=await page.context().newCDPSession(page);
+@@ -553,8 +550,8 @@ try{
+     return {jogVisible:jog.top>=rail.top&&jog.bottom<=rail.bottom,skipSecondary:!document.querySelector('.six [data-action="workflow.finish"]').classList.contains('primary')};
+   });
+   console.log(JSON.stringify({deltaX:record.delta_steps.x,activeTreatment:!!s.treatment?.active,...view}));
+-  await tap('持续武装');
+-  await wait(()=>document.querySelector('mcv-shell').state.armed);
++  assert.equal((await state()).arm_scope,'workflow');
++  assert.equal(await page.locator('[data-arm-status]').innerText(),'流程已武装');
+   await tap('手动点动');
+   const jump=page.locator('[data-directions-jump]');
+   await jump.waitFor();
+@@ -578,19 +575,27 @@ try{
+   await page.waitForFunction(x=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.position.x_steps!==x},record.position.x_steps);
+   await tap('← 返回流程');
+   await page.locator('.six[data-step="5"]').waitFor();
+-  if(!(await state()).armed)await tap('持续武装');
+-  // The real 15 s idle clock restarts when the movement is requested.
+-  // Only this first return uses the standard 20 s confirmation window.
+-  await page.waitForFunction(()=>{
+-    const s=document.querySelector('mcv-shell').state;
+-    return s.armed&&s.arm_idle_remaining_s!=null&&s.arm_idle_remaining_s<=2;
+-  },null,{timeout:16000});
++  const beforeReturn=await state();
++  assert.equal(beforeReturn.arm_scope,'workflow');
+   await tap('确认回位并复检');
+   await page.locator('#modal mcv-confirm').waitFor();
++  const stale=(await state()).confirmation.id;
++  child.stdin.write('I');
+   await page.waitForFunction(()=>!document.querySelector('mcv-shell').state.armed,null,{timeout:5000});
+-  assert.ok((await state()).confirmation);
+-  await confirm();
++  const rejectStale=async()=>{
++    const result=await page.evaluate(async id=>{
++      const s=document.querySelector('mcv-shell').state;
++      if(s.mode!=='mock')throw Error('Mock fixture required');
++      const res=await fetch('/api/intents',{method:'POST',headers:{'Content-Type':'application/json','X-MCV-Token':s.csrf_token},
++        body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent:'confirm',args:{id,answer:true}})});
++      return [res.ok,(await res.json()).error];
++    },stale);
++    assert.deepEqual(result,[false,'CONFIRM_EXPIRED']);
++  };
++  await rejectStale();
+   await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.workflow.visits.length===1});
++  assert.deepEqual((await state()).position,beforeReturn.position);
++  assert.equal(await page.locator('[data-arm-status]').innerText(),'未武装');
+   const failed=(await state()).workflow.visits[0];
+   assert.equal(failed.arrived,false);
+   assert.match(failed.error,/位置或授权变化，已中止本团走位/);
+@@ -600,6 +605,14 @@ try{
+   await tap('持续武装');
+   await wait(()=>document.querySelector('mcv-shell').state.focus_requirements.armed_session);
+   await tap('确认回位并复检');
++  await page.locator('#modal mcv-confirm').waitFor();
++  const retry=(await state()).confirmation.id;
++  assert.notEqual(retry,stale);
++  await rejectStale();
++  assert.equal((await state()).confirmation.id,retry);
++  child.stdin.write('L');
++  await wait(()=>document.querySelector('mcv-shell').state.arm_idle_remaining_s===583);
++  assert.equal((await state()).arm_scope,'workflow');
+   await confirm();
+   await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.workflow.visits.length===2});
+   const [old,visit]=(await state()).workflow.visits;
+@@ -631,6 +644,7 @@ try{
+   const notice=await page.locator('.six-finish-note').boundingBox();
+   assert.ok(notice.y>=0&&notice.y+notice.height<=480);
+   assert.match(await page.locator('.six-finish-note').innerText(),/自动跳过.*回位.*保留/);
++  assert.match(await page.locator('.six-finish-note').innerText(),/保存将结束本轮并解除武装/);
+   await tap('登记补喷');
+   await wait(()=>document.querySelector('mcv-shell').state.workflow.decisions.length===1);
+   await snap('05-suggestion');
+@@ -641,6 +655,24 @@ try{
+   await wait(()=>document.querySelector('mcv-shell').state.workflow?.stage==='done');
+   await wait(()=>!document.querySelector('mcv-shell').state.busy);
+   await snap('06-complete');
++  assert.equal((await state()).armed,false);
++  assert.equal(await page.locator('[data-arm-status]').innerText(),'未武装');
++  assert.equal(await page.locator('[data-run-ended]').innerText(),'本轮已结束 · 武装已解除');
++  assert.equal(await page.locator('[data-previous-warning]').innerText(),'此前尝试 · T1 复检未完成');
++  assert.equal(await page.locator('.six-history [role="alert"]').filter({hasText:'T1 复检未完成'}).count(),0);
++  assert.deepEqual(await page.evaluate(async()=>{
++    const {sixHTML}=await import('/loop.js');
++    const s=structuredClone(document.querySelector('mcv-shell').state),v=s.workflow.visits.at(-1);
++    const current=change=>{
++      const snap=structuredClone(s);
++      Object.assign(snap.workflow.visits.at(-1),change);
++      const tmp=document.createElement('template');
++      tmp.innerHTML=sixHTML(snap,true,'');
++      return [...tmp.content.querySelectorAll('.six-history [role="alert"]')].some(el=>el.textContent==='T1 复检未完成');
++    };
++    return [current({sha256:null}),current({record_error:'本轮记录损坏'}),current({id:'T2'}),
++      current({destination:{...v.destination,reference_epoch:'changed'}}),current({attempt_id:'changed'})];
++  }),[true,true,true,true,true]);
+   const map=await page.locator('.six-overview>figure').elementHandle();
+   await page.setViewportSize({width:1280,height:800});
+   await page.locator('.six .panorama-rail>figure').waitFor();
+@@ -674,6 +706,7 @@ try{
+   await wait(()=>document.querySelector('#modal [data-report-json]')?.textContent?.trim().startsWith('{'));
+   await snap('06-json');
+   const raw=JSON.parse(await page.locator('#modal [data-report-json]').textContent());
++  assert.ok(raw.warnings.includes('T1 复检未完成'),'the archive must retain the original warning');
+   assert.equal(raw.recheck.decisions.length,2);
+   assert.equal(raw.recheck.decisions[1].early_finish,true);
+   await page.locator('#modal [data-action="overlay.close"]').tap();
+diff --git a/MicroCleaningVision/webui/six-step.js b/MicroCleaningVision/webui/six-step.js
+index 1befddc..1c81a52 100644
+--- a/MicroCleaningVision/webui/six-step.js
++++ b/MicroCleaningVision/webui/six-step.js
+@@ -89,6 +89,21 @@ function supersededVisit(s,v,t){
+ function history(s,panorama){
+   const w=s.workflow, visits=w.visits||[],decisions=w.decisions||[];
+   const active=(s.targets||[]).filter(t=>t.included);
++  function warning(issue){
++    // The archive emits this summary once for each attempt without a
++    // capture hash. Keep it current unless ALL such attempts are identified
++    // pre-motion aborts and a newer matching, verified receipt exists.
++    const target=active.find(t=>issue===t.id+' 复检未完成');
++    if(w.stage==='done'&&target){
++      const same=visits.filter(v=>v.id===target.id),last=same.at(-1);
++      const missing=same.filter(v=>!v.sha256);
++      if(last?.sha256&&!last.record_error&&!last.unverified_result_sha256&&missing.length&&
++         missing.every(v=>supersededVisit(s,v,target))){
++        return '<p class="muted" data-previous-warning>此前尝试 · '+e(issue)+'</p>';
++      }
++    }
++    return '<p role="alert">'+e(issue)+'</p>';
++  }
+   const arrived=active.filter(t=>visits.some(v=>v.id===t.id&&v.arrived&&current(v,t))).length;
+   const excluded=(s.targets||[]).length-active.length;
+   const automatic=decisions.filter(d=>d.early_finish).length;
+@@ -100,7 +115,7 @@ function history(s,panorama){
+     '<p class="muted">按回执计数，未核验实际位置。</p><p class="six-warn">未接泵，无真实喷射。</p></div>';
+   return '<section class="six-history"><div class="six-overview">'+metrics+
+     (panorama?'<figure inert>'+panorama+'<figcaption>扫描原图 · 仅供核对目标</figcaption></figure>':'')+'</div>'+
+-    (w.warnings||[]).map(issue=>'<p role="alert">'+e(issue)+'</p>').join('')+
++    (w.warnings||[]).map(warning).join('')+
+     (s.targets||[]).map(t=>{
+       const items=visits.filter(v=>v.id===t.id),actions=decisions.filter(d=>d.id===t.id);
+       return '<article class="card" data-included="'+!!t.included+'"><h3>'+e(t.id)+'　'+(t.included?items.length+' 次记录':'已排除')+'</h3>'+
+@@ -205,10 +220,11 @@ export function workspace(s,{online,deviceControls,views}){
+         d.id===r.id&&d.visit_id===(visit?.visit_id??null)&&d.attempt_id===(r.focus?.attempt_id??null)&&
+         ['skip','force'].includes(d.choice));
+     }).length;
+-    actions=step('← 人工微调',4)+(unresolved?
+-      '<p class="six-finish-note">保存将自动跳过 '+unresolved+' 个未作最终决定的目标，已完成的回位记录保留。</p>':'');
++    actions=step('← 人工微调',4)+'<p class="six-finish-note">保存将结束本轮并解除武装。'+
++      (unresolved?'未作最终决定的 '+unresolved+' 团自动跳过，回位记录保留。':'')+'</p>';
+   }else{
+-    left+=views.report;
++    left+=views.report+(w.stage==='done'?'<p class="muted" data-run-ended>本轮已结束'+
++      (s.armed?'':' · 武装已解除')+'</p>':'');
+     right=history(s,views.panorama);
+   }
+   if(n!==6) actions+=btn(n===5?'保存报告 →':'提前结束并保存','workflow.finish',{},
+diff --git a/MicroCleaningVision/webui/slide-align.js b/MicroCleaningVision/webui/slide-align.js
+index 0bdd2d5..203794d 100644
+--- a/MicroCleaningVision/webui/slide-align.js
++++ b/MicroCleaningVision/webui/slide-align.js
+@@ -91,7 +91,7 @@ export class SlideAlign extends HTMLElement{
+     const actual=s.treatment.nozzle_mm,epsilon=.51/s.steps_per_mm;
+     if(actual&&['x','y'].every(axis=>Number.isFinite(actual[axis])&&Math.abs(actual[axis]-f.expected[axis])<=epsilon)){
+      if(['x','y'].every(axis=>Math.abs(actual[axis]-this.pending.goal[axis])<=epsilon)){this.pending=null;this.preview=copy(actual);this.message='已确认 · 与账本一致'}
+-     else {this.pending.flight=null;this.pending.phase='next';this.message='待确认 · 下一段需重新武装'}
++     else {this.pending.flight=null;this.pending.phase='next';this.message=s.arm_scope==='workflow'?'待确认 · 下一段':'待确认 · 下一段需重新武装'}
+     }else {this.pending=null;this.preview=copy(s.treatment.nozzle_mm);this.message='已撤销 · 已回到账本位置'}
+    }
+   }else if(!this.pending&&!this.drags.size&&!hadPreview)this.preview=copy(s.treatment?.nozzle_mm);
+@@ -144,8 +144,9 @@ export class SlideAlign extends HTMLElement{
+   if(preview){const x=preview.x*this.scale.x,y=preview.y*this.scale.y;spray.setAttribute('transform','translate('+x+' '+y+')');projection.setAttribute('d','M '+x+' '+(this.origin.y+6*this.scale.y)+' V '+y+' H '+(this.origin.x+6*this.scale.x));this.dataset.previewX=String(preview.x);this.dataset.previewY=String(preview.y)}
+   for(const node of this.querySelectorAll('[data-action="target.spray"],[data-action="target.recheck"]')){const disabled=pending||s.busy||s.stopped||a.readonly||a.invalidated;node.disabled=!!disabled;node.title=pending?'位置未落账：请先处理待确认项':disabled?'当前目标不可处理':''}
+   for(const node of this.querySelectorAll('[data-action="slide.close"],[data-action="adjust.exit"]')){node.disabled=pending||!!s.busy;node.title=pending?'位置未落账：请先确认或撤销':''}
+-  const arm=this.querySelector('[data-action="arm"]');arm.hidden=!!this.pending;arm.disabled=!!(s.armed||s.busy||s.stopped||a.readonly||a.invalidated||!s.position?.known||!this.online||this.drags.size);
++  const arm=this.querySelector('[data-action="arm"]');arm.hidden=!!this.pending||s.arm_scope==='workflow';arm.disabled=!!(s.armed||s.busy||s.stopped||a.readonly||a.invalidated||!s.position?.known||!this.online||this.drags.size);
+   const next=this.querySelector('.slide-next');next.hidden=this.pending?.phase!=='next';next.disabled=!!(this.continuing||s.busy||s.confirmation||s.stopped||!this.online);
++  next.textContent=s.arm_scope==='workflow'?'确认下一段':'重新武装并提交下一段';
+   this.querySelector('.slide-cancel').hidden=this.pending?.phase!=='next';
+   const submit=this.querySelector('.slide-submit');submit.hidden=!!this.pending;submit.disabled=!this.hasPreview||!!this.drags.size||!!movementReason(s,this.online)||!!s.confirmation;
+   const undo=this.querySelector('.slide-undo');undo.hidden=!!this.pending;undo.disabled=!pending;
+@@ -198,7 +199,7 @@ export class SlideAlign extends HTMLElement{
+   if(local.dataset.slideLocal==='undo')this.undoPreview();
+   if(local.dataset.slideLocal==='submit')await this.submitPreview();
+   if(local.dataset.slideLocal==='cancel'&&this.pending?.phase==='next'){this.pending=null;this.preview=copy(this.state.treatment.nozzle_mm);this.message='剩余预览已撤销 · 已完成位移保留在账本';this.schedule()}
+-  if(local.dataset.slideLocal==='next'&&this.pending?.phase==='next'&&!this.continuing){this.continuing=true;local.disabled=true;try{if(await this.send('arm'))await this.submitSegment()}finally{this.continuing=false;this.schedule()}}
++  if(local.dataset.slideLocal==='next'&&this.pending?.phase==='next'&&!this.continuing){this.continuing=true;local.disabled=true;try{if(this.state.arm_scope==='workflow'||await this.send('arm'))await this.submitSegment()}finally{this.continuing=false;this.schedule()}}
+  }
+ }
+ customElements.define('mcv-slide-align',SlideAlign);
+diff --git a/MicroCleaningVision/webui/styles.css b/MicroCleaningVision/webui/styles.css
+index 8a3d150..03c4c10 100644
+--- a/MicroCleaningVision/webui/styles.css
++++ b/MicroCleaningVision/webui/styles.css
+@@ -701,7 +701,10 @@ mcv-shell:has(#modal .overlay) #content .safety-pill{z-index:100}
+ .kiosk-subpage .step-menu strong{font-size:16px;font-weight:500}
+ .kiosk-header .header-safety .safety-pill{position:static;transform:none;padding:6px 10px;font-size:13px;white-space:nowrap;border:none;color:var(--ink)}
+ mcv-shell:has(.kiosk-menu[open]):not(:has(#modal .overlay)) #header::after{content:"";position:fixed;inset:var(--kiosk-header-size,60px) 0 0;z-index:298;background:#0003;touch-action:none}
+-.kiosk-header .header-safety{flex:none}
++.kiosk-header .header-safety{flex:none;display:grid;justify-items:center;gap:1px}
++.kiosk-header .header-safety .safety-pill{padding-block:0}
++.kiosk-header [data-arm-status]{color:var(--ink);font-size:14px;line-height:1.35;padding:1px 9px;border-radius:5px;white-space:nowrap}
++.kiosk-header [data-arm-status].is-armed{background:var(--paper);color:var(--bg)}
+ .six-preview .preview-meta{justify-content:flex-end}
+ .adjust-view .adjust-modebar.compact{border:none;background:transparent;padding:0 8px}
+ .adjust-view .adjust-modebar.compact strong{color:var(--ink);font-size:17px}

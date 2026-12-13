@@ -91,7 +91,7 @@ export class SlideAlign extends HTMLElement{
     const actual=s.treatment.nozzle_mm,epsilon=.51/s.steps_per_mm;
     if(actual&&['x','y'].every(axis=>Number.isFinite(actual[axis])&&Math.abs(actual[axis]-f.expected[axis])<=epsilon)){
      if(['x','y'].every(axis=>Math.abs(actual[axis]-this.pending.goal[axis])<=epsilon)){this.pending=null;this.preview=copy(actual);this.message='已确认 · 与账本一致'}
-     else {this.pending.flight=null;this.pending.phase='next';this.message='待确认 · 下一段需重新武装'}
+     else {this.pending.flight=null;this.pending.phase='next';this.message=s.arm_scope==='workflow'?'待确认 · 下一段':'待确认 · 下一段需重新武装'}
     }else {this.pending=null;this.preview=copy(s.treatment.nozzle_mm);this.message='已撤销 · 已回到账本位置'}
    }
   }else if(!this.pending&&!this.drags.size&&!hadPreview)this.preview=copy(s.treatment?.nozzle_mm);
@@ -144,8 +144,9 @@ export class SlideAlign extends HTMLElement{
   if(preview){const x=preview.x*this.scale.x,y=preview.y*this.scale.y;spray.setAttribute('transform','translate('+x+' '+y+')');projection.setAttribute('d','M '+x+' '+(this.origin.y+6*this.scale.y)+' V '+y+' H '+(this.origin.x+6*this.scale.x));this.dataset.previewX=String(preview.x);this.dataset.previewY=String(preview.y)}
   for(const node of this.querySelectorAll('[data-action="target.spray"],[data-action="target.recheck"]')){const disabled=pending||s.busy||s.stopped||a.readonly||a.invalidated;node.disabled=!!disabled;node.title=pending?'位置未落账：请先处理待确认项':disabled?'当前目标不可处理':''}
   for(const node of this.querySelectorAll('[data-action="slide.close"],[data-action="adjust.exit"]')){node.disabled=pending||!!s.busy;node.title=pending?'位置未落账：请先确认或撤销':''}
-  const arm=this.querySelector('[data-action="arm"]');arm.hidden=!!this.pending;arm.disabled=!!(s.armed||s.busy||s.stopped||a.readonly||a.invalidated||!s.position?.known||!this.online||this.drags.size);
+  const arm=this.querySelector('[data-action="arm"]');arm.hidden=!!this.pending||s.arm_scope==='workflow';arm.disabled=!!(s.armed||s.busy||s.stopped||a.readonly||a.invalidated||!s.position?.known||!this.online||this.drags.size);
   const next=this.querySelector('.slide-next');next.hidden=this.pending?.phase!=='next';next.disabled=!!(this.continuing||s.busy||s.confirmation||s.stopped||!this.online);
+  next.textContent=s.arm_scope==='workflow'?'确认下一段':'重新武装并提交下一段';
   this.querySelector('.slide-cancel').hidden=this.pending?.phase!=='next';
   const submit=this.querySelector('.slide-submit');submit.hidden=!!this.pending;submit.disabled=!this.hasPreview||!!this.drags.size||!!movementReason(s,this.online)||!!s.confirmation;
   const undo=this.querySelector('.slide-undo');undo.hidden=!!this.pending;undo.disabled=!pending;
@@ -198,7 +199,7 @@ export class SlideAlign extends HTMLElement{
   if(local.dataset.slideLocal==='undo')this.undoPreview();
   if(local.dataset.slideLocal==='submit')await this.submitPreview();
   if(local.dataset.slideLocal==='cancel'&&this.pending?.phase==='next'){this.pending=null;this.preview=copy(this.state.treatment.nozzle_mm);this.message='剩余预览已撤销 · 已完成位移保留在账本';this.schedule()}
-  if(local.dataset.slideLocal==='next'&&this.pending?.phase==='next'&&!this.continuing){this.continuing=true;local.disabled=true;try{if(await this.send('arm'))await this.submitSegment()}finally{this.continuing=false;this.schedule()}}
+  if(local.dataset.slideLocal==='next'&&this.pending?.phase==='next'&&!this.continuing){this.continuing=true;local.disabled=true;try{if(this.state.arm_scope==='workflow'||await this.send('arm'))await this.submitSegment()}finally{this.continuing=false;this.schedule()}}
  }
 }
 customElements.define('mcv-slide-align',SlideAlign);

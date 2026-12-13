@@ -1,0 +1,86 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.2.0, pluggy-1.7.0
+cachedir: .pytest_cache
+rootdir: [isolated copy]
+plugins: anyio-4.11.0
+collecting ... collected 56 items
+
+test/test_kiosk_workflow_arm.py::test_real_20_second_dialog_expires_without_revoking_workflow PASSED [  1%]
+test/test_kiosk_workflow_arm.py::test_exit_while_confirming_does_not_keep_or_restore_grant PASSED [  3%]
+test/test_manual_jog.py::JogControllerTests::test_all_single_axis_directions_and_diagonals_update_same_ledger 
+test/test_manual_jog.py::JogControllerTests::test_all_single_axis_directions_and_diagonals_update_same_ledger PASSED [  5%]
+test/test_manual_jog.py::JogControllerTests::test_arbitrary_steps_above_old_panel_cap_are_sent 
+test/test_manual_jog.py::JogControllerTests::test_arbitrary_steps_above_old_panel_cap_are_sent PASSED [  7%]
+test/test_manual_jog.py::JogControllerTests::test_arm_allows_only_one_jog_and_explicit_disarm_blocks PASSED [  8%]
+test/test_manual_jog.py::JogControllerTests::test_bad_serial_parameters_and_calibration_use_existing_validation 
+test/test_manual_jog.py::JogControllerTests::test_bad_serial_parameters_and_calibration_use_existing_validation PASSED [ 10%]
+test/test_manual_jog.py::JogControllerTests::test_callback_cannot_reenter_jog_rearm_or_zero FAILED [ 12%]
+test/test_manual_jog.py::JogControllerTests::test_callback_error_and_interrupt_disarm_without_opening_port PASSED [ 14%]
+test/test_manual_jog.py::JogControllerTests::test_constructor_has_no_zero_arm_or_serial_side_effect PASSED [ 16%]
+test/test_manual_jog.py::JogControllerTests::test_decline_never_opens_port_and_next_rearmed_jog_succeeds PASSED [ 17%]
+test/test_manual_jog.py::JogControllerTests::test_existing_gate_denies_missing_or_warned_calibration PASSED [ 19%]
+test/test_manual_jog.py::JogControllerTests::test_import_and_constructor_work_when_gui_imports_are_blocked PASSED [ 21%]
+test/test_manual_jog.py::JogControllerTests::test_incomplete_motion_stops_invalidates_ledger_and_disarms PASSED [ 23%]
+test/test_manual_jog.py::JogControllerTests::test_invalid_presets_axes_and_injection_consume_arm 
+test/test_manual_jog.py::JogControllerTests::test_invalid_presets_axes_and_injection_consume_arm PASSED [ 25%]
+test/test_manual_jog.py::JogControllerTests::test_missing_callback_never_self_approves PASSED [ 26%]
+test/test_manual_jog.py::JogControllerTests::test_missing_serial_configuration_is_denied_without_scanning PASSED [ 28%]
+test/test_manual_jog.py::JogControllerTests::test_non_boolean_confirmation_is_not_approval 
+test/test_manual_jog.py::JogControllerTests::test_non_boolean_confirmation_is_not_approval PASSED [ 30%]
+test/test_manual_jog.py::JogControllerTests::test_over_firmware_cap_is_rejected_whole_without_dispatch_or_confirmation 
+test/test_manual_jog.py::JogControllerTests::test_over_firmware_cap_is_rejected_whole_without_dispatch_or_confirmation PASSED [ 32%]
+test/test_manual_jog.py::JogControllerTests::test_preset_1600_steps_5_mm PASSED [ 33%]
+test/test_manual_jog.py::JogControllerTests::test_preset_160_steps_05_mm PASSED [ 35%]
+test/test_manual_jog.py::JogControllerTests::test_preset_3200_steps_10_mm PASSED [ 37%]
+test/test_manual_jog.py::JogControllerTests::test_preset_320_steps_1_mm PASSED [ 39%]
+test/test_manual_jog.py::JogControllerTests::test_preset_32_steps_01_mm PASSED [ 41%]
+test/test_manual_jog.py::JogControllerTests::test_preset_6400_steps_20_mm PASSED [ 42%]
+test/test_manual_jog.py::JogControllerTests::test_resource_busy_blocks_jog_and_zero_without_port PASSED [ 44%]
+test/test_manual_jog.py::JogControllerTests::test_set_zero_requires_explicit_boolean_human_confirmation PASSED [ 46%]
+test/test_manual_jog.py::JogControllerTests::test_unknown_corrupt_and_pending_position_are_denied 
+test/test_manual_jog.py::JogControllerTests::test_unknown_corrupt_and_pending_position_are_denied PASSED [ 48%]
+test/test_manual_jog_z.py::test_z_commits_full_segment_only_and_keeps_xy PASSED [ 50%]
+test/test_manual_jog_z.py::test_z_short_segment_is_never_recorded PASSED [ 51%]
+test/test_manual_jog_z.py::test_z_rejects_entire_move_beyond_either_boundary PASSED [ 53%]
+test/test_manual_jog_z.py::test_z_requires_arming_and_a_known_z_reference PASSED [ 55%]
+test/test_manual_jog_z.py::test_z_rejects_over_cap_without_opening_port PASSED [ 57%]
+test/test_manual_jog_z.py::test_z_declined_confirmation_never_opens_port PASSED [ 58%]
+test/test_manual_jog_z.py::test_z_firmware_limit_is_recorded_without_repeating_the_command PASSED [ 60%]
+test/test_manual_jog_z.py::test_z_firmware_estop_invalidates_shared_reference PASSED [ 62%]
+test/test_manual_jog_z.py::test_z_stop_uses_same_connection_while_reading_and_blocks_xy PASSED [ 64%]
+test/control_system/serial/test_stage2_link.py::Stage2DispatchTests::test_budget_keeps_later_moves_off_the_list PASSED [ 66%]
+test/control_system/serial/test_stage2_link.py::Stage2DispatchTests::test_budget_stops_instead_of_skipping_to_a_later_short_leg PASSED [ 67%]
+test/control_system/serial/test_stage2_link.py::Stage2DispatchTests::test_mcv1_ping_is_not_a_pulse_line PASSED [ 69%]
+test/control_system/serial/test_stage2_link.py::Stage2DispatchTests::test_unwired_slot_still_rejected PASSED [ 71%]
+test/control_system/serial/test_stage2_link.py::Stage2DispatchTests::test_xy_both_planned_and_present_on_wire PASSED [ 73%]
+test/control_system/serial/test_stage2_link.py::Stage2DispatchTests::test_y_slot_is_wired_and_transmit_allowed PASSED [ 75%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_approval_token_cannot_be_replayed PASSED [ 76%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_armed_link_refuses_human_decision_before_opening_com PASSED [ 78%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_boot_banner_is_cleared_before_hello PASSED [ 80%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_ctrl_c_during_move_still_sends_stop PASSED [ 82%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_idle_wait_follows_firmware_speed PASSED [ 83%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_idle_with_short_count_is_not_completed_motion PASSED [ 85%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_lines_changed_after_approval_are_refused PASSED [ 87%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_movexy_commands_are_written PASSED [ 89%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_timeout_mid_move_sends_stop_and_keeps_partial_record PASSED [ 91%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_unarmed_does_not_construct_serial PASSED [ 92%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_wrong_hello_sends_no_movexy PASSED [ 94%]
+test/control_system/serial/test_stage2_link.py::Stage2LinkTests::test_zero_axis_may_retain_previous_count PASSED [ 96%]
+test/control_system/serial/test_stage2_link.py::Stage2LineHelperTests::test_parse_movexy_line_signs PASSED [ 98%]
+test/control_system/serial/test_stage2_link.py::Stage2LineHelperTests::test_single_move_dispatch_shares_budget_rule PASSED [100%]
+
+================================== FAILURES ===================================
+______ JogControllerTests.test_callback_cannot_reenter_jog_rearm_or_zero ______
+test\test_manual_jog.py:321: in test_callback_cannot_reenter_jog_rearm_or_zero
+    self.assertEqual("sent", result.status, result.message)
+E   AssertionError: 'sent' != 'declined'
+E   - sent
+E   + declined
+E    : 人工拒绝，未打开串口
+JUnit: tests.xml
+=========================== short test summary info ===========================
+FAILED test/test_manual_jog.py::JogControllerTests::test_callback_cannot_reenter_jog_rearm_or_zero - AssertionError: 'sent' != 'declined'
+- sent
++ declined
+ : 人工拒绝，未打开串口
+============== 1 failed, 55 passed, 39 subtests passed in 23.73s ==============

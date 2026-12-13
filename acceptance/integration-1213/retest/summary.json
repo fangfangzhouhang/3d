@@ -1,0 +1,166 @@
+{
+  "app_sha256": "05bc5d667618240eb6851f7a0bb33b46eb0b9c83bb5cb379a283aa60b37153f5",
+  "app_verified": 155,
+  "browser": {
+    "ux-exit.mjs": {
+      "cases": 1,
+      "combinations": 12,
+      "status": "passed"
+    },
+    "ux-visit.mjs": {
+      "screenshots": 39,
+      "status": "passed"
+    }
+  },
+  "changed_verified": 12,
+  "command": [
+    "python",
+    "-B",
+    "acceptance/workflow-arm-final-1213/replay.py"
+  ],
+  "elapsed_s": 240.5,
+  "evidence_files_verified": 18,
+  "finish": "2026-12-13T21:40:53+08:00",
+  "physical_effect_verified": false,
+  "prior_to_redaction": {
+    "console": "b15bb5b960c8c93776e360524f6efc7b694980e6b1ef704e0f0fa64f8ffb9816",
+    "junit": "89144e88d8819a2e5749d03c18debee854ac7164f25543e7c1baa2dd7d957f32"
+  },
+  "python": {
+    "duration_s": 165.652,
+    "errors": 0,
+    "failures": 0,
+    "observed": {
+      "dialog_elapsed_s": 20.062,
+      "fresh_retry": {
+        "arrived": true,
+        "destination": [
+          -9,
+          -37,
+          315
+        ],
+        "history_retained": true,
+        "ledger_after": [
+          -9,
+          -37,
+          315
+        ],
+        "moves": 1,
+        "same_target": true
+      },
+      "late_confirmation": {
+        "arrived": true,
+        "dialog_timeout_s": 20.0,
+        "idle_remaining_s": 583,
+        "ledger_after": [
+          -9,
+          -37,
+          315
+        ],
+        "moves": 1,
+        "wall_s": 17.0
+      },
+      "revoked_visit_disarm": {
+        "board_after": [
+          23,
+          -37
+        ],
+        "board_before": [
+          23,
+          -37
+        ],
+        "cause": "disarm",
+        "confirm": "CONFIRM_EXPIRED",
+        "known_after": true,
+        "ledger_after": [
+          23,
+          -37,
+          315
+        ],
+        "ledger_before": [
+          23,
+          -37,
+          315
+        ],
+        "moves": 0,
+        "reply_calls": 0
+      },
+      "revoked_visit_idle": {
+        "board_after": [
+          23,
+          -37
+        ],
+        "board_before": [
+          23,
+          -37
+        ],
+        "cause": "idle",
+        "confirm": "CONFIRM_EXPIRED",
+        "known_after": true,
+        "ledger_after": [
+          23,
+          -37,
+          315
+        ],
+        "ledger_before": [
+          23,
+          -37,
+          315
+        ],
+        "moves": 0,
+        "reply_calls": 0
+      },
+      "revoked_visit_stop": {
+        "board_after": [
+          23,
+          -37
+        ],
+        "board_before": [
+          23,
+          -37
+        ],
+        "cause": "stop",
+        "confirm": "CONFIRM_EXPIRED",
+        "known_after": false,
+        "ledger_after": [
+          null,
+          null,
+          null
+        ],
+        "ledger_before": [
+          23,
+          -37,
+          315
+        ],
+        "moves": 0,
+        "reply_calls": 0
+      }
+    },
+    "passed_main": 117,
+    "passed_subtests": 61,
+    "required_identities_verified": 117,
+    "skipped": 0
+  },
+  "raw_evidence_manifest_entries": 44,
+  "raw_evidence_manifest_sha256": "6faf898628a843269acd75b88fc7aebc938fcbc4fa950ffaffabdf5e5ae1b6f2",
+  "redactions": [
+    "local output location",
+    "host identifier",
+    "maintenance configuration warning"
+  ],
+  "returncode": 0,
+  "runner_inputs_verified": 278,
+  "runtime_files_verified_in_disposable_copy": 276,
+  "scope": "Offline Mock, isolated temporary source and data, local loopback only",
+  "serial_guard_sha256": "63ea129407f0d452d401ccf193066ea0c4afe3f2f6bd354252b92fa20acd6340",
+  "shared_artifact_sha256": {
+    "console.log.txt": "0d9ef4c8529623e3532049cdea3ccb31027c3cbfbca1dda8d6c56e1e4c804437",
+    "tests.xml": "f3f328befcccb4e67f75eb3b026df0566459029f1ea2e561c4c2c1026f2a5732"
+  },
+  "source": "checkout-2-inputs",
+  "source_files": 870,
+  "source_note": "Isolated export of the candidate. The screenshots and pre-redaction logs remain with the original run.",
+  "source_unchanged": true,
+  "start": "2026-12-13T21:36:52+08:00",
+  "status": "passed"
+}

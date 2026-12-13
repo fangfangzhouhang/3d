@@ -1,0 +1,48 @@
+{
+  "archived_files_redacted": true,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "cases": [
+    "test/test_kiosk_workflow_arm.py::test_real_20_second_dialog_expires_without_revoking_workflow",
+    "test/test_kiosk_workflow_arm.py::test_exit_while_confirming_does_not_keep_or_restore_grant",
+    "test/test_manual_jog.py",
+    "test/test_manual_jog_z.py",
+    "test/control_system/serial/test_stage2_link.py"
+  ],
+  "counts": {
+    "errors": 0,
+    "failures": 1,
+    "skipped": 0
+  },
+  "failed": [
+    "test_callback_cannot_reenter_jog_rearm_or_zero"
+  ],
+  "main": 56,
+  "mode": "mock",
+  "returncode": 1,
+  "source_manifest_sha256": "4ae93f1b69cd1d928999e15c63604fdb1c2734f6ed8e30f39613a7d668b1a978",
+  "source_paths": 1314,
+  "source_run": "session-current-x8ji4guj",
+  "status": "failed",
+  "subtests": 39,
+  "test_sha256": {
+    "test_kiosk_evidence.py": "fc82374c1e26bd5518350f6f6a46bd08693d56a50a0cc04a224aab5091f80f13",
+    "test_kiosk_integrity.py": "c281cd6b222836279c1c227281f3b2c237de64e976f8e452754ec249883ba78d",
+    "test_kiosk_interruption.py": "b7ba3dde48d91be98d347b5b1eef37b2a37ac159af819da22b7030ea0f057ef6",
+    "test_kiosk_six.py": "afd3c8f40a33e973bca642a0ac25b1c680d9a97bc24e4090765218f36691b377",
+    "test_kiosk_workflow_arm.py": "6e5829bbc1fba95a80c2c37b065db0deb848995e41500e25feeb039955680bf2"
+  },
+  "version": "current",
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "wall_seconds": "23.179"
+}

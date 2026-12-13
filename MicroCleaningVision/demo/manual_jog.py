@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import time
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -51,6 +52,7 @@ STEP_LABELS = step_labels()
 # at the project lead's request (1600 steps per jog was too small).
 Direction = Literal["FWD", "REV"]
 ARM_SESSION_IDLE_SECONDS = 15.0
+WORKFLOW_IDLE_SECONDS = 10 * 60
 
 
 class JogConfirm(Protocol):
@@ -112,6 +114,13 @@ class JogController:
         self._confirm = confirm
         self._confirm_canceller = confirm_canceller
         self._lock = Lock()
+        # Serializes revocation with the final command write only. The state
+        # lock is never held across I/O or an application callback.
+        self._dispatch_lock = Lock()
+        self._workflow_arm = False
+        self._grant = 0
+        self._attempt_grant = None
+        self._attempt_workflow = False
         self._armed = False
         self._arm_mode: Literal["once", "session"] | None = None
         self._arm_last_started: float | None = None
@@ -143,11 +152,45 @@ class JogController:
         with self._lock:
             remaining = None
             if self._arm_mode == "session":
-                remaining = max(0, math.floor(ARM_SESSION_IDLE_SECONDS
+                remaining = max(0, math.floor(self._idle_limit()
                     - (self._arm_clock() - self._arm_last_started)))
             return self._armed, self._arm_mode, remaining
 
-    def arm(self, *, mode: Literal["once", "session"] = "once") -> bool:
+    def _idle_limit(self):
+        return WORKFLOW_IDLE_SECONDS if self._workflow_arm else ARM_SESSION_IDLE_SECONDS
+
+    @property
+    def workflow_armed(self):
+        with self._lock:
+            return self._workflow_arm
+
+    def workflow_activity(self, *, begin=False):
+        """Only accepted human input, never snapshots or automated motion."""
+        with self._dispatch_lock, self._lock:
+            if self._arm_mode != "session" or not (self._workflow_arm or begin):
+                return False
+            now = self._arm_clock()
+            if now - self._arm_last_started >= self._idle_limit():
+                return False
+            self._workflow_arm = True
+            self._arm_last_started = now
+            return True
+
+    def transfer_workflow_arm(self, destination):
+        """Move a live grant, not a copy, between idle work/adjustment ledgers."""
+        with self._lock, destination._lock:
+            if (self._busy or destination._busy or not self._workflow_arm
+                    or self._arm_clock() - self._arm_last_started >= self._idle_limit()):
+                return False
+            destination._grant += 1
+            destination._armed = destination._workflow_arm = True
+            destination._arm_mode = "session"
+            destination._arm_session_timed_out = False
+            destination._arm_last_started = self._arm_last_started
+            self._clear_arm_locked()
+            return True
+
+    def arm(self, *, mode: Literal["once", "session"] = "once", workflow=False) -> bool:
         """Arm one attempt or a session; cannot rearm an active operation."""
         if mode not in ("once", "session"):
             raise ValueError("arm mode must be once or session")
@@ -155,6 +198,8 @@ class JogController:
             if self._busy:
                 return False
             changed = self._arm_mode == "session" and mode != "session"
+            self._grant += 1
+            self._workflow_arm = workflow and mode == "session"
             self._armed = True
             self._arm_mode = mode
             self._arm_session_timed_out = False
@@ -164,6 +209,11 @@ class JogController:
 
     def _clear_arm_locked(self) -> bool:
         was_session = self._arm_mode == "session"
+        # A busy nested request cannot revoke an already consumed one-shot
+        # grant. STOP still cancels that attempt through _stop_requested.
+        if self._armed:
+            self._grant += 1
+        self._workflow_arm = False
         self._armed = False
         self._arm_mode = None
         self._arm_last_started = None
@@ -176,12 +226,12 @@ class JogController:
             self._on_session_disarm(reason)
 
     def disarm(self, reason: str = "DISARM") -> None:
-        with self._lock:
+        with self._dispatch_lock, self._lock:
             was_session = self._clear_arm_locked()
         self._notify_session_disarm(was_session, reason)
 
     def _expire_arm_locked(self) -> bool:
-        if self._arm_mode != "session" or self._arm_clock() - self._arm_last_started < ARM_SESSION_IDLE_SECONDS:
+        if self._arm_mode != "session" or self._arm_clock() - self._arm_last_started < self._idle_limit():
             return False
         self._clear_arm_locked()
         # Preserve the timeout reason even if an HTTP/SSE snapshot saw it first.
@@ -191,7 +241,7 @@ class JogController:
 
     def expire_arm_session(self) -> bool:
         """Expire lazily without a timer or an extra device worker."""
-        with self._lock:
+        with self._dispatch_lock, self._lock:
             expired = self._expire_arm_locked()
         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
         return expired
@@ -202,7 +252,7 @@ class JogController:
         解除武装、取消待确认，并在当前连接写 STOP。返回值只是此时账本
         快照；在途执行器随后完成回执/未知位置处理，并非物理停止证明。
         """
-        with self._lock:
+        with self._dispatch_lock, self._lock:
             was_session = self._clear_arm_locked()
             if self._busy:
                 self._stop_requested = True
@@ -227,24 +277,28 @@ class JogController:
         """Record human-aligned zero using the existing ledger; never home.
 
         ``confirmed=True`` must come from the operator after alignment. This
-        operation needs no serial connection and always clears motion arming.
+        operation needs no serial connection. Only a live six-step grant
+        survives a successful manual reference; it never arms a new grant.
         """
-        with self._lock:
-            was_session = self._clear_arm_locked()
+        with self._dispatch_lock, self._lock:
             error = "JOG_BUSY" if self._busy else (
                 "POSITION_REFERENCE_NOT_CONFIRMED" if confirmed is not True else None)
+            preserve = not error and self._workflow_arm and not self._expire_arm_locked()
+            was_session = False if preserve else self._clear_arm_locked()
             if error is None:
                 self._busy = True
         self._notify_session_disarm(was_session, "ZERO")
         if error is not None:
             raise PermissionError(error)
+        completed = False
         try:
             with ResourceLease(device_resources(self._serial_port, self._position_path)):
-                if include_z:
-                    return stage2_position.set_zero(self._position_path)
-                return stage2_position.set_zero(self._position_path, include_z=False)
+                position = (stage2_position.set_zero(self._position_path) if include_z else
+                            stage2_position.set_zero(self._position_path, include_z=False))
+                completed = True
+                return position
         finally:
-            self._finish()
+            self._finish(completed=completed)
 
     def jog(self, dx_dir: Direction | None, dy_dir: Direction | None, steps: int,
             *, axis_steps: tuple[int, int] | None = None, from_knob: bool = False) -> JogResult:
@@ -438,7 +492,7 @@ class JogController:
                          actual_steps=steps if status == "sent" else None, knob_session=knob_session)
 
     def _claim_attempt(self, *, from_knob: bool) -> tuple[bool, bool, bool]:
-        with self._lock:
+        with self._dispatch_lock, self._lock:
             expired = self._expire_arm_locked()
             was_armed = self._armed
             busy = self._busy
@@ -446,13 +500,17 @@ class JogController:
             was_session = False
             if self._arm_mode != "session" or busy:
                 was_session = self._clear_arm_locked()
-            elif was_armed and not knob_session:
+            elif was_armed and not knob_session and not self._workflow_arm:
                 # A refused/failed attempt clears this session before returning;
                 # only an accepted start can leave the refreshed clock alive.
                 self._arm_last_started = self._arm_clock()
             if not busy:
                 self._busy = True
                 self._stop_requested = False
+                # A once grant has already been consumed. Bind the pending
+                # operation to this version, not to a later arm with the same mode.
+                self._attempt_grant = self._grant if was_armed else None
+                self._attempt_workflow = self._workflow_arm
         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
         self._notify_session_disarm(was_session, "JOG_BUSY")
         return was_armed, busy, knob_session
@@ -465,25 +523,46 @@ class JogController:
         with self._lock:
             expired = self._expire_arm_locked()
             allowed = self._arm_mode == "session" and self._armed and not self._stop_requested
-            if allowed and start:
+            if allowed and start and not self._workflow_arm:
                 self._arm_last_started = self._arm_clock()
         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
         if not allowed:
             raise PermissionError("JOG_NOT_ARMED")
 
+    def _authorized_locked(self):
+        if not self._busy or self._stop_requested or self._attempt_grant != self._grant:
+            return False
+        return (self._arm_mode != "session" or
+                self._armed and self._arm_clock() - self._arm_last_started < self._idle_limit())
+
+    def motion_authorized(self):
+        with self._lock:
+            return self._authorized_locked()
+
+    @contextmanager
+    def motion_authorization(self):
+        # No Bridge lock, disk access, motion logging or reply wait in this
+        # section. A disarm either wins before write or follows a started write.
+        with self._dispatch_lock:
+            if not self.motion_authorized():
+                raise PermissionError("JOG_AUTHORIZATION_REVOKED")
+            yield
+
     def _confirm_motion(self, request: MotionRequest, plan: dict) -> bool:
         # Strings/objects must not silently become a human approval through bool().
         with self._lock:
-            if self._stop_requested:
+            if not self._authorized_locked():
                 return False
         confirmed = self._confirm(request, plan) is True
         with self._lock:
-            return confirmed and not self._stop_requested
+            return confirmed and self._authorized_locked()
 
     def _register_link(self, link: Stage2SerialLink | None) -> None:
         with self._lock:
             self._active_link = link
             stopping = self._stop_requested
+            if link is not None and self._attempt_workflow:
+                link.motion_write_guard = self.motion_authorization
         # stop() may have happened after confirmation but before registration.
         if link is not None and stopping:
             link.request_stop()
@@ -495,8 +574,11 @@ class JogController:
     def _finish(self, *, completed: bool = False, reason: str = "JOG_EXECUTION_ERROR") -> None:
         with self._lock:
             was_session = False
-            if not completed or self._arm_mode != "session":
+            cancelled = self._workflow_arm and reason == "JOG_HUMAN_DECLINED"
+            if (not completed and not cancelled) or self._arm_mode != "session":
                 was_session = self._clear_arm_locked()
+            self._attempt_grant = None
+            self._attempt_workflow = False
             self._busy = False
             self._active_link = None
         self._notify_session_disarm(was_session, reason)

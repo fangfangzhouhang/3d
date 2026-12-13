@@ -1,9 +1,35 @@
-# 聚焦显影设备 · 四模块修复及触摸屏六步流程
+# 聚焦显影设备 · 触摸屏六步流程与四模块修复
 
-**2026-12-12　｜　代码基线 `main@b748f3d`　｜　交付分支 `integration/kiosk-six-step`**
+**2026-12-13 · 交付分支 `integration/kiosk-six-step` · 本轮起点 `5bcc9ced`**
 
-> **12 月 13 日最终离线触屏复核：未通过，已停止。** 授权失效后，回位确认仍改变 MOCK 账本坐标；重试提示未验证。不得据此按验收通过、真机动作通过或准入硬件。看图与逐图证据见 [验收报告](acceptance/ux-1213/main-compare-draft/index.html)。自动观察 5 秒超时仅是观察器超时，不是通过。
+六步流程已在离线模拟中走通。操作者在流程里武装一次，进入微调和复检时会保留授权。点停止、退出流程或连续 10 分钟无操作后解除。需要逐笔确认的操作仍保留 20 秒弹窗。授权解除后，旧弹窗不能再批准走位。
 
+**第一段已推送并回读。** 提交 `8e8cb0de8d23b04ffa045a551d9466f7c73cf4ea` 整理了触摸屏交互与测试，保留授权修复前的基线。见[提交与拉取日志](MicroCleaningVision/说明文档/进度记录/提交与拉取日志.md)。
+
+**第二段为本次授权修复和验收归档。** 截至本记录，暂存区的 12 份相关代码和测试文件、155 份应用输入已分别逐字节核对，全部一致。生产代码 8 份，增加 287 行、删除 54 行。测试 4 份，增加 493 行、删除 39 行。统计不含文档和验收材料。[第一段逐文件清单](acceptance/integration-1213/stage-1.md)和[第二段逐文件对照](acceptance/integration-1213/stage-2-code.json)可直接核查。
+
+| 核对对象 | 结果与证据 |
+| --- | --- |
+| 提交前重新检出 `05bc5d66…` | [同版离线测试](acceptance/integration-1213/README.md)通过 117 个主测试、61 个子测试和两组浏览器验证。 |
+| 末版应用 `05bc5d66…` | [末版检查、两组浏览器验证与补丁](acceptance/workflow-arm-final-1213/README.md)通过。相比独审版只在 `webui/styles.css` 增加两行，让遮罩下的武装状态保持可读。见[800 × 480 改前](acceptance/arm-visibility-1213/pair-fte7UO/before-800x480/03-pending.png)、[改后](acceptance/arm-visibility-1213/pair-fte7UO/after-800x480/03-pending.png)和[双尺寸记录](acceptance/arm-visibility-1213/pair-fte7UO/summary.json)。 |
+| 独审版 `12a31c05…` | [离线复跑](acceptance/workflow-arm-replay-1213/README.md)和[独立六步审核](acceptance/independent-confirm-1213/VERDICT.md)针对这一版。授权解除后，迟到的确认被拒绝，模拟写入次数保持为零。独审同时发现弹窗压暗武装标签。该独审结论只覆盖修正样式前的版本。 |
+| 早期失败版 `a9df646a…` | [原始时间线](acceptance/ux-1213/main-compare-draft/index.html)记录了当时的错误。提示已中止，模拟位置却从 X 184 变成 152。该次试验随即停止。 |
+
+表中短编号为应用输入的 SHA-256 前缀。完整摘要、补丁与历史边界见[实时进度](MicroCleaningVision/说明文档/进度记录/实时进度记录.md)和[当前状态](context/STATUS.md)。本次未接实机、未连接泵、未做真人现场验收，也未合入 `main`。旧算法反例仍待裁决。
+
+## 如何核对归档文件
+
+文件哈希按 Windows 检出的原始字节计算。请在现有仓库的 PowerShell 中执行以下命令，使用一个尚不存在的同级目录独立检出，避免编辑器改写换行。
+
+```powershell
+git clone -c core.autocrlf=true --branch integration/kiosk-six-step (git remote get-url origin) ../kiosk-six-step-check
+```
+
+仓库的 `.gitattributes` 让本次授权修复涉及的 3 个脚本保留 LF。请在新检出中逐项比对[独审清单](acceptance/independent-confirm-1213/SHA256SUMS.txt)和[可见性清单](acceptance/arm-visibility-1213/SHA256SUMS.txt)。每份清单内的路径以清单所在目录为起点。独审归档两处个人路径的处理及原始校验值见[脱敏记录](acceptance/independent-confirm-1213/REDACTION.md)。
+
+## 2026-12-12 · 原四模块验收与流程检查点
+
+以下记录对应当时从 `main@b748f3d` 建立的集成分支。其中“第 1 步”指原施工单的算法验收，和本次两段提交的编号无关。
 
 **第 1 步暂缓验收。六步离线流程仅供复审。** 四支已按原施工单给定反例修复、推送，并依次合入集成分支。合入后，负责人追加全新对话盲审要求。独立审核按下表四个冻结提交重新构造反例，复现结构破坏误判、拼接错收与对焦错峰。XY 指定样例达标，另有周期纹理方向风险。保留四支及集成工作树，未合入 main。
 
@@ -633,4 +659,3 @@ Python 与桥页本轮输出分别在 `MicroCleaningVision/output/qa/knob-sessio
 | 根目录 `DELIVERY-knob-session.baseline-js-console.log` | `79210ba76e63506f5d85d8e6213282e53c93f0a688fce9b9623fecdd3efbf1e6` |
 
 前三项相对于 `MicroCleaningVision/output/qa/`。生产与测试源码本次无需补修，仅补本验收节、项目实验索引、机器快照和两份进度日志。相对 `0033c6e` 核对：固件、整个串口目录（含 `stage2_link.py`）、`pages.js` / `app.js` / `motion.js`、`tools/kiosk/kiosk.local.json` 均零差异；本次未操作其他工作树、推送或部署。
-

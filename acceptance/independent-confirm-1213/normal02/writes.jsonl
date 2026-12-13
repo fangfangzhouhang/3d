@@ -1,0 +1,335 @@
+{"at": 1797166714.796837, "mock_write": "HELLO"}
+{"at": 1797166714.7978344, "mock_write": "MCV1|INFO"}
+{"at": 1797166714.7978344, "mock_write": "MCV1|STATUS"}
+{"at": 1797166714.7988467, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166714.7988467, "mock_write": "READXY"}
+{"at": 1797166715.791251, "mock_write": "HELLO"}
+{"at": 1797166715.792259, "mock_write": "MCV1|INFO"}
+{"at": 1797166715.792259, "mock_write": "MCV1|STATUS"}
+{"at": 1797166715.7932613, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166715.7932613, "mock_write": "READXY"}
+{"at": 1797166716.7397852, "mock_write": "HELLO"}
+{"at": 1797166716.7397852, "mock_write": "MCV1|INFO"}
+{"at": 1797166716.7407877, "mock_write": "MCV1|STATUS"}
+{"at": 1797166716.7407877, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166716.7417889, "mock_write": "READXY"}
+{"at": 1797166717.6911757, "mock_write": "HELLO"}
+{"at": 1797166717.6911757, "mock_write": "MCV1|INFO"}
+{"at": 1797166717.6911757, "mock_write": "MCV1|STATUS"}
+{"at": 1797166717.6931806, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166717.6931806, "mock_write": "READXY"}
+{"at": 1797166718.6952746, "mock_write": "HELLO"}
+{"at": 1797166718.6962035, "mock_write": "MCV1|INFO"}
+{"at": 1797166718.6962035, "mock_write": "MCV1|STATUS"}
+{"at": 1797166718.6972196, "mock_write": "MOVEXY 0 FWD 151 REV"}
+{"at": 1797166718.6972196, "mock_write": "READXY"}
+{"at": 1797166719.587376, "mock_write": "HELLO"}
+{"at": 1797166719.588377, "mock_write": "MCV1|INFO"}
+{"at": 1797166719.5903752, "mock_write": "MCV1|STATUS"}
+{"at": 1797166719.5913713, "mock_write": "MOVEXY 225 REV 0 FWD"}
+{"at": 1797166719.5913713, "mock_write": "READXY"}
+{"at": 1797166720.5224338, "mock_write": "HELLO"}
+{"at": 1797166720.5245163, "mock_write": "MCV1|INFO"}
+{"at": 1797166720.525528, "mock_write": "MCV1|STATUS"}
+{"at": 1797166720.5265424, "mock_write": "MOVEXY 226 REV 0 FWD"}
+{"at": 1797166720.5265424, "mock_write": "READXY"}
+{"at": 1797166721.4494545, "mock_write": "HELLO"}
+{"at": 1797166721.4504569, "mock_write": "MCV1|INFO"}
+{"at": 1797166721.4504569, "mock_write": "MCV1|STATUS"}
+{"at": 1797166721.4514527, "mock_write": "MOVEXY 225 REV 0 FWD"}
+{"at": 1797166721.4514527, "mock_write": "READXY"}
+{"at": 1797166722.3802764, "mock_write": "HELLO"}
+{"at": 1797166722.3802764, "mock_write": "MCV1|INFO"}
+{"at": 1797166722.3813732, "mock_write": "MCV1|STATUS"}
+{"at": 1797166722.3813732, "mock_write": "MOVEXY 226 REV 0 FWD"}
+{"at": 1797166722.3813732, "mock_write": "READXY"}
+{"at": 1797166723.3219473, "mock_write": "HELLO"}
+{"at": 1797166723.322942, "mock_write": "MCV1|INFO"}
+{"at": 1797166723.322942, "mock_write": "MCV1|STATUS"}
+{"at": 1797166723.3239424, "mock_write": "MOVEXY 0 FWD 151 REV"}
+{"at": 1797166723.32495, "mock_write": "READXY"}
+{"at": 1797166724.2650466, "mock_write": "HELLO"}
+{"at": 1797166724.2650466, "mock_write": "MCV1|INFO"}
+{"at": 1797166724.2660446, "mock_write": "MCV1|STATUS"}
+{"at": 1797166724.2660446, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166724.2660446, "mock_write": "READXY"}
+{"at": 1797166725.214528, "mock_write": "HELLO"}
+{"at": 1797166725.214528, "mock_write": "MCV1|INFO"}
+{"at": 1797166725.2155268, "mock_write": "MCV1|STATUS"}
+{"at": 1797166725.2155268, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166725.216526, "mock_write": "READXY"}
+{"at": 1797166726.1616697, "mock_write": "HELLO"}
+{"at": 1797166726.164668, "mock_write": "MCV1|INFO"}
+{"at": 1797166726.1656747, "mock_write": "MCV1|STATUS"}
+{"at": 1797166726.1656747, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166726.1656747, "mock_write": "READXY"}
+{"at": 1797166727.1550832, "mock_write": "HELLO"}
+{"at": 1797166727.1550832, "mock_write": "MCV1|INFO"}
+{"at": 1797166727.1561046, "mock_write": "MCV1|STATUS"}
+{"at": 1797166727.1561046, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166727.157102, "mock_write": "READXY"}
+{"at": 1797166728.0873702, "mock_write": "HELLO"}
+{"at": 1797166728.0873702, "mock_write": "MCV1|INFO"}
+{"at": 1797166728.0883684, "mock_write": "MCV1|STATUS"}
+{"at": 1797166728.0883684, "mock_write": "MOVEXY 0 FWD 150 REV"}
+{"at": 1797166728.0893617, "mock_write": "READXY"}
+{"at": 1797166729.0108852, "mock_write": "HELLO"}
+{"at": 1797166729.0108852, "mock_write": "MCV1|INFO"}
+{"at": 1797166729.011886, "mock_write": "MCV1|STATUS"}
+{"at": 1797166729.0122797, "mock_write": "MOVEXY 225 REV 0 FWD"}
+{"at": 1797166729.0132937, "mock_write": "READXY"}
+{"at": 1797166729.9649925, "mock_write": "HELLO"}
+{"at": 1797166729.9649925, "mock_write": "MCV1|INFO"}
+{"at": 1797166729.965994, "mock_write": "MCV1|STATUS"}
+{"at": 1797166729.965994, "mock_write": "MOVEXY 226 REV 0 FWD"}
+{"at": 1797166729.9669917, "mock_write": "READXY"}
+{"at": 1797166730.909884, "mock_write": "HELLO"}
+{"at": 1797166730.909884, "mock_write": "MCV1|INFO"}
+{"at": 1797166730.909884, "mock_write": "MCV1|STATUS"}
+{"at": 1797166730.9108825, "mock_write": "MOVEXY 225 REV 0 FWD"}
+{"at": 1797166730.9108825, "mock_write": "READXY"}
+{"at": 1797166731.8355148, "mock_write": "HELLO"}
+{"at": 1797166731.8365138, "mock_write": "MCV1|INFO"}
+{"at": 1797166731.8365138, "mock_write": "MCV1|STATUS"}
+{"at": 1797166731.8385227, "mock_write": "MOVEXY 226 REV 0 FWD"}
+{"at": 1797166731.8395147, "mock_write": "READXY"}
+{"at": 1797166732.7797415, "mock_write": "HELLO"}
+{"at": 1797166732.7807465, "mock_write": "MCV1|INFO"}
+{"at": 1797166732.7807465, "mock_write": "MCV1|STATUS"}
+{"at": 1797166732.7807465, "mock_write": "MOVEXY 0 FWD 151 REV"}
+{"at": 1797166732.7817483, "mock_write": "READXY"}
+{"at": 1797166733.7137427, "mock_write": "HELLO"}
+{"at": 1797166733.7137427, "mock_write": "MCV1|INFO"}
+{"at": 1797166733.7147443, "mock_write": "MCV1|STATUS"}
+{"at": 1797166733.7147443, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166733.7157445, "mock_write": "READXY"}
+{"at": 1797166734.5905008, "mock_write": "HELLO"}
+{"at": 1797166734.591516, "mock_write": "MCV1|INFO"}
+{"at": 1797166734.591516, "mock_write": "MCV1|STATUS"}
+{"at": 1797166734.59251, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166734.59251, "mock_write": "READXY"}
+{"at": 1797166735.5318983, "mock_write": "HELLO"}
+{"at": 1797166735.53289, "mock_write": "MCV1|INFO"}
+{"at": 1797166735.53289, "mock_write": "MCV1|STATUS"}
+{"at": 1797166735.53289, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166735.5338898, "mock_write": "READXY"}
+{"at": 1797166736.4707978, "mock_write": "HELLO"}
+{"at": 1797166736.4707978, "mock_write": "MCV1|INFO"}
+{"at": 1797166736.4718008, "mock_write": "MCV1|STATUS"}
+{"at": 1797166736.4718008, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166736.4728084, "mock_write": "READXY"}
+{"at": 1797166737.4052696, "mock_write": "HELLO"}
+{"at": 1797166737.4062963, "mock_write": "MCV1|INFO"}
+{"at": 1797166737.4062963, "mock_write": "MCV1|STATUS"}
+{"at": 1797166737.4072766, "mock_write": "MOVEXY 0 FWD 151 REV"}
+{"at": 1797166737.4072766, "mock_write": "READXY"}
+{"at": 1797166738.3543947, "mock_write": "HELLO"}
+{"at": 1797166738.3553984, "mock_write": "MCV1|INFO"}
+{"at": 1797166738.3553984, "mock_write": "MCV1|STATUS"}
+{"at": 1797166738.356398, "mock_write": "MOVEXY 225 REV 0 FWD"}
+{"at": 1797166738.356398, "mock_write": "READXY"}
+{"at": 1797166739.2950444, "mock_write": "HELLO"}
+{"at": 1797166739.2960439, "mock_write": "MCV1|INFO"}
+{"at": 1797166739.2960439, "mock_write": "MCV1|STATUS"}
+{"at": 1797166739.2970438, "mock_write": "MOVEXY 226 REV 0 FWD"}
+{"at": 1797166739.2970438, "mock_write": "READXY"}
+{"at": 1797166740.2238808, "mock_write": "HELLO"}
+{"at": 1797166740.2238808, "mock_write": "MCV1|INFO"}
+{"at": 1797166740.2248857, "mock_write": "MCV1|STATUS"}
+{"at": 1797166740.2258859, "mock_write": "MOVEXY 225 REV 0 FWD"}
+{"at": 1797166740.2258859, "mock_write": "READXY"}
+{"at": 1797166741.1750286, "mock_write": "HELLO"}
+{"at": 1797166741.1750286, "mock_write": "MCV1|INFO"}
+{"at": 1797166741.1759658, "mock_write": "MCV1|STATUS"}
+{"at": 1797166741.1759658, "mock_write": "MOVEXY 226 REV 0 FWD"}
+{"at": 1797166741.1769671, "mock_write": "READXY"}
+{"at": 1797166742.1609457, "mock_write": "HELLO"}
+{"at": 1797166742.161948, "mock_write": "MCV1|INFO"}
+{"at": 1797166742.1629455, "mock_write": "MCV1|STATUS"}
+{"at": 1797166742.1629455, "mock_write": "MOVEXY 0 FWD 151 REV"}
+{"at": 1797166742.1629455, "mock_write": "READXY"}
+{"at": 1797166743.0793538, "mock_write": "HELLO"}
+{"at": 1797166743.0793538, "mock_write": "MCV1|INFO"}
+{"at": 1797166743.0803556, "mock_write": "MCV1|STATUS"}
+{"at": 1797166743.0803556, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166743.0813634, "mock_write": "READXY"}
+{"at": 1797166744.0215404, "mock_write": "HELLO"}
+{"at": 1797166744.0225425, "mock_write": "MCV1|INFO"}
+{"at": 1797166744.0225425, "mock_write": "MCV1|STATUS"}
+{"at": 1797166744.0225425, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166744.0235422, "mock_write": "READXY"}
+{"at": 1797166744.9647849, "mock_write": "HELLO"}
+{"at": 1797166744.9654498, "mock_write": "MCV1|INFO"}
+{"at": 1797166744.9654498, "mock_write": "MCV1|STATUS"}
+{"at": 1797166744.9661078, "mock_write": "MOVEXY 226 FWD 0 FWD"}
+{"at": 1797166744.9667332, "mock_write": "READXY"}
+{"at": 1797166745.899494, "mock_write": "HELLO"}
+{"at": 1797166745.899494, "mock_write": "MCV1|INFO"}
+{"at": 1797166745.9004982, "mock_write": "MCV1|STATUS"}
+{"at": 1797166745.9004982, "mock_write": "MOVEXY 225 FWD 0 FWD"}
+{"at": 1797166745.9004982, "mock_write": "READXY"}
+{"at": 1797166748.756923, "mock_write": "HELLO"}
+{"at": 1797166748.756923, "mock_write": "MCV1|INFO"}
+{"at": 1797166748.756923, "mock_write": "MCV1|STATUS"}
+{"at": 1797166748.7579257, "mock_write": "PULSEZ 500 UP"}
+{"at": 1797166748.7579257, "mock_write": "READZ"}
+{"at": 1797166749.7730634, "mock_write": "HELLO"}
+{"at": 1797166749.7730634, "mock_write": "MCV1|INFO"}
+{"at": 1797166749.775065, "mock_write": "MCV1|STATUS"}
+{"at": 1797166749.7780688, "mock_write": "MOVEXY 320 REV 0 FWD"}
+{"at": 1797166749.7780688, "mock_write": "READXY"}
+{"at": 1797166750.718172, "mock_write": "HELLO"}
+{"at": 1797166750.718172, "mock_write": "MCV1|INFO"}
+{"at": 1797166750.718172, "mock_write": "MCV1|STATUS"}
+{"at": 1797166750.719174, "mock_write": "MOVEXY 133 REV 0 FWD"}
+{"at": 1797166750.719174, "mock_write": "READXY"}
+{"at": 1797166751.5908105, "mock_write": "HELLO"}
+{"at": 1797166751.591807, "mock_write": "MCV1|INFO"}
+{"at": 1797166751.591807, "mock_write": "MCV1|STATUS"}
+{"at": 1797166751.5928102, "mock_write": "MOVEXY 0 FWD 320 FWD"}
+{"at": 1797166751.5928102, "mock_write": "READXY"}
+{"at": 1797166752.5259805, "mock_write": "HELLO"}
+{"at": 1797166752.5270011, "mock_write": "MCV1|INFO"}
+{"at": 1797166752.5270011, "mock_write": "MCV1|STATUS"}
+{"at": 1797166752.5270011, "mock_write": "MOVEXY 0 FWD 135 FWD"}
+{"at": 1797166752.528, "mock_write": "READXY"}
+{"at": 1797166753.4561274, "mock_write": "HELLO"}
+{"at": 1797166753.4561274, "mock_write": "MCV1|INFO"}
+{"at": 1797166753.4571295, "mock_write": "MCV1|STATUS"}
+{"at": 1797166753.4571295, "mock_write": "PULSEZ 100 DOWN"}
+{"at": 1797166753.4581335, "mock_write": "READZ"}
+{"at": 1797166754.4066606, "mock_write": "HELLO"}
+{"at": 1797166754.4076557, "mock_write": "MCV1|INFO"}
+{"at": 1797166754.4076557, "mock_write": "MCV1|STATUS"}
+{"at": 1797166754.4086566, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166754.4086566, "mock_write": "READZ"}
+{"at": 1797166755.5357661, "mock_write": "HELLO"}
+{"at": 1797166755.5367672, "mock_write": "MCV1|INFO"}
+{"at": 1797166755.5367672, "mock_write": "MCV1|STATUS"}
+{"at": 1797166755.5377717, "mock_write": "PULSEZ 20 UP"}
+{"at": 1797166755.5377717, "mock_write": "READZ"}
+{"at": 1797166756.7248232, "mock_write": "HELLO"}
+{"at": 1797166756.7258182, "mock_write": "MCV1|INFO"}
+{"at": 1797166756.72682, "mock_write": "MCV1|STATUS"}
+{"at": 1797166756.72682, "mock_write": "PULSEZ 25 UP"}
+{"at": 1797166756.7278137, "mock_write": "READZ"}
+{"at": 1797166757.8511982, "mock_write": "HELLO"}
+{"at": 1797166757.852212, "mock_write": "MCV1|INFO"}
+{"at": 1797166757.852212, "mock_write": "MCV1|STATUS"}
+{"at": 1797166757.852212, "mock_write": "PULSEZ 25 UP"}
+{"at": 1797166757.8532078, "mock_write": "READZ"}
+{"at": 1797166758.9594753, "mock_write": "HELLO"}
+{"at": 1797166758.960469, "mock_write": "MCV1|INFO"}
+{"at": 1797166758.960469, "mock_write": "MCV1|STATUS"}
+{"at": 1797166758.9614675, "mock_write": "PULSEZ 25 UP"}
+{"at": 1797166758.9614675, "mock_write": "READZ"}
+{"at": 1797166760.0842414, "mock_write": "HELLO"}
+{"at": 1797166760.0848176, "mock_write": "MCV1|INFO"}
+{"at": 1797166760.0853827, "mock_write": "MCV1|STATUS"}
+{"at": 1797166760.0859396, "mock_write": "PULSEZ 25 UP"}
+{"at": 1797166760.086515, "mock_write": "READZ"}
+{"at": 1797166761.2107744, "mock_write": "HELLO"}
+{"at": 1797166761.211772, "mock_write": "MCV1|INFO"}
+{"at": 1797166761.211772, "mock_write": "MCV1|STATUS"}
+{"at": 1797166761.211772, "mock_write": "PULSEZ 25 UP"}
+{"at": 1797166761.2127728, "mock_write": "READZ"}
+{"at": 1797166762.3327265, "mock_write": "HELLO"}
+{"at": 1797166762.33373, "mock_write": "MCV1|INFO"}
+{"at": 1797166762.33373, "mock_write": "MCV1|STATUS"}
+{"at": 1797166762.33373, "mock_write": "PULSEZ 25 UP"}
+{"at": 1797166762.3347323, "mock_write": "READZ"}
+{"at": 1797166763.438866, "mock_write": "HELLO"}
+{"at": 1797166763.4398744, "mock_write": "MCV1|INFO"}
+{"at": 1797166763.4408662, "mock_write": "MCV1|STATUS"}
+{"at": 1797166763.4408662, "mock_write": "PULSEZ 25 UP"}
+{"at": 1797166763.4418645, "mock_write": "READZ"}
+{"at": 1797166764.56921, "mock_write": "HELLO"}
+{"at": 1797166764.56921, "mock_write": "MCV1|INFO"}
+{"at": 1797166764.5702133, "mock_write": "MCV1|STATUS"}
+{"at": 1797166764.5702133, "mock_write": "PULSEZ 52 DOWN"}
+{"at": 1797166764.5732324, "mock_write": "READZ"}
+{"at": 1797166765.4964037, "mock_write": "HELLO"}
+{"at": 1797166765.4974043, "mock_write": "MCV1|INFO"}
+{"at": 1797166765.4974043, "mock_write": "MCV1|STATUS"}
+{"at": 1797166765.4983997, "mock_write": "PULSEZ 53 DOWN"}
+{"at": 1797166765.4983997, "mock_write": "READZ"}
+{"at": 1797166766.4264612, "mock_write": "HELLO"}
+{"at": 1797166766.4264612, "mock_write": "MCV1|INFO"}
+{"at": 1797166766.4294589, "mock_write": "MCV1|STATUS"}
+{"at": 1797166766.4312701, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166766.4317982, "mock_write": "READZ"}
+{"at": 1797166767.5526402, "mock_write": "HELLO"}
+{"at": 1797166767.5526402, "mock_write": "MCV1|INFO"}
+{"at": 1797166767.5536463, "mock_write": "MCV1|STATUS"}
+{"at": 1797166767.5536463, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166767.5546427, "mock_write": "READZ"}
+{"at": 1797166768.6744747, "mock_write": "HELLO"}
+{"at": 1797166768.675476, "mock_write": "MCV1|INFO"}
+{"at": 1797166768.675476, "mock_write": "MCV1|STATUS"}
+{"at": 1797166768.6764743, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166768.6764743, "mock_write": "READZ"}
+{"at": 1797166769.7911332, "mock_write": "HELLO"}
+{"at": 1797166769.7911332, "mock_write": "MCV1|INFO"}
+{"at": 1797166769.7911332, "mock_write": "MCV1|STATUS"}
+{"at": 1797166769.7921393, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166769.7921393, "mock_write": "READZ"}
+{"at": 1797166770.8513174, "mock_write": "HELLO"}
+{"at": 1797166770.8513174, "mock_write": "MCV1|INFO"}
+{"at": 1797166770.85232, "mock_write": "MCV1|STATUS"}
+{"at": 1797166770.85232, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166770.8533194, "mock_write": "READZ"}
+{"at": 1797166771.9882343, "mock_write": "HELLO"}
+{"at": 1797166771.9897983, "mock_write": "MCV1|INFO"}
+{"at": 1797166771.9897983, "mock_write": "MCV1|STATUS"}
+{"at": 1797166771.990818, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166771.990818, "mock_write": "READZ"}
+{"at": 1797166773.0531871, "mock_write": "HELLO"}
+{"at": 1797166773.0531871, "mock_write": "MCV1|INFO"}
+{"at": 1797166773.0541897, "mock_write": "MCV1|STATUS"}
+{"at": 1797166773.0541897, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166773.0541897, "mock_write": "READZ"}
+{"at": 1797166774.1093452, "mock_write": "HELLO"}
+{"at": 1797166774.1103466, "mock_write": "MCV1|INFO"}
+{"at": 1797166774.1113405, "mock_write": "MCV1|STATUS"}
+{"at": 1797166774.1113405, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166774.1123486, "mock_write": "READZ"}
+{"at": 1797166775.2151656, "mock_write": "HELLO"}
+{"at": 1797166775.2161665, "mock_write": "MCV1|INFO"}
+{"at": 1797166775.2161665, "mock_write": "MCV1|STATUS"}
+{"at": 1797166775.2169147, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166775.217431, "mock_write": "READZ"}
+{"at": 1797166776.3461077, "mock_write": "HELLO"}
+{"at": 1797166776.3470984, "mock_write": "MCV1|INFO"}
+{"at": 1797166776.3470984, "mock_write": "MCV1|STATUS"}
+{"at": 1797166776.3470984, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166776.3491027, "mock_write": "READZ"}
+{"at": 1797166777.4705436, "mock_write": "HELLO"}
+{"at": 1797166777.4715483, "mock_write": "MCV1|INFO"}
+{"at": 1797166777.4715483, "mock_write": "MCV1|STATUS"}
+{"at": 1797166777.4725718, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166777.4725718, "mock_write": "READZ"}
+{"at": 1797166778.5964377, "mock_write": "HELLO"}
+{"at": 1797166778.597439, "mock_write": "MCV1|INFO"}
+{"at": 1797166778.597439, "mock_write": "MCV1|STATUS"}
+{"at": 1797166778.5994391, "mock_write": "PULSEZ 40 DOWN"}
+{"at": 1797166778.6024325, "mock_write": "READZ"}
+{"at": 1797166779.5409448, "mock_write": "HELLO"}
+{"at": 1797166779.5409448, "mock_write": "MCV1|INFO"}
+{"at": 1797166779.5419426, "mock_write": "MCV1|STATUS"}
+{"at": 1797166779.5419426, "mock_write": "PULSEZ 5 UP"}
+{"at": 1797166779.5459552, "mock_write": "READZ"}
+{"at": 1797166782.9433293, "mock_write": "HELLO"}
+{"at": 1797166782.9433293, "mock_write": "MCV1|INFO"}
+{"at": 1797166782.944322, "mock_write": "MCV1|STATUS"}
+{"at": 1797166782.9453218, "mock_write": "MOVEXY 58 FWD 0 FWD"}
+{"at": 1797166782.9453218, "mock_write": "READXY"}
+{"at": 1797166784.5587714, "mock_write": "HELLO"}
+{"at": 1797166784.559791, "mock_write": "MCV1|INFO"}
+{"at": 1797166784.559791, "mock_write": "MCV1|STATUS"}
+{"at": 1797166784.5607944, "mock_write": "MOVEXY 0 FWD 320 REV"}
+{"at": 1797166784.5607944, "mock_write": "READXY"}
+{"at": 1797166786.0362606, "mock_write": "HELLO"}
+{"at": 1797166786.037267, "mock_write": "MCV1|INFO"}
+{"at": 1797166786.037267, "mock_write": "MCV1|STATUS"}
+{"at": 1797166786.0382648, "mock_write": "MOVEXY 0 FWD 320 FWD"}
+{"at": 1797166786.0422552, "mock_write": "READXY"}

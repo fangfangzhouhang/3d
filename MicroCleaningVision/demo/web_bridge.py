@@ -435,6 +435,19 @@ class Bridge:
         with self.lock:
             self._log("持续武装已解除：" + reason)
 
+    def _workflow_arm_context(self, *, preparing=False):
+        """Validate the live bridge and reference, never a client-supplied run."""
+        s, w = self.state, self.state.get("workflow")
+        p = self.adjust_position_cache if self.adjust_sink else self.position_cache
+        if (s["stopped"] or not p or not p.get("known") or not p.get("reference_epoch")
+                or s.get("treatment") and not self.adjust_sink):
+            return False
+        if w is None:
+            return bool(preparing and not self.adjust_sink and s["phase"] == "live" and s["camera"])
+        return (w.get("stage") == "ready" and isinstance(w.get("visits"), list)
+                and w.get("session") == self.session and not w.get("history_only")
+                and w.get("reference_epoch") == p["reference_epoch"])
+
     def _check_arm_session(self, *, refresh_positions=False):
         """Run at request/state boundaries, using the published cache while busy."""
         controller = self.adjust_controller or self.controller
@@ -740,7 +753,15 @@ class Bridge:
         last_z_poll = time.monotonic()
         while not self.closed.wait(.08):
             with self.lock:
+                controller = self.adjust_controller or self.controller
+                if controller.workflow_armed:
+                    controller.expire_arm_session()
                 request = self.confirm.poll_request()
+                if request and request["kind"] == "motion" and not controller.motion_authorized():
+                    # Independent cleanup: a rejected HTTP answer must not
+                    # signal the worker or be recast as a negative reply.
+                    self.confirm.cancel_event.set()
+                    request = None
                 current = None
                 if request and request["deadline"] > time.monotonic():
                     current = dict(id=request["id"], kind=request["kind"], lines=request["lines"],
@@ -810,6 +831,7 @@ class Bridge:
             z_steps = position["z_steps"]
             position["z_mm"] = None if z_steps is None else z_steps / z_steps_per_mm
             data.update(position=position, armed=armed, arm_mode=arm_mode,
+                arm_scope="workflow" if active_controller.workflow_armed else None,
                 arm_idle_remaining_s=remaining,
                 busy=self.worker_busy, steps_per_mm=xy_scale.scale_number(xy_steps_per_mm),
                 z_steps_per_mm=xy_scale.scale_number(z_steps_per_mm), max_steps=20000,
@@ -880,7 +902,9 @@ class Bridge:
             self.state["treatment"] = None
         if self.state["phase"] not in ("idle", "live", "review", "done", "recheck_decision"):
             raise IntentError("INVALID_PHASE", "请等待当前流程结束后再进入人工微调")
-        self.sink.disarm()
+        preserve = self.controller.workflow_armed and self._workflow_arm_context()
+        if not preserve:
+            self.sink.disarm()
         base = self.sink.position()
         self._copy_position(base, self.adjust_position_path)
         self.adjust_controller = JogController(
@@ -891,6 +915,8 @@ class Bridge:
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
             on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
         self.adjust_sink = ControllerJogSink(self.adjust_controller)
+        if preserve and not self.controller.transfer_workflow_arm(self.adjust_controller):
+            self.controller.disarm("ADJUSTMENT_AUTH_EXPIRED")
         self.adjust_moves = []
         target_id = self.state["selected"]
         if not target_id and self.state["targets"]:
@@ -999,7 +1025,9 @@ class Bridge:
                 record["focus_attempt"] = (target.get("focus") or {}).get("attempt_id")
                 target.setdefault("manual_adjustments", []).append(copy.deepcopy(record))
         self.state["adjustment_history"].append(record)
-        self.adjust_sink.disarm()
+        if not (not adjustment.get("invalidated") and self._workflow_arm_context()
+                and self.adjust_controller.transfer_workflow_arm(self.controller)):
+            self.adjust_sink.disarm()
         self.adjust_sink = self.adjust_controller = None
         self.adjust_moves = []
         treatment = self.state["treatment"]
@@ -1027,7 +1055,8 @@ class Bridge:
         delta = adjustment["delta_steps"]
         moved = any(delta.values())
         if action == "adjust.exit":
-            self._active_sink().disarm()
+            if not self.adjust_controller.workflow_armed:
+                self._active_sink().disarm()
             if moved or adjustment["invalidated"]:
                 adjustment["step"] = "confirm"
                 self._publish()
@@ -1042,10 +1071,12 @@ class Bridge:
         if action == "adjust.next":
             if not moved:
                 raise IntentError("NO_ADJUSTMENT", "偏移为零，无需确认修正")
-            self.adjust_sink.disarm()
+            if not self.adjust_controller.workflow_armed:
+                self.adjust_sink.disarm()
             adjustment["step"] = "confirm"
         elif action == "adjust.back":
-            self.adjust_sink.disarm()
+            if not self.adjust_controller.workflow_armed:
+                self.adjust_sink.disarm()
             adjustment["step"] = "align"
         elif action == "adjust.commit":
             if adjustment["step"] != "confirm" or not moved:
@@ -1196,6 +1227,7 @@ class Bridge:
             raise IntentError("BUSY", "上一项操作尚未结束")
         self._refresh_positions()
         self.worker_busy = True
+        self._motion_cancelled = False
         self.confirm.reset_cancel()
         generation = self.generation
         def run():
@@ -1203,7 +1235,7 @@ class Bridge:
                 operation(generation)
             except Exception as exc:
                 with self.lock:
-                    if (self.adjust_controller or self.controller).arm_mode == "session":
+                    if not self._motion_cancelled and (self.adjust_controller or self.controller).arm_mode == "session":
                         self._active_sink().disarm("WORKER_EXECUTION_ERROR: " + str(exc))
                     self.state["error"] = str(exc)
                     self._log("操作失败：" + str(exc))
@@ -1363,7 +1395,9 @@ class Bridge:
                 if completed:
                     action += f"（{intent.steps / xy_steps_per_mm:.2f} mm）"
             controller = self.adjust_controller or self.controller
-            if not completed and not at_boundary and controller.arm_mode == "session":
+            cancelled = controller.workflow_armed and result and result.status == "declined"
+            self._motion_cancelled = bool(cancelled)
+            if not completed and not at_boundary and not cancelled and controller.arm_mode == "session":
                 sink.disarm(", ".join(result.reason_codes) if result else "JOG_EXECUTION_FAILED")
             adjustment = self.state["adjustment"]
             if adjustment is not None:
@@ -1635,6 +1669,10 @@ class Bridge:
                             self._log(f"扫描失败记录未能保存（{write_error}）")
                 raise  # Retain the normal worker error path.
 
+        # A legacy caller may already have a live continuous grant. Promote
+        # it only after this bridge has validated an actual six-step scan.
+        if not self.controller.workflow_activity(begin=True):
+            raise IntentError("SCAN_NOT_ARMED", "扫描前请重新持续武装")
         self._launch(run_scan)
 
     def _scan(self, generation, plan, signs, *, footprint=None):
@@ -2038,11 +2076,17 @@ class Bridge:
         from demo.jog_panel import JogIntent
 
         expected = visit["start"].copy()
+        sent_any = False
+        def interrupted():
+            if sent_any:
+                raise ValueError("本团已有走位下发，后续操作未完成，请核对位置")
+            raise ValueError("位置或授权变化，已中止本团走位")
+
         def verify():
             pos = self.sink.position().to_dict()
             if (not self._alive(generation) or not self.controller.armed or self.controller.arm_mode != "session"
                     or any(pos[k] != expected[k] for k in ("known", "reference_epoch", "x_steps", "y_steps", "z_steps"))):
-                raise ValueError("位置或授权变化，已中止本团走位")
+                interrupted()
 
         def light():
             lamp = self.light_controller.snapshot()
@@ -2067,7 +2111,14 @@ class Bridge:
                                                    sign if key == "y_steps" else 0, abs(delta)))
                     result = self.sink.last_result
                     if result is None or result.status != "sent":
+                        if self._motion_cancelled and not sent_any:
+                            raise ValueError("本次回位已取消或确认已超时，未下发走位")
+                        if result and result.status in ("declined", "denied") and not self.controller.armed:
+                            interrupted()
+                        if sent_any:
+                            interrupted()
                         raise ValueError("未收到成功走位回执，请检查位置后重试")
+                    sent_any = True
                     expected[key] += delta
                     verify()
             with self.lock:
@@ -2381,7 +2432,8 @@ class Bridge:
                 image_source="synthetic_residual_from_history" if target else "platform_ledger",
                 evidence="synthetic_ui_scenario", physical_effect_verified=False)
         context["readonly"] = bool(target and (not target["included"] or self.state["recheck"] is None) and not self.adjust_sink)
-        self._active_sink().disarm()
+        if not (self.adjust_controller and self.adjust_controller.workflow_armed and self._workflow_arm_context()):
+            self._active_sink().disarm()
         self.state["treatment"] = context
         if target:
             self.state["selected"] = target_id
@@ -2693,7 +2745,7 @@ class Bridge:
         args = payload.get("args", {})
         if not isinstance(args, dict):
             raise IntentError("INVALID_ARGS", "args 必须是对象", 400)
-        if action == "arm" and args != {} and args != {"mode": "session"}:
+        if action == "arm" and args not in ({}, {"mode": "session"}, {"mode": "session", "scope": "workflow"}):
             raise IntentError("INVALID_ARGS", "arm 仅接受空参数或 mode=session", 400)
         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
         if action == "camera.capture":
@@ -2713,6 +2765,7 @@ class Bridge:
             # Explicit session cancellation is immediate even if the existing
             # workflow/busy gate subsequently refuses reset or disarm itself.
             active_controller = self.adjust_controller or self.controller
+            was_workflow = active_controller.workflow_armed
             if action == "jog" and active_controller.arm_session_timed_out and not self.state["stopped"]:
                 raise IntentError("JOG_NOT_ARMED", "持续武装已空闲超时，请重新武装")
             if action in ("disarm", "reset") and active_controller.arm_mode == "session":
@@ -2733,6 +2786,11 @@ class Bridge:
                     self._log("已请求停止实机点动；重新归零后才能点动")
                 else:
                     self._log("已停止 Mock 流转；重新归零后才能点动")
+            elif action == "disarm" and was_workflow:
+                self._publish()
+            elif action == "workflow.activity":
+                if args or not active_controller.workflow_activity():
+                    raise IntentError("NOT_ARMED", "流程未武装或已过期")
             elif action == "confirm":
                 pending = self.confirm.poll_request()
                 answer = args.get("answer")
@@ -2740,7 +2798,15 @@ class Bridge:
                     raise IntentError("INVALID_ANSWER", "确认必须是布尔值", 400)
                 if not pending or pending["id"] != args.get("id") or pending["deadline"] <= time.monotonic():
                     raise IntentError("CONFIRM_EXPIRED", "确认已过期或编号不匹配")
-                if not self.confirm.reply(answer):
+                if pending["kind"] == "motion":
+                    try:
+                        with active_controller.motion_authorization():
+                            accepted = pending["deadline"] > time.monotonic() and self.confirm.reply(answer)
+                    except PermissionError:
+                        accepted = False
+                else:
+                    accepted = self.confirm.reply(answer)
+                if not accepted:
                     raise IntentError("CONFIRM_EXPIRED", "确认已处理")
                 self.state["confirmation"] = None
                 self._publish()
@@ -2829,9 +2895,17 @@ class Bridge:
                     if self._active_sink().position().xy() is None:
                         raise IntentError("POSITION_UNKNOWN", "位置未知：先人工对位并归零")
                     mode = "session" if args else "once"
-                    self._active_sink().arm(mode=mode)
-                    self._log("已持续武装：空闲 15 秒后自动解除" if mode == "session"
-                        else "已武装：只放行下一次点动尝试")
+                    preparing = args.get("scope") == "workflow"
+                    workflow = mode == "session" and self._workflow_arm_context(preparing=preparing)
+                    if preparing and not workflow:
+                        raise IntentError("WORKFLOW_NOT_READY", "请先准备本轮扫描并确认参考点")
+                    if workflow:
+                        active_controller.arm(mode="session", workflow=True)
+                        self._log("流程已武装：停止、退出流程或连续 10 分钟无操作时解除")
+                    else:
+                        self._active_sink().arm(mode=mode)
+                        self._log("已持续武装：空闲 15 秒后自动解除" if mode == "session"
+                            else "已武装：只放行下一次点动尝试")
                 elif action == "disarm":
                     self._active_sink().disarm()
                     self._publish()
@@ -2967,6 +3041,8 @@ class Bridge:
                     self._publish()
                 else:
                     raise IntentError("UNKNOWN_INTENT", "未知意图", 400)
+            if action not in ("arm", "disarm", "stop", "reset", "workflow.activity"):
+                (self.adjust_controller or self.controller).workflow_activity()
             self.seen[request_id] = signature
             while len(self.seen) > 512:
                 self.seen.popitem(last=False)
