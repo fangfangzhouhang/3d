@@ -1,4 +1,4 @@
-# STATUS — 当前状态 · 2026-12-12
+# STATUS — 当前状态 · 2026-12-13
 
 ## 进行中任务
 
@@ -6,19 +6,20 @@
 
 **第 1 步暂缓验收。** 四支已推送并依次合入集成分支供复验。第 1 步新对话盲审是在第 2 步合入后追加，发现下列新反例。未合 main，未接实机或泵，分支与工作树全部保留。
 
-| 分支 | 开工基线 → 当前 HEAD | 核验结果与剩余风险 |
+| 分支 | 开工基线 → 复审快照 | 核验结果与剩余风险 |
 |---|---|---|
 | `main` | `b748f3d`（PR #48） | Python 基线 974 主测试、396 子测试 |
 | `feat/recheck-ledger` | `c7a9f51` → `be42d93` | 最高优先。切开闭环仍判保护结构合格 |
 | `feat/stitch-alignment` | `bd15867` → `5c727a2` | 局部噪声下 408/412/420 px 均被接受为 360 px |
 | `feat/autofocus-scoring` | `f4ec9a5` → `37b45ce` | 双峰可选 370 µm 副峰，删目标字段再换号仍可保存 |
 | `feat/xy-auto-calibration` | `aec12cf` → `6f62ae0` | 指定标准例达标。超出搜索范围的周期纹理可给出反向候选 |
-| `integration/kiosk-six-step` | `b748f3d` → `94d2d1f`（本次交付文档前） | 代码 `e8dd9c5`，仅供复审。[一键复验](../acceptance/verification-e8dd9c5.md)七个离线阶段通过 |
+| `integration/kiosk-six-step` | `b748f3d` → `bf03149`（六步封版） | 代码 `e8dd9c5`，仅供复审。[一键复验](../acceptance/verification-e8dd9c5.md)七个离线阶段通过 |
 
 四支各自保留 974 个基线主测试身份。集成代码 Python 1159+412、HTTP 4+7、Web 49/49。Mock 已走完扫描、标点、对焦、微调、模拟复检、保存报告与账本。[17 张截图](../acceptance/six-step/README.md)覆盖写盘失败重开、低置信提前保存、强制继续后恢复及维护标定。原测试通过不能消除盲审反例。
 
 ## 下一步与待裁决
 
+- [交接资料](../handoff/mcv-readme.md)基于 [bf03149](https://github.com/fangfangzhouhang/3d/tree/bf0314997fce91aa4f3be7c62d55d0f1b697d31d)。发布版本以 `git rev-parse HEAD` 与 GitHub 集成分支核对为准。待验收方在 `handoff/` 运行 `sha256sum -c mcv-downloads.sha256` 并核对包内清单。仅将 `blind/mcv-blind-input.zip` 交给新盲审窗口。六步原清单见封版提交，当前 `acceptance/six-step.sha256` 只同步本页摘要，算法验收仍暂缓。
 - Muse 拉回集成分支亲验反例、测试身份和逐页截图。负责人侧第二份报告待收到，须与[盲审原件](../acceptance/blind-audit/INDEPENDENT_AUDIT.md)按[用例清单](../acceptance/report-comparison.md)逐项对照。分歧、处理范围及合并由 ark 裁决。交付约定见 [HANDOFF](HANDOFF.md)。
 - 对照 GOAL，六步离线流程和留痕已推进。距实物显影闭环还缺反例处置和独立验收，以及获授权后的实机标定、定位、真实材料和结构保护验证。
 - 顾老师待确认未固化定义、合格与过显判据、金标准件、实际树脂及 PGMEA 参数、乙醇与 PGMEA 工艺链冲突。
