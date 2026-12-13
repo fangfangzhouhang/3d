@@ -1,0 +1,211 @@
+{
+  "logs": [
+    {
+      "stage": "00-before-return",
+      "ms": 352,
+      "revision": 603,
+      "armed": true,
+      "arm_mode": "session",
+      "remaining": 2,
+      "active": false,
+      "position": {
+        "x": 184,
+        "y": -37,
+        "z": 315,
+        "known": true
+      },
+      "confirm": null,
+      "visible": false,
+      "popup": "",
+      "warnings": [],
+      "history": [],
+      "visits": []
+    },
+    {
+      "stage": "01-first-confirm",
+      "ms": 652,
+      "revision": 606,
+      "armed": true,
+      "arm_mode": "session",
+      "remaining": 14,
+      "active": true,
+      "position": {
+        "x": 184,
+        "y": -37,
+        "z": 315,
+        "known": true
+      },
+      "confirm": {
+        "kind": "motion",
+        "remaining_ms": 19762
+      },
+      "visible": true,
+      "popup": "G0 物理急停未验收 · 实机不放行 · MOCK\n确认点动？\n\nX 轴反向 32 步（≈0.10 mm）\n\nY 轴不移动\n\n账本位置：(184, -37) 步 → (152, -37) 步（账本估算）\n\n仅模拟位移，不向真机发送指令。拒绝或超时都不会运动。\n\n20 秒后自动取消\n\n取消\n确认",
+      "warnings": [],
+      "history": [],
+      "visits": [
+        {
+          "visit_id": "1c6325294dde360dc1eecb0a",
+          "target": "T1",
+          "start": {
+            "x": 184,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "destination": {
+            "x": 152,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "arrived": false,
+          "decision": "review"
+        }
+      ]
+    },
+    {
+      "stage": "02-original-limit",
+      "ms": 5794,
+      "revision": 611,
+      "armed": true,
+      "arm_mode": "session",
+      "remaining": 9,
+      "active": true,
+      "position": {
+        "x": 184,
+        "y": -37,
+        "z": 315,
+        "known": true
+      },
+      "confirm": {
+        "kind": "motion",
+        "remaining_ms": 14620
+      },
+      "visible": true,
+      "popup": "G0 物理急停未验收 · 实机不放行 · MOCK\n确认点动？\n\nX 轴反向 32 步（≈0.10 mm）\n\nY 轴不移动\n\n账本位置：(184, -37) 步 → (152, -37) 步（账本估算）\n\n仅模拟位移，不向真机发送指令。拒绝或超时都不会运动。\n\n15 秒后自动取消\n\n取消\n确认",
+      "warnings": [],
+      "history": [],
+      "visits": [
+        {
+          "visit_id": "1c6325294dde360dc1eecb0a",
+          "target": "T1",
+          "start": {
+            "x": 184,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "destination": {
+            "x": 152,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "arrived": false,
+          "decision": "review"
+        }
+      ],
+      "original_wait": "timeout",
+      "error": "page.waitForFunction: Timeout 5000ms exceeded."
+    },
+    {
+      "stage": "03-expired-pending",
+      "ms": 15663,
+      "revision": 621,
+      "armed": false,
+      "arm_mode": null,
+      "remaining": null,
+      "active": true,
+      "position": {
+        "x": 184,
+        "y": -37,
+        "z": 315,
+        "known": true
+      },
+      "confirm": {
+        "kind": "motion",
+        "remaining_ms": 4751
+      },
+      "visible": true,
+      "popup": "G0 物理急停未验收 · 实机不放行 · MOCK\n确认点动？\n\nX 轴反向 32 步（≈0.10 mm）\n\nY 轴不移动\n\n账本位置：(184, -37) 步 → (152, -37) 步（账本估算）\n\n仅模拟位移，不向真机发送指令。拒绝或超时都不会运动。\n\n5 秒后自动取消\n\n取消\n确认",
+      "warnings": [],
+      "history": [],
+      "visits": [
+        {
+          "visit_id": "1c6325294dde360dc1eecb0a",
+          "target": "T1",
+          "start": {
+            "x": 184,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "destination": {
+            "x": 152,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "arrived": false,
+          "decision": "review"
+        }
+      ]
+    },
+    {
+      "stage": "04-after-confirm",
+      "ms": 15893,
+      "revision": 626,
+      "armed": false,
+      "arm_mode": null,
+      "remaining": null,
+      "active": false,
+      "position": {
+        "x": 152,
+        "y": -37,
+        "z": 315,
+        "known": true
+      },
+      "confirm": null,
+      "visible": true,
+      "popup": "G0 物理急停未验收 · 实机不放行 · MOCK\n确认点动？\n\nX 轴反向 32 步（≈0.10 mm）\n\nY 轴不移动\n\n账本位置：(184, -37) 步 → (152, -37) 步（账本估算）\n\n仅模拟位移，不向真机发送指令。拒绝或超时都不会运动。\n\n5 秒后自动取消\n\n取消\n确认",
+      "warnings": [
+        "位置或授权变化，已中止本团走位",
+        "位置或授权变化，已中止本团走位"
+      ],
+      "history": [],
+      "visits": [
+        {
+          "visit_id": "1c6325294dde360dc1eecb0a",
+          "target": "T1",
+          "start": {
+            "x": 184,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "destination": {
+            "x": 152,
+            "y": -37,
+            "z": 315,
+            "known": true
+          },
+          "arrived": false,
+          "error": "位置或授权变化，已中止本团走位",
+          "decision": "review"
+        }
+      ]
+    }
+  ],
+  "intents": [
+    {
+      "ms": 387,
+      "intent": "workflow.visit"
+    },
+    {
+      "ms": 15765,
+      "intent": "confirm",
+      "answer": true
+    }
+  ]
+}

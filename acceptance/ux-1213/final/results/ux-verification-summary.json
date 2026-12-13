@@ -1,0 +1,71 @@
+{
+  "candidate": {
+    "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+    "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+    "source_files": 1313,
+    "application_files": 155,
+    "application_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579"
+  },
+  "experience_checks": [
+    {
+      "name": "Standard six-step browser walkthrough",
+      "status": "passed",
+      "viewport": "1280x800",
+      "screenshots": 17,
+      "saved_reports_checked": 2,
+      "ledger_integrity": "ok"
+    },
+    {
+      "name": "Compact viewport and touch tutorial",
+      "status": "passed",
+      "viewports": ["1024x600", "800x480"],
+      "screenshots": 14,
+      "horizontal_overflow": false,
+      "stop_control_visible": true
+    },
+    {
+      "name": "Nonzero touch adjustment and return",
+      "status": "passed",
+      "delta_x_steps": 173,
+      "treatment_closed_before_manual_jog": true,
+      "report_saved": true
+    },
+    {
+      "name": "Tutorial preference after browser and service restart",
+      "status": "passed",
+      "scan_tutorial_hidden_before": true,
+      "xy_tutorial_hidden_before": true,
+      "scan_tutorial_hidden_after": true,
+      "xy_tutorial_hidden_after": true
+    }
+  ],
+  "failures_and_repairs": [
+    {
+      "name": "Tutorial preference lost on restart",
+      "first_status": "failed",
+      "first_observation": "both hidden preferences became false after restart",
+      "recheck_status": "passed"
+    },
+    {
+      "name": "Compact scan camera button visibility",
+      "first_status": "failed",
+      "first_observation": "camera action was not fully visible at 800x480",
+      "recheck_status": "passed"
+    }
+  ],
+  "regression": {
+    "python": "1161 main tests and 412 subtests passed in the ASCII temporary copy; all 974 baseline test identities retained",
+    "historical_chinese_path_run": "32 Python failures in the first full run; all 32 passed when replayed in the ASCII temporary path",
+    "web": "48 of 49 passed; S3 scan wait timed out at 25 seconds. The original navigation case passed 3 of 3 when run alone with its original timeout",
+    "bridge": "134 main tests and 52 subtests passed",
+    "camera_and_capture": "41 main tests and 7 subtests passed",
+    "http": "4 main tests and 7 subtests passed",
+    "overlap_note": "These checks overlap and must not be added together",
+    "evidence_file": "results/qa-rounds.json"
+  },
+  "open_items": [
+    "Second independent review noted that the axis tick labels in small-screen slide adjustment need better readability; the UI window reports further front-end refinement in progress.",
+    "Full regression and the final independent review are not yet closed out.",
+    "No real camera, motion hardware, pump, material removal, or cured-structure protection was tested. All browser evidence is offline Mock or synthetic input."
+  ]
+}

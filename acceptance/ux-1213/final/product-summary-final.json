@@ -1,0 +1,10 @@
+{
+  "candidate": "Final UI candidate",
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "app_files": 155,
+  "app_content_sha256": "249a4ed7951f252566fa4e0a7430db7f855ec93566aec116519802eda8ab3f2a",
+  "source_manifest_sha256": "25911fbbb6ef851f7fc4c4a708f97f8f07294ccfe907b95e97f6aa535bdd0875",
+  "source_paths": 1313,
+  "reviewed_change_scope": ["webui/six-step.js", "webui/slide-align.js", "webui/qa/ux-visit.mjs"],
+  "note": "Frozen candidate digest and strict changed-file scope reported by owner."
+}

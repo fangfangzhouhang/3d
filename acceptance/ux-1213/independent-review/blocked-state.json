@@ -1,0 +1,14 @@
+{
+  "phase": "review",
+  "workflow_page": 5,
+  "adjustment": null,
+  "treatment": {
+    "active": true,
+    "adjustment": false,
+    "target_id": "T1",
+    "ledger_delta_mm": {
+      "x": 0.265625,
+      "y": 0
+    }
+  }
+}

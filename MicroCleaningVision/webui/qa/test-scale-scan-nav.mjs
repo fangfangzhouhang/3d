@@ -173,7 +173,16 @@ test('S2: UI displays backend scan footprint disclosure and rejects out-of-range
     return Boolean(s && s.armed && s.arm_mode === 'session' && !s.busy);
   });
 
-  const disclosure = await page.locator('[data-scan-footprint]').innerText();
+  const footprint=page.locator('[data-scan-footprint]');
+  assert.match(await footprint.innerText(), /请确认起点离行程边缘有足够余量/);
+  assert.match(await footprint.innerText(), /超出行程范围/);
+  assert.deepEqual(await footprint.locator('tbody tr').evaluateAll(rows=>rows.map(row=>[...row.cells].map(cell=>cell.innerText))),
+    await page.evaluate(()=>[3,5].map(size=>{
+      const p=document.querySelector('mcv-shell').state.scan_previews[size];
+      return [size+'×'+size,p.x_dir_label+' '+p.x_span_mm.toFixed(2),p.y_dir_label+' '+p.y_span_mm.toFixed(2),String(p.tile_count)];
+    })));
+  await footprint.locator('details summary').click();
+  const disclosure = await footprint.innerText();
   assert.match(disclosure, /3×3 mm：将从起点往 \+X 约/);
   assert.match(disclosure, /5×5 mm：将从起点往 \+X 约/);
   assert.match(disclosure, /超出行程范围/);
@@ -266,6 +275,7 @@ test('S3: adjustment navigation interception, slide-align/report exit controls, 
   });
 
   // Try navigating away to #jog while adjustment is active -> intercepted with visible prompt & "退出微调".
+  await page.locator('#header .tools-menu summary').click();
   await page.getByRole('button', { name: '手动控制', exact: true }).click();
   await page.waitForSelector('#modal [aria-labelledby="adjust-nav-title"]');
   const dialogText = await page.locator('#modal .dialog').innerText();

@@ -32,6 +32,10 @@ function displayFrame(state, { workflow, online }) {
   const preview = cameraPreview(state);
   if (!workflow) return online ? preview : null;
   if (preview || !state.frame) return preview;
+  if (state.phase === 'live' && state.panorama) {
+    const mode = state.mode === 'real' ? 'REAL · 实机' : 'MOCK · 模拟';
+    return { src: state.frame, source: 'partial', label: mode + '扫描未完成 · 仅保留已采区域' };
+  }
   const evidence = state.panorama?.evidence;
   const source = evidence === 'real_scan' || evidence === 'mock_scan' ? evidence
     : state.panorama ? 'panorama'
@@ -40,17 +44,17 @@ function displayFrame(state, { workflow, online }) {
   return { src: state.frame, source, label: sourceLabels[source] };
 }
 
-export function scanSafetyHTML(state) {
+export function scanSafetyHTML(state, modeInHeader=false) {
   return state.mode === 'real'
     ? '<div class="safety-pill"><mcv-dot state="near" label="物理急停待现场验收"></mcv-dot>物理急停待现场验收</div>'
-    : '<mcv-safety></mcv-safety>';
+    : modeInHeader?'<mcv-safety data-mode-in-header></mcv-safety>':'<mcv-safety></mcv-safety>';
 }
 
 export function cameraFrameLabel(state) {
   return displayFrame(state, { workflow: true, online: true })?.label;
 }
 
-export function cameraViewHTML(state, { workflow = false, online = true } = {}) {
+export function cameraViewHTML(state, { workflow = false, online = true, showOpen = true } = {}) {
   const frame = displayFrame(state, { workflow, online });
   if (frame) {
     return '<img class="frame' + ((state.preview_light ?? state.light) === false ? ' dim' : '') +
@@ -61,8 +65,8 @@ export function cameraViewHTML(state, { workflow = false, online = true } = {}) 
   const status = cameraStatus(state, online);
   return '<div class="scene-empty" data-camera-empty><strong>' +
     e(workflow && !state.camera ? '摄像头未打开' : status) + '</strong>' +
-    (workflow && !state.camera
-      ? button('打开摄像头', 'camera.open', {}, 'primary', state.busy || state.stopped)
+    (workflow && showOpen && !state.camera
+      ? button('打开摄像头', 'camera.open', {}, 'primary', state.busy || state.stopped || !online)
       : '') + '</div>';
 }
 

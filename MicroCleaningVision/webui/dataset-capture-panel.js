@@ -137,11 +137,12 @@ class DatasetCapturePanel extends View {
     const groupLabel = groupId ? [group.category, groupId].filter(Boolean).join(' · ') : '新建样本组';
     if (groupStatus.textContent !== groupLabel) groupStatus.textContent = groupLabel;
     const source = this.querySelector('[data-dataset-source]');
-    const frameLabel = !preview ? '暂无实时帧' : preview.source === 'camera' ? '' : 'MOCK · 模拟帧';
+    const fallback = preview?.source === 'fallback';
+    const frameLabel = !preview ? '暂无实时帧' : fallback ? '替代画面不能采集，请重连相机' : preview.source === 'camera' ? '' : 'MOCK · 模拟帧';
     if (source.textContent !== frameLabel) source.textContent = frameLabel;
     source.hidden = !groupId || !frameLabel;
-    this.capture.disabled = !preview || !this.roleSelect.value;
-    this.capture.title = !preview ? '暂无实时帧' : !this.roleSelect.value ? '请选择照片角色' : '';
+    this.capture.disabled = !preview || fallback || !this.roleSelect.value;
+    this.capture.title = !preview || fallback ? frameLabel : !this.roleSelect.value ? '请选择照片角色' : '';
 
     const archive = this.querySelector('[data-dataset-archive]');
     const queueLabel = archivePending > 0 ? '待归档 ' + archivePending + ' 组' :

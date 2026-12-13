@@ -1,5 +1,6 @@
 import {button,escape as e,fill} from './components.js';
 import {rollAttrs,rollSpan} from './loop.js';
+import {scanSafetyHTML} from './camera-view.js';
 
 export const signed = (value, digits=0) => Number.isFinite(Number(value))
   ? (Number(value)>0?'+':'')+Number(value).toFixed(digits) : '—';
@@ -34,25 +35,33 @@ export function adjustmentPadData(s) {
 }
 
 export function adjustmentScene(s) {
+  const separate=Array.isArray(s.workflow?.visits)&&s.adjustment?.active;
+  const safety=separate?'':'<mcv-safety></mcv-safety>';
+  const frame=(content,source,key='')=>{
+    const caption='<div class="loop-caption">'+source+'</div>';
+    if(!separate)return '<div class="adjust-frame">'+safety+content+caption+'</div>';
+    return '<section class="six-preview"><div class="preview-meta">'+safety+caption+'</div>'+
+      '<div class="adjust-frame">'+content+'</div>'+key+'</section>';
+  };
   if (realAdjustment(s)) {
     const target = s.adjustment.target_id;
-    return '<div class="adjust-frame"><mcv-safety></mcv-safety><p class="adjust-no-target">'+
-      (target ? '当前目标 '+e(target) : '无目标平台微调')+
-      '</p><div class="loop-caption">实机移动 · 位置按已确认脉冲估算</div></div>';
+    return frame('<p class="adjust-no-target">'+(target?'当前目标 '+e(target):'无目标平台微调')+'</p>',
+      '实机移动 · 位置按已确认脉冲估算');
   }
   const a=s.adjustment||{},view=a.view||{},targets=s.targets||[];
   const target=targets.find(t=>t.id===a.target_id),dx=Number(a.delta_mm?.x||0),dy=Number(a.delta_mm?.y||0);
   const offsetX=view.width_mm?dx/view.width_mm*100:0,offsetY=view.height_mm?-dy/view.height_mm*100:0;
-  return '<div class="adjust-frame"><mcv-safety></mcv-safety><div class="adjust-cross vertical"></div><div class="adjust-cross horizontal"></div>'+
+  const key=separate&&target?'<div class="adjust-key"><span>虚线 · 原位置</span><strong>亮圈 · 当前预览</strong></div>':'';
+  return frame('<div class="adjust-cross vertical"></div><div class="adjust-cross horizontal"></div>'+
     targets.map(t=>'<span class="loop-ring '+(t===target?'ghost-ring':'')+'" style="left:'+Number(t.x)+'%;top:'+Number(t.y)+'%">'+e(t.id)+'</span>').join('')+
-    (target?'<span class="loop-label ledger-label" style="left:'+Number(target.x)+'%;top:'+Number(target.y)+'%">账本以为的位置</span>'+
+    (target?(separate?'':'<span class="loop-label ledger-label" style="left:'+Number(target.x)+'%;top:'+Number(target.y)+'%">账本以为的位置</span>')+
       '<span class="loop-ring current-ring" data-delta-x="'+e(dx)+'" data-delta-y="'+e(dy)+'" style="left:'+(Number(target.x)+offsetX)+'%;top:'+(Number(target.y)+offsetY)+'%">'+e(target.id)+'</span>'+
-      '<span class="loop-label actual-label" style="left:'+(Number(target.x)+offsetX)+'%;top:'+(Number(target.y)+offsetY)+'%">模拟位置 · 正在对位（Mock）</span>':'<p class="adjust-no-target">当前无选中目标 · 可先建立参考点</p>')+
-    '<div class="loop-caption">MOCK 合成图 · 微调中 · 非实物效果</div></div>';
+      (separate?'':'<span class="loop-label actual-label" style="left:'+(Number(target.x)+offsetX)+'%;top:'+(Number(target.y)+offsetY)+'%">模拟位置 · 正在对位（Mock）</span>'):'<p class="adjust-no-target">当前无选中目标 · 可先建立参考点</p>'),
+    separate?'合成位置示意图':'MOCK 合成图 · 微调中 · 非实物效果',key);
 }
 
-function modeBar(confirm,real=false) {
-  return '<div class="loop-modebar adjust-modebar"><strong>人工微调</strong><span class="mode-description">'+
+function modeBar(confirm,real=false,compact=false) {
+  return '<div class="loop-modebar adjust-modebar'+(compact?' compact':'')+'"><strong>'+(compact?(confirm?'确认修正':'核对位置'):'人工微调')+'</strong><span class="mode-description">'+
     (confirm?'核对偏移，确认后落账':real?'按轴移动，每次均须武装和确认':'自动定位已暂停，请按画面对位')+
     '</span><div class="loop-stepper" aria-label="微调步骤"><span class="number '+(!confirm?'current':'')+'">'+(confirm?'✓':'1')+'</span>对位<span class="dash"></span><span class="number '+(confirm?'current':'')+'">2</span>确认</div></div>';
 }
@@ -128,17 +137,18 @@ export function adjustmentHTML(s,{gearMm=.5,gearGroup='fine'}={}) {
       (real&&a.rollback_blocked?'':'<p class="muted adjust-confirm-note">确认后记录新位置并继续。<br>撤销会反向回到原位，保留原账本。</p>')+
       '<div class="adjust-confirm-buttons">'+button('确认修正','adjust.commit',{},'primary',busy||!p.known||s.stopped||!hasDelta||a.invalidated)+
       (real&&a.rollback_blocked?'':button('撤销移动并返回','adjust.cancel',{},'',busy||s.stopped||a.invalidated))+'</div>';
-    return '<section class="loop-view adjust-view" data-adjust-step="confirm">'+modeBar(true,real)+'<div class="adjust-confirm-wrap"><div class="adjust-confirm-safety"><mcv-safety></mcv-safety></div><section class="card adjust-confirm-card">'+
+    const compact=Array.isArray(s.workflow?.visits);
+    return '<section class="loop-view adjust-view" data-adjust-step="confirm">'+modeBar(true,real,compact)+'<div class="adjust-confirm-wrap">'+(compact?'':'<div class="adjust-confirm-safety">'+scanSafetyHTML(s)+'</div>')+'<section class="card adjust-confirm-card">'+
       button('← 返回对位','adjust.back',{},'text-button',busy||a.cancelling||a.invalidated)+'<h1>确认修正</h1>'+rows+recovery+(real?(a.rollback_blocked?rollbackNotice(a):lastMove(a)):'')+actions+'</section></div></section>';
   }
   if(real) {
-    return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false,true)+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
+    return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false,true,Array.isArray(s.workflow?.visits))+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
       positionCard(s).replace('</section>',realOffset(a)+'</section>')+
       '<section class="card adjust-reference"><h3>参考点</h3>'+(recovery||button('人工归零 · 以当前为参考点','zero',{},'',busy||hasDelta))+
       '<p class="muted">只重记参考点，不自动回零。</p></section>'+realControls(s)+'</aside>'+adjustmentScene(s)+'</div><div class="loop-actionbar">'+
       button('退出微调','adjust.exit',{},'ghost',busy)+'<span class="grow"></span>'+button('下一步：确认修正 →','adjust.next',{},'primary',busy||!hasDelta||s.stopped||a.invalidated)+'</div></section>';
   }
-  return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false)+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
+  return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false,false,Array.isArray(s.workflow?.visits))+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
     positionCard(s).replace('</section>','<div class="adjust-delta"><span class="adjust-delta-heading">本次偏移 </span><b'+rollAttrs('adjust-delta-x',a.delta_mm?.x,{decimals:2,prefix:'ΔX ',suffix:' mm',signed:true})+'>ΔX '+signed(a.delta_mm?.x,2)+' mm</b><span class="adjust-delta-separator"> · </span><b'+rollAttrs('adjust-delta-y',a.delta_mm?.y,{decimals:2,prefix:'ΔY ',suffix:' mm',signed:true})+'>ΔY '+signed(a.delta_mm?.y,2)+' mm</b><small>'+signed(a.delta_steps?.x)+' / '+signed(a.delta_steps?.y)+' 步</small></div></section>')+
     '<section class="card adjust-reference"><h3>参考点</h3>'+(recovery||button('人工归零 · 以当前为参考点','zero',{},'',busy||hasDelta)+'<p class="muted">只重记参考点，不自动回零。</p>')+'</section>'+
     '<section class="card stack adjust-slide-entry"><h3>'+(a.target_id?'当前目标 '+e(a.target_id):'无目标平台微调')+'</h3><p>'+(a.target_id?'按编号进入，滑动预览后确认移动。无需修正可直接退出。':'无目标时只移动平台。')+'</p>'+button('滑动微调 →','slide.open',{id:a.target_id??null},'primary',busy||s.stopped||a.invalidated)+'<p class="muted">每次提交须武装一次并人工确认。</p></section></aside>'+adjustmentScene(s)+'</div><div class="loop-actionbar">'+

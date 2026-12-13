@@ -1,0 +1,48 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "passed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "ac1ee76bfff7990a1070fee8dc5f4b01e217535a98d0ca978904b3a01494db7e",
+  "source_paths": 1313,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 0,
+  "screens_sha256": {
+    "00-compact-cancel.png": "68f646c804d171567db8ea4f2ab4fd0e78020f1bd3375a37c73c4cb1931d7882",
+    "00-compact-entry.png": "65b9ae070624d786890128866bac51f3945f22c8a8d56394aeec0c9f1efe1d84",
+    "00-compact-live.png": "33978b876539948d76cc61fe84da0fb2440f45ff8f9bbe6db661eb9a02e96ad3",
+    "00-compact-motion.png": "0faa6d9adb7c568da38a8a184595068765152bf7948c0672eaafb90ce871c0ab",
+    "00-compact-pin.png": "3f2dd7f115fba621f74917be1d6644ed5f4d82a9a016adf33acc8194ed426869",
+    "00-compact-preview.png": "b7cb857387649a0547c519c77b49b64aeeb42e6c3fd89cce0ec34d0380179c63",
+    "00-entry.png": "e2700b8a7f05958a050ca287ec0a5eef4391271f46ac7e61b2b87701e738078c",
+    "01-short-scan.png": "f5aaa5d133977e2578422a491a6935c152dfebaab25246a46ee77361c320836c",
+    "02-compact-draw.png": "012a1bb35c3687d933d3abf4242c60e7b0fc834e1cb30d704e34da9fa49a39ca",
+    "02-short-targets.png": "f1d29b94cd3986cdd7270dedf2fead96242af5a5e58ecdb14871a3183b2e7594",
+    "03-short-focus.png": "548829f30e5526174b8a48cafd2b7f64455a65f92074747d971169bc0ff57821",
+    "06-short-skip.png": "73d62034bcf4cdf19604a8fd6326511aeebb79aaf251bf7df29c8caf26ec5784",
+    "07-short-tutorial.png": "a3032d9ead4d192ad21996eb83db15a850bf057c3e5b1612d9ed8cd93f27d2d9",
+    "07a-short-prepare.png": "9679bd17515b69e69ee83eda7c2eddf0fb90673e1f71ccd2fee7a6718d9da144",
+    "08-short-measure.png": "8f0e50b2b3dc1d359547471961c748dedb2f38297e53a537dcfe479c1c25ad7b",
+    "09-short-missing.png": "ca02341d8b3d1b0db3af1b5f715ecd7f1380683dca345b3c7e572a80b33712bf",
+    "10-short-hidden.png": "6460a2d8785ce039106f49756ca7f217f89cda6441dc421bb02057b78322a411"
+  },
+  "record_excerpts_sha256": {
+    "records/0/workflow-runs/67b82869724b950cc1aa6aa7/report.json": "d50e1b1087aa8fab01b8b3b2faed8a7a92a32f9d3663bb08bef466ec94b366b3",
+    "records/0/workflow-runs/67b82869724b950cc1aa6aa7/report.html": "ffe9be7f96d8eb123d76c142c47f54ed1a95756a74a8dacae1065401c1217c3f",
+    "records/0/workflow-runs/67b82869724b950cc1aa6aa7/sha256.json": "535fea0890f03dc813cb169df1f6c05050c2f5aab93b07077f9f99d6944278e3"
+  }
+}

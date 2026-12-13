@@ -1,5 +1,9 @@
 # EXPERIMENTS｜做过什么，结果怎样
 
+## EXP-KIOSK-UX-20261213 · 第三版前端定向复验
+
+V5 候选摘要 `f173f416fcdaea2dc29bc912f92294edc8d24fe712215830a28158500261cb59`（155 个应用文件，源清单 1313 项）通过 Mock 浏览器流程，隔离输入逐项匹配 155/155。800×480 两个边缘目标无遮挡，六次触控检查最大偏差 0.011px；173 个模拟位移步后点动回位并保存报告通过。修订前后图和摘要见 [证据页](../../../acceptance/ux-1213/index.html)。V5 仅有前端改动，未重复第二版全套软件回归；第二版数字只作历史结果。另有一处 800 屏缩放键布局复验进行中。未操作真机、泵或串口，不能外推真实走位和显影效果。
+
 ## EXP-KIOSK-20261212 · 四模块合入、六步流程及独立盲审
 
 `integration/kiosk-six-step@49b0d86` 在项目目录运行 `python -m pytest -q test`，1121 主测试及 412 子测试通过，保留 `b748f3d` 的 974 个主测试身份。数据集 HTTP 另测 4+7，接入前 Web 串行 49/49。`b9ff799` 的 `python -m pytest -q test/test_kiosk_six.py` 曾因未知意图和缺字段失败，补齐后两例通过，覆盖强制继续后保存和低置信提前结束。`e8dd9c5` 以 `python acceptance/verify-six-step.py` 在独立检出复验，Python 1159+412，974 个身份齐全，数据集 HTTP 4+7。见 [过程检查点](../../../acceptance/six-step/checkpoint.txt) 和 [末轮结果](../../../acceptance/verification-e8dd9c5.md)。[四支独立盲审](../../../acceptance/blind-audit/INDEPENDENT_AUDIT.md) 另造反例，结论为暂缓通过。证据等级 E2，仅软件交接，使用合成图、Mock 和协议替身。未验证真机动作、精度、去除率或结构保护。

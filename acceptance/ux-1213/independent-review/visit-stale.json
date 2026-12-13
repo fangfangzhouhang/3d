@@ -1,0 +1,22 @@
+{
+  "page": 5,
+  "x": 626,
+  "focus_xy": [
+    509,
+    -384
+  ],
+  "adjustments": [
+    {
+      "base": 509,
+      "end": 594,
+      "outcome": "committed",
+      "same_ref": true
+    },
+    {
+      "base": 594,
+      "end": 594,
+      "outcome": "exit_zero_delta",
+      "same_ref": true
+    }
+  ]
+}

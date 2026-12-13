@@ -199,7 +199,10 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
   const {root,page,consoleView,posts,answer,zero,wire,errors,openDirections,armOnce,axis,gear,direction,reading}=await start(t,'real',{width:1024,height:600});
   const stop=page.locator('#header button.global-stop');
   await openDirections();
-  assert.equal(await page.locator('#header [data-bridge-mode]').textContent(),'REAL');
+  const mode=page.locator('#header [data-bridge-mode]');
+  assert.ok(await mode.isVisible());
+  assert.equal(await mode.textContent(),'实机');
+  assert.equal(await page.evaluate(()=>document.querySelector('mcv-shell').state.mode),'real');
   assert.equal(await consoleView.locator('[data-action="slide.open"]').count(),0);
   assert.equal(await consoleView.locator('button[data-action="jog"]').count(),0,
     'direction buttons must use the bound motion action and never bypass it');

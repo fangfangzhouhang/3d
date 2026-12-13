@@ -42,12 +42,12 @@ export function targetCropSVG(t,s,entry,{nozzle=false,key='latest'}={}){
  const p=s.panorama||{width_px:1200,height_px:800,range_mm:{width:30,height:20}},g=sceneGeometry(t,p),b=geometryBounds(g);
  const pad=Math.max(38,Math.max(b.width,b.height)*.25),crop={x:b.x-pad,y:b.y-pad,width:b.width+2*pad,height:b.height+2*pad};
  const ratio=Math.max(0,Math.min(1,Number(entry?.area_after??t.area_before)/Number(t.area_before||1))),cut=residualCutX(g,ratio);
- const id='crop-'+t.id+'-'+key,passed=entry?.passed===true,color=passed?'#58d6a0':entry?.kind==='initial'?'#efa445':'#ff777b';
+ const id='crop-'+t.id+'-'+key,passed=entry?.passed===true,color=passed?'var(--paper)':entry?.kind==='initial'?'var(--accent)':'var(--near)';
  let cross='';
  if(nozzle&&s.treatment?.nozzle_mm){const n=s.treatment.nozzle_mm,nx=n.x/p.range_mm.width*p.width_px,ny=n.y/p.range_mm.height*p.height_px;
   cross='<g class="nozzle-cross" data-nozzle-x="'+e(n.x)+'" data-nozzle-y="'+e(n.y)+'"><path d="M '+(nx-8)+' '+ny+' h 16 M '+nx+' '+(ny-8)+' v 16"/><circle cx="'+nx+'" cy="'+ny+'" r="3"/></g>';
  }
- return '<svg class="target-crop" viewBox="'+[crop.x,crop.y,crop.width,crop.height].join(' ')+'" role="img" aria-label="MOCK '+e(t.id)+' 面积重建裁切" data-residual-ratio="'+ratio+'" data-cut-x="'+cut+'"><defs><clipPath id="'+id+'">'+geometryNode(g)+'</clipPath></defs><rect x="'+crop.x+'" y="'+crop.y+'" width="'+crop.width+'" height="'+crop.height+'" fill="#818b93"/><g opacity=".22" stroke="#34414b" stroke-width="2">'+[0,1,2,3,4,5,6,7,8].map(i=>'<path d="M '+(crop.x+i*crop.width/8)+' '+crop.y+' v '+crop.height+'"/>').join('')+'</g><g clip-path="url(#'+id+')"><rect class="residual-region" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(0,cut-b.x)+'" height="'+b.height+'" fill="#343c42"/></g>'+geometryNode(g,'fill="none" stroke="'+color+'" stroke-width="1.6" vector-effect="non-scaling-stroke"')+cross+'</svg>';
+ return '<svg class="target-crop" viewBox="'+[crop.x,crop.y,crop.width,crop.height].join(' ')+'" role="img" aria-label="MOCK '+e(t.id)+' 面积重建裁切" data-residual-ratio="'+ratio+'" data-cut-x="'+cut+'"><defs><clipPath id="'+id+'">'+geometryNode(g)+'</clipPath></defs><rect x="'+crop.x+'" y="'+crop.y+'" width="'+crop.width+'" height="'+crop.height+'" fill="var(--faint)"/><g opacity=".22" stroke="var(--line)" stroke-width="2">'+[0,1,2,3,4,5,6,7,8].map(i=>'<path d="M '+(crop.x+i*crop.width/8)+' '+crop.y+' v '+crop.height+'"/>').join('')+'</g><g clip-path="url(#'+id+')"><rect class="residual-region" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(0,cut-b.x)+'" height="'+b.height+'" fill="var(--card2)"/></g>'+geometryNode(g,'fill="none" stroke="'+color+'" stroke-width="1.6" vector-effect="non-scaling-stroke"')+cross+'</svg>';
 }
 
 export function treatmentHTML(s,{treatmentHistory=null}={}){

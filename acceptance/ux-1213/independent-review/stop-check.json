@@ -1,0 +1,19 @@
+{
+  "mode": "mock",
+  "run": "e9eaabc03d752610eb720222",
+  "status": "stopped",
+  "scan": {
+    "attempted": 2,
+    "captured": 1,
+    "successful": 1,
+    "missing": 87,
+    "completed": 88,
+    "done": 88,
+    "total": 88,
+    "frame_count": 1,
+    "aborted": false,
+    "stopped": true,
+    "status": "partial",
+    "uncovered_pixel_count": 641258
+  }
+}

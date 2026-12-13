@@ -1,0 +1,8 @@
+{
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+  "source_files": 1313,
+  "application_files": 155,
+  "application_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+  "verification_source": "view-q01no98s/version.json"
+}

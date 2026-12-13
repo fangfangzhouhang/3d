@@ -1,0 +1,10 @@
+{
+  "candidate": "Stage 3 frontend revision",
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "app_files": 155,
+  "source_paths": 1313,
+  "source_manifest_sha256": "16ce2f798fa2956ee63e31b50ade140a9c747c494d6918a5e40f725dc0c6835f",
+  "app_content_sha256": "5a32ed2dcdba5057540162123dbd3beec928d0e933d9b7b9e652847f1a82f379",
+  "modified_scope_reported_by_owner": ["webui/app.js", "webui/six-step.js", "webui/slide-align.css", "webui/slide-align.js", "webui/styles.css", "webui/qa/ux-visit.mjs"],
+  "notes": "Curated handoff summary, not the raw 155-file manifest."
+}

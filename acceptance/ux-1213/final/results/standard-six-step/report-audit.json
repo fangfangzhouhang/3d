@@ -1,0 +1,41 @@
+{
+  "reports": [
+    {
+      "mode": "mock",
+      "status": "incomplete",
+      "pump_connected": false,
+      "physical_effect_verified": false,
+      "choices": [
+        "skip"
+      ],
+      "visits": 0,
+      "checks": {
+        "report.json": true,
+        "report.html": true
+      }
+    },
+    {
+      "mode": "mock",
+      "status": "completed",
+      "pump_connected": false,
+      "physical_effect_verified": false,
+      "choices": [
+        "respray",
+        "skip",
+        "force"
+      ],
+      "visits": 1,
+      "checks": {
+        "report.json": true,
+        "report.html": true
+      }
+    }
+  ],
+  "ledgers": [
+    {
+      "rounds": 1,
+      "images": 1,
+      "integrity": "ok"
+    }
+  ]
+}

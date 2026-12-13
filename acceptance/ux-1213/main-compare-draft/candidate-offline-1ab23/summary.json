@@ -1,0 +1,174 @@
+{
+  "view": "view-of_4ux9f",
+  "snapshot": "freeze-any27u5v",
+  "app_files": 155,
+  "app_content_sha256": "1ab23a233bc8ae499e09e40eb4017311e086594ff74a700c1a795eba1a303f04",
+  "source_manifest_sha256": "2eabc9a545e36a2a17f5b6a84cc2dda46bda9497d20e8ea63986e8527af2d0af",
+  "mode": "offline mock",
+  "physical_effect_verified": false,
+  "tests": {
+    "ux-guide-restart": {
+      "exit": 0,
+      "duration_s": 22.1,
+      "passed": true,
+      "path": "browser-fcm0zca3",
+      "source_match": true,
+      "screenshot_names": [
+        "after-scan.png",
+        "after-xy.png",
+        "before-scan.png",
+        "before-xy.png"
+      ],
+      "screenshots": 4,
+      "records": 0,
+      "hash_mismatches": []
+    },
+    "ux-visit": {
+      "exit": 0,
+      "duration_s": 44.2,
+      "passed": true,
+      "path": "browser-vonf3ssj",
+      "source_match": true,
+      "screenshot_names": [
+        "02-corners-1024.png",
+        "02-corners-1280.png",
+        "02-corners-1440.png",
+        "02-corners-800.png",
+        "02-edges.png",
+        "02-editor-1024.png",
+        "02-editor-1280.png",
+        "02-editor-1440.png",
+        "02-editor-800.png",
+        "02-editor-resized-800.png",
+        "02-guide-open.png",
+        "02-layout-1024.png",
+        "02-layout-1440.png",
+        "02-layout-800.png",
+        "02-max-zoom-800.png",
+        "02-menu-mode.png",
+        "02-menu-step.png",
+        "02-menu-tools.png",
+        "02-selected.png",
+        "03-curve.png",
+        "04-committed.png",
+        "04-edges.png",
+        "04-entry.png",
+        "04-scale-1024.png",
+        "04-scale-1280.png",
+        "04-scale-1440.png",
+        "04-scale-800.png",
+        "04-slide-applied.png",
+        "05-arrived.png",
+        "05-first.png",
+        "05-jog-entry.png",
+        "05-jog.png",
+        "05-suggestion.png",
+        "06-complete.png",
+        "06-html.png",
+        "06-json.png"
+      ],
+      "screenshots": 36,
+      "records": 0,
+      "hash_mismatches": []
+    },
+    "ux-touch": {
+      "exit": 0,
+      "duration_s": 96.8,
+      "passed": true,
+      "path": "browser-0m37l0qd",
+      "source_match": true,
+      "screenshot_names": [
+        "00-compact-cancel.png",
+        "00-compact-entry.png",
+        "00-compact-live.png",
+        "00-compact-motion.png",
+        "00-compact-pin.png",
+        "00-compact-preview.png",
+        "00-entry.png",
+        "01-short-scan.png",
+        "02-compact-draw.png",
+        "02-short-targets.png",
+        "03-short-focus.png",
+        "06-short-skip.png",
+        "07-short-tutorial.png",
+        "07a-short-prepare.png",
+        "08-short-measure.png",
+        "09-short-missing.png",
+        "10-short-hidden.png"
+      ],
+      "screenshots": 17,
+      "records": 3,
+      "hash_mismatches": []
+    },
+    "six-step": {
+      "exit": 0,
+      "duration_s": 52.9,
+      "passed": true,
+      "path": "browser-hi2xxdjf",
+      "source_match": true,
+      "screenshot_names": [
+        "01-compare.png",
+        "01-scan-failed-restored.png",
+        "01-scan-failed.png",
+        "01-scan.png",
+        "02-draw.png",
+        "02-targets.png",
+        "03-adaptive.png",
+        "03-low-confidence.png",
+        "04-adjust.png",
+        "04-checked.png",
+        "05-review.png",
+        "06-force.png",
+        "06-html.png",
+        "06-restored.png",
+        "06-skip.png",
+        "maintenance-faint.png",
+        "maintenance-normal.png"
+      ],
+      "screenshots": 17,
+      "records": 7,
+      "hash_mismatches": [],
+      "reports": {
+        "reports": [
+          {
+            "mode": "mock",
+            "status": "incomplete",
+            "pump_connected": false,
+            "physical_effect_verified": false,
+            "choices": [
+              "skip"
+            ],
+            "visits": 0,
+            "checks": {
+              "report.json": true,
+              "report.html": true
+            }
+          },
+          {
+            "mode": "mock",
+            "status": "completed",
+            "pump_connected": false,
+            "physical_effect_verified": false,
+            "choices": [
+              "respray",
+              "skip",
+              "force"
+            ],
+            "visits": 1,
+            "checks": {
+              "report.json": true,
+              "report.html": true
+            }
+          }
+        ],
+        "ledgers": [
+          {
+            "rounds": 1,
+            "images": 1,
+            "integrity": "ok"
+          }
+        ]
+      }
+    }
+  }
+}

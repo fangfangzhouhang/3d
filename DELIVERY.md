@@ -2,6 +2,9 @@
 
 **2026-12-12　｜　代码基线 `main@b748f3d`　｜　交付分支 `integration/kiosk-six-step`**
 
+> **12 月 13 日最终离线触屏复核：未通过，已停止。** 授权失效后，回位确认仍改变 MOCK 账本坐标；重试提示未验证。不得据此按验收通过、真机动作通过或准入硬件。看图与逐图证据见 [验收报告](acceptance/ux-1213/main-compare-draft/index.html)。自动观察 5 秒超时仅是观察器超时，不是通过。
+
+
 **第 1 步暂缓验收。六步离线流程仅供复审。** 四支已按原施工单给定反例修复、推送，并依次合入集成分支。合入后，负责人追加全新对话盲审要求。独立审核按下表四个冻结提交重新构造反例，复现结构破坏误判、拼接错收与对焦错峰。XY 指定样例达标，另有周期纹理方向风险。保留四支及集成工作树，未合入 main。
 
 [盲审报告原件](acceptance/blind-audit/INDEPENDENT_AUDIT.md) · [两份报告对照](acceptance/report-comparison.md) · [审核规则](context/HANDOFF.md)。独立审核者另造反例，只审不改。负责人侧亲验报告待收到，分歧与合并由 ark 裁决。作者的测试记录仅作背景，不能代替任一方报告。
@@ -630,3 +633,4 @@ Python 与桥页本轮输出分别在 `MicroCleaningVision/output/qa/knob-sessio
 | 根目录 `DELIVERY-knob-session.baseline-js-console.log` | `79210ba76e63506f5d85d8e6213282e53c93f0a688fce9b9623fecdd3efbf1e6` |
 
 前三项相对于 `MicroCleaningVision/output/qa/`。生产与测试源码本次无需补修，仅补本验收节、项目实验索引、机器快照和两份进度日志。相对 `0033c6e` 核对：固件、整个串口目录（含 `stage2_link.py`）、`pages.js` / `app.js` / `motion.js`、`tools/kiosk/kiosk.local.json` 均零差异；本次未操作其他工作树、推送或部署。
+

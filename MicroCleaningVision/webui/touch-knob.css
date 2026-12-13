@@ -11,19 +11,19 @@ mcv-touch-knob {
   align-items: center;
   gap: var(--gap, 12px);
   padding: var(--pad, 16px);
-  background: var(--card, #1b1d23);
-  border: 1px solid var(--line, #2c2e36);
+  background: var(--card, #242422);
+  border: 1px solid var(--line, #464540);
   border-radius: var(--radius, 1.375rem);
   transition: border-color var(--dur-micro, 120ms) ease, opacity var(--dur-micro, 120ms) ease;
 }
 
 mcv-touch-knob.is-disabled .knob-shell {
-  border-color: var(--stop, #9e4f43);
-  background: color-mix(in srgb, var(--card, #1b1d23) 75%, #060607);
+  border-color: var(--muted, #9aa0ab);
+  background: color-mix(in srgb, var(--card, #242422) 75%, #171716);
 }
 
 mcv-touch-knob.is-boosted .knob-shell {
-  border-color: var(--mid, #c6d92e);
+  border-color: var(--mid, #d9dce2);
 }
 
 .knob-header {
@@ -41,14 +41,14 @@ mcv-touch-knob.is-boosted .knob-shell {
   border-radius: var(--radius-pill, 99rem);
   font-size: var(--small, 14px);
   font-weight: 700;
-  border: 1px solid var(--line, #2c2e36);
-  background: var(--card2, #23252d);
+  border: 1px solid var(--line, #464540);
+  background: var(--card2, #30302d);
   color: var(--paper, #fff);
 }
 
 .knob-boost-badge {
-  border-color: var(--mid, #c6d92e);
-  color: var(--mid, #c6d92e);
+  border-color: var(--mid, #d9dce2);
+  color: var(--mid, #d9dce2);
 }
 
 .knob-dial-stage {
@@ -63,8 +63,8 @@ mcv-touch-knob.is-boosted .knob-shell {
   width: clamp(210px, 34vw, 280px);
   height: clamp(210px, 34vw, 280px);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #2d313d, #14161b 75%);
-  border: 3px solid var(--muted, #9aa0ab);
+  background: radial-gradient(circle at 35% 30%, var(--line), var(--bg) 75%);
+  border: 3px solid var(--muted, #c1baaf);
   box-shadow: 0 12px 32px rgba(0, 0, 0, .55), inset 0 2px 6px rgba(255, 255, 255, .08);
   touch-action: none;
   cursor: grab;
@@ -80,13 +80,13 @@ mcv-touch-knob.is-boosted .knob-shell {
 
 .knob-dial.is-dragging {
   cursor: grabbing;
-  border-color: var(--ok, #7ed957);
+  border-color: var(--ok, #f2f3f5);
 }
 
 mcv-touch-knob.is-disabled .knob-dial {
   cursor: not-allowed;
   opacity: 0.45;
-  border-color: var(--stop, #9e4f43);
+  border-color: var(--muted, #9aa0ab);
   filter: grayscale(0.7);
 }
 
@@ -103,7 +103,7 @@ mcv-touch-knob.is-disabled .knob-dial {
   width: 2px;
   height: 8px;
   margin-left: -1px;
-  background: var(--faint, #6b7078);
+  background: var(--faint, #999287);
   transform-origin: 50% calc(clamp(210px, 34vw, 280px) / 2 - 6px);
 }
 
@@ -118,8 +118,8 @@ mcv-touch-knob.is-disabled .knob-dial {
   width: 72%;
   height: 72%;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, #373c4a, #1d2028 70%);
-  border: 2px solid var(--line, #2c2e36);
+  background: radial-gradient(circle at 30% 25%, var(--line), var(--card) 70%);
+  border: 2px solid var(--line, #464540);
   box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
   display: grid;
   place-items: center;
@@ -135,18 +135,18 @@ mcv-touch-knob.is-disabled .knob-dial {
   height: 24px;
   margin-left: -3px;
   border-radius: 99px;
-  background: var(--ok, #7ed957);
-  box-shadow: 0 0 8px rgba(126, 217, 87, .65);
+  background: var(--ok, #f2f3f5);
+  box-shadow: 0 0 8px rgba(255, 255, 255, .65);
 }
 
 mcv-touch-knob.is-disabled .knob-pointer {
-  background: var(--stop, #9e4f43);
+  background: var(--muted, #9aa0ab);
   box-shadow: none;
 }
 
 mcv-touch-knob.is-boosted .knob-pointer {
-  background: var(--mid, #c6d92e);
-  box-shadow: 0 0 10px rgba(198, 217, 46, .75);
+  background: var(--mid, #d9dce2);
+  box-shadow: 0 0 10px rgba(255, 255, 255, .75);
 }
 
 .knob-cap {
@@ -164,13 +164,13 @@ mcv-touch-knob.is-boosted .knob-pointer {
 
 .knob-cap small {
   font-size: var(--small, 14px);
-  color: var(--muted, #9aa0ab);
+  color: var(--muted, #c1baaf);
   font-variant-numeric: tabular-nums;
 }
 
 .knob-direction-hint {
   font-size: var(--small, 14px);
-  color: var(--muted, #9aa0ab);
+  color: var(--muted, #c1baaf);
   text-align: center;
 }
 
@@ -179,15 +179,15 @@ mcv-touch-knob.is-boosted .knob-pointer {
   text-align: center;
   padding: 8px 12px;
   border-radius: var(--radius-md, 0.7rem);
-  border: 1px solid var(--line, #2c2e36);
-  background: var(--card2, #23252d);
-  color: var(--muted, #9aa0ab);
+  border: 1px solid var(--line, #464540);
+  background: var(--card2, #30302d);
+  color: var(--muted, #c1baaf);
   font-size: var(--small, 14px);
 }
 
 .knob-queue-bar.has-pending {
-  border-color: var(--mid, #c6d92e);
-  color: var(--mid, #c6d92e);
+  border-color: var(--mid, #d9dce2);
+  color: var(--mid, #d9dce2);
   font-weight: 600;
 }
 
@@ -201,19 +201,19 @@ mcv-touch-knob.is-boosted .knob-pointer {
 }
 
 .knob-reason-banner.is-blocked {
-  background: rgba(158, 79, 67, .24);
-  border: 1px solid var(--stop, #9e4f43);
-  color: #ffb8ad;
+  background: var(--card2, #23252d);
+  border: 1px solid var(--muted, #9aa0ab);
+  color: var(--ink, #f2f3f5);
 }
 
 .knob-reason-banner.is-busy {
-  background: rgba(198, 217, 46, .16);
-  border: 1px solid var(--mid, #c6d92e);
-  color: var(--mid, #c6d92e);
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid var(--mid, #d9dce2);
+  color: var(--mid, #d9dce2);
 }
 
 .knob-reason-banner.is-ready {
-  background: rgba(126, 217, 87, .14);
-  border: 1px solid var(--ok, #7ed957);
-  color: var(--ok, #7ed957);
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid var(--ok, #f2f3f5);
+  color: var(--ok, #f2f3f5);
 }

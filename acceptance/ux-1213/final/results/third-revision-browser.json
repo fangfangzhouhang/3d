@@ -1,0 +1,41 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "passed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "16ce2f798fa2956ee63e31b50ade140a9c747c494d6918a5e40f725dc0c6835f",
+  "source_paths": 1313,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 0,
+  "screens_sha256": {
+    "04-committed.png": "a37dca8e2852e281af7d8504e128e444574d7143cf31e76a6ade8102fef1509c",
+    "04-entry.png": "6a4fb493bc164d55bd8b97643a5a2523d1a65584a46d22b8bbecdf4a555e05d3",
+    "04-scale-1024.png": "5c86c07f71212b4e8e5197ce1690d147f0dc6c997b2785f72333bc5b7f7a2b36",
+    "04-scale-1280.png": "ca37e5984a8bed9b34fbed1943bf87057920d6e3cfebfa400fbeb24a28d485ca",
+    "04-scale-1440.png": "93b503d1f6dd7e63c6e4178b778ab72b1c79e14baac4facdaaffe4a78b7854c1",
+    "04-scale-800.png": "21ba9c7240f3b4807dd0bf5438b326eb20468035a3030abbcbd39c7c333051a1",
+    "04-slide-applied.png": "6e5359ffbc0b7ece94e0207483f1f3851cc251879f6501eb25c9fd8496fff7a4",
+    "05-arrived.png": "f488598945a5b49750f8e0f01b001da2003fedaa692c73f979b40717f9626f29",
+    "05-first.png": "4318edc99928d917f1e710933462f9d5ee62ed8f936c004f0123c5be42994fbe",
+    "05-jog-entry.png": "99ee16c94bfcb83983cd7f4814bc9dea0086367ec4daef08f795a7028957e491",
+    "05-jog.png": "09c8756d63906e5b186b87ca01e90eca607011cbff25563c00c44f97f4b0b7a3",
+    "06-complete.png": "ad845de0a2584001bb0044a18422ab3aceff5d35b8a5847120513371352240ab",
+    "06-html.png": "ff800b777e3f81bdeb67ff3cd3820fcc2278d203d0a84339387aec42441501ac",
+    "06-json.png": "b8ab61026dd9b7b0a78637f19dbd329ecc214ef88da178ff0255541078429133"
+  },
+  "record_excerpts_sha256": {}
+}

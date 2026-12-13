@@ -1,8 +1,8 @@
 :root {
 --bg:#060607; --card:#1b1d23; --card2:#23252d; --line:#2c2e36;
 --ink:#f2f3f5; --paper:#ffffff; --muted:#9aa0ab; --faint:#6b7078;
---accent:#f4f4f5; --on-accent:#060607; --ok:#7ed957; --mid:#c6d92e; --near:#ff7847;
---stop:#9e4f43; --tone-a:#1c1a17; --tone-b:#191c15; --tone-c:#151a17; --tone-d:#1a1518;
+--accent:#f4f4f5; --on-accent:#060607; --ok:#f2f3f5; --mid:#d9dce2; --near:#ffffff;
+--stop:#b72b35; --emergency:#ff737b; --tone-a:#17191e; --tone-b:#23252d; --tone-c:#1b1d23; --tone-d:#16171c;
 --glass:rgba(27,29,35,.88); --scrim:rgba(6,6,7,.82);
 --radius:1.375rem; --tile-radius:1rem; --gap:max(10px,.625rem); --pad:max(16px,1rem);
 --text:max(14px,.875rem); --small:max(14px,.875rem); --title:1.75rem; --reading:clamp(1.75rem,3.2vw,3.5rem);

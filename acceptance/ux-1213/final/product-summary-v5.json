@@ -1,0 +1,10 @@
+{
+  "candidate": "Final UI candidate V5",
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "app_files": 155,
+  "app_content_sha256": "f173f416fcdaea2dc29bc912f92294edc8d24fe712215830a28158500261cb59",
+  "source_manifest_sha256": "c731a2ed04f83d84ae791f1178cac86e67854c2503117facc104d367becc7bb5",
+  "source_paths": 1313,
+  "changed_scope_from_v4": ["webui/adjust.js", "webui/loop.js", "webui/styles.css", "webui/qa/ux-visit.mjs"],
+  "note": "Frozen candidate identity and strict change scope reported by owner."
+}

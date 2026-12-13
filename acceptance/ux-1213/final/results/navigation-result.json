@@ -1,0 +1,190 @@
+{
+  "offline": true,
+  "physical_effect_verified": false,
+  "candidate_files": 155,
+  "app_content_sha256": "9b290494107371747c483749145dd80a6a9efc02e2339d9e18dbb2da09cfe963",
+  "nav_vs_six_step_differences": [
+    "MicroCleaningVision/webui/qa/six-step.mjs"
+  ],
+  "tests": [
+    {
+      "folder": "browser-yelzvghb",
+      "title": "previous navigation",
+      "passed": 1,
+      "total": 2,
+      "status": "failed",
+      "details": "English REAL expected in place of the visible Chinese label.",
+      "app_mismatches": [
+        "webui/loop.js",
+        "webui/six-step.js",
+        "webui/styles.css"
+      ],
+      "source_manifest_sha256": "b9b8a80c78525ea695c3c00a109fdab3c7a3dacd6072b8b3231ba9d7237d475a",
+      "log_sha256": "57196f001a548045cbb30fe263620f5d446b895903e695e394cf4fe3bb701f2f",
+      "summary_sha256": "a01e85e1d4e3ca80078ddb1989a3700ab586efd01332a6c07940544afaf9afe5",
+      "screenshots": 0,
+      "records": 0
+    },
+    {
+      "folder": "browser-opzacwwb",
+      "title": "previous scale and intercept",
+      "passed": 1,
+      "total": 3,
+      "status": "failed",
+      "details": "S1 found no gears on first read. S3 attempted to use a closed menu. S2 passed.",
+      "app_mismatches": [
+        "webui/loop.js",
+        "webui/six-step.js",
+        "webui/styles.css"
+      ],
+      "source_manifest_sha256": "b9b8a80c78525ea695c3c00a109fdab3c7a3dacd6072b8b3231ba9d7237d475a",
+      "log_sha256": "c334a3711fa2a368657d04d20b3ddfea02aab812ef76b0217c81a1dfb8a93303",
+      "summary_sha256": "a01e85e1d4e3ca80078ddb1989a3700ab586efd01332a6c07940544afaf9afe5",
+      "screenshots": 0,
+      "records": 0
+    },
+    {
+      "folder": "nav-real-header-tvm8lzh9",
+      "title": "previous protocol double",
+      "passed": 0,
+      "total": 1,
+      "status": "failed",
+      "details": "The actual header was 实机. The old assertion expected REAL.",
+      "app_mismatches": [
+        "webui/loop.js",
+        "webui/six-step.js",
+        "webui/styles.css"
+      ],
+      "source_manifest_sha256": "b9b8a80c78525ea695c3c00a109fdab3c7a3dacd6072b8b3231ba9d7237d475a",
+      "log_sha256": "d31af86378b5c2f893c8cb6c52733bc2719c36bf8def5458762cc12a4a09886f",
+      "summary_sha256": "b6fb870d6655ee1ee42b28ac37ece22994c94c20dc2a46d53aee3fa9fc871ac8",
+      "screenshots": 0,
+      "records": 0
+    },
+    {
+      "folder": "browser-whd4wyg1",
+      "title": "previous six-step",
+      "passed": 0,
+      "total": 1,
+      "status": "failed",
+      "details": "Current step was visible in the summary. The old check read the collapsed list.",
+      "app_mismatches": [],
+      "source_manifest_sha256": "ed8ce0a9c7a964b4f4dc0d74a4364fce8772b74a769ec1df08450a68c9165359",
+      "log_sha256": "b0fda837a7038a3fc5343386c11d00dcefa274254de89f96e86e285075aeac18",
+      "summary_sha256": "898f23b64d880c84071f28147da81f8912f59e8fea8e723a6b79688e804f3ac1",
+      "screenshots": 1,
+      "records": 0
+    },
+    {
+      "folder": "browser-qacvmdhg",
+      "title": "navigation",
+      "passed": 2,
+      "total": 2,
+      "status": "passed",
+      "details": "11 routes and mock/real/mock UI response changes.",
+      "app_mismatches": [],
+      "source_manifest_sha256": "ed8ce0a9c7a964b4f4dc0d74a4364fce8772b74a769ec1df08450a68c9165359",
+      "log_sha256": "6e6a698f226257e2cf543bf67738caba918201bedf8164f3b8532abe4e757989",
+      "summary_sha256": "825e38dbfcf4ca9e0f8e670a40af6694a4c8f7781a7e06fedd5a86d4af7db0a8",
+      "screenshots": 0,
+      "records": 0
+    },
+    {
+      "folder": "browser-mh9lvp4u",
+      "title": "scale and intercept",
+      "passed": 3,
+      "total": 3,
+      "status": "passed",
+      "details": "S1 unchanged. S3 opens Tools before testing adjustment navigation and report return.",
+      "app_mismatches": [],
+      "source_manifest_sha256": "ed8ce0a9c7a964b4f4dc0d74a4364fce8772b74a769ec1df08450a68c9165359",
+      "log_sha256": "e892b361c1adec82bf505620c75bc38bfb22380025d45ad74a0e682cf184f19b",
+      "summary_sha256": "825e38dbfcf4ca9e0f8e670a40af6694a4c8f7781a7e06fedd5a86d4af7db0a8",
+      "screenshots": 0,
+      "records": 0
+    },
+    {
+      "folder": "nav-real-header-lpw135nh",
+      "title": "protocol double",
+      "passed": 1,
+      "total": 1,
+      "status": "passed",
+      "details": "Synthetic serial implementation only. Camera access prohibited.",
+      "app_mismatches": [],
+      "source_manifest_sha256": "ed8ce0a9c7a964b4f4dc0d74a4364fce8772b74a769ec1df08450a68c9165359",
+      "log_sha256": "7c230ebde1038bfb922fea7407ceb87cd50f27fa2f86720de669c540bc675538",
+      "summary_sha256": "c4886a522ea20f68cf36e122ca1e952f4b835e41bc2dd018d811bd7fd1db66d4",
+      "screenshots": 0,
+      "records": 0
+    },
+    {
+      "folder": "nav-compact-sre6gimc",
+      "title": "independent compact probe",
+      "passed": 1,
+      "total": 1,
+      "status": "passed",
+      "details": "1024x600 and 1280x800, both tools, return, STOP hit area, maintenance PIN gate and read-only mode response changes.",
+      "app_mismatches": [],
+      "source_manifest_sha256": "ed8ce0a9c7a964b4f4dc0d74a4364fce8772b74a769ec1df08450a68c9165359",
+      "log_sha256": "e81808062b461407bea3b8e32ac80b503f365fbca69829619b39a6b7ae6ee9c5",
+      "summary_sha256": "8426add538c1b5c5abd97846b6af8b6de3d85cfcffb9efcdb73a86b6e286ae37",
+      "screenshots": 11,
+      "records": 0
+    },
+    {
+      "folder": "browser-i9amhpe_",
+      "title": "six-step",
+      "passed": 1,
+      "total": 1,
+      "status": "passed",
+      "details": "Completed and early exit reports, restart, calibration, deliberately failed scan and restart.",
+      "app_mismatches": [],
+      "source_manifest_sha256": "ef636b2d17329fae6bc6a379b57d28bfe6d6c5cc89ed534864d4389d1d6c5f4c",
+      "log_sha256": "9f6cc41a06ee4d8b54040f6d44526fd0f7e1b9ddc7174eeab8a5f6118136b5d1",
+      "summary_sha256": "012c588b17689248e383fc748af0bd493d0ab1af31ed6acddd377ea7bbd92f87",
+      "screenshots": 17,
+      "records": 7
+    }
+  ],
+  "report_audit": {
+    "reports": [
+      {
+        "mode": "mock",
+        "status": "incomplete",
+        "pump_connected": false,
+        "physical_effect_verified": false,
+        "choices": [
+          "skip"
+        ],
+        "visits": 0,
+        "checks": {
+          "report.json": true,
+          "report.html": true
+        }
+      },
+      {
+        "mode": "mock",
+        "status": "completed",
+        "pump_connected": false,
+        "physical_effect_verified": false,
+        "choices": [
+          "respray",
+          "skip",
+          "force"
+        ],
+        "visits": 1,
+        "checks": {
+          "report.json": true,
+          "report.html": true
+        }
+      }
+    ],
+    "ledgers": [
+      {
+        "rounds": 1,
+        "images": 1,
+        "integrity": "ok"
+      }
+    ]
+  }
+}

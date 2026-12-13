@@ -16,16 +16,18 @@ mcv-annotation{display:block;height:100%;min-height:0}
 .annotation-viewport>[data-editor-canvas]{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 .annotation-viewport>[data-editor-canvas][aria-disabled=true]{cursor:default}
 .annotation-viewport>[data-editor-canvas]:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
-.annotation-zoom{position:absolute;top:var(--pad);right:var(--pad);display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:var(--tile-radius);padding:6px}
+/* Keep buttons and source in the existing header. The full canvas stays drawable at every zoom. */
+.annotation-zoom{display:flex;align-items:center;gap:8px;margin-inline:auto;flex:none}
 .annotation-zoom .btn{min-width:var(--touch);padding:.5rem}
-.annotation-zoom>span{min-width:4ch;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
-.annotation-empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem 2rem;pointer-events:none;max-width:90%;width:max-content}
-.annotation-empty[hidden]{display:none}
-.annotation-empty strong{font-size:var(--type-subtitle)}
-.annotation-empty p{color:var(--muted);line-height:1.7;margin:.6rem 0 0}
+.annotation-zoom>span{min-width:6ch;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.annotation-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.annotation-empty{font-size:14px;line-height:1.4;color:var(--muted)}
+/* Reserve the hint's row during a stroke so the canvas coordinates stay put. */
+.annotation-empty[hidden]{display:block;visibility:hidden}
 .annotation-lens{position:absolute;width:180px;height:180px;pointer-events:none;z-index:8;border:3px solid var(--ink);border-radius:var(--radius-circle);background:var(--bg);box-shadow:0 12px 30px var(--scrim)}
 .annotation-lens[hidden]{display:none}
-.annotation-canvas-caption{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:var(--gap);padding:.6rem var(--pad);font-size:var(--small);background:var(--glass);color:var(--muted);pointer-events:none}
+.annotation-summary{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.annotation-canvas-caption{display:flex;gap:var(--gap);font-size:var(--small);color:var(--muted)}
 .annotation-actionbar{flex:none}
 .annotation-actionbar>p{color:var(--muted);margin:0;line-height:1.5}
 .annotation-view .btn{min-height:var(--touch);min-width:var(--touch)}
@@ -34,6 +36,8 @@ mcv-annotation{display:block;height:100%;min-height:0}
  .annotation-toolbar{padding:10px}
  .annotation-tool-hint{display:none}
  .annotation-modebar{flex-wrap:wrap}
+ .annotation-zoom{gap:6px}
+ .annotation-reading{gap:.35rem}
  .annotation-modebar .mode-description{display:none}
  .annotation-reading strong{font-size:var(--type-subtitle)}
  .annotation-actionbar>p{max-width:45%;font-size:var(--small)}
@@ -41,8 +45,24 @@ mcv-annotation{display:block;height:100%;min-height:0}
 }
 @media(orientation:portrait){
  .annotation-main{grid-template-columns:128px minmax(0,1fr)}
- .annotation-reading{margin-left:auto}
+ .annotation-summary{margin-left:auto}
  .annotation-actionbar{flex-wrap:wrap}
  .annotation-actionbar>p{max-width:none;width:100%}
  .annotation-history{margin-top:8px}
+}
+/* Keep the zoom rail and the longest numeric reading in one stable row. */
+@media(min-width:760px) and (max-width:1100px){
+  .annotation-view .annotation-modebar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}
+  .annotation-zoom>span{font-size:13px}
+  .annotation-reading{gap:5px}
+  .annotation-reading strong{font-size:21px}
+  .annotation-heading{line-height:1.3}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .annotation-main{grid-template-columns:180px minmax(0,1fr)}
+  .annotation-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);padding:8px;gap:5px}
+  .annotation-toolbar>.muted,.annotation-tool-hint{display:none}
+  .annotation-history{display:contents}
+  .annotation-toolbar .btn{min-height:44px;padding:5px 3px;font-size:14px}
+  .annotation-toolbar [data-editor-action=close]{grid-column:1/-1}
 }

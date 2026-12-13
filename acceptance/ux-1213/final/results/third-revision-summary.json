@@ -1,0 +1,13 @@
+{
+  "candidate_digest": "5a32ed2dcdba5057540162123dbd3beec928d0e933d9b7b9e652847f1a82f379",
+  "candidate_files": 155,
+  "source_manifest_sha256": "16ce2f798fa2956ee63e31b50ade140a9c747c494d6918a5e40f725dc0c6835f",
+  "source_paths": 1313,
+  "browser_targeted_run": {"failed_first_attempt": "browser-wyth834j", "passed_rerun": "browser-n8tguuyv", "passed": true, "mode": "mock"},
+  "navigation_targeted_run": {"passed": true, "checks": ["S3", "navigation", "mock manual jog console"]},
+  "compact_screen": {"width_px": 800, "tick_marks_retained": 13, "x_label_min_gap_before_px": -3.66, "x_label_min_gap_after_px": 11.17, "y_title_gap_before_px": -6.31, "y_title_gap_after_px": 12.84},
+  "confirmed_interactions": ["micro-adjust entrance visible", "manual jog entry visible", "pre-save notice for automatically skipped items", "report save flow"],
+  "full_regression_for_this_candidate": "not provided",
+  "final_independent_review": "pending",
+  "real_hardware_or_manual_touch": "not tested"
+}

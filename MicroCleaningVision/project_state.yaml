@@ -1,6 +1,30 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-12-12
+updated_at: 2026-12-13
+ui_acceptance_20261213:
+  branch: fix/kiosk-ux-1213
+  base_commit: 5bcc9ced2bef430e72e96c87c440cc0d969dc691
+  candidate_digest: f173f416fcdaea2dc29bc912f92294edc8d24fe712215830a28158500261cb59
+  candidate_app_files: 155
+  source_manifest_sha256: c731a2ed04f83d84ae791f1178cac86e67854c2503117facc104d367becc7bb5
+  source_paths: 1313
+  stage2_full_regression: {python: 1161, subtests: 412, baseline_retained: 974, web: "48/49; S3 25s timeout, isolated original-limit run 3/3", bridge: "134+52", camera: "41+7", http: "4+7"}
+  final_scope: [webui/adjust.js, webui/loop.js, webui/styles.css, webui/qa/ux-visit.mjs]
+  full_suite_repeated: false
+  focused_browser: {failed_first_attempt: browser-hj95n1cu, passed_final_attempt: browser-yy162m9p, status: passed, matched_app_files: "155/155", mode: mock}
+  focused_checks: {edge_targets: passed, touch_adjustment: passed, jog_return: passed, report_flow: passed}
+  compact_screen: {viewport: 800x480, two_edge_targets_unoccluded: true, touch_hits: 6, max_touch_deviation_px: 0.011, simulated_motion_pulses: 173}
+  final_layout_check: in_progress
+  final_layout_check_scope: upper_right_zoom_control_on_800px_viewport
+  independent_review: pending
+  evidence_level: E2
+  conditions: [mock, synthetic, protocol_substitute]
+  hardware_authorized: false
+  hardware_verified: false
+  pump_connected: false
+  algorithm_admission: deferred
+  evidence: ../acceptance/ux-1213/index.html
+  status: ../context/STATUS.md
 six_step_20261212:
   branch: integration/kiosk-six-step
   base_commit: b748f3d7f489eb739fb0a40815ee22520bbdc078

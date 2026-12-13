@@ -1,0 +1,15 @@
+{
+  "candidate_digest": "f173f416fcdaea2dc29bc912f92294edc8d24fe712215830a28158500261cb59",
+  "candidate_files": 155,
+  "source_manifest_sha256": "c731a2ed04f83d84ae791f1178cac86e67854c2503117facc104d367becc7bb5",
+  "source_paths": 1313,
+  "browser_run": {"failed_first_attempt": "browser-hj95n1cu", "passed_final_attempt": "browser-yy162m9p", "status": "passed", "mode": "mock", "matched_app_files": "155/155"},
+  "compact_edges": {"viewport": "800x480", "both_targets_visible_without_prompt_occlusion": true},
+  "touch_checks": {"annotation_and_adjustment_hits": 6, "max_deviation_px": 0.011},
+  "simulated_motion_pulses": 173,
+  "jog_return_and_report": "passed",
+  "full_suite_repeated": false,
+  "why_not_repeated": "V5 changed only frontend files; prior full regression remains historical evidence for the unchanged backend.",
+  "independent_review_report": "pending",
+  "real_hardware_or_manual_user_test": "not performed"
+}

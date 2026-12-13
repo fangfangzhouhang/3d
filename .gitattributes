@@ -1,1 +1,4 @@
 /handoff/** -text
+/acceptance/*-1213/** -text
+/MicroCleaningVision/webui/qa/ux-*.mjs text eol=lf
+/MicroCleaningVision/test/test_kiosk_workflow_arm.py text eol=lf

@@ -1,0 +1,52 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "passed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "ef636b2d17329fae6bc6a379b57d28bfe6d6c5cc89ed534864d4389d1d6c5f4c",
+  "source_paths": 1313,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 0,
+  "screens_sha256": {
+    "01-compare.png": "521e6c3c7bc07e0bb0fa3a905e929e44bc20d1bf0c9325b0fb9d8dd45626a098",
+    "01-scan-failed-restored.png": "ed7c763312aae48002055238e6d4dca95f0de88fc25fcff078790a5b0980acae",
+    "01-scan-failed.png": "9a38260787b75b3dba7e47ded2341883869e8a485a2c1be86eb753f11986734b",
+    "01-scan.png": "63ab5bd69394cbcbf4ebbf91dd7898b18e97d8a6a8723dab8dca572198eafdf5",
+    "02-draw.png": "7ecadf5d2728b7392770f4169d3ba37cf4d3678ba26b911040e90f4b10852594",
+    "02-targets.png": "659bad66cf7d4638b24c3203026ee6add9b1e5a674551a2fd6ca297cbff06c87",
+    "03-adaptive.png": "0db6c2b70ed3caf6eec9ad89e3ffaa823859405b564edb5a4627353f2ee201fd",
+    "03-low-confidence.png": "16a389a2ba1e3efdd5b6e8f673eb47ca863e70f3e73d884703e364b05b0380c8",
+    "04-adjust.png": "0ad513c3a7d73df56d2121927de2f92e939d8927d459c81c3278865f9ade2c33",
+    "04-checked.png": "dc769c78f3c2de7a71ceee65d8ffeb0c16712b124ec7df481f830e89b23b29de",
+    "05-review.png": "2d369f26d0802f8f381d77401a8fef98070d3e9774ce055d69f31f80d3518315",
+    "06-force.png": "5f487b19d37253b9cd2958ea8b86c47e1d9ad2b4d7743a14f133f8df0e2a51c7",
+    "06-html.png": "8328237ecdabb86d49b8e5d5e806596c0de652801821eed1fe9b16cba5b499df",
+    "06-restored.png": "5f487b19d37253b9cd2958ea8b86c47e1d9ad2b4d7743a14f133f8df0e2a51c7",
+    "06-skip.png": "65db37ff3c6a6b3281262193bcf4573d21b2c88b31d1194ab532c7bdf9076c7e",
+    "maintenance-faint.png": "577546249b6ff10a35f5394d97621ace9dab616587aed2135fa09dec1fe9379f",
+    "maintenance-normal.png": "d662692536ceb0e7491a581ad3be3ca4ab405d9da8de510397fcc53ee6c2fc4f"
+  },
+  "record_excerpts_sha256": {
+    "records/0/recheck.db": "ca7672ba74c9972eac31d4ab67bd2772c6adef29197006931deca8f9a95b01a4",
+    "records/0/workflow-runs/5a41ab9a5ad0310b06f883e9/report.json": "3821bc3657d8ec147e2a10e32546dfa0e8f66ce6527889dfbd024ec1f078e2f1",
+    "records/0/workflow-runs/de76954cce0586ef1b07e186/report.json": "d87cd8b6e2af15360cf7d6a71af84de91e5ca9ee67c54185aace056f917ddf64",
+    "records/0/workflow-runs/5a41ab9a5ad0310b06f883e9/report.html": "0f662f7c623e87b7f655d481810c8b47a8426da026d97a5cdb3f836daf853935",
+    "records/0/workflow-runs/de76954cce0586ef1b07e186/report.html": "e2d84193e58ddfcde577ae5ba305f0940ab078d540cb7e2b15ee5dedea605a93",
+    "records/0/workflow-runs/5a41ab9a5ad0310b06f883e9/sha256.json": "3913fa528894e96009313bc9d7e3fa887ae27fbc48bfe5f18453b709c719d2f6",
+    "records/0/workflow-runs/de76954cce0586ef1b07e186/sha256.json": "b46adca1b97a017fbc4a2c76098747ede7c0669cf4e86d4a854a40d88068fcba"
+  }
+}

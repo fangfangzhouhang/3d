@@ -35,6 +35,7 @@ from demo.workflow_archive import WorkflowArchive, scan_inventory
 from tools.kiosk.config import load_config
 
 VERSION = "mcv-web-v1"
+GUIDE_TOPICS = frozenset(("1", "2", "3", "4", "5", "6", "xy"))
 TREATMENT_VERSION = "mcv-treatment-v1"
 PROJECT = Path(__file__).resolve().parents[1]
 WEBROOT = PROJECT / "webui"
@@ -142,6 +143,16 @@ class Bridge:
         from microcleaning.control_system.planning.stage2_position import mark_unknown
         self.root = Path(output_root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
+        # Edge kiosk sessions are private. Keep display choices outside run
+        # records and device configuration, with no user or machine details.
+        self._guide_lock = threading.Lock()
+        self._guide_path = self.root / "hidden-guides.json"
+        try:
+            choices = json.loads(self._guide_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            choices = {}
+        self._hidden_guides = frozenset(topic for topic in GUIDE_TOPICS
+                                        if isinstance(choices, dict) and choices.get(topic) is True)
         self.dataset = RunPackageStore(os.environ.get("MCV_DATA_DIR") or PROJECT / "data")
         self.dataset_sources = {}
         self.session = secrets.token_hex(12)
@@ -743,6 +754,25 @@ class Bridge:
                 last_z_poll = time.monotonic()
                 self.refresh_z_limits()
 
+    def hide_guide(self, payload):
+        from demo.capture_store import _write_json
+        if (not isinstance(payload, dict) or set(payload) != {"topic"}
+                or not isinstance(payload["topic"], str) or payload["topic"] not in GUIDE_TOPICS):
+            raise IntentError("INVALID_GUIDE", "无效的教程名称", 400)
+        # This separate lock serializes only preference writes. Disk I/O
+        # never holds the lock used by STOP or hardware control.
+        with self._guide_lock:
+            updated = self._hidden_guides | {payload["topic"]}
+            if updated != self._hidden_guides:
+                try:
+                    _write_json(self._guide_path, {topic: True for topic in sorted(updated)})
+                except OSError as exc:
+                    raise IntentError("GUIDE_SAVE_FAILED", "本机无法保存教程偏好", 500) from exc
+                with self.lock:
+                    self._hidden_guides = updated
+                    self._publish()
+            return {"hidden_guides": sorted(updated)}
+
     def snapshot(self):
         with self.lock:
             # Windows may deny os.replace while a reader holds the destination
@@ -760,6 +790,7 @@ class Bridge:
                 self._publish()
             self._last_arm_idle_remaining = remaining
             data = copy.deepcopy(self.state)
+            data["hidden_guides"] = sorted(self._hidden_guides)
             if data["workflow"] is not None:
                 blocked = self._workflow_blocked()
                 data["workflow"].update(ready=not blocked, blocked_reason=blocked)
@@ -971,8 +1002,16 @@ class Bridge:
         self.adjust_sink.disarm()
         self.adjust_sink = self.adjust_controller = None
         self.adjust_moves = []
-        if self.state["treatment"] is not None:
-            self.state["treatment"]["adjustment"] = False
+        treatment = self.state["treatment"]
+        if (self.mode == "mock" and self.state["workflow"] is not None
+                and treatment and treatment.get("adjustment")
+                and treatment.get("target_id") == adjustment.get("target_id")):
+            # The six-step slide is a child of this adjustment. Its committed
+            # position is already in the record above. Do not leave it open
+            # as an independent treatment session after the adjustment ends.
+            self.state["treatment"] = None
+        elif treatment is not None:
+            treatment["adjustment"] = False
         self.state.update(phase=adjustment["return_phase"], step=adjustment["return_step"], adjustment=None)
         self._refresh_positions()
         self._refresh_treatment()
@@ -2457,6 +2496,15 @@ class Bridge:
                 self.manual_seen.popitem(last=False)
             return response
 
+    def _capture_source(self):
+        """Called under the state lock. A display fallback is never real evidence."""
+        if self.mode == "mock":
+            return "mock"
+        if (self.state["evidence"] != "camera" or self._camera_provider is None
+                or self._camera_provider.preview() is None):
+            raise IntentError("NO_PREVIEW_FRAME", "相机无信号，替代画面不能存证。请重新连接相机")
+        return "camera"
+
     def _capture_preview(self, request_id, signature):
         # The photo uses the frame already published by the preview. File I/O
         # uses a separate lock so saving evidence cannot delay STOP or jog.
@@ -2469,7 +2517,7 @@ class Bridge:
                 frame = self.state["frame"]
                 if not self._preview_active() or not isinstance(frame, str) or not frame.startswith("data:image/png;base64,"):
                     raise IntentError("NO_PREVIEW_FRAME", "没有可保存的实时预览帧")
-                source = "camera" if self.mode == "real" and self.state["evidence"] == "camera" else "mock"
+                source = self._capture_source()
                 self.seen[request_id] = signature
 
             stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
@@ -2507,7 +2555,7 @@ class Bridge:
         frame = self.state["frame"]
         if not self._preview_active() or not isinstance(frame, str) or not frame.startswith(PNG_PREFIX):
             raise IntentError("NO_PREVIEW_FRAME", "没有可保存的实时预览帧")
-        source = "camera" if self.mode == "real" and self.state["evidence"] == "camera" else "mock"
+        source = self._capture_source()
         exposure, gain = None, None
         if source == "camera" and self._camera_provider is not None:
             exposure, gain = self._camera_provider.capture_settings()
@@ -3103,7 +3151,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self._allowed(write=True)
             path = urlsplit(self.path).path
-            if path not in ("/api/intents", "/api/treatment", "/api/dataset/request-upload", "/api/dataset/ack"):
+            if path not in ("/api/intents", "/api/treatment", "/api/guide-hide",
+                            "/api/dataset/request-upload", "/api/dataset/ack"):
                 raise IntentError("NOT_FOUND", "端点不存在", 404)
             if self.headers.get_content_type() != "application/json":
                 raise IntentError("CONTENT_TYPE", "只接受 JSON", 415)
@@ -3120,6 +3169,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise IntentError("INVALID_JSON", "无效 JSON", 400)
             if path.startswith("/api/dataset/"):
                 return self._dataset_json(self._dataset_post(path, payload))
+            if path == "/api/guide-hide":
+                return self._json(200, self.server.bridge.hide_guide(payload))
             self._json(200, self.server.bridge.treatment_action(payload) if path == "/api/treatment" else self.server.bridge.submit(payload))
         except (IntentError, DatasetError) as exc:
             self._json(exc.status, {"protocol": TREATMENT_VERSION if urlsplit(self.path).path == "/api/treatment" else VERSION,

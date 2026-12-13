@@ -1,0 +1,31 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "passed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "22d3603925854f5eb65fe1b7612934f08eb6e29d726681e8889cb33b68899082",
+  "source_paths": 1312,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 0,
+  "screens_sha256": {
+    "after-scan.png": "9a9113c37c3258dda705f1420b98d395e005ab3a94945d554bacc7631774777a",
+    "after-xy.png": "13bf45c859085132ad3f77f43caf2ff846d7a5f57f8a2c72af781bed34ea320b",
+    "before-scan.png": "febc5c4e95174011c236599eec996121740f7e7d00fe3beab0d40cb86bed2ff3",
+    "before-xy.png": "6ff6705f5578937b43222295c0fa6ef111da971135b367f6322bb9d43fd30ee9"
+  },
+  "record_excerpts_sha256": {}
+}

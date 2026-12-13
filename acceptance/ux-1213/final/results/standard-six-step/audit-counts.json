@@ -1,0 +1,14 @@
+{
+  "stage": "browser",
+  "status": "passed",
+  "source_manifest_sha256": "ef636b2d17329fae6bc6a379b57d28bfe6d6c5cc89ed534864d4389d1d6c5f4c",
+  "ascii_scratch": false,
+  "junit": {},
+  "app_content_sha256": "9b290494107371747c483749145dd80a6a9efc02e2339d9e18dbb2da09cfe963",
+  "app_paths": 155,
+  "app_mismatch": [],
+  "screens_sha256_count": 17,
+  "screens_sha256_mismatch": [],
+  "record_excerpts_sha256_count": 7,
+  "record_excerpts_sha256_mismatch": []
+}

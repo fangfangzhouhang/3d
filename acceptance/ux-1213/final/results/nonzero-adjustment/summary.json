@@ -1,0 +1,35 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "passed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+  "source_paths": 1313,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 0,
+  "screens_sha256": {
+    "04-committed.png": "a37dca8e2852e281af7d8504e128e444574d7143cf31e76a6ade8102fef1509c",
+    "04-slide-applied.png": "a053e2712e35c5201f121de2c2ce7c96ab187804646dcad4c642f1fc91e143c7",
+    "05-arrived.png": "d95c009b4f07d23dff5f11caa8b006ec2ef07a250bee29d96c434267086318fd",
+    "05-first.png": "5e90a5d69a208ccd0848b20f6a33b17a1eab5cd8e958650bf19c271d1b2f53fa",
+    "05-jog.png": "a2d36750e2f10bd6419eccbec1621f99e6da4d4943d30ff05839e111d2409f02",
+    "06-complete.png": "ad845de0a2584001bb0044a18422ab3aceff5d35b8a5847120513371352240ab",
+    "06-html.png": "ccf32590f6259186b8bc58f1f23ebef5bb72f619e760a3bae7e12d063e23dff3",
+    "06-json.png": "cf32b9a4c3d6694fcd602aee9876e7234c59941a1497e7cc00f70a5dd787dd43"
+  },
+  "record_excerpts_sha256": {}
+}

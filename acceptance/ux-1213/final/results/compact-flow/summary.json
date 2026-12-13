@@ -1,0 +1,45 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "passed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+  "source_paths": 1313,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 0,
+  "screens_sha256": {
+    "00-compact-cancel.png": "d09d1ad58cf402fa00977f77777304e4f87f98d082b53361e99d3cc3c60798b1",
+    "00-compact-entry.png": "c07df28b3b625d9e50fe0f7501b1c1d58e189fec2dd6bb36dc486b2cf0d4964f",
+    "00-compact-motion.png": "8db29c7742b02cd71a036d822cb89d784b7a1e3c6d2c79ce9b0d13d24791ff13",
+    "00-entry.png": "e2700b8a7f05958a050ca287ec0a5eef4391271f46ac7e61b2b87701e738078c",
+    "01-short-scan.png": "b8f977f7424acb54d4d8c4090d51b9065b0e41e7233cd268768eeb45e453b8c0",
+    "02-compact-draw.png": "cb7ce40edb862f103e0f690984775c79f3d04286947c22eb869e5eef4349f6ca",
+    "02-short-targets.png": "c18ca2b1bf9a42d7ecf67ebce0c50b4e2a46e0645512b3a95ce58dc3b323e6aa",
+    "03-short-focus.png": "5148010d589609f9f07cd25bdba1f7ba8d1622335a60ea4d15ac0412f75dfc0e",
+    "06-short-skip.png": "6effe333f0c77bb5de7e36787f77bbf2a3e73e8a2656411413675c59bfed95c2",
+    "07-short-tutorial.png": "3aaab5b6ca6fa882757bd75a5051631121c0f4509763bbc6067691a1ef3edaa2",
+    "07a-short-prepare.png": "df422fae2e3f6a7933d322c632736b66bc046f0d19064e49e53af0ae0541d34d",
+    "08-short-measure.png": "cd361ea4ac36e36402401ba65059db534e7e7ac9a3e7b283ce98d4bea56997cc",
+    "09-short-missing.png": "10ae92a397a57805808051168df515236a14952efb3cc51837b7d3c3647e0af8",
+    "10-short-hidden.png": "badc9ff1f6afda4599a7af6bc2eb237d1ad67542cba802e6f67a313d584d5a5b"
+  },
+  "record_excerpts_sha256": {
+    "records/0/workflow-runs/8c0216a5335a33ebd4abf75c/report.json": "56ad19fb882296a0b1b08272a2022f352d0027bcb45ebe03e042889133cbbd90",
+    "records/0/workflow-runs/8c0216a5335a33ebd4abf75c/report.html": "cdda703a48e3c7da4f1143de01ffbe8f9d9217a8385f0b2d3a214ec903d69778",
+    "records/0/workflow-runs/8c0216a5335a33ebd4abf75c/sha256.json": "7c2471d28994ba4fc5e90480cbb9c6d3769e5d7965b714a5a24660e7b72f7a3e"
+  }
+}

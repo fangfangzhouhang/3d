@@ -33,10 +33,15 @@ export function shapeOverlay(state,{decision=false,context='panorama'}={}){
     const tone=result?(result.passed?'cleared':'residual'):'unjudged';
     const area=areaMm(geometry,panorama),args=e(JSON.stringify({id:target.id}));
     const x=Math.min(width-8,Math.max(8,bounds.x)),y=Math.max(24,bounds.y-12);
-    const label=target.id+(selected&&area!==null?' · '+area.toFixed(3)+' mm²':'');
+    const suffix=selected&&area!==null?' · '+area.toFixed(3)+' mm²':'';
+    const label=target.id+suffix;
+    // Anchor to the inside of the panorama at its right edge. The contour
+    // remains in the original image coordinates even in the report thumbnail.
+    const anchor=context==='review'&&x>width*.67?'end':'start';
     return '<g class="d8-target-shape '+tone+(selected?' selected':'')+(target.included?'':' excluded')+'" role="button" tabindex="'+(state.busy?-1:0)+'" aria-disabled="'+!!state.busy+'" aria-pressed="'+selected+'" aria-label="'+e(label+' '+(result?(result.passed?'达标':'未达标'):'未判定'))+'" data-target-id="'+e(target.id)+'" data-action="target.select" data-args="'+args+'">'+
+      geometryNode(geometry,'class="d8-underlay" aria-hidden="true" pointer-events="none" vector-effect="non-scaling-stroke"')+
       geometryNode(geometry,'class="d8-contour" vector-effect="non-scaling-stroke"')+
-      '<text class="d8-shape-label" x="'+x+'" y="'+y+'"'+(selected&&area!==null?' data-shape-area="'+e(area)+'"':'')+'>'+e(label)+'</text>'+
+      '<text class="d8-shape-label" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'"'+(suffix?' data-shape-area="'+e(area)+'"':'')+'>'+e(target.id)+(suffix?'<tspan>'+e(suffix)+'</tspan>':'')+'</text>'+
       (result?'<g class="d8-verdict-badge" aria-hidden="true" transform="translate('+Math.min(width-16,bounds.x+bounds.width+8)+' '+Math.max(16,bounds.y)+')"><circle r="13"/><text text-anchor="middle" dominant-baseline="central">'+(result.passed?'✓':'!')+'</text></g>':'')+'</g>';
   }).join('');
   return shapes?'<svg class="d8-shape-overlay" data-shape-context="'+e(context)+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-label="目标真实轮廓">'+shapes+'</svg>':'';

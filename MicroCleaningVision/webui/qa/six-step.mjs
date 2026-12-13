@@ -137,10 +137,11 @@ async function checkFailure(label) {
     const controls=work.querySelector('.work-scanning-controls');
     const stop=controls.querySelector('[data-action="stop"]').getBoundingClientRect();
     const card=controls.getBoundingClientRect();
-    const label=work.querySelector('#status').innerText;
+    const notice=work.querySelector('.audit [role="alert"]');
+    const label=notice.innerText;
     const caption=work.querySelector('.stage-caption').innerText;
     return {
-      failedStatus:label.includes('扫描失败')&&!label.includes('待扫描'),
+      failedStatus:notice.getBoundingClientRect().height>0&&label.includes('扫描失败')&&!label.includes('待扫描'),
       failedCaption:caption.includes('扫描失败')&&!caption.includes('待扫描'),
       stopFullyVisible:stop.top>=card.top&&stop.bottom<=Math.min(card.bottom,innerHeight)
     };
@@ -148,8 +149,18 @@ async function checkFailure(label) {
 }
 async function step(n) {
   await page.locator('.six[data-step="'+n+'"]').waitFor();
+  const menu=page.locator('#header .step-menu');
+  const summary=menu.locator('summary');
+  assert.equal(await summary.isVisible(),true);
+  assert.equal(await summary.locator('.step-count').innerText(),n+' / 6');
+  await summary.click();
+  await menu.locator('.workflow-steps').waitFor({state:'visible'});
   assert.equal(await page.locator('.workflow-steps li').count(),6);
   assert.match(await page.locator('.workflow-steps [aria-current]').innerText(),new RegExp('^'+n));
+  assert.equal(await menu.locator('.workflow-steps [aria-current]').innerText(),
+    n+' '+await summary.locator('strong').innerText());
+  await summary.click();
+  await menu.locator('.workflow-steps').waitFor({state:'hidden'});
   assert.equal(await page.locator('.six-guide details[open]').count(),0);
 }
 async function arm() {
@@ -161,7 +172,7 @@ async function arm() {
 async function scan(fail=false) {
   if (!await page.locator('.work-mock-scan').count()) await click('MOCK 全流程');
   if (!(await state()).camera) {
-    await page.locator('.work-scanning-controls [data-action="camera.open"]').click();
+    await page.locator('.work .stage .primary[data-action="camera.open"]').click();
     await wait(()=>document.querySelector('mcv-shell').state.camera);
   }
   await click('人工归零');
@@ -347,12 +358,15 @@ try {
   await maintenance();
   await click('新一轮');
   await wait(()=>!document.querySelector('mcv-shell').state.workflow);
+  await page.locator('.work-mock-scan').waitFor();
+  await shot('01-restart-after-restore');
   await scan();
   await draw(.44,.43);
   await focus(true);
   await finish('skip');
   await click('新一轮');
   await wait(()=>!document.querySelector('mcv-shell').state.workflow);
+  await page.locator('.work-mock-scan').waitFor();
   await writeFile(join(root,'fail'),'yes');
   await scan(true);
   await start();

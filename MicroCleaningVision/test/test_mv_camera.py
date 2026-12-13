@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 
 from demo import mv_camera
-from demo.web_bridge import Bridge, VERSION
+from demo.web_bridge import Bridge, IntentError, VERSION
 
 
 class _Device:
@@ -338,6 +338,30 @@ def test_real_bridge_falls_back_with_truthful_frame_evidence(monkeypatch, _offli
     if failure == "disconnect":
         _until(lambda: True if sdk.args_for("uninit") else None)
         _assert_released(sdk)
+
+
+@pytest.mark.parametrize("capture", ["camera.capture", "dataset.capture"])
+def test_real_capture_rejects_fallback_after_disconnect(monkeypatch, _offline_bridge, capture):
+    """The SDK and serial transport are isolated by the same fixture as preview tests."""
+    sdk = _SDK()
+    monkeypatch.setattr(mv_camera, "load_mvsdk", _loader(sdk))
+    bridge = _offline_bridge("real")
+    _open_camera(bridge)
+    _until(lambda: _snapshot_matching(bridge, lambda s: s["evidence"] == "camera" and s["frame"]))
+
+    def submit(intent, **args):
+        return bridge.submit(dict(protocol=VERSION, request_id=str(uuid4()), intent=intent, args=args))
+
+    args = {}
+    if capture == "dataset.capture":
+        group = submit("dataset.open", design_id="DES", batch_id="TEST", resin_batch="R", category="未固化")
+        args = dict(group_id=group["group_id"], role="pre_develop")
+    assert submit(capture, **args)["evidence"] == "camera"
+    sdk.disconnect.set()
+    _until(lambda: _snapshot_matching(bridge, lambda s: s["evidence"] == "mock" and s["frame"]))
+    with pytest.raises(IntentError) as error:
+        submit(capture, **args)
+    assert error.value.code == "NO_PREVIEW_FRAME"
 
 
 def test_mock_camera_does_not_try_the_sdk_or_change_evidence(monkeypatch, _offline_bridge):

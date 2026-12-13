@@ -1,0 +1,6499 @@
+[
+  {
+    "name": "00-cover",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [],
+    "groups": [
+      "btn primary home-start"
+    ]
+  },
+  {
+    "name": "00-cover",
+    "width": 800,
+    "height": 480,
+    "ordinary": [
+      {
+        "node": "caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [],
+    "groups": [
+      "btn primary home-start"
+    ]
+  },
+  {
+    "name": "10-scan",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scan-footprint",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TABLE",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "THEAD",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TR",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TH",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scene-empty",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn primary",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "10-scan",
+    "width": 800,
+    "height": 480,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scan-footprint",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TABLE",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "THEAD",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TR",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TH",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scene-empty",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn primary",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "11-preview",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scan-footprint",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TABLE",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "THEAD",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TR",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TH",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "stage-caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn primary",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "11-preview",
+    "width": 800,
+    "height": 480,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scan-footprint",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TABLE",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "THEAD",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TR",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TH",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "stage-caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn primary",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "01-scan",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scan-footprint",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TABLE",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "THEAD",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TR",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TH",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "stage-caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "01-scan",
+    "width": 1920,
+    "height": 1080,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "scan-footprint",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TABLE",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "THEAD",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TR",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "TH",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "stage-caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "12-stitched",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "first-shape",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "svg",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "svg",
+        "property": "stroke",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "path",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "path",
+        "property": "stroke",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "path",
+        "property": "fill",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "rect",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary",
+      "card six-targets"
+    ]
+  },
+  {
+    "name": "12-stitched",
+    "width": 800,
+    "height": 480,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "first-shape",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "svg",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "svg",
+        "property": "stroke",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "path",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "path",
+        "property": "stroke",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "path",
+        "property": "fill",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "rect",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "btn primary",
+      "card six-targets"
+    ]
+  },
+  {
+    "name": "13-drawing",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn text-button",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "annotation-canvas-caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "13-drawing",
+    "width": 800,
+    "height": 480,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn text-button",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SMALL",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "annotation-canvas-caption",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "14-targets",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card six-targets",
+      "focus-target-row mark-row mark-chosen",
+      "btn mark-id",
+      "btn mark-state",
+      "btn mark-state::before",
+      "btn mark-edit",
+      "focus-target-row mark-row",
+      "card review-target-detail",
+      "d8-target-shape unjudged selected",
+      "d8-contour",
+      "d8-target-shape unjudged",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "14-targets",
+    "width": 800,
+    "height": 480,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card six-targets",
+      "focus-target-row mark-row mark-chosen",
+      "btn mark-id",
+      "btn mark-state",
+      "btn mark-state::before",
+      "btn mark-edit",
+      "focus-target-row mark-row",
+      "d8-target-shape unjudged selected",
+      "d8-contour",
+      "d8-target-shape unjudged",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "02-targets",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card six-targets",
+      "focus-target-row mark-row mark-chosen",
+      "btn mark-id",
+      "btn mark-state",
+      "btn mark-state::before",
+      "btn mark-edit",
+      "focus-target-row mark-row",
+      "card review-target-detail",
+      "d8-target-shape unjudged selected",
+      "d8-contour",
+      "d8-target-shape unjudged",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "02-targets",
+    "width": 1920,
+    "height": 1080,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card six-targets",
+      "focus-target-row mark-row mark-chosen",
+      "btn mark-id",
+      "btn mark-state",
+      "btn mark-state::before",
+      "btn mark-edit",
+      "focus-target-row mark-row",
+      "card review-target-detail",
+      "d8-target-shape unjudged selected",
+      "d8-contour",
+      "d8-target-shape unjudged",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "02-hover-T2",
+    "width": 1280,
+    "height": 800,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card six-targets",
+      "focus-target-row mark-row",
+      "btn mark-id",
+      "btn mark-state",
+      "btn mark-state::before",
+      "btn mark-edit",
+      "focus-target-row mark-row mark-chosen",
+      "card review-target-detail",
+      "d8-target-shape unjudged",
+      "d8-contour",
+      "d8-target-shape unjudged selected",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "02-hover-T2",
+    "width": 1920,
+    "height": 1080,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card six-targets",
+      "focus-target-row mark-row",
+      "btn mark-id",
+      "btn mark-state",
+      "btn mark-state::before",
+      "btn mark-edit",
+      "focus-target-row mark-row mark-chosen",
+      "card review-target-detail",
+      "d8-target-shape unjudged",
+      "d8-contour",
+      "d8-target-shape unjudged selected",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "workflow-menu",
+    "width": 1024,
+    "height": 600,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "workflow-image-source",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SPAN",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn ",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card six-targets",
+      "focus-target-row mark-row mark-chosen",
+      "btn mark-id",
+      "btn mark-state",
+      "btn mark-state::before",
+      "btn mark-edit",
+      "focus-target-row mark-row",
+      "d8-target-shape unjudged selected",
+      "d8-contour",
+      "d8-target-shape unjudged",
+      "btn primary"
+    ]
+  },
+  {
+    "name": "focus-curve",
+    "width": 1024,
+    "height": 600,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "focus-coarse",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "loop-view real-review-workspace six step-enter",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card target-focus",
+      "btn primary",
+      "row focus-recovery",
+      "focus-coarse",
+      "card six-targets",
+      "six-chart"
+    ]
+  },
+  {
+    "name": "tools-menu",
+    "width": 1024,
+    "height": 600,
+    "ordinary": [
+      {
+        "node": "workflow-steps menu-panel",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "LI",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderRightColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY::after",
+        "property": "borderBottomColor",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "muted",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "P",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "six-guide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "DETAILS",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "guide-explanation",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "row",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-toggle",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "btn guide-hide",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "focus-coarse",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "SUMMARY",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      },
+      {
+        "node": "H3",
+        "property": "color",
+        "value": "rgb(154, 160, 171)",
+        "rgba": [
+          154,
+          160,
+          171,
+          255
+        ],
+        "spread": 17
+      }
+    ],
+    "alerts": [
+      {
+        "node": "dot near",
+        "property": "backgroundColor",
+        "value": "rgb(255, 115, 123)",
+        "rgba": [
+          255,
+          115,
+          123,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "backgroundColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderTopColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderRightColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderBottomColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      },
+      {
+        "node": "btn danger global-stop",
+        "property": "borderLeftColor",
+        "value": "rgb(183, 43, 53)",
+        "rgba": [
+          183,
+          43,
+          53,
+          255
+        ],
+        "spread": 140
+      }
+    ],
+    "groups": [
+      "kiosk-menu step-menu",
+      "step-count",
+      "PROGRESS",
+      "workflow-steps menu-panel",
+      "MCV-DOT",
+      "dot near",
+      "loop-view real-review-workspace six step-enter",
+      "six-guide",
+      "guide-explanation",
+      "btn guide-toggle",
+      "btn guide-hide",
+      "card target-focus",
+      "btn primary",
+      "row focus-recovery",
+      "focus-coarse",
+      "card six-targets",
+      "six-chart"
+    ]
+  }
+]

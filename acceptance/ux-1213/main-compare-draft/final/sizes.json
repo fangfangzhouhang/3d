@@ -1,0 +1,342 @@
+[
+  {
+    "name": "01-scan",
+    "width": 1280,
+    "height": 800,
+    "DPR": 1,
+    "scale": 1,
+    "selected": null,
+    "bounds": {
+      "#header .step-menu strong": {
+        "x": 145.921875,
+        "y": 16.5,
+        "width": 80,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".work .stage": {
+        "x": 391.1875,
+        "y": 72,
+        "width": 878.8125,
+        "height": 626,
+        "fontSize": "14px",
+        "hover": false,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgb(27, 29, 35)"
+      }
+    }
+  },
+  {
+    "name": "01-scan",
+    "width": 1920,
+    "height": 1080,
+    "DPR": 1,
+    "scale": 1,
+    "selected": null,
+    "bounds": {
+      "#header .step-menu strong": {
+        "x": 145.921875,
+        "y": 16.5,
+        "width": 80,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".work .stage": {
+        "x": 440,
+        "y": 72,
+        "width": 1470,
+        "height": 906,
+        "fontSize": "14px",
+        "hover": false,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgb(27, 29, 35)"
+      }
+    }
+  },
+  {
+    "name": "02-targets",
+    "width": 1280,
+    "height": 800,
+    "DPR": 1,
+    "scale": 1,
+    "selected": "T1",
+    "bounds": {
+      "#header .step-menu strong": {
+        "x": 145.921875,
+        "y": 16.5,
+        "width": 80,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".six .panorama-plane": {
+        "x": 475.359375,
+        "y": 70,
+        "width": 723.28125,
+        "height": 667.984375,
+        "fontSize": "14px",
+        "hover": false,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgb(35, 37, 45)"
+      },
+      ".six .panorama-rail": {
+        "x": 8,
+        "y": 70,
+        "width": 384,
+        "height": 668,
+        "fontSize": "14px",
+        "hover": true,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id": {
+        "x": 112,
+        "y": 229,
+        "width": 186,
+        "height": 50,
+        "fontSize": "15px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgb(255, 255, 255)"
+      },
+      ".mark-row[aria-current=\"true\"] strong": {
+        "x": 118,
+        "y": 239.5,
+        "width": 26.453125,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id span": {
+        "x": 210.046875,
+        "y": 243.5,
+        "width": 81.953125,
+        "height": 21,
+        "fontSize": "15px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    }
+  },
+  {
+    "name": "02-targets",
+    "width": 1920,
+    "height": 1080,
+    "DPR": 1,
+    "scale": 1,
+    "selected": "T1",
+    "bounds": {
+      "#header .step-menu strong": {
+        "x": 145.921875,
+        "y": 16.5,
+        "width": 80,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".six .panorama-plane": {
+        "x": 655.5625,
+        "y": 72,
+        "width": 1018.875,
+        "height": 940.984375,
+        "fontSize": "14px",
+        "hover": false,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgb(35, 37, 45)"
+      },
+      ".six .panorama-rail": {
+        "x": 10,
+        "y": 72,
+        "width": 400,
+        "height": 941,
+        "fontSize": "14px",
+        "hover": true,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id": {
+        "x": 114,
+        "y": 231,
+        "width": 202,
+        "height": 50,
+        "fontSize": "15px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgb(255, 255, 255)"
+      },
+      ".mark-row[aria-current=\"true\"] strong": {
+        "x": 120,
+        "y": 241.5,
+        "width": 26.453125,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id span": {
+        "x": 228.046875,
+        "y": 245.5,
+        "width": 81.953125,
+        "height": 21,
+        "fontSize": "15px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    }
+  },
+  {
+    "name": "02-hover-T2",
+    "width": 1280,
+    "height": 800,
+    "DPR": 1,
+    "scale": 1,
+    "selected": "T2",
+    "bounds": {
+      "#header .step-menu strong": {
+        "x": 145.921875,
+        "y": 16.5,
+        "width": 80,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".six .panorama-plane": {
+        "x": 475.359375,
+        "y": 70,
+        "width": 723.28125,
+        "height": 667.984375,
+        "fontSize": "14px",
+        "hover": false,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgb(35, 37, 45)"
+      },
+      ".six .panorama-rail": {
+        "x": 8,
+        "y": 70,
+        "width": 384,
+        "height": 668,
+        "fontSize": "14px",
+        "hover": true,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id": {
+        "x": 112,
+        "y": 288,
+        "width": 186,
+        "height": 50,
+        "fontSize": "15px",
+        "hover": true,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgb(255, 255, 255)"
+      },
+      ".mark-row[aria-current=\"true\"] strong": {
+        "x": 118,
+        "y": 298.5,
+        "width": 26.453125,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id span": {
+        "x": 210.046875,
+        "y": 302.5,
+        "width": 81.953125,
+        "height": 21,
+        "fontSize": "15px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    }
+  },
+  {
+    "name": "02-hover-T2",
+    "width": 1920,
+    "height": 1080,
+    "DPR": 1,
+    "scale": 1,
+    "selected": "T2",
+    "bounds": {
+      "#header .step-menu strong": {
+        "x": 145.921875,
+        "y": 16.5,
+        "width": 80,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".six .panorama-plane": {
+        "x": 655.5625,
+        "y": 72,
+        "width": 1018.875,
+        "height": 940.984375,
+        "fontSize": "14px",
+        "hover": false,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgb(35, 37, 45)"
+      },
+      ".six .panorama-rail": {
+        "x": 10,
+        "y": 72,
+        "width": 400,
+        "height": 941,
+        "fontSize": "14px",
+        "hover": true,
+        "color": "rgb(242, 243, 245)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id": {
+        "x": 114,
+        "y": 290,
+        "width": 202,
+        "height": 50,
+        "fontSize": "15px",
+        "hover": true,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgb(255, 255, 255)"
+      },
+      ".mark-row[aria-current=\"true\"] strong": {
+        "x": 120,
+        "y": 300.5,
+        "width": 26.453125,
+        "height": 29,
+        "fontSize": "20px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".mark-row[aria-current=\"true\"] .mark-id span": {
+        "x": 228.046875,
+        "y": 304.5,
+        "width": 81.953125,
+        "height": 21,
+        "fontSize": "15px",
+        "hover": false,
+        "color": "rgb(6, 6, 7)",
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    }
+  }
+]

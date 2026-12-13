@@ -1,0 +1,8 @@
+{
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "app_files": 155,
+  "app_content_sha256": "124e46ea4cc394ef99e29aaae72871971cd4e196ac046fa6fe906ae547ffd261",
+  "runtime_sha256": "90fd79cabee6740c7843742b43e74736fafeab0f288fc80e0681771328f20130",
+  "sample_files": 14,
+  "source_version_sha256": "44c056df76a887cbc7c5baa2b06635755ad6c2404d73c57505b9ee80c4bc7101"
+}

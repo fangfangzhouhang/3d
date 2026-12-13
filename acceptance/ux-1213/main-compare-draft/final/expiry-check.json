@@ -1,0 +1,38 @@
+{
+  "before": {
+    "mode": "mock",
+    "revision": 204,
+    "selected": "T1",
+    "armed": true,
+    "arm_mode": "session",
+    "remaining": 1,
+    "canMove": true,
+    "busy": false
+  },
+  "during": {
+    "mode": "mock",
+    "revision": 206,
+    "selected": "T1",
+    "armed": false,
+    "arm_mode": null,
+    "remaining": null,
+    "canMove": false,
+    "busy": false
+  },
+  "after": {
+    "mode": "mock",
+    "revision": 207,
+    "selected": "T2",
+    "armed": false,
+    "arm_mode": null,
+    "remaining": null,
+    "canMove": false,
+    "busy": false
+  },
+  "hold_ms": 1409,
+  "stillMounted": true,
+  "intents": [
+    "target.select"
+  ],
+  "passed": true
+}

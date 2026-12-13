@@ -57,12 +57,18 @@ class LiveView extends View {
     }
     updateCameraView(this.querySelector('.live-frame'), state, {online});
     const photo = this.querySelector('[data-action="camera.capture"]');
-    photo.title = !online ? '桥未连接' : !cameraPreview(state) ? '暂无实时帧' : '';
+    const fallback = cameraPreview(state)?.source === 'fallback';
+    photo.title = !online ? '桥未连接' : fallback ? '替代画面不能存证，请重连相机' : !cameraPreview(state) ? '暂无实时帧' : '';
+    const restart = this.querySelector('[data-action="camera.restart"]');
+    if (fallback && state.phase === 'live') {
+      if (!restart) photo.insertAdjacentHTML('beforebegin',button('重新连接相机','camera.restart'));
+      this.querySelector('[data-action="camera.restart"]').disabled = !online || state.busy || state.stopped;
+    } else restart?.remove();
     const disabled = Boolean(photo.title);
     const pending = photo.getAttribute('aria-busy') === 'true';
     if (pending) photo.dataset.d6WasDisabled = String(disabled);
     photo.disabled = disabled || pending;
-    const note = this.querySelector('.capture-status'), text = captureStatus(state.capture);
+    const note = this.querySelector('.capture-status'), text = fallback ? photo.title : captureStatus(state.capture);
     if (note.textContent !== text) note.textContent = text;
     this.renderDataset();
     this.updateLightSession(state);

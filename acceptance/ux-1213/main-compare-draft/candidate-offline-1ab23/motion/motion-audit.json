@@ -1,0 +1,75 @@
+{
+  "samples": [
+    [
+      "frame-0000.png",
+      0.0
+    ],
+    [
+      "frame-0142.png",
+      7462.07
+    ],
+    [
+      "frame-0283.png",
+      12172.67
+    ]
+  ],
+  "second_attempts": [
+    {
+      "ms": 4058,
+      "action": "select-T2",
+      "phase": "second-attempt"
+    }
+  ],
+  "detached": [
+    {
+      "ms": 3296,
+      "action": "select-T2",
+      "phase": "up",
+      "stillMounted": false,
+      "revision": 205
+    }
+  ],
+  "animations": {
+    "animationstart": [
+      "d6-row-in",
+      "d6-spin",
+      "mark-picked",
+      "d6-spin",
+      "d6-spin",
+      "mark-picked",
+      "d6-spin",
+      "d6-spin",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-row-in",
+      "d6-view-in",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-spin",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-fade-in",
+      "d6-fade-in"
+    ],
+    "animationend": [
+      "d6-row-in",
+      "mark-picked",
+      "mark-picked",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-row-in",
+      "d6-view-in",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-view-in",
+      "d6-row-in",
+      "d6-fade-in",
+      "d6-fade-in"
+    ],
+    "animationcancel": []
+  }
+}

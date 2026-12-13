@@ -1,0 +1,405 @@
+{
+  "first": {
+    "original": {
+      "stage": "full",
+      "status": "failed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "32ef1b789d0fb0b2ece28814b8399f8d4e21fc531c1b8abb4d812f422c3bae4a",
+      "input_folder": "full-0hyohnju",
+      "app_files": 155,
+      "app_content_sha256": "124e46ea4cc394ef99e29aaae72871971cd4e196ac046fa6fe906ae547ffd261",
+      "ascii_scratch": false,
+      "summary_sha256": "2dbf092068dc3369a3696ca560b54016609c9f7f11a11063f4772e4564e163c4",
+      "tests": {
+        "http": {
+          "total": 11,
+          "main": 4,
+          "unique": 4,
+          "failures": 0,
+          "subtests": 7,
+          "failure_groups": {}
+        },
+        "python": {
+          "total": 1573,
+          "main": 1161,
+          "unique": 1161,
+          "failures": 32,
+          "subtests": 412,
+          "failure_groups": {
+            "test.data_learning.test_annotation_evaluation.LabelmeConversionTests": 7,
+            "test.data_learning.test_annotation_evaluation.BatchLabelmeConversionTests": 3,
+            "test.data_learning.test_data_learning.ImagingQualityTests": 2,
+            "test.data_learning.test_dataset_manifest.DatasetManifestTests": 2,
+            "test.data_learning.test_metadata_builder.MetadataBuilderTests": 3,
+            "test.data_learning.test_review_round.ReviewRoundTests": 3,
+            "test.data_learning.test_train_entry.TrainEntryOpencvTuneTests": 1,
+            "test.data_learning.test_usb_camera.USBCameraTests": 2,
+            "test.test_kiosk_integrity": 2,
+            "test.test_live_station.LiveStationTests": 7
+          },
+          "baseline_present": 974
+        }
+      },
+      "web": {
+        "tests": 49,
+        "pass": 48,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "failed_cases": [
+          "Real console Z limit indicators show only fitted axis independently"
+        ],
+        "log_sha256": "25906283bb925c84de2b6e1f53b5c6a6218f7a874f5597d380adae9a3e892e43"
+      },
+      "screens": 17,
+      "report_audit": {
+        "reports": [
+          {
+            "mode": "mock",
+            "status": "completed",
+            "pump_connected": false,
+            "physical_effect_verified": false,
+            "choices": [
+              "respray",
+              "skip",
+              "force"
+            ],
+            "visits": 1,
+            "checks": {
+              "report.json": true,
+              "report.html": true
+            }
+          },
+          {
+            "mode": "mock",
+            "status": "incomplete",
+            "pump_connected": false,
+            "physical_effect_verified": false,
+            "choices": [
+              "skip"
+            ],
+            "visits": 0,
+            "checks": {
+              "report.json": true,
+              "report.html": true
+            }
+          }
+        ],
+        "ledgers": [
+          {
+            "rounds": 1,
+            "images": 1,
+            "integrity": "ok"
+          }
+        ]
+      }
+    },
+    "exact_failed_replay": {
+      "stage": "replay",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "32ef1b789d0fb0b2ece28814b8399f8d4e21fc531c1b8abb4d812f422c3bae4a",
+      "input_folder": "replay-h6ls56w3",
+      "app_files": 155,
+      "app_content_sha256": "124e46ea4cc394ef99e29aaae72871971cd4e196ac046fa6fe906ae547ffd261",
+      "ascii_scratch": true,
+      "summary_sha256": "388e9924305d5e893cd716208e0184258faace65f0fc92d671289ca5cacbcd4c",
+      "replay_count": 32
+    },
+    "synthetic_standalone": {
+      "stage": "synthetic",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "32ef1b789d0fb0b2ece28814b8399f8d4e21fc531c1b8abb4d812f422c3bae4a",
+      "input_folder": "synthetic-jz9yajgx",
+      "app_files": 155,
+      "app_content_sha256": "124e46ea4cc394ef99e29aaae72871971cd4e196ac046fa6fe906ae547ffd261",
+      "ascii_scratch": false,
+      "summary_sha256": "87b83438d15704daea060c96ee00e078125f869b650827146bfdaa5b429508b6",
+      "synthetic": {
+        "main": 102,
+        "subtests": 6,
+        "baseline_retained": 0,
+        "recheck": 120,
+        "focus_main": 72,
+        "focus_sweep": 520,
+        "focused": 500
+      }
+    },
+    "limit_standalone": {
+      "stage": "limits",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "32ef1b789d0fb0b2ece28814b8399f8d4e21fc531c1b8abb4d812f422c3bae4a",
+      "input_folder": "limits-ar2p1qjq",
+      "app_files": 155,
+      "app_content_sha256": "124e46ea4cc394ef99e29aaae72871971cd4e196ac046fa6fe906ae547ffd261",
+      "ascii_scratch": false,
+      "summary_sha256": "297ad868db46c0dbb6f3ec0097bf95b7f1179cb5e9ae82315a9293b4776f5569"
+    },
+    "notes": [
+      "32 Python failures in the original working directory. The exact same 32 test identities passed with an ASCII-only temporary path.",
+      "Synthetic run produced no XML in the first combined invocation. Its isolated replay passed.",
+      "One limit display test failed initially and passed in isolation."
+    ]
+  },
+  "second": {
+    "snapshot": {
+      "stage": "freeze",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "freeze-cxd6nf1h",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "666d8ca172ca4946976a6d161a848a5fb4d84f9fec297f6ae231502d21caa879",
+      "tests": {}
+    },
+    "python": {
+      "stage": "python",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "python-6erm17jv",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": true,
+      "summary_sha256": "f4ad90e24131c3bc536f7d66c68b365a7d2ea4ff07d1dc0b6186a899c65fc8d7",
+      "tests": {
+        "python": {
+          "total": 1573,
+          "main": 1161,
+          "unique": 1161,
+          "failures": 0,
+          "subtests": 412,
+          "failure_groups": {},
+          "baseline_present": 974
+        }
+      }
+    },
+    "web": {
+      "stage": "web",
+      "status": "failed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "web-uq3anyo9",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "251d0e2addc5134e065918a28a5682563e6bc5efacd45eb6192c515926cc6b56",
+      "tests": {},
+      "web": {
+        "tests": 49,
+        "pass": 48,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "failed_cases": [
+          "S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button"
+        ],
+        "log_sha256": "92aae95b2b6500c9f57b0371998a8d2a0da8bdee25f5dde2a8475aaf8aaffd5c"
+      }
+    },
+    "navigation_standalone": {
+      "stage": "browser",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "browser-_xut9gp8",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "22623f28eadf400489e4167c6297e310443ee8c6dc7fd0e02e02637ce4d43600",
+      "tests": {},
+      "browser_log_sha256": "dae6674c013e7d72d1d25103b36fd00409066f5de510dd56969dccfd41055837"
+    },
+    "bridge": {
+      "stage": "bridge",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "bridge-bgm9winh",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "ba077aab39bc4b2463aae9481105c20351bffabc928a460e1967418f88da876b",
+      "tests": {
+        "bridge": {
+          "total": 186,
+          "main": 134,
+          "unique": 134,
+          "failures": 0,
+          "subtests": 52,
+          "failure_groups": {}
+        }
+      }
+    },
+    "camera": {
+      "stage": "camera",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "camera-a1vdmkhj",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "15fde711a92b3ff31e092f4aa4eb94aacecfe80bac76cdc6cd586db35a4d6ba4",
+      "tests": {
+        "camera": {
+          "total": 48,
+          "main": 41,
+          "unique": 41,
+          "failures": 0,
+          "subtests": 7,
+          "failure_groups": {}
+        }
+      }
+    },
+    "http": {
+      "stage": "http",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "http-3435x841",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "3acfbbef4bb563a1d56330d93a03d5725d9f3a04661efcc01eb507d14473377e",
+      "tests": {
+        "http": {
+          "total": 11,
+          "main": 4,
+          "unique": 4,
+          "failures": 0,
+          "subtests": 7,
+          "failure_groups": {}
+        }
+      }
+    },
+    "standard": {
+      "stage": "browser",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "browser-4kttl_et",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "e8fe7e3da73e8a155d43fa3fcdbbd99846fb2fe50c6920f51a79060c7872c2ad",
+      "tests": {},
+      "screens": 17,
+      "report_audit": {
+        "reports": [
+          {
+            "mode": "mock",
+            "status": "completed",
+            "pump_connected": false,
+            "physical_effect_verified": false,
+            "choices": [
+              "respray",
+              "skip",
+              "force"
+            ],
+            "visits": 1,
+            "checks": {
+              "report.json": true,
+              "report.html": true
+            }
+          },
+          {
+            "mode": "mock",
+            "status": "incomplete",
+            "pump_connected": false,
+            "physical_effect_verified": false,
+            "choices": [
+              "skip"
+            ],
+            "visits": 0,
+            "checks": {
+              "report.json": true,
+              "report.html": true
+            }
+          }
+        ],
+        "ledgers": [
+          {
+            "rounds": 1,
+            "images": 1,
+            "integrity": "ok"
+          }
+        ]
+      },
+      "browser_log_sha256": "d3d03f84e4a8506890392b79d210f13f7f606fac1e08088c01cc36eae9b64726"
+    },
+    "compact": {
+      "stage": "browser",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "browser-845klqmn",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "ccba331f811e9fc3128596a05f66f5010cc3d1c7dce251736126ef8c49d54bea",
+      "tests": {},
+      "screens": 14,
+      "report_audit": {
+        "reports": [
+          {
+            "mode": "mock",
+            "status": "incomplete",
+            "pump_connected": false,
+            "physical_effect_verified": false,
+            "choices": [
+              "skip",
+              "skip",
+              "skip"
+            ],
+            "visits": 0,
+            "checks": {
+              "report.json": true,
+              "report.html": true
+            }
+          }
+        ],
+        "ledgers": []
+      },
+      "browser_log_sha256": "4fc08d365b483b11b84aa9d9572fbd866653050b52bdcf1dc75620d0c8724443"
+    },
+    "visit": {
+      "stage": "browser",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "browser-c5o3yw59",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "5a25a6cd1764d10316394dbe4c66e07f59634b25510ab320c429e4ae870125a6",
+      "tests": {},
+      "screens": 8,
+      "browser_log_sha256": "53e78d44080e0d2a8a9a8689ebf2bb06bc9fcfb14d40f858d084e9f5f2f18d34"
+    },
+    "restart": {
+      "stage": "browser",
+      "status": "passed",
+      "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+      "source_manifest_sha256": "9aebd9d82a84090b45b059e60ed883eaade2aea8f7af8629fbd1ad9c04e3da1c",
+      "input_folder": "browser-ns_at0uv",
+      "app_files": 155,
+      "app_content_sha256": "fe1b7c0d4e1eaf7db7d4dc3da87fb4658bb89a9cf84f2f1f6c60b65777615579",
+      "ascii_scratch": false,
+      "summary_sha256": "cfc2b0d6624c9291d52ba52ad0b5b62244c69feb6eb022bde553a0bc4f8e7897",
+      "tests": {},
+      "screens": 4,
+      "browser_log_sha256": "a11c59354b5fc8150c45c3738bab2620845e8a6cb24430a984f109b562f6f957"
+    },
+    "notes": [
+      "The historical Web suite timed out in S3 while waiting for scan completion. The original navigation suite passed all three cases on a separate invocation without relaxing its time limit.",
+      "All results are offline software evidence only. Counts overlap across checks. The two versions are distinct."
+    ]
+  }
+}

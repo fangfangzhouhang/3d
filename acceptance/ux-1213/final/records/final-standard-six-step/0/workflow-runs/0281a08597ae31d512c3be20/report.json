@@ -1,0 +1,703 @@
+{
+  "active_adjustment": null,
+  "alignment": null,
+  "artifacts": {
+    "panorama": "panorama.png",
+    "preview": "panorama_preview.png",
+    "scan_manifest": "scan_manifest.json"
+  },
+  "ended_at": 1797149673.3530176,
+  "light_at_finish": {
+    "enabled": false,
+    "evidence": null,
+    "percent": 50
+  },
+  "mode": "mock",
+  "operator_error": null,
+  "physical_effect_verified": false,
+  "recheck": {
+    "current_visit_ids": [],
+    "decisions": [
+      {
+        "at": "2026-12-13T08:14:33.342998+00:00",
+        "attempt_id": "367c2e5e05c9b53a5c634144",
+        "choice": "skip",
+        "early_finish": true,
+        "feeds_action_request": false,
+        "id": "T1",
+        "visit_id": null
+      }
+    ],
+    "physical_effect_verified": false,
+    "rounds": [],
+    "source": "mock",
+    "status": "missing",
+    "visits": []
+  },
+  "run_id": "0281a08597ae31d512c3be20",
+  "scan": {
+    "aborted": false,
+    "artifact_id": "0281a08597ae31d512c3be20",
+    "attempted": 35,
+    "captured": 35,
+    "completed": 35,
+    "done": 35,
+    "evidence": "mock_scan",
+    "footprint": {
+      "disclosure": "3×3 mm：将从起点往 +X 约 2.82 mm（+902 步）、−Y 约 2.83 mm（-905 步）铺格，共 35 格；请确认起点离行程边缘有足够余量",
+      "ledger_bounds_steps": {
+        "x_max": 902,
+        "x_min": 0,
+        "y_max": 0,
+        "y_min": -905
+      },
+      "steps_per_mm": 320,
+      "tile_count": 35,
+      "x_dir_label": "+X",
+      "x_direction": 1,
+      "x_max_offset_steps": 902,
+      "x_min_offset_steps": 0,
+      "x_offset_steps": 902,
+      "x_span_mm": 2.82,
+      "y_dir_label": "−Y",
+      "y_direction": -1,
+      "y_max_offset_steps": 0,
+      "y_min_offset_steps": -905,
+      "y_offset_steps": -905,
+      "y_span_mm": 2.83
+    },
+    "frame_count": 35,
+    "manifest": "scan_manifest.json",
+    "missing": 0,
+    "panorama": "panorama.png",
+    "parameters": {
+      "calibration": {
+        "field_height_mm": 0.589,
+        "field_width_mm": 0.881,
+        "frame_height_px": 43,
+        "frame_width_px": 64,
+        "pixel_pitch_mm": 0.01375,
+        "steps_per_mm": 320.0
+      },
+      "completed_at": "2026-12-13T08:14:27.118973+00:00",
+      "duration_seconds": 3.188,
+      "grid": {
+        "columns": 5,
+        "order": "serpentine",
+        "overlap": 0.2,
+        "rows": 7,
+        "stride_mm": {
+          "x": 0.7048000000000001,
+          "y": 0.4712
+        }
+      },
+      "range_mm": {
+        "height": 3.42375,
+        "width": 3.69875
+      },
+      "requested_range_mm": {
+        "height": 3.0,
+        "width": 3.0
+      },
+      "stage_directions": {
+        "x": 1,
+        "y": -1
+      },
+      "stage_origin_steps": {
+        "x": 0,
+        "y": 0
+      },
+      "started_at": "2026-12-13T08:14:23.937848+00:00"
+    },
+    "source_sha256": {
+      "panorama.png": "376d1b287dfab0587b8ac805b0b031c85e595b4199c460ce16aafc801b188693",
+      "panorama_preview.png": "376d1b287dfab0587b8ac805b0b031c85e595b4199c460ce16aafc801b188693",
+      "scan_manifest.json": "558d46e1feb5424d5120334feb33ef0764c1fdfc5fa29403f0d1da9c1852d8a7",
+      "tiles/tile-001.gray": "6b811bbc891c53a1ac9a527af68ce57abaa7f81d438e01bcf06a2a3990541994",
+      "tiles/tile-002.gray": "fe8f7c9f388b4d4dd69477badc4a874c5eb0c72138f53336efbf74736d6ba366",
+      "tiles/tile-003.gray": "4a9e52d03f19fb55c73ba5748b55ab14f955de502a5a83c9cd6c1a0936c9f5c2",
+      "tiles/tile-004.gray": "84c100c4ee128b597db2fee52b5246ed47b632ab875968cd4c3acf740df1e511",
+      "tiles/tile-005.gray": "075a5b3823bee9178226e80ad3a9f7ffa59c2ec9fd4c129c74703e0d1f5494f7",
+      "tiles/tile-006.gray": "6b37d83de0ff5727ec90f0099459c03f2a6503258863c4118ad4db630793e1a8",
+      "tiles/tile-007.gray": "4e1183b3441b4d9a6ffea986525fe78dc76fdf7d2c7b4df456f62fa9be67b71c",
+      "tiles/tile-008.gray": "9cb06539d0361743645b63c8a485555bac5744eb6a66ff13f5f7cc323d7d1c01",
+      "tiles/tile-009.gray": "e4bab0aa86231e3e35b2454c872a83d334a2d9623284b60b039da93b6c6d37d7",
+      "tiles/tile-010.gray": "710f42d61224ae617a825f180a99624a6f991492c97e10a535fc03aa647825ae",
+      "tiles/tile-011.gray": "cd442db5a042e36e24cdcdf26ac114b37182de0d117cd8bce67e5dcd72a887b1",
+      "tiles/tile-012.gray": "d25120bc2b87d6f7c8272bea158d7a31b238609ff42dd08a2bc7d63d2f7fa1f3",
+      "tiles/tile-013.gray": "c0b21b662b7c92fd43cb3d0e4c184c3acef3c1c04d6f234fec347499d5c89168",
+      "tiles/tile-014.gray": "5e1311109844b3ad748813672b65ef24629762da97bbc4e0f4a302a389ac1af2",
+      "tiles/tile-015.gray": "298ab4a40f112a2410b55b8ce27adb8e19ed8c72de73d582032355358f763bc5",
+      "tiles/tile-016.gray": "041a2213d55aa76f3acd090e8d9ca2852bbaea1f28b7ccfdb23bf098e39b921a",
+      "tiles/tile-017.gray": "ca2ad8ad39d562f1b6d6b28ea4415722f5325da62bfafc207544df61fbc8d244",
+      "tiles/tile-018.gray": "6f85d857aa32f5bae7b14b713d79e588a3b22a8d1969eb7167516f3c246e36a3",
+      "tiles/tile-019.gray": "30c9f2688beea0159d516cdae02fb88a1e0cf1215f95414b4b11fa29d15d8b9c",
+      "tiles/tile-020.gray": "c060cf853645afd7664630dc659ce4804422e8352b48f47760271ded1a8ebca0",
+      "tiles/tile-021.gray": "01474fc7889bf0971badf05db0ce0378e8f9be036e29d6a374ea1eb34b9f60a1",
+      "tiles/tile-022.gray": "29bf7d854978aa706086899779f6ba8788e4dccd4d8382afdf6f472b8a6c44c5",
+      "tiles/tile-023.gray": "274d51ccf9a0b82c03b954d89ca60ea4eafdf8c34a448e5a57031711a732ce31",
+      "tiles/tile-024.gray": "fd720f0feced81baf9a757c1d27c393da53dfe5f0820d1bfe9dd94cc40383caf",
+      "tiles/tile-025.gray": "7de43b91eed167672e312bf55927f4805d44c244e2fa59b7b0fb323245e2baa8",
+      "tiles/tile-026.gray": "88527f5dc2ec63091be7218352987f6207260576ff6ac88c90f263f275667d86",
+      "tiles/tile-027.gray": "b38d0cac7b229849cc5a7d47176528dc31c8c1159f89dbccdc7fa2d996caeddd",
+      "tiles/tile-028.gray": "289dcd072cbbdb3a717d62348f19b5ef1e3c7529955768baac2aec4551426146",
+      "tiles/tile-029.gray": "811d773968e6d16e86db1b5e99608c5bd3c1aa75a6260336de8b4c26aa1d2290",
+      "tiles/tile-030.gray": "20e566fc86f75e50e4e4648b54a3a7ffb32a1e447800b2692e398a3b878d30bc",
+      "tiles/tile-031.gray": "9bc9d2c40d1159aa30fbc4f93edf43d7ddfa2bb38d32b833a28596971cbf7c49",
+      "tiles/tile-032.gray": "1cbde81d4e24ca358697539b3c3bac0ccde84e6d3074b7f3224c4fd5f48a0d25",
+      "tiles/tile-033.gray": "3d1046d423f09e38983e7c2b3bc828de347d07cebd53ac63bc4fac13a4580143",
+      "tiles/tile-034.gray": "53fb99ac34ec713422961c1b1d16a98c34f766e3bf2c69fd40cc0b20f029e180",
+      "tiles/tile-035.gray": "caa4c18ad6f78fd9a0199d38aa3761be213c2f4a8af0b77b0d339ea65c915789"
+    },
+    "status": "completed",
+    "stopped": false,
+    "successful": 35,
+    "tile_index": 34,
+    "total": 35,
+    "uncovered_pixel_count": 0
+  },
+  "schema": "mcv-workflow-report-v1",
+  "spray": {
+    "pump_connected": false,
+    "source": "mock",
+    "status": "missing",
+    "target_ids": []
+  },
+  "started_at": 1797149663.9278524,
+  "status": "incomplete",
+  "targets": [
+    {
+      "Z_focus": null,
+      "approved": true,
+      "area": 365.404061908997,
+      "area_before": 0.06908420545466974,
+      "area_px2": 365.404061908997,
+      "area_unit": "mm2",
+      "cleaned": false,
+      "coordinate_evidence": "mock_scan",
+      "focus": {
+        "Z_focus": null,
+        "attempt_id": "367c2e5e05c9b53a5c634144",
+        "confidence": 0.0,
+        "evidence": "mock_focus",
+        "message": "coarse_flat_curve",
+        "reason": "coarse_flat_curve",
+        "record": "focus/367c2e5e05c9b53a5c634144.json",
+        "record_error": null,
+        "record_sha256": "1341ef09ca5dee7878d3a43f546b65a2effd17fa31c60666fd259e1aff2640b6",
+        "result": {
+          "attempt_id": "367c2e5e05c9b53a5c634144",
+          "confidence": 0.0,
+          "evidence": "mock_focus",
+          "exposure_us": null,
+          "gain": null,
+          "light": {
+            "enabled": false,
+            "percent": 50
+          },
+          "moves": [
+            {
+              "from_z_um": 500.0,
+              "phase": "coarse_setup",
+              "requested_z_um": 440.0,
+              "z_um": 440.0
+            },
+            {
+              "from_z_um": 440.0,
+              "phase": "coarse",
+              "requested_z_um": 445.0,
+              "z_um": 445.0
+            },
+            {
+              "from_z_um": 445.0,
+              "phase": "coarse",
+              "requested_z_um": 446.0,
+              "z_um": 446.0
+            },
+            {
+              "from_z_um": 446.0,
+              "phase": "coarse",
+              "requested_z_um": 452.0,
+              "z_um": 452.0
+            },
+            {
+              "from_z_um": 452.0,
+              "phase": "coarse",
+              "requested_z_um": 458.0,
+              "z_um": 458.0
+            },
+            {
+              "from_z_um": 458.0,
+              "phase": "coarse",
+              "requested_z_um": 464.0,
+              "z_um": 464.0
+            },
+            {
+              "from_z_um": 464.0,
+              "phase": "coarse",
+              "requested_z_um": 470.0,
+              "z_um": 470.0
+            },
+            {
+              "from_z_um": 470.0,
+              "phase": "coarse",
+              "requested_z_um": 476.0,
+              "z_um": 476.0
+            },
+            {
+              "from_z_um": 476.0,
+              "phase": "coarse",
+              "requested_z_um": 482.0,
+              "z_um": 482.0
+            },
+            {
+              "from_z_um": 482.0,
+              "phase": "coarse",
+              "requested_z_um": 488.0,
+              "z_um": 488.0
+            },
+            {
+              "from_z_um": 488.0,
+              "phase": "coarse",
+              "requested_z_um": 494.0,
+              "z_um": 494.0
+            },
+            {
+              "from_z_um": 494.0,
+              "phase": "coarse",
+              "requested_z_um": 500.0,
+              "z_um": 500.0
+            },
+            {
+              "from_z_um": 500.0,
+              "phase": "coarse",
+              "requested_z_um": 506.0,
+              "z_um": 506.0
+            },
+            {
+              "from_z_um": 506.0,
+              "phase": "coarse",
+              "requested_z_um": 512.0,
+              "z_um": 512.0
+            },
+            {
+              "from_z_um": 512.0,
+              "phase": "coarse",
+              "requested_z_um": 518.0,
+              "z_um": 518.0
+            },
+            {
+              "from_z_um": 518.0,
+              "phase": "coarse",
+              "requested_z_um": 524.0,
+              "z_um": 524.0
+            },
+            {
+              "from_z_um": 524.0,
+              "phase": "coarse",
+              "requested_z_um": 530.0,
+              "z_um": 530.0
+            },
+            {
+              "from_z_um": 530.0,
+              "phase": "coarse",
+              "requested_z_um": 536.0,
+              "z_um": 536.0
+            },
+            {
+              "from_z_um": 536.0,
+              "phase": "coarse",
+              "requested_z_um": 542.0,
+              "z_um": 542.0
+            },
+            {
+              "from_z_um": 542.0,
+              "phase": "coarse",
+              "requested_z_um": 548.0,
+              "z_um": 548.0
+            },
+            {
+              "from_z_um": 548.0,
+              "phase": "coarse",
+              "requested_z_um": 554.0,
+              "z_um": 554.0
+            },
+            {
+              "from_z_um": 554.0,
+              "phase": "coarse",
+              "requested_z_um": 560.0,
+              "z_um": 560.0
+            }
+          ],
+          "peak_score": 0.0,
+          "physical_effect_verified": false,
+          "reason": "coarse_flat_curve",
+          "samples": [
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 445.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 446.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 452.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 458.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 464.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 470.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 476.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 482.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 488.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 494.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 500.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 506.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 512.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 518.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 524.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 530.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 536.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 542.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 548.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 554.0
+            },
+            {
+              "phase": "coarse",
+              "score": 0.0,
+              "z_um": 560.0
+            }
+          ],
+          "search_window_um": [
+            440.0,
+            560.0
+          ],
+          "settings": {
+            "approach_direction": "up",
+            "calibration_status": "provisional_pending_focus_stack",
+            "coarse_step_um": 6.0,
+            "fine_half_window_um": 12.0,
+            "fine_step_um": 3.0,
+            "frame_timeout_seconds": 2.0,
+            "max_move_um": 100.0,
+            "max_refinements": 5,
+            "max_samples_per_phase": 201,
+            "max_travel_um": 600.0,
+            "max_views": 32,
+            "max_xy_step_pulses": 320,
+            "max_xy_travel_pulses": 3200,
+            "min_coarse_prominence": 0.15,
+            "min_final_score_fraction": 0.9,
+            "min_fine_prominence": 0.03,
+            "min_step_um": 1,
+            "mock_blur_scale_um": 18.0,
+            "mock_peak_offset_um": 15.0,
+            "peak_band_fraction": 0.97,
+            "readback_tolerance_um": 0.001,
+            "refinement_padding_steps": 2,
+            "refinement_ratio": 2,
+            "replay_max_sample_offset_um": 2.5,
+            "roi_px": null,
+            "samples_across_peak": 3,
+            "score_method": "tenengrad",
+            "search_half_window_um": 60.0,
+            "search_mode": "adaptive",
+            "settle_seconds": 0.15,
+            "takeup_um": 5.0
+          },
+          "start_z_um": 500.0,
+          "status": "low_confidence",
+          "target_id": "T1",
+          "travel_um": 180.0,
+          "xy_target_steps": [
+            364,
+            -406
+          ],
+          "z_focus_um": null
+        },
+        "samples": [
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 445.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 446.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 452.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 458.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 464.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 470.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 476.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 482.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 488.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 494.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 500.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 506.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 512.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 518.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 524.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 530.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 536.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 542.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 548.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 554.0
+          },
+          {
+            "phase": "coarse",
+            "score": 0.0,
+            "z_um": 560.0
+          }
+        ],
+        "settings": {
+          "approach_direction": "up",
+          "calibration_status": "provisional_pending_focus_stack",
+          "coarse_step_um": 6.0,
+          "fine_half_window_um": 12.0,
+          "fine_step_um": 3.0,
+          "frame_timeout_seconds": 2.0,
+          "max_move_um": 100.0,
+          "max_refinements": 5,
+          "max_samples_per_phase": 201,
+          "max_travel_um": 600.0,
+          "max_views": 32,
+          "max_xy_step_pulses": 320,
+          "max_xy_travel_pulses": 3200,
+          "min_coarse_prominence": 0.15,
+          "min_final_score_fraction": 0.9,
+          "min_fine_prominence": 0.03,
+          "min_step_um": 1,
+          "mock_blur_scale_um": 18.0,
+          "mock_peak_offset_um": 15.0,
+          "peak_band_fraction": 0.97,
+          "readback_tolerance_um": 0.001,
+          "refinement_padding_steps": 2,
+          "refinement_ratio": 2,
+          "replay_max_sample_offset_um": 2.5,
+          "roi_px": null,
+          "samples_across_peak": 3,
+          "score_method": "tenengrad",
+          "search_half_window_um": 60.0,
+          "search_mode": "adaptive",
+          "settle_seconds": 0.15,
+          "takeup_um": 5.0
+        },
+        "status": "low_confidence",
+        "target_id": "T1",
+        "xy_target_steps": [
+          364,
+          -406
+        ],
+        "z_focus_um": null
+      },
+      "geometry_evidence": "synthetic_ui_scenario",
+      "gx": 1.5775518346742223,
+      "gy": 1.5638426723411256,
+      "history": [
+        {
+          "area_after": 0.06908420545466974,
+          "area_before": 0.06908420545466974,
+          "area_evidence": "Mock 全景几何面积，非实测标定",
+          "area_unit": "mm2",
+          "evidence": "synthetic_ui_scenario",
+          "kind": "initial",
+          "passed": false,
+          "physical_effect_verified": false,
+          "rate": 0.0,
+          "rate_display": 0,
+          "round": 0,
+          "sequence": 0,
+          "source": "脚本轮次"
+        }
+      ],
+      "id": "T1",
+      "included": true,
+      "latest": {
+        "area_after": 0.06908420545466974,
+        "area_before": 0.06908420545466974,
+        "area_evidence": "Mock 全景几何面积，非实测标定",
+        "area_unit": "mm2",
+        "evidence": "synthetic_ui_scenario",
+        "kind": "initial",
+        "passed": false,
+        "physical_effect_verified": false,
+        "rate": 0.0,
+        "rate_display": 0,
+        "round": 0,
+        "sequence": 0,
+        "source": "脚本轮次"
+      },
+      "manual_adjustments": [],
+      "name": "人工补标目标",
+      "physical_effect_verified": false,
+      "points": [
+        [
+          103.81024466803481,
+          105.36914609274758
+        ],
+        [
+          125.65184037548845,
+          105.36914609274758
+        ],
+        [
+          125.65184037548845,
+          122.0988789750525
+        ],
+        [
+          103.81024466803481,
+          122.0988789750525
+        ]
+      ],
+      "shape": "rect",
+      "source": "manual",
+      "verdicts": [],
+      "x": 42.65094517537607,
+      "y": 45.676310254578325
+    }
+  ],
+  "warnings": []
+}

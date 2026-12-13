@@ -38,41 +38,82 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
     s.report?'reset':'nav',s.report?{}:{id:'review'},'primary',
     active||(!s.report&&!partial&&!['review','recheck_decision'].includes(phase)));
   const stop = button('停止','stop',{},'danger') + (s.stopped?button('复位重开','reset',{},'',active):'');
-  const camera = button('打开摄像头','camera.open',{},'',active||s.camera||s.stopped||(s.mode==='real'&&!online));
+  const camera = button('打开摄像头','camera.open',{},(s.mode==='real'||explicitMock)&&!s.camera?'primary':'',active||s.camera||s.stopped||(s.mode==='real'&&!online));
+  const sessionArmed=s.armed&&s.arm_mode==='session';
+  const readyCamera=s.camera&&(s.mode==='mock'||s.evidence==='camera');
+  const zeroStyle=readyCamera&&!s.position?.known?'primary':'';
+  const armStyle=readyCamera&&s.position?.known&&!sessionArmed?'primary':'';
+  // A retained frame can still occupy the stage if the camera was closed.
+  const fallbackOpen=!s.camera&&s.frame?camera:'';
   if (s.mode !== 'real') {
     const explicit=explicitMock;
-    const workflowChoice=button(explicit?'返回脚本演示':'MOCK 全流程','workflow.mock-entry',{},'',active||!online||s.stopped);
-    const sessionArmed=s.armed&&s.arm_mode==='session';
-    const reason=scanReadiness(s,'detect',online);
+    const workflowChoice=button('MOCK 全流程','workflow.mock-entry',{},'primary',active||!online||s.stopped);
     const scanControls=explicit&&phase!=='scanning'?
-      '<div class="row">'+button('人工归零','zero',{},'',active||!online||s.stopped)+
-      button('持续武装','arm',{mode:'session'},'',active||!online||s.stopped||sessionArmed||!s.position?.known)+'</div>'+
-      '<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>'+
-      (reason?'<p class="muted">'+e(reason)+'</p>':''):scanProgressHTML(s.scan);
-    return '<div class="card controls'+(explicit?' work-scanning-controls':'')+'"><div class="row">'+camera+
-      (explicit?workflowChoice:button('扫描合成全图','detect',{},'primary',active||phase!=='live'))+
-      '</div>'+scanControls+'<div class="row">'+(explicit?'':finish)+stop+(explicit?'':workflowChoice)+'</div></div>';
+      '<div class="row">'+fallbackOpen+button('人工归零','zero',{},zeroStyle,active||!online||s.stopped)+
+      button('持续武装','arm',{mode:'session'},armStyle,active||!online||s.stopped||sessionArmed||!s.position?.known)+'</div>'+
+      '<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>':scanProgressHTML(s.scan);
+    return '<div class="card controls'+(explicit?' work-scanning-controls':'')+'">'+
+      (explicit?'':'<div class="row">'+camera+button('扫描合成全图','detect',{},'',active||phase!=='live')+'</div>')+
+      scanControls+'<div class="row">'+(explicit?'':finish)+stop+(explicit?'':workflowChoice)+'</div></div>';
   }
 
   const scanning = phase === 'scanning';
-  const sessionArmed = s.armed && s.arm_mode === 'session';
-  const reason = scanReadiness(s,'detect',online);
-  const zero = button('人工归零','zero',{},'',active||!online);
+  const zero = button('人工归零','zero',{},zeroStyle,active||!online);
   const arm = button(sessionArmed?'解除武装':'持续武装',sessionArmed?'disarm':'arm',
-    sessionArmed?{}:{mode:'session'},'',active||!online||s.stopped||!s.position?.known);
+    sessionArmed?{}:{mode:'session'},armStyle,active||!online||s.stopped||!s.position?.known);
   const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>';
   const mark = phase === 'review' ? button('添加人工形状','panorama.mark-toggle',{},'',active||s.stopped) : '';
   return '<div class="card controls work-scanning-controls">' +
-    (scanning ? '' : '<div class="row">'+camera+zero+arm+'</div>') +
+    (scanning ? '' : '<div class="row">'+(s.camera&&phase==='live'&&s.evidence!=='camera'
+      ?button('重新连接相机','camera.restart',{},'primary',active||!online||s.stopped):fallbackOpen)+zero+arm+'</div>') +
     (phase === 'review' || scanning ? '' : presets) +
-    scanProgressHTML(s.scan) +
-    (!scanning && phase !== 'review' && reason?'<p class="muted">'+e(reason)+'</p>':'') +
-    (s.error ? '<p role="alert">'+e(s.error)+'</p>' : '') +
+    (scanning ? scanProgressHTML(s.scan) : '') +
     '<div class="row">'+mark+(partial||phase==='review'?finish:'')+stop+'</div></div>';
 }
 
+function workflowMarkup(s,online){
+  if(s.adjustment?.active||!usesWorkflowWorkspace(s)||!Array.isArray(s.workflow?.visits)||
+      !(s.panorama||s.workflow.history_only))return null;
+  const light=s.mode==='real'&&s.phase==='review'&&s.workflow.stage==='ready';
+  return sixHTML(s,online,light?workLightHTML(s,online):'');
+}
+
 class Work extends View{
+disconnectedCallback(){this.stopReportLayout?.()}
+// SSE and the response to an action can carry the same view. Replacing it
+// between pointerdown and pointerup discards a real click on the old button.
+retainWorkflow(s,online){
+  const prior=this.data.state;
+  if(!this.workflowMarkup||!s||this.data.online!==online||s.confirmation||prior.confirmation||
+      ['session','mode','phase','csrf_token','busy','stopped','maintenance'].some(k=>prior[k]!==s[k])||
+      prior.position?.reference_epoch!==s.position?.reference_epoch||
+      this.workflowMarkup!==workflowMarkup(s,online))return false;
+  // Only the marking list has no arm-dependent actions. If the session
+  // expires while it is being pressed, keep exactly identical controls and
+  // apply the new permission state now. Never defer, replay or synthesize a tap.
+  if((prior.armed!==s.armed||prior.arm_mode!==s.arm_mode)&&
+     !this.querySelector('.six[data-step="2"] .mark-row'))return false;
+  this._data={...this.data,state:s};
+  return true;
+}
+placeReportMap(){
+  const overview=this.querySelector('.six[data-step="6"] .six-overview');
+  const map=overview?.querySelector('figure');
+  if(!map)return;
+  const rail=this.querySelector('.panorama-rail');
+  const wide=window.matchMedia('(orientation:landscape) and (min-width:1101px) and (min-height:700px)');
+  const place=()=>{
+    const target=wide.matches?rail:overview;
+    if(map.parentElement!==target)target.append(map);
+  };
+  place();
+  wide.addEventListener('change',place);
+  this.stopReportLayout=()=>wide.removeEventListener('change',place);
+}
 render(){
+this.stopReportLayout?.();
+this.stopReportLayout=null;
+this.workflowMarkup=null;
 const s=this.data.state||{}, ts=s.targets||[], active=!!s.busy, phase=s.phase||'idle', p=s.position||{};
 const real=s.mode==='real',online=this.data.online!==false;
 const explicitMock=s.mode==='mock'&&(this.data.mockWorkflowEntry||phase==='scanning'&&Boolean(s.workflow));
@@ -83,8 +124,10 @@ if(s.adjustment?.active){
 }
 if(usesWorkflowWorkspace(s)){
   const showLight=real&&phase==='review'&&(!s.workflow||s.workflow.stage==='ready');
-  if(s.workflow&&Array.isArray(s.workflow.visits)&&(s.panorama||s.workflow.history_only)){
-    this.innerHTML=sixHTML(s,online,showLight?workLightHTML(s,online):'');
+  this.workflowMarkup=workflowMarkup(s,online);
+  if(this.workflowMarkup){
+    this.innerHTML=this.workflowMarkup;
+    if(this.isConnected)this.placeReportMap();
     return;
   }
   this.innerHTML=s.panorama
@@ -101,7 +144,7 @@ this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' wor
   '</div>'+positionCard(s,{entry:!(real||explicitMock)})+(real?workLightHTML(s,online):'')+
   '<div class="metrics" id="metrics"></div><div class="card"><div id="status"></div><div class="meta-grid"><div><small>泵 / 阀</small><span>'+
   (real?'无信号 · 未接泵':s.pump?'模拟运行':'未运行')+'</span></div></div></div><div class="card"><h3>闭环进度</h3><div id="steps"></div></div><div class="card" id="hints"><h3>操作提示</h3></div></aside><div class="stage">'+
-  scanSafetyHTML(s)+cameraViewHTML(s,{workflow:true,online})+
+  (real||explicitMock?'':scanSafetyHTML(s))+cameraViewHTML(s,{workflow:true,online})+
   '<div id="markers"></div><div id="target-detail"></div><div class="stage-caption">'+e([cameraFrameLabel(s),phaseLabel].filter(Boolean).join(' · '))+
   '</div></div><div class="deck"><div class="card audit"><h3>'+(s.report?'本轮结果':'目标审核')+'</h3><div id="targets"></div></div>'+
   workControlsHTML(s,phase,active,online,explicitMock)+'</div></section></section>';
@@ -120,13 +163,28 @@ else ts.forEach(t=>fill(this,'#targets','mcv-check',{...t,disabled:phase!=='revi
 this.querySelector('#markers').innerHTML=workTargetMarkers(s);
 const target=ts.find(t=>t.id===s.selected);
 if(real||explicitMock){
-  this.querySelector('.brand-card').outerHTML=guide(1);
+  this.querySelector('.brand-card').outerHTML=guide(1,s);
   this.querySelector('#metrics').remove();
   this.querySelector('#steps').parentElement.remove();
-  this.querySelector('#hints').innerHTML=real?'<p>动力电源、硬件 ARM、实际位置与泵反馈无信号。位置仅来自脉冲账本。</p>':'<p>MOCK · 仅离线验证。未接泵 · 模拟喷射</p>';
+  this.querySelector('#hints').remove();
+  this.querySelector('#status').parentElement.remove();
   const problem=s.scan?.failure_message||s.error;
-  this.querySelector('.audit').innerHTML='<h3>扫描准备</h3><p '+(problem?'role="alert"':'role="status"')+'>'+
-    e(problem||scanReadiness(s,'detect',online)||'请选择扫描范围')+'</p>'+scanFootprintHTML(s);
+  const reason=scanReadiness(s,'detect',online);
+  const audit=this.querySelector('.audit');
+  audit.innerHTML='<h3>扫描准备</h3><p '+(problem?'role="alert"':'role="status"')+'>'+
+    e(problem||reason||'请选择扫描范围')+'</p>'+(problem&&reason?'<p>'+e(reason)+'</p>':'')+
+    (s.error&&problem!==s.error?'<p role="alert">'+e(s.error)+'</p>':'')+scanFootprintHTML(s);
+  const rail=this.querySelector('.rail');
+  rail.insertBefore(audit,rail.querySelector('.work-light'));
+}else if(s.mode==='mock'&&['idle','live'].includes(phase)){
+  const entry=this.querySelector('.brand-card');
+  entry.classList.add('six-entry');
+  entry.innerHTML='<h1>六步演练</h1><p>自己标点、对焦和微调，完成后查看报告。</p>';
+  const begin=this.querySelector('[data-action="workflow.mock-entry"]');
+  begin.setAttribute('aria-label','MOCK 全流程');
+  begin.textContent='开始六步演练 →';
+  entry.append(begin);
+  this.querySelector('.audit').innerHTML='<h3>五步脚本示例</h3><p>上方五步使用预设目标。要自己标点，请选「六步演练」。</p><p class="muted">XY 标定请长按左上角 MCV 4 秒</p>';
 }
 if(target&&phase==='review'&&!real)fill(this,'#target-detail','mcv-glass',target);
 }

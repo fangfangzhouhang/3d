@@ -1,0 +1,21 @@
+{
+  "reports": [
+    {
+      "mode": "mock",
+      "status": "incomplete",
+      "pump_connected": false,
+      "physical_effect_verified": false,
+      "choices": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "visits": 0,
+      "checks": {
+        "report.json": true,
+        "report.html": true
+      }
+    }
+  ],
+  "ledgers": []
+}

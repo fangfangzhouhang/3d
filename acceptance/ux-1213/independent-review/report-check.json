@@ -1,0 +1,68 @@
+{
+  "run_id": "0377ae9296ddaafb21a943fe",
+  "mode": "mock",
+  "status": "completed",
+  "physical_effect_verified": false,
+  "scan": [
+    "mock_scan",
+    35
+  ],
+  "spray": {
+    "pump_connected": false,
+    "source": "mock",
+    "status": "simulated",
+    "target_ids": [
+      "T1"
+    ]
+  },
+  "recheck": {
+    "status": "recorded",
+    "source": "mock",
+    "physical_effect_verified": false,
+    "decisions": [
+      {
+        "at": "2026-12-13T06:56:23.771704+00:00",
+        "attempt_id": "9b149b00c3550c4cfddbd39f",
+        "choice": "respray",
+        "early_finish": false,
+        "feeds_action_request": false,
+        "id": "T1",
+        "visit_id": "af619a76eea98422ac0dd87d"
+      },
+      {
+        "at": "2026-12-13T06:56:24.437498+00:00",
+        "attempt_id": "9b149b00c3550c4cfddbd39f",
+        "choice": "skip",
+        "early_finish": true,
+        "feeds_action_request": false,
+        "id": "T1",
+        "visit_id": "af619a76eea98422ac0dd87d"
+      }
+    ],
+    "result": {
+      "after_px": 0,
+      "area_passed": null,
+      "background_mae": null,
+      "before_px": 0,
+      "decision": "review",
+      "gold_passed": null,
+      "reasons": [
+        "unconfirmed_comparability",
+        "missing_gold",
+        "empty_baseline",
+        "empty_post"
+      ],
+      "removal_rate": null,
+      "residual_overlap": null,
+      "roi_xywh": [
+        0,
+        0,
+        320,
+        240
+      ],
+      "structure_iou_after": null,
+      "structure_iou_before": null,
+      "target_id": "T1"
+    }
+  }
+}

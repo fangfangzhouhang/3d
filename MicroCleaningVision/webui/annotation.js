@@ -26,18 +26,18 @@ export class Annotation extends View{
     const real=this.data.state?.panorama?.evidence==='real_scan';
     this.innerHTML='<section class="loop-view annotation-view" aria-label="补标形状编辑器">'+
       '<div class="loop-modebar annotation-modebar">'+localButton('← 全图审核','cancel',{},'text-button')+
-      '<strong>'+(draft.targetId?'改形状 · '+e(draft.targetId):'补标 · 新建轮廓')+'</strong>'+
-      '<div class="annotation-reading"><small>当前面积</small><strong data-editor-area data-roll-decimals="3">0.000</strong><span>mm²</span></div></div>'+
+      '<div class="annotation-heading"><strong>'+(draft.targetId?'改形状 · '+e(draft.targetId):'补标 · 新建轮廓')+'</strong>'+
+      '<small class="annotation-empty" data-editor-empty>'+(draft.legacy?'未记录轮廓，请重新描画。取消会保留原目标。':'只圈未固化区域，避开已固化结构。')+'</small></div>'+
+      '<div class="annotation-zoom" role="group" aria-label="画布缩放">'+localButton('−','zoom-out')+'<span data-editor-zoom>100%</span>'+localButton('＋','zoom-in')+localButton('全图','fit')+'</div>'+
+      '<div class="annotation-summary"><div class="annotation-reading"><small>当前面积</small><strong data-editor-area data-roll-decimals="3">0.000</strong><span>mm²</span></div>'+
+      '<div class="annotation-canvas-caption"><span>'+(real?'相机拼接原图':'合成拼接原图')+'</span><span>双指平移 / 缩放 · 改点时拖空白平移</span></div></div></div>'+
       '<div class="annotation-main"><aside class="card annotation-toolbar" aria-label="轮廓工具"><small class="muted">轮廓工具</small>'+
       tools.map(([tool,label])=>localButton(label,'tool',{tool})).join('')+
       '<div class="annotation-history">'+localButton('撤销','undo')+localButton('重做','redo')+'</div>'+
       localButton('闭合图形','close',{},'primary')+
       '<p class="annotation-tool-hint muted">拖顶点改形状，点边中点加点<br>长按顶点删点</p></aside>'+
       '<div class="annotation-viewport"><canvas data-editor-canvas tabindex="0" role="application" aria-label="补标形状画布，图像像素坐标"></canvas>'+
-      '<div class="annotation-zoom" role="group" aria-label="画布缩放">'+localButton('−','zoom-out')+'<span data-editor-zoom>100%</span>'+localButton('＋','zoom-in')+localButton('全图','fit')+'</div>'+
-      '<div class="annotation-empty" data-editor-empty><strong>'+(draft.legacy?'此目标尚未记录轮廓':'选工具圈出未固化区域，避开已固化结构')+'</strong><p>'+(draft.legacy?'请重新描画；取消会保留原目标':'多边形逐点描边，或按住拖出圆、矩形和椭圆')+'</p></div>'+
-      '<canvas class="annotation-lens" data-editor-lens aria-hidden="true" hidden></canvas>'+
-      '<div class="annotation-canvas-caption"><span>'+(real?'REAL · 相机拼接全图':'MOCK · 同一张全景图')+'</span><span>双指平移 / 缩放 · 改点时拖空白平移</span></div></div></div>'+
+      '<canvas class="annotation-lens" data-editor-lens aria-hidden="true" hidden></canvas></div></div>'+
       '<div class="loop-actionbar annotation-actionbar"><p data-editor-status role="status"></p><span class="grow"></span>'+localButton('取消','cancel')+localButton('完成 → 全图审核','save',{},'primary',true)+'</div></section>';
     this.canvas=this.querySelector('[data-editor-canvas]');this.lens=this.querySelector('[data-editor-lens]');
     this.viewport=this.querySelector('.annotation-viewport');this.pointers=new Map();
@@ -79,8 +79,20 @@ export class Annotation extends View{
   resize(){
     if(!this.canvas)return;
     const r=this.viewport.getBoundingClientRect();if(!r.width||!r.height)return;
+    const previous=this.size,view=this.editor.view;
     this.size={width:r.width,height:r.height};const dpr=devicePixelRatio||1;
     this.canvas.width=Math.round(r.width*dpr);this.canvas.height=Math.round(r.height*dpr);
+    // Preserve the image point at the viewport centre and the zoom relative
+    // to a fitted image. Draft points stay in their original pixel space.
+    if(view&&previous&&!this.gesture&&(previous.width!==r.width||previous.height!==r.height)){
+      const {width,height}=this.dimensions();
+      const fit=size=>Math.min((size.width-40)/width,(size.height-40)/height);
+      if(width&&height&&fit(previous)>0&&fit(this.size)>0){
+        const ratio=fit(this.size)/fit(previous);
+        this.editor.view={scale:view.scale*ratio,x:r.width/2+(view.x-previous.width/2)*ratio,
+          y:r.height/2+(view.y-previous.height/2)*ratio};
+      }
+    }
     if(!this.editor.view)this.fit();else this.draw();
   }
   fit(){
@@ -288,7 +300,7 @@ export class Annotation extends View{
     this.querySelector('[data-editor-empty]').hidden=!!(d.geometry||d.openPoints.length||this.gesture?.raw?.length);
     const status=this.querySelector('[data-editor-status]');
     status.textContent=this.imageFailed?'全景图未能加载，请返回后重试':blocked?'当前操作暂不可用':d.geometry?.shape==='polygon'&&!d.openPoints.length&&!isSimplePolygon(d.geometry.points)?'轮廓交叉，请移动顶点后完成':d.openPoints.length?
-      '已落 '+d.openPoints.length+' 点 · 点绿色首点或「闭合图形」收尾':d.tool==='edit'&&d.geometry?
+      '已落 '+d.openPoints.length+' 点 · 点实心首点或「闭合图形」收尾':d.tool==='edit'&&d.geometry?
       (d.geometry.shape==='polygon'?d.geometry.points.length+' 个顶点 · 拖顶点 / 点边中点加点 / 长按删点':'拖手柄改大小 · 拖图形内部整体移动'):
       ({circle:'按住定圆心，拖出半径后松手',rect:'按住拖出矩形外接框',ellipse:'按住拖出椭圆外接框',polygon:'逐点点击目标轮廓 · 至少 3 点',freehand:'按住沿边描画，抬手自动简化'}[d.tool]||'选择工具开始');
     const geometry=this.getDraftGeometry(),px=areaPx(geometry),mm=areaMm(geometry,this.data.state?.panorama),reading=this.querySelector('[data-editor-area]');
@@ -313,16 +325,22 @@ export class Annotation extends View{
     const d=this.editor,pano=this.data.state?.panorama;
     for(const target of this.data.state?.targets||[]){
       if(target.id===d.targetId)continue;
-      ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle=this.palette.ink;ctx.fillStyle=this.palette.ink;ctx.lineWidth=1/scale;ctx.setLineDash([5/scale,5/scale]);
+      ctx.save();ctx.globalAlpha=target.included ? .84 : .62;ctx.fillStyle=this.palette.ink;
+      if(!target.included)ctx.setLineDash([5/scale,5/scale]);
       const geometry=geometryFromTarget(target);
       const x=target.gx/pano.range_mm.width*width,y=target.gy/pano.range_mm.height*height;
-      if(geometry&&this.shapePath(ctx,geometry)){ctx.stroke()}else ctx.strokeRect(x-20/scale,y-20/scale,40/scale,40/scale);
+      if(!geometry||!this.shapePath(ctx,geometry)){ctx.beginPath();ctx.rect(x-20/scale,y-20/scale,40/scale,40/scale)}
+      ctx.strokeStyle=this.palette.bg;ctx.lineWidth=3.5/scale;ctx.stroke();
+      ctx.strokeStyle=this.palette.ink;ctx.lineWidth=1.5/scale;ctx.stroke();
       ctx.setLineDash([]);ctx.font='14px '+this.canvasFont;
-      ctx.save();ctx.translate(x,y);ctx.scale(1/scale,1/scale);ctx.fillText(target.id,24,-20);ctx.restore();ctx.restore();
+      ctx.save();ctx.translate(x,y);ctx.scale(1/scale,1/scale);
+      ctx.strokeStyle=this.palette.bg;ctx.lineWidth=3;ctx.strokeText(target.id,24,-20);
+      ctx.fillText(target.id,24,-20);ctx.restore();ctx.restore();
     }
     const geometry=this.getDraftGeometry(),open=!!d.openPoints.length||this.gesture?.kind==='freehand';
     if(this.shapePath(ctx,geometry,!open)){
       if(!open){ctx.save();ctx.fillStyle=this.palette.ink;ctx.globalAlpha=.12;ctx.fill();ctx.restore()}
+      ctx.strokeStyle=this.palette.bg;ctx.lineWidth=4/scale;ctx.stroke();
       ctx.strokeStyle=this.palette.ink;ctx.lineWidth=2/scale;ctx.stroke();
       if(open&&geometry.points.length>=3){ctx.save();ctx.setLineDash([5/scale,5/scale]);ctx.beginPath();ctx.moveTo(...geometry.points.at(-1));ctx.lineTo(...geometry.points[0]);ctx.stroke();ctx.restore()}
     }
@@ -331,7 +349,8 @@ export class Annotation extends View{
       for(const point of points){
         ctx.beginPath();ctx.arc(point.x,point.y,(point.kind==='midpoint'?5:8)/scale,0,Math.PI*2);
         ctx.fillStyle=d.openPoints.length&&point.index===0?this.palette.ok:this.palette.card;ctx.fill();
-        ctx.strokeStyle=d.openPoints.length&&point.index===0?this.palette.ok:this.palette.ink;ctx.lineWidth=2/scale;ctx.stroke();
+        ctx.strokeStyle=this.palette.bg;ctx.lineWidth=4/scale;ctx.stroke();
+        ctx.strokeStyle=this.palette.ink;ctx.lineWidth=2/scale;ctx.stroke();
         if(point.kind==='midpoint'){ctx.beginPath();ctx.moveTo(point.x-2/scale,point.y);ctx.lineTo(point.x+2/scale,point.y);ctx.moveTo(point.x,point.y-2/scale);ctx.lineTo(point.x,point.y+2/scale);ctx.stroke()}
       }
     }
@@ -357,7 +376,9 @@ export class Annotation extends View{
     const ctx=this.lens.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,size,size);
     ctx.fillStyle=this.palette.bg;ctx.fillRect(0,0,size,size);
     const scale=this.editor.view.scale*2.6;this.paintScene(ctx,{scale,x:size/2-point[0]*scale,y:size/2-point[1]*scale},false);
-    ctx.strokeStyle=this.palette.ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(size/2-12,size/2);ctx.lineTo(size/2+12,size/2);ctx.moveTo(size/2,size/2-12);ctx.lineTo(size/2,size/2+12);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(size/2-12,size/2);ctx.lineTo(size/2+12,size/2);ctx.moveTo(size/2,size/2-12);ctx.lineTo(size/2,size/2+12);
+    ctx.strokeStyle=this.palette.bg;ctx.lineWidth=3;ctx.stroke();
+    ctx.strokeStyle=this.palette.ink;ctx.lineWidth=1;ctx.stroke();
   }
 }
 customElements.define('mcv-annotation',Annotation);

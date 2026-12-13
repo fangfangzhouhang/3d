@@ -1,0 +1,28 @@
+{
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "16ce2f798fa2956ee63e31b50ade140a9c747c494d6918a5e40f725dc0c6835f",
+  "source_paths": 1313,
+  "app_content_sha256": "5a32ed2dcdba5057540162123dbd3beec928d0e933d9b7b9e652847f1a82f379",
+  "stage": "focused navigation",
+  "mode": "mock",
+  "cases": {
+    "S3": {
+      "file": "test-scale-scan-nav.mjs",
+      "filter": "^S3:",
+      "passed": true,
+      "log_sha256": "8283583c27e1b9662ed016084dd46e1410fd722dc4a720b3530e825bba098a37"
+    },
+    "navigation": {
+      "file": "test-ui-merge-navigation.mjs",
+      "filter": "^the cover has",
+      "passed": true,
+      "log_sha256": "16f033a7246a1df1172b1e1de72318e8c14a561c963d8a51d3e7767e3ab65a1c"
+    },
+    "console": {
+      "file": "test-real-jog-console.mjs",
+      "filter": "^Mock console keeps",
+      "passed": true,
+      "log_sha256": "d48f8e24945cb158343835cedec2f394f159d4b8c99e4dcba046a599880ec232"
+    }
+  }
+}

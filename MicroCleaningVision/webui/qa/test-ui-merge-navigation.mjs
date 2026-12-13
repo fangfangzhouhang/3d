@@ -65,6 +65,12 @@ test('the cover has only a start exit and all other routes keep the global heade
     await assertCoverHasNoHeader();
     await navigateOnly(() => start.click(), 'work');
     await header.waitFor({ state: 'visible' });
+    if (['idle','live'].includes((await qa.state()).phase)) {
+      await page.locator('.work-mock-scan').waitFor();
+      assert.equal(await header.locator('.step-menu summary .step-count').innerText(), '1 / 6');
+      await navigateOnly(() => header.locator('.tools-menu summary').click(), 'work');
+      await navigateOnly(() => header.getByRole('button',{name:'返回脚本演示',exact:true}).click(), 'work');
+    }
     assert.equal(await flowButton(1).getAttribute('aria-current'), 'step', 'Start always selects scan');
   }
 
@@ -288,8 +294,15 @@ test('header reads real and mock modes from successive bridge state responses', 
   const beforeCamera = await camera.textContent();
   state = { ...state, revision: state.revision + 1, mode: 'real', camera: true, evidence: 'camera' };
   await page.evaluate(() => document.querySelector('mcv-shell').load());
-  await mode.filter({ hasText: /^REAL$/ }).waitFor({ state: 'visible' });
+  await mode.filter({ hasText: /^实机$/ }).waitFor({ state: 'visible' });
+  assert.equal(await page.evaluate(() => document.querySelector('mcv-shell').state.mode), 'real');
+  assert.equal(await camera.isVisible(), false);
+  await mode.click();
+  await camera.waitFor({ state: 'visible' });
   assert.notEqual(await camera.textContent(), beforeCamera);
+  assert.match(await camera.textContent(), /等待画面|实时/);
+  await mode.click();
+  assert.equal(await camera.isVisible(), false);
   state = { ...snapshot, revision: state.revision + 1 };
   await page.evaluate(() => document.querySelector('mcv-shell').load());
   await mode.filter({ hasText: /^MOCK$/ }).waitFor({ state: 'visible' });

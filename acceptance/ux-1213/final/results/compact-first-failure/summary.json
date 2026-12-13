@@ -1,0 +1,33 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "failed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "c00666c3dde7be22e92d36ec96dd865d0758ac8ebdf7ab9a6b0e8014637c12b2",
+  "source_paths": 1312,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 1,
+  "screens_sha256": {
+    "00-compact-cancel.png": "0e892a0da379c114673a482a1ae27fa907731acb66e2a8e7b552dc8ab9a3d95c",
+    "00-compact-entry.png": "d03077ed3167d39f2ff211ba99eed077d4786df636072ef28e65a7e488ff879d",
+    "00-compact-motion.png": "ef89d839ceb4255987935d0474e4627998b4c12096b537e1021949902113bc16",
+    "failure.png": "0e892a0da379c114673a482a1ae27fa907731acb66e2a8e7b552dc8ab9a3d95c"
+  },
+  "record_excerpts_sha256": {},
+  "first_failure": "browser",
+  "error": "ValueError('browser exited 1')"
+}

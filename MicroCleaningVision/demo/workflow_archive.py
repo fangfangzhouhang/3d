@@ -101,7 +101,10 @@ def _html_report(report, scan_files):
         return text(value)
 
     def details(value):
-        return f"<pre>{escape(_json_bytes(value).decode('utf-8'))}</pre>" if value is not None else "<p>缺失</p>"
+        if value is None:
+            return "<p>缺失</p>"
+        return ('<details><summary>查看明细</summary><pre>'
+                + escape(_json_bytes(value).decode('utf-8')) + '</pre></details>')
 
     def cell(value):
         return f"<td>{text(value)}</td>"
@@ -124,11 +127,21 @@ def _html_report(report, scan_files):
         if rows else "<p>暂无目标记录</p>"
     )
     scan = (
-        '<p><a href="panorama.png">原尺寸全图 PNG</a> · <a href="scan_manifest.json">扫描清单 JSON</a></p>'
+        '<p><a href="panorama.png" download>原尺寸全图 PNG</a> · <a href="scan_manifest.json" download>扫描清单 JSON</a></p>'
         if scan_files else "<p>扫描文件缺失</p>"
     )
     activity = report.get("recheck") or {}
     choices = {"respray": "登记补喷建议", "force": "强制继续", "skip": "跳过"}
+    reasons = {
+        "missing_gold": "无金标准", "unconfirmed_comparability": "图像可比性待确认",
+        "empty_baseline": "前图无暗残余", "empty_post": "后图无暗残余",
+        "clipped_cluster": "目标触边", "uncertain_clearance": "局部亮度变化",
+        "background_changed": "背景变化", "gold_structure_mismatch": "保护结构异常",
+        "invalid_gold": "金标准不可用", "baseline_structure_mismatch": "前图结构不匹配",
+        "residual_displaced": "区域偏移", "interrupted": "上次中断",
+        "capture_failed": "采像或入账失败", "motion_interrupted": "走位中断",
+        "ledger_unavailable": "账本无法复算",
+    }
     rows = []
     for visit in activity.get("visits", []):
         result = visit["result"]
@@ -139,14 +152,16 @@ def _html_report(report, scan_files):
         values = (visit["id"] + ("（历史）" if historical else ""), visit.get("round", "—"),
                   "回执到位" if visit["arrived"] else "未完成",
                   "未知" if rate is None else f"{rate:.2%}", gold, outcome[result["decision"]],
-                  visit.get("error") or " / ".join(result["reasons"]))
+                  visit.get("error") or "、".join(reasons.get(key, key) for key in result["reasons"]))
         rows.append("<tr>" + "".join(cell(v) for v in values) + "</tr>")
     inspection = ""
     if "visits" in activity:
-        inspection = ("<h2>未接泵 · 模拟喷射</h2><p>位置来自脉冲账本，未验证材料去除。</p>"
-                      "<table><tr><th>团</th><th>轮</th><th>走位</th><th>去除率</th><th>金标准</th>"
-                      "<th>建议</th><th>原因</th></tr>" + "".join(rows) + "</table>"
-                      + "".join("<p>" + text(d["id"]) + " · " + choices[d["choice"]] + " · "
+        inspection = ("<h2>复检记录</h2><p>未接泵 · 模拟喷射。位置来自脉冲账本，未验证材料去除。</p>"
+                      '<div class="table"><table class="inspection"><tr><th>团</th><th>轮</th><th>走位</th><th>去除率</th><th>金标准</th>'
+                      "<th>建议</th><th>原因</th></tr>" + "".join(rows) + "</table></div>"
+                      + ("" if rows else "<p>未执行回位复检，去除率未知。</p>")
+                      + "".join("<p>" + text(d["id"]) + " · "
+                                + ("结束时自动跳过" if d.get("early_finish") else "人工决定 · " + choices[d["choice"]]) + " · "
                                 + text(d["at"]) + "</p>" for d in activity["decisions"]))
     if "panorama_preview.png" in scan_files:
         scan += '<img src="panorama_preview.png" alt="全图预览">'
@@ -154,11 +169,20 @@ def _html_report(report, scan_files):
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>运行报告 ' + text(report["run_id"]) + '</title>'
-        '<style>body{margin:2rem auto;padding:4.5rem 1rem 1rem;max-width:72rem;font:16px/1.6 system-ui,sans-serif}'
-        'img{max-width:100%;height:auto}dl{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1rem}'
+        '<style>body{margin:0 auto;padding:5.5rem 1.25rem 1.5rem;max-width:65rem;overflow-wrap:anywhere;'
+        'color:#15222e;background:#f7f9fb;font:16px/1.55 "Microsoft YaHei UI",system-ui,sans-serif}'
+        'h1{margin:0;font-size:26px}h2{margin:1rem 0 .25rem;font-size:20px}p{margin:.4rem 0}'
+        'img{display:block;max-width:100%;max-height:60vh;margin:auto;object-fit:contain}'
+        'details{background:white;padding:0 .6rem;margin:.4rem 0;border-radius:8px}'
+        'summary{cursor:pointer;min-height:44px;line-height:44px;color:#005da3;font-weight:600}'
+        'dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.4rem 1rem}'
         'dd{margin:0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:.5rem;vertical-align:top}'
         'pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f6;padding:.5rem;margin:.2rem 0}'
-        '.table{overflow:auto}a{color:#005da3}'
+        '.table{overflow:auto;background:#fff;margin:.75rem 0}a{color:#005da3}'
+        'th{background:#edf3f8;text-align:left}th,td{border-color:#d6dfe8;overflow-wrap:anywhere}'
+        'td details{margin:0;padding:0}pre{max-height:45vh;overflow:auto;font-size:14px}'
+        '.inspection td:nth-child(6){font-weight:700;color:#734100}'
+        '.inspection :is(th,td):not(:last-child){white-space:nowrap}'
         '.workbench-bar{position:fixed;top:0;left:0;right:0;min-height:4rem;box-sizing:border-box;'
         'display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 1.25rem;'
         'background:#fff;border-bottom:1px solid #d0d7de;box-shadow:0 2px 8px rgba(0,0,0,.06);z-index:100}'
@@ -173,17 +197,19 @@ def _html_report(report, scan_files):
         '<a class="workbench-back" id="workbench-back-link" href="/" hidden>← 返回工作台</a>'
         '<span class="workbench-offline" id="workbench-offline-note">独立归档报告 · 仅在工作台服务内可返回工作台</span>'
         '</nav>'
-        '<h1>运行报告</h1><dl>'
+        '<h1>运行报告</h1>'
+        + "".join("<p>证据不完整 · " + text(warning) + "</p>" for warning in report.get("warnings", []))
+        + inspection
+        + '<details><summary>运行信息与原始文件</summary><dl>'
         + "".join(f"<dt>{label}</dt><dd>{(time_text if key.endswith('_at') else text)(report.get(key))}</dd>" for label, key in (
             ("运行编号", "run_id"), ("开始时间", "started_at"), ("结束时间", "ended_at"),
             ("模式", "mode"), ("运行状态", "status"),
         ))
-        + '</dl><p><a href="report.json">机读报告 JSON</a> · <a href="sha256.json">文件 SHA-256 清单</a></p>'
-        + "".join("<p>证据不完整 · " + text(warning) + "</p>" for warning in report.get("warnings", []))
-        + '<h2>扫描</h2>' + scan + details(report.get("scan"))
-        + '<h2>目标与执行记录</h2><div class="table">' + target_table + '</div>'
-        '<h2>模拟喷洗</h2>' + details(report.get("spray"))
-        + inspection + '<h2>模拟复检</h2>' + details(report.get("recheck"))
+        + '</dl><p><a href="report.json" download>机读报告 JSON</a> · <a href="sha256.json" download>文件 SHA-256 清单</a></p></details>'
+        + '<details><summary>目标与执行记录</summary><div class="table">' + target_table + '</div></details>'
+        + '<details><summary>扫描与全图预览</summary>' + scan + details(report.get("scan")) + '</details>'
+        + '<details><summary>模拟喷洗与模拟复检原始数据</summary><h2>模拟喷洗</h2>' + details(report.get("spray"))
+        + '<h2>模拟复检</h2>' + details(report.get("recheck")) + '</details>'
         + '<script src="/report-nav.js" defer></script></body></html>\n'
     )
 

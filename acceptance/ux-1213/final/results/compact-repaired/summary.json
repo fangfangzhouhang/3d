@@ -1,0 +1,43 @@
+{
+  "mode": "mock",
+  "stage": "browser",
+  "status": "passed",
+  "stages": {},
+  "ascii_scratch": false,
+  "base_commit": "5bcc9ced2bef430e72e96c87c440cc0d969dc691",
+  "source_manifest_sha256": "16fb270600f51c1c880750331f460866a40bf25f582451a9a930ea16e95e13c3",
+  "source_paths": 1312,
+  "versions": [
+    "git version 2.55.0.windows.2",
+    "Python 3.12.4",
+    "pytest 9.2.0",
+    "serial 3.5",
+    "cv2 4.13.0",
+    "PIL 13.0.0",
+    "numpy 2.5.5",
+    "matplotlib 3.11.2",
+    "Node v24.15.0 Playwright 1.62.1",
+    "chrome.exe"
+  ],
+  "baseline": 974,
+  "returncode": 0,
+  "screens_sha256": {
+    "00-compact-cancel.png": "a4e4f467b979964e8bda1ee15d0f64d8e6672cfb87ed5a14d7862db0d3e8f41a",
+    "00-compact-entry.png": "c07df28b3b625d9e50fe0f7501b1c1d58e189fec2dd6bb36dc486b2cf0d4964f",
+    "00-compact-motion.png": "12bac595daa7533fd1da8cc2f33709cd07ccaa28df287d6950322c3206c4579e",
+    "01-short-scan.png": "b8f977f7424acb54d4d8c4090d51b9065b0e41e7233cd268768eeb45e453b8c0",
+    "02-short-targets.png": "c18ca2b1bf9a42d7ecf67ebce0c50b4e2a46e0645512b3a95ce58dc3b323e6aa",
+    "03-short-focus.png": "5148010d589609f9f07cd25bdba1f7ba8d1622335a60ea4d15ac0412f75dfc0e",
+    "06-short-skip.png": "ee59edec3df5a7f95235572db9995e3fc0eb90dce722344444e5f87d2551bbef",
+    "07-short-tutorial.png": "3aaab5b6ca6fa882757bd75a5051631121c0f4509763bbc6067691a1ef3edaa2",
+    "07a-short-prepare.png": "df422fae2e3f6a7933d322c632736b66bc046f0d19064e49e53af0ae0541d34d",
+    "08-short-measure.png": "cd361ea4ac36e36402401ba65059db534e7e7ac9a3e7b283ce98d4bea56997cc",
+    "09-short-missing.png": "10ae92a397a57805808051168df515236a14952efb3cc51837b7d3c3647e0af8",
+    "10-short-hidden.png": "badc9ff1f6afda4599a7af6bc2eb237d1ad67542cba802e6f67a313d584d5a5b"
+  },
+  "record_excerpts_sha256": {
+    "records/0/workflow-runs/7f26ec681077eab27525d8d6/report.json": "45254605f1fe9d384f241c95814dcf17bf4181ddb702b13ffeeef12fab1acfe2",
+    "records/0/workflow-runs/7f26ec681077eab27525d8d6/report.html": "3549933438b6ab60b1dffa2d50e5371d6b68887f2749116a093b491ef6e5d86f",
+    "records/0/workflow-runs/7f26ec681077eab27525d8d6/sha256.json": "ca9ccaf05ef2acde8ef2d5673ac08fded45a559e2be1c8709777acf219a99829"
+  }
+}
