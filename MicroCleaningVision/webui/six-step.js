@@ -1,7 +1,22 @@
 import {button as btn, escape as e} from './components.js';
 import {Z_STEPS_PER_MM} from './xy-scale.js';
 
-const labels=['扫描全图','人工标点','Z 对焦','人工微调','模拟复检','保存报告'];
+const legacyLabels=['扫描全图','人工标点','Z 对焦','人工微调','模拟复检','保存报告'];
+const focusLabels=['自动对焦','扫描全图','人工标点','人工微调','模拟复检','保存报告'];
+
+// The bridge declares the order on each run. Saved sessions and older
+// bridges keep their original page numbers and target-based focus actions.
+export function focusFirst(s){
+  return s.workflow ? s.workflow.order==='focus_first' : Object.hasOwn(s,'scan_focus');
+}
+
+export function fixedHeight(s){
+  const f=s.scan_focus,p=s.position;
+  return ['focused','skipped'].includes(f?.status)&&p?.known&&
+    p.reference_epoch===f.reference_epoch&&p.z_steps===f.z_steps&&
+    p.x_steps===f.xy_target_steps?.[0]&&p.y_steps===f.xy_target_steps?.[1];
+}
+
 const hints=[
  ['放平样品，核对零点和行程后再扫描。','打开相机，归零并武装后选择范围。每段位移单独确认，按蛇形路径取图。','M12 16H80V37H12V58H80 M71 50L80 58L71 66'],
  ['圈出未固化区域，再点选要处理的目标。','只在原图标点，避开已固化结构。对齐图只作复查。','M16 18H63V54H16Z M43 32L75 44L62 49L70 61L64 65L56 52L47 62Z'],
@@ -16,11 +31,13 @@ export function stepOf(s){
   if(['done','report_failed','reporting'].includes(w?.stage))return 6;
   if(w?.stage==='simulating')return 5;
   // Cancelling a scan can leave a partial image for inspection in live mode.
-  if(['idle','live','scanning'].includes(s.phase))return 1;
+  if(['idle','live','scanning'].includes(s.phase)){
+    return focusFirst(s)&&(fixedHeight(s)||s.phase==='scanning')?2:1;
+  }
   return w?.page||(s.panorama?2:1);
 }
 export function steps(s){
-  const page=stepOf(s);
+  const page=stepOf(s),labels=focusFirst(s)?focusLabels:legacyLabels;
   return '<details class="kiosk-menu step-menu"><summary aria-label="查看全部步骤，当前第 '+page+' 步，'+labels[page-1]+'">'+
     '<span class="step-count">'+page+' / 6</span><strong>'+labels[page-1]+'</strong>'+
     '<progress value="'+page+'" max="6" aria-label="步骤进度"></progress></summary>'+
@@ -32,7 +49,12 @@ export function guideHidden(s,topic){
   return Boolean(s?.hidden_guides?.includes(String(topic)));
 }
 export function guide(n,s,visible=!guideHidden(s,n)){
-  const [action,why,d]=hints[n-1];
+  // Keep preferences bound to a task even when the displayed number changes.
+  const [original,detail,d]=hints[n-1];
+  const first=focusFirst(s);
+  const action=first&&n===3?'在扫描起点调好清晰度。':original;
+  const why=first&&n===3?'每段移动都需确认。对焦成功后，扫描期间高度固定。跳过则记录当前高度，不记为焦点。':
+    first&&n===4?'按标点移到目标，核对十字后逐个微调。':detail;
   const toggle=btn(visible?'收起':'操作指引','guide.toggle',{topic:n,visible:!visible},'guide-toggle');
   return '<section class="six-guide" data-guide="'+n+'">'+(visible?
     '<details><summary>'+action+'</summary><div class="guide-explanation">'+picture(d)+'<p>'+why+'</p></div>'+
@@ -136,45 +158,48 @@ export function workspace(s,{online,deviceControls,views}){
   const w=s.workflow, n=stepOf(s), rows=s.targets||[],t=rows.find(v=>v.id===s.selected), req=s.focus_requirements||{};
   const busy=s.busy||!online||!!s.confirmation,lock=busy||s.stopped;
   const step=(label,num,primary=false,blocked=false)=>btn(label,'workflow.step',{step:num},primary?'primary':'',lock||blocked);
-  const atFocus=(r,p)=>r.Z_focus!=null&&p?.known&&p.reference_epoch===w.reference_epoch&&
+  const first=focusFirst(s),mark=first?3:2,comparePage=first?2:1;
+  const atFocus=(r,p)=>(first?r.focus?.source==='scan_origin'&&['focused','skipped'].includes(r.focus.status):r.Z_focus!=null)&&
+    p?.known&&p.reference_epoch===w.reference_epoch&&
     p.x_steps===r.focus?.xy_target_steps?.[0]&&p.y_steps===r.focus?.xy_target_steps?.[1]&&
-    p.z_steps===Math.round(r.Z_focus*Z_STEPS_PER_MM/1000);
+    p.z_steps===(first?r.focus.z_steps:Math.round(r.Z_focus*Z_STEPS_PER_MM/1000));
   const checked=r=>atFocus(r,r.manual_adjustments?.at(-1)?.base_position)&&
     r.manual_adjustments.at(-1).focus_attempt===r.focus?.attempt_id;
   const visited=r=>w.visits.some(v=>v.id===r.id&&v.arrived&&current(v,r));
   const included=rows.filter(r=>r.included);
-  const tally=n===2?'已纳入 '+included.length+' / '+rows.length:
+  const tally=n===mark?'已纳入 '+included.length+' / '+rows.length:
     (n===3?'已对焦 '+included.filter(r=>r.Z_focus!=null).length:n===5?'已回位 '+included.filter(visited).length:
       '已微调 '+included.filter(checked).length)+' / '+included.length;
   const describe=r=>!r.included?'已排除':n===5?(visited(r)?'已回位':'待回位'):
-    checked(r)?'已微调':r.Z_focus!=null?'已对焦':'待对焦';
-  const blank=n===2&&!rows.length;
+    checked(r)?'已微调':first?(atFocus(r,s.position)?'已定位':'待定位'):r.Z_focus!=null?'已对焦':'待对焦';
+  const blank=n===mark&&!rows.length;
   const example='<figure class="first-shape"><svg viewBox="0 0 220 120" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+
     '<path d="M25 88V32Q25 22 35 22H80V98H35Q25 98 25 88ZM170 22H190Q200 22 200 32V88Q200 98 190 98H170Z" fill="var(--card2)"/>'+
     '<path d="M107 43Q114 30 134 39T150 60Q154 83 132 83T105 70Q99 52 107 43Z" fill="var(--muted)" stroke="none"/>'+
     '<rect x="94" y="27" width="66" height="66" stroke="var(--near)" stroke-dasharray="6 3"/>'+
     '<path d="M152 82L182 95L169 98L164 111Z" fill="var(--paper)" stroke="var(--bg)"/></svg>'+
     '<figcaption>示意 · 先点「矩形」，再拖框圈住未固化区域。</figcaption></figure>';
-  const targets='<section class="card six-targets"><h3>'+(blank?'目标清单':tally+' 团')+(n===2?
+  const targets='<section class="card six-targets"><h3>'+(blank?'目标清单':tally+' 团')+(n===mark?
     '<span class="workflow-image-source">'+(s.panorama.evidence==='real_scan'?'相机拼接原图':'合成拼接原图')+'</span>':'')+'</h3>'+
-    (blank?example:rows.map((r,index)=>n===2?views.target(r,index):btn(r.id+' · '+describe(r),'target.select',{id:r.id},r.id===s.selected?'selected':'',lock||!r.included)).join('')||'<p>请先添加人工形状</p>')+'</section>';
+    (blank?example:rows.map((r,index)=>n===mark?views.target(r,index):btn(r.id+' · '+describe(r),'target.select',{id:r.id},r.id===s.selected?'selected':'',lock||!r.included)).join('')||'<p>请先添加人工形状</p>')+'</section>';
   const arm=btn('持续武装','arm',{mode:'session'},'',lock||s.armed&&s.arm_mode==='session');
-  let left=guide(n,s),right='',actions='';
-  if(n===1||n===2){
+  let left=guide(n===mark?2:n===comparePage?1:n,s),right='',actions='';
+  if(n===comparePage||n===mark){
     const a=w.alignment;
     const compare=a?.preview?'<div class="six-compare"><figure><img src="'+e(s.panorama.frame)+'"><figcaption>原拼图 · 定位依据</figcaption></figure><figure><img src="'+e(a.preview)+'"><figcaption>'+(a.success?'对齐图':'原图回退')+' · 复查用，不参与定位</figcaption></figure></div>':'';
     const info='<section class="card"><h3>拼图复查 · '+e(s.panorama.frame_count)+' 帧</h3><p>未覆盖 '+e(s.scan.uncovered_pixel_count??'未知')+' px</p>'+
       (a?'<p class="'+(a.success?'six-good':'six-warn')+'">邻边成功率 '+(a.success_rate==null?'未知':(a.success_rate*100).toFixed(1)+'%')+' · '+
         (a.success?'对齐完成':'回退原图 · '+e([a.reason,...a.rejected||[]].filter(Boolean).map(k=>alignmentReasons[k]||k).join(' · ')))+'</p>':'')+
       btn('重建对照','workflow.align',{},'',lock)+'</section>';
-    if(n===1){
+    if(n===comparePage){
       left+=info+'<section class="card"><p>复查用，不参与定位。标点请回原图。</p>'+arm+views.rescan+'</section>'+views.footprint;
       right=compare||views.panorama;
-      actions=step('在原图标点 →',2,true);
+      actions=step('在原图标点 →',mark,true);
     }else{
       left+=btn('＋ 添加人工形状','panorama.mark-toggle',{},rows.length?'':'primary',lock)+targets+deviceControls+views.context;
       right=views.panorama;
-      actions=step('← 扫描与对照',1)+step('去对焦 →',3,true,!t?.included);
+      actions=step('← 扫描与对照',comparePage)+(first?
+        step('去微调 →',4,true,!t?.included):step('去对焦 →',3,true,!t?.included));
     }
   }else if(n===3){
     const adaptive=req.strategy==='adaptive';
@@ -183,6 +208,23 @@ export function workspace(s,{online,deviceControls,views}){
       '<details data-remember="strategy"><summary>对焦参数</summary><p>'+e(req.score)+' · ±'+e(req.half)+' µm</p><p>粗扫 '+e(req.coarse)+' µm　精扫起点 '+e(req.fine)+' µm</p></details></section>'+targets+deviceControls;
     right=curve(t);
     actions=step('← 人工标点',2)+step('检查微调 →',4,true,!t?.included||t.Z_focus==null);
+  }else if(n===4&&first){
+    const ready=w.ready&&included.every(checked);
+    const here=t?.included&&atFocus(t,s.position)&&s.target_focus?.target_id===t.id;
+    const blocked=!s.position?.known?'位置未知，请重新归零并开始新一轮':
+      s.position.reference_epoch!==w.reference_epoch?'参考点已变，请开始新一轮':
+      s.position.z_steps!==w.scan_focus.z_steps?'当前高度与扫描高度不同，请先用手动控制核对并恢复高度':
+      !req.armed_session?'请持续武装后再定位':'';
+    const skip=w.scan_focus.status==='skipped';
+    left+='<section class="card scan-origin"><h3>'+e(t?.id||'请选择目标')+' · '+(skip?'沿用人工高度':'扫描焦点')+'</h3>'+
+      '<p>Z '+e(w.scan_focus.z_steps)+' 步'+(skip?' · 已跳过对焦':'')+'</p>'+
+      '<p role="status">'+e(ready?'微调已完成，可以去复检':here?'已到目标，可以微调':blocked||'按标点移动 XY，高度不变。')+'</p>'+
+      (!req.armed_session?arm:'')+
+      (here?btn('微调当前目标','adjust.enter',{},checked(t)?'':'primary',lock):
+        btn('移到目标','target.position',{id:t?.id},ready?'':'primary',lock||!t?.included||!!blocked))+
+      '</section>'+targets+views.context;
+    right=views.panorama;
+    actions=step('← 人工标点',mark)+step('去复检 →',5,true,!ready);
   }else if(n===4){
     const ready=w.ready&&included.every(checked);
     const refocus=t?.included&&t.Z_focus!=null&&(!atFocus(t,s.position)||s.target_focus?.target_id!==t.id);
@@ -197,6 +239,7 @@ export function workspace(s,{online,deviceControls,views}){
     const position=p=>['x','y','z'].map(axis=>axis.toUpperCase()+' '+e(p?.[axis+'_steps']??'未知')).join('　');
     const unavailable=w.session!==s.session||w.reference_epoch!==s.position?.reference_epoch?
       '参考点已变，请重新扫描。也可跳过并保存报告。':!req.camera_ready?'相机无信号，可跳过或重试':
+      first&&w.scan_focus.status==='skipped'?'未确认焦点，跳过走位后可保存报告':
       !req.lower_limit_fitted?'缺少 Z 下限位，请跳过走位':
       !end||!s.position?.known?'位置未知，可跳过并保存':
       !checked(t)?'微调起点与焦点不同，请返回重新对焦':
@@ -231,7 +274,7 @@ export function workspace(s,{online,deviceControls,views}){
     n===5&&included.length&&included.every(visited)?'primary':'',busy);
   const pastAbort=(n===5||n===6)&&s.error===abortedVisit&&
     supersededVisit(s,w.visits.findLast(v=>v.error===s.error),t);
-  return '<section class="loop-view real-review-workspace six" data-step="'+n+'">'+
+  return '<section class="loop-view real-review-workspace six" '+(n===mark?'data-marking ':'')+'data-step="'+n+'">'+
     '<div class="loop-main panorama-main"><aside class="panorama-rail">'+(s.stopped?'<p class="stop-status" role="alert">已停止。可保存记录，或点新一轮重新归零。</p>':'')+
       (s.error&&!pastAbort?'<p role="alert">'+e(s.error)+'</p>':'')+left+'</aside>'+right+'</div>'+
     '<div class="loop-actionbar">'+actions+'<span class="grow"></span>'+btn('新一轮','reset',{},'',busy)+'</div></section>';

@@ -1,0 +1,397 @@
+{
+  "active_adjustment": null,
+  "alignment": null,
+  "artifacts": {
+    "panorama": "panorama.png",
+    "preview": "panorama_preview.png",
+    "scan_manifest": "scan_manifest.json"
+  },
+  "ended_at": 1797180447.8065088,
+  "light_at_finish": {
+    "enabled": false,
+    "evidence": null,
+    "percent": 50
+  },
+  "mode": "mock",
+  "operator_error": null,
+  "order": "focus_first",
+  "physical_effect_verified": false,
+  "recheck": {
+    "current_visit_ids": [],
+    "decisions": [
+      {
+        "at": "2026-12-13T16:47:27.765680+00:00",
+        "attempt_id": "698bec0b65ed3bc6ec2dd5ae",
+        "choice": "skip",
+        "early_finish": false,
+        "feeds_action_request": false,
+        "id": "T1",
+        "visit_id": null
+      }
+    ],
+    "physical_effect_verified": false,
+    "rounds": [],
+    "source": "mock",
+    "status": "missing",
+    "visits": []
+  },
+  "run_id": "80207edab0503558d7416ab8",
+  "scan": {
+    "aborted": false,
+    "artifact_id": "80207edab0503558d7416ab8",
+    "attempted": 35,
+    "captured": 35,
+    "completed": 35,
+    "done": 35,
+    "evidence": "mock_scan",
+    "fixed_z_steps": 400,
+    "footprint": {
+      "disclosure": "3×3 mm：将从起点往 +X 约 2.82 mm（+902 步）、−Y 约 2.83 mm（-905 步）铺格，共 35 格；请确认起点离行程边缘有足够余量",
+      "ledger_bounds_steps": {
+        "x_max": 902,
+        "x_min": 0,
+        "y_max": 0,
+        "y_min": -905
+      },
+      "steps_per_mm": 320,
+      "tile_count": 35,
+      "x_dir_label": "+X",
+      "x_direction": 1,
+      "x_max_offset_steps": 902,
+      "x_min_offset_steps": 0,
+      "x_offset_steps": 902,
+      "x_span_mm": 2.82,
+      "y_dir_label": "−Y",
+      "y_direction": -1,
+      "y_max_offset_steps": 0,
+      "y_min_offset_steps": -905,
+      "y_offset_steps": -905,
+      "y_span_mm": 2.83
+    },
+    "frame_count": 35,
+    "manifest": "scan_manifest.json",
+    "missing": 0,
+    "panorama": "panorama.png",
+    "parameters": {
+      "calibration": {
+        "field_height_mm": 0.589,
+        "field_width_mm": 0.881,
+        "frame_height_px": 43,
+        "frame_width_px": 64,
+        "pixel_pitch_mm": 0.01375,
+        "steps_per_mm": 320.0
+      },
+      "completed_at": "2026-12-13T16:47:26.878115+00:00",
+      "duration_seconds": 3.265,
+      "grid": {
+        "columns": 5,
+        "order": "serpentine",
+        "overlap": 0.2,
+        "rows": 7,
+        "stride_mm": {
+          "x": 0.7048000000000001,
+          "y": 0.4712
+        }
+      },
+      "range_mm": {
+        "height": 3.42375,
+        "width": 3.69875
+      },
+      "requested_range_mm": {
+        "height": 3.0,
+        "width": 3.0
+      },
+      "stage_directions": {
+        "x": 1,
+        "y": -1
+      },
+      "stage_origin_steps": {
+        "x": 0,
+        "y": 0
+      },
+      "started_at": "2026-12-13T16:47:23.612232+00:00"
+    },
+    "source_sha256": {
+      "panorama.png": "376d1b287dfab0587b8ac805b0b031c85e595b4199c460ce16aafc801b188693",
+      "panorama_preview.png": "376d1b287dfab0587b8ac805b0b031c85e595b4199c460ce16aafc801b188693",
+      "scan_manifest.json": "d6161841511238d959f8b452cb15efaf2e7099ea278a6340bcdf11f6788948e7",
+      "tiles/tile-001.gray": "6b811bbc891c53a1ac9a527af68ce57abaa7f81d438e01bcf06a2a3990541994",
+      "tiles/tile-002.gray": "fe8f7c9f388b4d4dd69477badc4a874c5eb0c72138f53336efbf74736d6ba366",
+      "tiles/tile-003.gray": "4a9e52d03f19fb55c73ba5748b55ab14f955de502a5a83c9cd6c1a0936c9f5c2",
+      "tiles/tile-004.gray": "84c100c4ee128b597db2fee52b5246ed47b632ab875968cd4c3acf740df1e511",
+      "tiles/tile-005.gray": "075a5b3823bee9178226e80ad3a9f7ffa59c2ec9fd4c129c74703e0d1f5494f7",
+      "tiles/tile-006.gray": "6b37d83de0ff5727ec90f0099459c03f2a6503258863c4118ad4db630793e1a8",
+      "tiles/tile-007.gray": "4e1183b3441b4d9a6ffea986525fe78dc76fdf7d2c7b4df456f62fa9be67b71c",
+      "tiles/tile-008.gray": "9cb06539d0361743645b63c8a485555bac5744eb6a66ff13f5f7cc323d7d1c01",
+      "tiles/tile-009.gray": "e4bab0aa86231e3e35b2454c872a83d334a2d9623284b60b039da93b6c6d37d7",
+      "tiles/tile-010.gray": "710f42d61224ae617a825f180a99624a6f991492c97e10a535fc03aa647825ae",
+      "tiles/tile-011.gray": "cd442db5a042e36e24cdcdf26ac114b37182de0d117cd8bce67e5dcd72a887b1",
+      "tiles/tile-012.gray": "d25120bc2b87d6f7c8272bea158d7a31b238609ff42dd08a2bc7d63d2f7fa1f3",
+      "tiles/tile-013.gray": "c0b21b662b7c92fd43cb3d0e4c184c3acef3c1c04d6f234fec347499d5c89168",
+      "tiles/tile-014.gray": "5e1311109844b3ad748813672b65ef24629762da97bbc4e0f4a302a389ac1af2",
+      "tiles/tile-015.gray": "298ab4a40f112a2410b55b8ce27adb8e19ed8c72de73d582032355358f763bc5",
+      "tiles/tile-016.gray": "041a2213d55aa76f3acd090e8d9ca2852bbaea1f28b7ccfdb23bf098e39b921a",
+      "tiles/tile-017.gray": "ca2ad8ad39d562f1b6d6b28ea4415722f5325da62bfafc207544df61fbc8d244",
+      "tiles/tile-018.gray": "6f85d857aa32f5bae7b14b713d79e588a3b22a8d1969eb7167516f3c246e36a3",
+      "tiles/tile-019.gray": "30c9f2688beea0159d516cdae02fb88a1e0cf1215f95414b4b11fa29d15d8b9c",
+      "tiles/tile-020.gray": "c060cf853645afd7664630dc659ce4804422e8352b48f47760271ded1a8ebca0",
+      "tiles/tile-021.gray": "01474fc7889bf0971badf05db0ce0378e8f9be036e29d6a374ea1eb34b9f60a1",
+      "tiles/tile-022.gray": "29bf7d854978aa706086899779f6ba8788e4dccd4d8382afdf6f472b8a6c44c5",
+      "tiles/tile-023.gray": "274d51ccf9a0b82c03b954d89ca60ea4eafdf8c34a448e5a57031711a732ce31",
+      "tiles/tile-024.gray": "fd720f0feced81baf9a757c1d27c393da53dfe5f0820d1bfe9dd94cc40383caf",
+      "tiles/tile-025.gray": "7de43b91eed167672e312bf55927f4805d44c244e2fa59b7b0fb323245e2baa8",
+      "tiles/tile-026.gray": "88527f5dc2ec63091be7218352987f6207260576ff6ac88c90f263f275667d86",
+      "tiles/tile-027.gray": "b38d0cac7b229849cc5a7d47176528dc31c8c1159f89dbccdc7fa2d996caeddd",
+      "tiles/tile-028.gray": "289dcd072cbbdb3a717d62348f19b5ef1e3c7529955768baac2aec4551426146",
+      "tiles/tile-029.gray": "811d773968e6d16e86db1b5e99608c5bd3c1aa75a6260336de8b4c26aa1d2290",
+      "tiles/tile-030.gray": "20e566fc86f75e50e4e4648b54a3a7ffb32a1e447800b2692e398a3b878d30bc",
+      "tiles/tile-031.gray": "9bc9d2c40d1159aa30fbc4f93edf43d7ddfa2bb38d32b833a28596971cbf7c49",
+      "tiles/tile-032.gray": "1cbde81d4e24ca358697539b3c3bac0ccde84e6d3074b7f3224c4fd5f48a0d25",
+      "tiles/tile-033.gray": "3d1046d423f09e38983e7c2b3bc828de347d07cebd53ac63bc4fac13a4580143",
+      "tiles/tile-034.gray": "53fb99ac34ec713422961c1b1d16a98c34f766e3bf2c69fd40cc0b20f029e180",
+      "tiles/tile-035.gray": "caa4c18ad6f78fd9a0199d38aa3761be213c2f4a8af0b77b0d339ea65c915789"
+    },
+    "status": "completed",
+    "stopped": false,
+    "successful": 35,
+    "tile_index": 34,
+    "total": 35,
+    "uncovered_pixel_count": 0
+  },
+  "scan_focus": {
+    "Z_focus": null,
+    "attempt_id": "01934da871fd4aa6fb90275d",
+    "evidence": "operator_skip",
+    "message": "已人工跳过对焦，扫描将保持当前 Z 高度",
+    "physical_effect_verified": false,
+    "preflight_reason": "",
+    "previous": {
+      "attempt_id": "175602d5633d1cc87f31cb36",
+      "message": "焦点置信度低，请重试或人工跳过",
+      "reason": "coarse_flat_curve",
+      "record": "focus/175602d5633d1cc87f31cb36.json",
+      "record_sha256": "4266df40b39060068bf242d8dd4cae734a6c07f8fc317524bbfd0a743e6e9073",
+      "status": "low_confidence"
+    },
+    "reason": "operator_skip",
+    "record": "focus/01934da871fd4aa6fb90275d.json",
+    "record_sha256": "69ffad700be9dd89e61f63f632a2dd2f88fc09f5dd3fae3fc38df109bb26c74f",
+    "reference_epoch": "20acc3017e5e4752bc0cbedf06595d33",
+    "result": {
+      "Z_focus": null,
+      "attempt_id": "01934da871fd4aa6fb90275d",
+      "evidence": "operator_skip",
+      "message": "已人工跳过对焦，扫描将保持当前 Z 高度",
+      "physical_effect_verified": false,
+      "preflight_reason": "",
+      "previous": {
+        "attempt_id": "175602d5633d1cc87f31cb36",
+        "message": "焦点置信度低，请重试或人工跳过",
+        "reason": "coarse_flat_curve",
+        "record": "focus/175602d5633d1cc87f31cb36.json",
+        "record_sha256": "4266df40b39060068bf242d8dd4cae734a6c07f8fc317524bbfd0a743e6e9073",
+        "status": "low_confidence"
+      },
+      "reason": "operator_skip",
+      "reference_epoch": "20acc3017e5e4752bc0cbedf06595d33",
+      "samples": [],
+      "skipped_at": "2026-12-13T16:47:23.520557+00:00",
+      "status": "skipped",
+      "target_id": "@scan",
+      "xy_target_steps": [
+        0,
+        0
+      ],
+      "z_focus_um": null,
+      "z_steps": 400
+    },
+    "samples": [],
+    "skipped_at": "2026-12-13T16:47:23.520557+00:00",
+    "status": "skipped",
+    "target_id": "@scan",
+    "xy_target_steps": [
+      0,
+      0
+    ],
+    "z_focus_um": null,
+    "z_steps": 400
+  },
+  "schema": "mcv-workflow-report-v1",
+  "spray": {
+    "pump_connected": false,
+    "source": "mock",
+    "status": "missing",
+    "target_ids": []
+  },
+  "started_at": 1797180443.5926936,
+  "status": "incomplete",
+  "targets": [
+    {
+      "Z_focus": null,
+      "approved": true,
+      "area": 400.0,
+      "area_before": 0.075625,
+      "area_px2": 400.0,
+      "area_unit": "mm2",
+      "cleaned": false,
+      "coordinate_evidence": "mock_scan",
+      "focus": {
+        "Z_focus": null,
+        "attempt_id": "698bec0b65ed3bc6ec2dd5ae",
+        "confidence": null,
+        "evidence": "mock_scan_position",
+        "message": "已到目标位，本轮已跳过对焦",
+        "reason": "operator_skip",
+        "record": "focus/698bec0b65ed3bc6ec2dd5ae.json",
+        "record_error": null,
+        "record_sha256": "8f492e6cdc51eaaf4374844e11c88bafc2f44b089529f4ccca3856e69b32ee6a",
+        "result": {
+          "attempt_id": "698bec0b65ed3bc6ec2dd5ae",
+          "evidence": "mock_scan_position",
+          "exposure_us": null,
+          "gain": null,
+          "light": {
+            "enabled": false,
+            "percent": 50
+          },
+          "moves": [],
+          "physical_effect_verified": false,
+          "reason": "operator_skip",
+          "samples": [],
+          "scan_focus_id": "01934da871fd4aa6fb90275d",
+          "source": "scan_origin",
+          "status": "skipped",
+          "target_id": "T1",
+          "xy_target_steps": [
+            -9,
+            -37
+          ],
+          "z_focus_um": null,
+          "z_steps": 400
+        },
+        "samples": [],
+        "scan_focus_id": "01934da871fd4aa6fb90275d",
+        "settings": {},
+        "source": "scan_origin",
+        "status": "skipped",
+        "target_id": "T1",
+        "xy_target_steps": [
+          -9,
+          -37
+        ],
+        "z_focus_um": null,
+        "z_steps": 400
+      },
+      "geometry_evidence": "synthetic_ui_scenario",
+      "gx": 0.4125,
+      "gy": 0.41250000000000003,
+      "history": [
+        {
+          "area_after": 0.075625,
+          "area_before": 0.075625,
+          "area_evidence": "Mock 全景几何面积，非实测标定",
+          "area_unit": "mm2",
+          "evidence": "synthetic_ui_scenario",
+          "kind": "initial",
+          "passed": false,
+          "physical_effect_verified": false,
+          "rate": 0.0,
+          "rate_display": 0,
+          "round": 0,
+          "sequence": 0,
+          "source": "脚本轮次"
+        }
+      ],
+      "id": "T1",
+      "included": true,
+      "latest": {
+        "area_after": 0.075625,
+        "area_before": 0.075625,
+        "area_evidence": "Mock 全景几何面积，非实测标定",
+        "area_unit": "mm2",
+        "evidence": "synthetic_ui_scenario",
+        "kind": "initial",
+        "passed": false,
+        "physical_effect_verified": false,
+        "rate": 0.0,
+        "rate_display": 0,
+        "round": 0,
+        "sequence": 0,
+        "source": "脚本轮次"
+      },
+      "manual_adjustments": [
+        {
+          "base_position": {
+            "coordinate_frame": "stage2_steps_from_human_zero",
+            "format": "stage2-position-v0",
+            "known": true,
+            "last_run_id": "jog_ee6f4be9c434430e8f38e923407a79f1",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "pending_motion": null,
+            "reference_epoch": "20acc3017e5e4752bc0cbedf06595d33",
+            "status": "READY",
+            "updated_at": "2026-12-13T16:47:27.643323+00:00",
+            "x_steps": -9,
+            "y_steps": -37,
+            "z_steps": 400,
+            "zero_set_at": "2026-12-13T16:47:21.038234+00:00"
+          },
+          "cancelled_delta_steps": null,
+          "delta_steps": {
+            "x": 0,
+            "y": 0
+          },
+          "evidence": "mock_pulse_ledger",
+          "focus_attempt": "698bec0b65ed3bc6ec2dd5ae",
+          "moves": [],
+          "outcome": "exit_zero_delta",
+          "physical_effect_verified": false,
+          "position": {
+            "coordinate_frame": "stage2_steps_from_human_zero",
+            "format": "stage2-position-v0",
+            "known": true,
+            "last_run_id": "jog_ee6f4be9c434430e8f38e923407a79f1",
+            "note": "按固件确认走完的 MOVEXY 累加；不是位移实测",
+            "pending_motion": null,
+            "reference_epoch": "20acc3017e5e4752bc0cbedf06595d33",
+            "status": "READY",
+            "updated_at": "2026-12-13T16:47:27.643323+00:00",
+            "x_steps": -9,
+            "y_steps": -37,
+            "z_steps": 400,
+            "zero_set_at": "2026-12-13T16:47:21.038234+00:00"
+          },
+          "reversed_intents": 0,
+          "target_id": "T1",
+          "time": 1797180447.7286692
+        }
+      ],
+      "name": "人工补标目标",
+      "physical_effect_verified": false,
+      "points": [
+        [
+          20.0,
+          20.0
+        ],
+        [
+          40.0,
+          20.0
+        ],
+        [
+          40.0,
+          40.0
+        ],
+        [
+          20.0,
+          40.0
+        ]
+      ],
+      "shape": "rect",
+      "source": "manual",
+      "verdicts": [],
+      "x": 11.152416356877323,
+      "y": 12.048192771084338
+    }
+  ],
+  "warnings": []
+}

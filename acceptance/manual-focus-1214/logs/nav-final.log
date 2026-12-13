@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: S1: calibrated XY scale drives scan previews while manual buttons send explicit pulses
+ok 1 - S1: calibrated XY scale drives scan previews while manual buttons send explicit pulses
+  ---
+  duration_ms: 4866.3559
+  type: 'test'
+  ...
+# Subtest: S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes
+ok 2 - S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes
+  ---
+  duration_ms: 3688.2241
+  type: 'test'
+  ...
+# Subtest: S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button
+ok 3 - S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button
+  ---
+  duration_ms: 32924.8832
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42125.3533

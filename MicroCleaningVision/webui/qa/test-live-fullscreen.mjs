@@ -170,7 +170,7 @@ async function exercise(browser, viewport, output, result) {
   };
   const blank = async name => {
     await signal.waitFor({state:'visible'});
-    assert.equal((await signal.innerText()).trim(), 'NO SIGNAL');
+    assert.equal((await signal.innerText()).trim(), '无信号');
     assert.ok(await photo.isDisabled() && !await image.isVisible(), name);
     assert.equal(await dialog.locator('img:visible,canvas:visible,video:visible').count(), 0);
     const r = await photo.boundingBox(), before = requests.length;
@@ -208,7 +208,7 @@ async function exercise(browser, viewport, output, result) {
     await page.waitForFunction(() => !document.querySelector('mcv-live-view.d6-view-enter'));
     const dataToggle = page.locator('[data-dataset-toggle]');
     result.entryLabels = [
-      await checkLabel(get('fullscreen'), 'FULLSCREEN'),
+      await checkLabel(get('fullscreen'), '全屏'),
       await checkLabel(dataToggle, '数据采集'),
     ];
     await snap('entry');
@@ -230,9 +230,9 @@ async function exercise(browser, viewport, output, result) {
     await send({frame:first});
     await decoded(first);
     result.fullscreenLabels = [
-      await checkLabel(get('exit'), 'EXIT'),
-      await checkLabel(get('bar').locator('label'), 'BRIGHTNESS'),
-      await checkLabel(photo, 'CAPTURE'),
+      await checkLabel(get('exit'), '退出'),
+      await checkLabel(get('bar').locator('label'), '亮度'),
+      await checkLabel(photo, '拍照'),
     ];
     await get('exit').focus();
     for (const next of [level, photo]) {
@@ -289,13 +289,13 @@ async function exercise(browser, viewport, output, result) {
     result.lightTail = state.light.percent;
     assert.ok(requests.length && requests.every(r => r.intent === 'light.set'));
     assert.equal(requests.at(-1).args.percent, result.lightTail);
-    await capture('camera.capture', 200, 'Saved · Photo only');
+    await capture('camera.capture', 200, '已保存 · 仅照片');
     await leave(true);
     assert.equal(await page.locator('.live-light input').inputValue(), String(result.lightTail));
     await send({dataset:{...state.dataset,group}});
     await enter();
     await decoded(second);
-    await capture('camera.capture', 200, 'Saved · Photo only');
+    await capture('camera.capture', 200, '已保存 · 仅照片');
     await leave();
     const select = page.locator('mcv-dataset-capture-panel select[name="role"]');
     await dataToggle.tap();
@@ -306,9 +306,9 @@ async function exercise(browser, viewport, output, result) {
     await select.selectOption('pre_develop');
     await enter();
     await decoded(second);
-    await capture('dataset.capture', 200, 'Saved · Photo + JSON');
+    await capture('dataset.capture', 200, '已保存 · 照片和 JSON');
     rejectGroup = true;
-    await capture('dataset.capture', 503, 'Save failed');
+    await capture('dataset.capture', 503, '保存失败');
     const atLoss = requests.length;
     await send({evidence:'mock', frame:first});
     await blank('stream-replaced');
@@ -326,6 +326,151 @@ async function exercise(browser, viewport, output, result) {
     await decoded(first);
     await leave();
     assert.equal(await select.inputValue(), 'pre_develop');
+    const doubleTap = async element => {
+      const r = await element.boundingBox();
+      assert.ok(r?.width && r.height, 'tap surface needs a visible area');
+      const cx = r.x+r.width/2, cy = r.y+r.height/2;
+      await page.touchscreen.tap(cx,cy);
+      await page.touchscreen.tap(cx+9,cy+4);
+    };
+    // A single tap or two taps far apart must preserve the current view.
+    const liveSurface = page.locator('.live-frame');
+    await liveSurface.scrollIntoViewIfNeeded();
+    const framed = await liveSurface.boundingBox();
+    const x = framed.x+framed.width/2, y = framed.y+framed.height/2;
+    await page.touchscreen.tap(x,y);
+    assert.equal(await dialog.count(),0);
+    await page.touchscreen.tap(x+56,y);
+    assert.equal(await dialog.count(),0);
+    await page.waitForTimeout(410);
+    await doubleTap(liveSurface);
+    await decoded(first);
+    await doubleTap(dialog);
+    await dialog.waitFor({state:'detached'});
+    assert.equal(await select.inputValue(),'pre_develop');
+    assert.equal(requests.length,atLoss);
+    result.touchEntryExit = true;
+
+    await send({armed:true, arm_mode:'once', z_limits:{up:false},
+      position:{known:true,x_steps:3,y_steps:4,z_steps:35}});
+    await enter();
+    await send({armed:false});
+    await dialog.waitFor({state:'detached'});
+    assert.match(await page.locator('#toast').innerText(),/武装已解除/);
+    await enter();
+    await send({z_limits:{up:true}});
+    await dialog.waitFor({state:'detached'});
+    assert.match(await page.locator('#toast').innerText(),/上限位已触发/);
+    await send({z_limits:{up:false}});
+    await enter();
+    await send({busy:true});
+    await dialog.waitFor({state:'detached'});
+    await send({busy:false});
+    result.stateChangeReturns = ['disarmed','upperLimit','busy'];
+
+    // Move through the real manual page, using the same intercepted SSE source.
+    const navigate = route => page.evaluate(id => document.querySelector('mcv-shell').navigate(id),route);
+    const savedState = () => page.evaluate(() => {
+      const shell = document.querySelector('mcv-shell');
+      return {route:shell.route,step:shell.currentFlowStep(),origin:shell.toolOrigin,armed:shell.state.armed,
+        position:shell.state.position,light:shell.state.light.percent,gear:shell.querySelector('mcv-jog')?.view.steps};
+    });
+    await navigate('work');
+    const workspaceCamera = page.locator('mcv-work img[data-camera-source="camera"]');
+    await workspaceCamera.waitFor({state:'visible'});
+    await page.waitForFunction(() => !document.querySelector('mcv-work.d6-view-enter'));
+    await workspaceCamera.scrollIntoViewIfNeeded();
+    const checkpoint = await savedState();
+    await doubleTap(workspaceCamera);
+    await decoded(first);
+    await send({frame:second});
+    await decoded(second);
+    await doubleTap(dialog);
+    await dialog.waitFor({state:'detached'});
+    assert.deepEqual(await savedState(),checkpoint);
+    assert.equal(await page.locator('mcv-live-view[floating]').count(),0);
+    result.workflowReturn = checkpoint;
+    const hit=await workspaceCamera.boundingBox();
+    await page.mouse.move(hit.x+hit.width/2,hit.y+hit.height/2);
+    for(const frame of [second,first]){
+      await page.mouse.down();
+      await send({frame});
+      await page.mouse.up();
+    }
+    await decoded(first);
+    await get('exit').click();
+    await dialog.waitFor({state:'detached'});
+    assert.deepEqual(await savedState(),checkpoint);
+    result.mouseDuringFrames = true;
+    // No alert may obscure the manual-page evidence.
+    await page.locator('#toast mcv-toast').waitFor({state:'detached'});
+    await send({armed:true,frame:first});
+    await navigate('jog');
+    const manual = page.locator('mcv-jog [data-manual-camera]');
+    await manual.waitFor({state:'visible'});
+    await page.waitForFunction(() => document.querySelector('[data-manual-camera] img')?.naturalWidth > 0);
+    await page.waitForFunction(() => !document.querySelector('mcv-jog.d6-view-enter'));
+    await snap('manual-chart-fixture');
+    const light = page.locator('[data-manual-light] input');
+    assert.equal(await light.inputValue(),String(result.lightTail));
+    await light.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(percent => document.querySelector('mcv-shell').state.light.percent === percent, result.lightTail+1);
+    const before = await savedState();
+    await doubleTap(manual);
+    await decoded(first);
+    assert.equal(await level.inputValue(),String(before.light));
+    rejectGroup = false;
+    await capture('dataset.capture', 200, '已保存 · 照片和 JSON');
+    await doubleTap(dialog);
+    await dialog.waitFor({state:'detached'});
+    assert.deepEqual(await savedState(),before);
+    await doubleTap(manual);
+    await decoded(first);
+    await page.evaluate(() => document.querySelector('mcv-shell').events.onerror());
+    await blank('manual-bridge-offline');
+    await send({frame:second});
+    await decoded(second);
+    await get('exit').tap();
+    await dialog.waitFor({state:'detached'});
+    assert.deepEqual(await savedState(),before);
+    result.manualReturn = before;
+    await send({frame:'data:image/png;base64,iVBORw0KGgo='});
+    await manual.locator('[data-no-signal]').waitFor();
+    assert.equal(await manual.locator('img').count(),0);
+    await send({frame:first});
+    await page.waitForFunction(()=>document.querySelector('[data-manual-camera] img')?.naturalWidth>0);
+    // Leave in the same task as the release, well inside the 200 ms throttle.
+    await light.evaluate(async input => {
+      const shell = input.closest('mcv-shell');
+      for(const value of [42,81]){
+        input.value=String(value);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      await shell.navigate('work');
+      await shell.navigate('jog');
+    });
+    await page.waitForFunction(()=>document.querySelector('mcv-shell').state.light.percent===81);
+    assert.equal(await light.inputValue(),'81');
+    result.rapidExitLight = 81;
+    result.brokenFrameCleared = true;
+    await send({armed:false,scan_focus:null,focus_requirements:{
+      preflight_reason:'Z 下限位未装，下行尚未放行。可人工跳过对焦'
+    }});
+    const atFocus = requests.length;
+    await page.locator('.manual-focus').tap();
+    await page.locator('mcv-work [data-action="scan.focus"]').waitFor();
+    assert.match(await page.locator('.work .audit').innerText(),/下行尚未放行/);
+    assert.ok(await page.locator('[data-action="scan.focus"]').isDisabled());
+    assert.equal(requests.length,atFocus);
+    result.manualFocusEntry = true;
+    await navigate('detect');
+    await page.evaluate(() => {window.originalLive = document.querySelector('mcv-live-view');});
+    assert.equal(await select.inputValue(),'pre_develop');
+    assert.equal(await page.locator('.live-light input').inputValue(),'81');
+    await send({frame:first});
+    const afterManual = requests.length;
     await send({busy:true});
     assert.ok(await get('fullscreen').isDisabled());
     await send({busy:false});
@@ -336,9 +481,9 @@ async function exercise(browser, viewport, output, result) {
     assert.ok(await get('fullscreen').isDisabled());
     assert.ok(await page.locator('#modal mcv-confirm').isVisible());
     result.busyBlocked = result.confirmationRestored = true;
-    assert.equal(requests.length, atLoss);
+    assert.equal(requests.length, afterManual);
     assert.deepEqual(requests.filter(r => r.intent !== 'light.set').map(r => r.intent),
-      ['camera.capture','camera.capture','dataset.capture','dataset.capture']);
+      ['camera.capture','camera.capture','dataset.capture','dataset.capture','dataset.capture']);
     assert.deepEqual(rejected, []);
     assert.deepEqual(errors, []);
     result.status = 'passed';

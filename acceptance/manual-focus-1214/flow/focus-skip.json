@@ -1,0 +1,8 @@
+{
+  "status": "skipped",
+  "order": "focus_first",
+  "z_steps": 600,
+  "prior": "low_confidence",
+  "reportSha256": "a69aeb62483076d2ddc6179e50cedc39dceedb58d0d2197561a7c4ec47c07d65",
+  "checkedFiles": 40
+}

@@ -1,0 +1,13 @@
+Full-screen UI evidence: D:\ShareCache\孙佳俊\mcv-mf-1214\audit\fullscreen-UNbVOT
+▶ full-screen live view: offline camera contract, controls and loss of signal
+  ✔ 800 x 480 (10612.6995ms)
+  ✔ 1920 x 1080 (13510.6205ms)
+✔ full-screen live view: offline camera contract, controls and loss of signal (24999.8809ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25624.1635

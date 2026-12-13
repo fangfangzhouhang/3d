@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const legacy=process.argv.includes('--legacy');
 const project = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const pw = process.env.MCV_PLAYWRIGHT_PATH || join(project, 'node_modules', 'playwright');
 const { chromium } = await import(pathToFileURL(join(pw, 'index.mjs')).href);
@@ -46,7 +47,7 @@ assert bridge.mode == "mock"
 frames = type(bridge.frames)
 preview = frames.preview
 def focus_sample(self):
-    if bridge.state['phase']=='review' and (root/'flat').exists():
+    if (root/'flat').exists():
         return np.full((100,100,3),112,np.uint8)
     return preview(self)
 frames.preview = focus_sample
@@ -169,7 +170,31 @@ async function arm() {
     await wait(()=>document.querySelector('mcv-shell').state.focus_requirements.armed_session);
   }
 }
-async function scan(fail=false) {
+async function originFocus(low) {
+  const menu=page.locator('#header .step-menu summary');
+  assert.match(await menu.innerText(),/自动对焦/);
+  assert.equal(await field('detect').count(),0);
+  // Set up Z through the bridge's normal, guarded jog. No direct ledger edits.
+  assert.ok(await page.evaluate(()=>document.querySelector('mcv-shell').send('jog',{direction:'UP',steps:500})));
+  await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.focus_requirements.z_window_ready});
+  if(low)await writeFile(join(root,'flat'),'yes');
+  await shot('01-origin-'+(low?'flat':'normal'));
+  await field('scan.focus').click();
+  await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.scan_focus&&s.scan_focus.status!=='focusing'});
+  const f=(await state()).scan_focus;
+  assert.equal(f.status,low?'low_confidence':'focused',JSON.stringify([f.message,f.reason]));
+  if(low){
+    await shot('01-low-confidence');
+    assert.equal(f.Z_focus,null);
+    await click('跳过并留痕');
+    await wait(()=>document.querySelector('mcv-shell').state.scan_focus.status==='skipped');
+    assert.equal((await state()).scan_focus.previous.attempt_id,f.attempt_id);
+  }
+  await page.locator('[data-fixed-height]').waitFor();
+  assert.match(await menu.innerText(),/扫描全图/);
+}
+
+async function scan(fail=false,low=false) {
   if (!await page.locator('.work-mock-scan').count()) await click('MOCK 全流程');
   if (!(await state()).camera) {
     await page.locator('.work .stage .primary[data-action="camera.open"]').click();
@@ -179,9 +204,16 @@ async function scan(fail=false) {
   await page.locator('#modal mcv-confirm button',{hasText:'确认'}).click();
   await wait(()=>document.querySelector('mcv-shell').state.position.known&&!document.querySelector('mcv-shell').state.busy);
   await arm();
-  if (!fail) await shot('01-scan');
-  assert.ok(await page.locator('.work .audit [data-scan-footprint]').count());
-  await click('扫描 3×3 mm');
+  if(legacy){
+    // An existing direct-scan client intentionally has no focus_first field.
+    assert.ok(await page.evaluate(()=>document.querySelector('mcv-shell').send('detect',{size_mm:3})));
+  }else{
+    if(fail)await click('跳过并留痕');
+    else await originFocus(low);
+    await field('detect').first().waitFor();
+    assert.ok(await page.locator('.work .audit [data-scan-footprint]').count());
+    await click('扫描 3×3 mm');
+  }
   if (fail) {
     await wait(()=>document.querySelector('mcv-shell').state.scan?.status==='failed');
     assert.match(await page.locator('#content').innerText(),/扫描失败|写盘失败/);
@@ -190,7 +222,7 @@ async function scan(fail=false) {
   }
   await wait(()=>{const s=document.querySelector('mcv-shell').state;return s.phase==='review'||s.error});
   assert.equal((await state()).panorama.frame_count,35);
-  await step(2);
+  await step(legacy?2:3);
 }
 async function draw(x,y) {
   const before=(await state()).targets.length;
@@ -204,7 +236,7 @@ async function draw(x,y) {
   await page.mouse.up();
   if (!before) await shot('02-draw');
   await click('完成 → 全图审核');
-  await step(2);
+  await step(legacy?2:3);
   const targets=(await state()).targets;
   assert.equal(targets.length,before+1);
   return targets.at(-1).id;
@@ -232,8 +264,23 @@ async function focus(low=false) {
   }
   await shot(low?'03-low-confidence':'03-adaptive');
 }
+async function locateAtScanZ(){
+  const before=await state();
+  assert.equal(before.workflow.order,'focus_first');
+  assert.equal(before.scan.fixed_z_steps,before.scan_focus.z_steps);
+  assert.equal(before.position.z_steps,before.scan_focus.z_steps);
+  await click('去微调 →');
+  await step(4);
+  await arm();
+  await click('移到目标');
+  await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.target_focus?.source==='scan_origin'});
+  const s=await state();
+  assert.equal(s.position.z_steps,before.scan_focus.z_steps);
+  assert.equal(s.target_focus.scan_focus_id,before.scan_focus.attempt_id);
+  if(before.scan_focus.status==='skipped')assert.equal(s.target_focus.Z_focus,null);
+}
 async function finish(choice) {
-  await click(choice==='skip'?'提前结束并保存':'保存报告 →');
+  await click(legacy&&choice==='skip'?'提前结束并保存':'保存报告 →');
   await wait(()=>document.querySelector('mcv-shell').state.workflow.stage==='done');
   await wait(()=>!document.querySelector('mcv-shell').state.busy);
   await step(6);
@@ -245,6 +292,20 @@ async function finish(choice) {
   }
   const report=JSON.parse(await readFile(join(dir,'report.json')));
   assert.equal(report.spray.pump_connected,false);
+  if(!legacy){
+    assert.equal(report.order,'focus_first');
+    assert.equal(report.scan_focus.status,choice==='skip'?'skipped':'focused');
+    assert.equal(report.scan_focus.z_steps,w.scan_focus.z_steps);
+    if(choice==='skip'){
+      assert.equal(report.scan_focus.Z_focus,null);
+      assert.equal(report.scan_focus.previous.status,'low_confidence');
+    }
+    await writeFile(join(screens,'focus-'+choice+'.json'),JSON.stringify({
+      status:report.scan_focus.status,order:report.order,z_steps:report.scan_focus.z_steps,
+      prior:report.scan_focus.previous?.status,reportSha256:manifest['report.json'],
+      checkedFiles:Object.keys(manifest).length
+    },null,2));
+  }
   assert.equal(report.recheck.decisions.at(-1).choice,choice);
   assert.deepEqual(report.recheck.visits,w.visits);
   assert.match(await page.locator('.workflow-report').innerText(),/已保存到本机/);
@@ -290,7 +351,7 @@ try {
   await start();
   await scan();
   await click('← 扫描与对照');
-  await step(1);
+  await step(legacy?1:2);
   await click('重建对照');
   await wait(()=>document.querySelector('mcv-shell').state.workflow.alignment);
   const aligned=(await state()).workflow.alignment;
@@ -309,8 +370,10 @@ try {
   const area=Number(await page.locator('[data-shape-area]').getAttribute('data-shape-area'));
   assert.equal(await page.locator('[data-target-area]').first().innerText(),area.toFixed(3)+' mm²');
   await shot('02-targets');
-  await focus();
-  await click('检查微调 →');
+  if(legacy){
+    await focus();
+    await click('检查微调 →');
+  }else await locateAtScanZ();
   await step(4);
   await click('微调当前目标');
   await field('adjust.exit').waitFor();
@@ -324,9 +387,9 @@ try {
   const initial=(await state()).position;
   await click('手动点动');
   await page.locator('[data-gears] button').first().click();
-  await page.locator('.knob-dial').press('ArrowRight');
+  await click('X+');
   await page.waitForFunction(x=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.position.x_steps!==x},initial.x_steps);
-  await click('← 返回流程');
+  await page.locator('.manual-exit').click();
   await step(5);
   await arm();
   await click('确认回位并复检');
@@ -360,9 +423,19 @@ try {
   await wait(()=>!document.querySelector('mcv-shell').state.workflow);
   await page.locator('.work-mock-scan').waitFor();
   await shot('01-restart-after-restore');
-  await scan();
+  await scan(false,true);
   await draw(.44,.43);
-  await focus(true);
+  if(legacy)await focus(true);
+  else{
+    await locateAtScanZ();
+    await click('微调当前目标');
+    await click('退出微调');
+    await click('去复检 →');
+    await step(5);
+    assert.ok(await field('workflow.visit').isDisabled());
+    await click('跳过');
+    await wait(()=>document.querySelector('mcv-shell').state.workflow.decisions.at(-1)?.choice==='skip');
+  }
   await finish('skip');
   await click('新一轮');
   await wait(()=>!document.querySelector('mcv-shell').state.workflow);

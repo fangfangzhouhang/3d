@@ -10,7 +10,7 @@ import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 const project=fileURLToPath(new URL('../../',import.meta.url));
-const evidence=join(project,'output','real-jog-console-qa');
+const evidence=process.env.MCV_MANUAL_OUTPUT||join(project,'output','real-jog-console-qa');
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.MCV_PLAYWRIGHT_PATH||join(tmpdir(),'mcv-delta5-tools/node_modules/playwright'));
 const python=process.env.MCV_QA_PYTHON||'python';
@@ -78,6 +78,10 @@ with patch('serial.Serial', side_effect=fake_port), \
 
     bridge = Bridge(root / 'bridge', mode=mode, serial_port='COM987' if mode == 'real' else None,
                     config_path=root / 'kiosk.json', timeout=12, tick=.01)
+    # Isolate the light channel as well. No real UART may be opened by this fixture.
+    from demo.light_controller import LightController
+    bridge.light_controller.close()
+    bridge.light_controller = LightController(mock=True, default_percent=36, on_change=bridge._publish)
     server = Server(('127.0.0.1', 0), bridge)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -127,7 +131,7 @@ async function start(t,mode,viewport,options={}){
   for await(const line of lines){if(line.startsWith('READY ')){url=line.slice(6);break}}
   assert.ok(url,stderr||'bridge did not report a loopback address');
   browser=await chromium.launch({headless:true,executablePath});
-  const page=await browser.newPage({viewport});
+  const page=await browser.newPage({viewport,hasTouch:true});
   page.setDefaultTimeout(10000);
   const posts=[],errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -141,7 +145,12 @@ async function start(t,mode,viewport,options={}){
     await page.waitForFunction(expected=>document.querySelector('mcv-shell').state?.confirmation?.kind===expected,kind);
     await page.locator('mcv-confirm').getByRole('button',{name:'确认',exact:true}).click();
   };
+  const tools=async()=>{
+    const menu=consoleView.locator('.manual-menu');
+    if(await menu.getAttribute('open')===null)await menu.locator(':scope > summary').click();
+  };
   const zero=async()=>{
+    await tools();
     await consoleView.getByRole('button',{name:'人工归零',exact:true}).click();
     await answer('zero');
     await page.waitForFunction(()=>{const s=document.querySelector('mcv-shell').state;return s.position.known&&!s.busy});
@@ -150,7 +159,7 @@ async function start(t,mode,viewport,options={}){
     try{return (await readFile(join(root,'wire.jsonl'),'utf8')).split('\n').slice(0,-1).map(JSON.parse)}
     catch(error){if(error.code==='ENOENT')return [];throw error}
   };
-  const onceButton=consoleView.getByRole('button',{name:'一次性武装',exact:true});
+  const onceButton=consoleView.getByRole('button',{name:'武装',exact:true});
   const arm=async (button,mode)=>{
     await button.click();
     await page.waitForFunction(expected=>{
@@ -159,17 +168,16 @@ async function start(t,mode,viewport,options={}){
     },mode);
   };
   const openDirections=async()=>{
-    const fold=consoleView.locator('details[data-direction-fold]');
-    if(await fold.getAttribute('open')===null)await fold.locator('summary').click();
+    await consoleView.locator('[data-xy-directions]').waitFor();
+    assert.equal(await consoleView.locator('mcv-touch-knob').count(),0);
   };
-  const axis=name=>consoleView.locator('[data-axes]').getByRole('button',{name,exact:true});
   const gear=name=>consoleView.locator('[data-gears]').getByRole('button',{name,exact:true});
   const direction=name=>consoleView.getByRole('button',{name,exact:true});
   const reading=name=>consoleView.locator(`[data-axis-reading="${name}"]`);
   const armOnce=()=>arm(onceButton,'once');
-  const armSession=()=>arm(consoleView.getByRole('button',{name:'武装（持续）',exact:true}),'session');
+  const armSession=async()=>{await tools();await arm(consoleView.getByRole('button',{name:'持续武装',exact:true}),'session')};
   t.diagnostic(`Substitute console artifacts in ${root}`);
-  return {root,page,consoleView,posts,answer,zero,wire,errors,openDirections,armOnce,armSession,onceButton,axis,gear,direction,reading};
+  return {root,page,consoleView,posts,answer,zero,wire,errors,openDirections,armOnce,armSession,onceButton,tools,gear,direction,reading};
 }
 
 async function waitForWire(wire,predicate){
@@ -196,28 +204,25 @@ async function waitForPosition(page,{armMode,...position}){
 }
 
 test('Real console uses explicit one-shot confirmation, ledger and same-connection STOP', {timeout:90000}, async t=>{
-  const {root,page,consoleView,posts,answer,zero,wire,errors,openDirections,armOnce,axis,gear,direction,reading}=await start(t,'real',{width:1024,height:600});
-  const stop=page.locator('#header button.global-stop');
+  const {root,page,consoleView,posts,answer,zero,wire,errors,openDirections,armOnce,gear,direction,reading}=await start(t,'real',{width:1024,height:600});
+  const stop=page.locator('.manual-control-heading button.global-stop');
   await openDirections();
-  const mode=page.locator('#header [data-bridge-mode]');
+  const mode=page.locator('.manual-control-heading [data-bridge-mode]');
   assert.ok(await mode.isVisible());
-  assert.equal(await mode.textContent(),'实机');
+  assert.equal(await mode.textContent(),'实机 · 急停待验');
   assert.equal(await page.evaluate(()=>document.querySelector('mcv-shell').state.mode),'real');
   assert.equal(await consoleView.locator('[data-action="slide.open"]').count(),0);
   assert.equal(await consoleView.locator('button[data-action="jog"]').count(),0,
     'direction buttons must use the bound motion action and never bypass it');
-  assert.equal(await direction('→ X+ 右').isDisabled(),true);
-  assert.match(await reading('X').innerText(),/位置未知/);
+  assert.equal(await direction('X+').isDisabled(),true);
+  assert.match(await reading('X').innerText(),/—/);
   await zero();
-  assert.equal(await direction('→ X+ 右').isDisabled(),true,'zeroing does not automatically arm');
-  assert.equal(await gear('1 mm · 320 步').getAttribute('aria-pressed'),'true');
+  assert.equal(await direction('X+').isDisabled(),true,'zeroing does not automatically arm');
+  assert.equal(await gear('100 步').getAttribute('aria-pressed'),'true');
   assert.deepEqual(await consoleView.getByRole('group',{name:'步长档位'}).getByRole('button').allTextContents(),
-    ['0.1 mm · 32 步','0.5 mm · 160 步','1 mm · 320 步','5 mm · 1600 步']);
-  await gear('0.5 mm · 160 步').click();
-  await axis('Y 轴').click();
-  await gear('0.5 mm · 160 步').click();
-  await axis('X 轴').click();
-  for(const [name,axis,sign] of [['↑ Y− 后','Y',-1],['← X− 左','X',-1],['→ X+ 右','X',1],['↓ Y+ 前','Y',1]]){
+    ['1 步','10 步','100 步','1000 步','6400 步']);
+  await gear('10 步').click();
+  for(const [name,axis,sign] of [['Y−','Y',-1],['X−','X',-1],['X+','X',1],['Y+','Y',1]]){
     const control=direction(name),box=await control.boundingBox();
     assert.ok(box&&box.width>=44&&box.height>=44,name+' must be a touch target');
     const args=JSON.parse(await control.getAttribute('data-args'));
@@ -228,21 +233,21 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
 
   let startIndex=posts.length;
   await armOnce();
-  await direction('→ X+ 右').click();
+  await direction('X+').click();
   await page.locator('mcv-confirm').waitFor();
-  assert.equal(await direction('↓ Y+ 前').isDisabled(),true);
+  assert.equal(await direction('Y+').isDisabled(),true);
   assert.deepEqual(await wire(),[],'confirmation must precede opening the serial replacement');
   await answer('motion');
-  await waitForPosition(page,{x_steps:160,y_steps:0,armMode:null});
+  await waitForPosition(page,{x_steps:10,y_steps:0,armMode:null});
   assertIntents(posts,startIndex,['arm','jog','confirm']);
   assert.deepEqual(posts[startIndex].args,{});
-  assert.deepEqual(posts[startIndex+1].args,{dx:1,dy:0,steps:160,source:'knob'});
+  assert.deepEqual(posts[startIndex+1].args,{dx:1,dy:0,steps:10,source:'knob'});
   assert.equal(posts[startIndex+2].args.answer,true);
-  assert.match(await reading('X').innerText(),/0\.50 mm[\s\S]*160 步/);
+  assert.match(await reading('X').innerText(),/X 10/);
 
   startIndex=posts.length;
   await armOnce();
-  await direction('↑ Y− 后').click();
+  await direction('X−').click(); // Return from +10; a negative target from zero is rejected before confirmation.
   await page.locator('mcv-confirm').waitFor();
   await stop.click(); // The global STOP must remain reachable over confirmation.
   await page.waitForFunction(()=>{const s=document.querySelector('mcv-shell').state;return s.stopped&&!s.busy&&!s.confirmation});
@@ -252,18 +257,18 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
 
   startIndex=posts.length;
   await armOnce();
-  await direction('↓ Y+ 前').click();
+  await direction('Y+').click();
   await answer('motion');
   await waitForWire(wire,rows=>rows.some(row=>row.event==='waiting_for_move_reply'));
-  assert.equal(await direction('→ X+ 右').isDisabled(),true);
+  assert.equal(await direction('X+').isDisabled(),true);
   await stop.click();
   await page.waitForFunction(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.stopped&&!s.position.known});
   assertIntents(posts,startIndex,['arm','jog','confirm','stop']);
-  assert.deepEqual(posts[startIndex+1].args,{dx:0,dy:1,steps:160,source:'knob'},'per-axis selection must survive bridge state updates');
-  assert.match(await reading('X').innerText(),/位置未知/);
+  assert.deepEqual(posts[startIndex+1].args,{dx:0,dy:1,steps:10,source:'knob'},'step selection must survive bridge state updates');
+  assert.match(await reading('X').innerText(),/—/);
   const second=(await wire()).filter(row=>row.port===2);
    assert.deepEqual(second.slice(0,7).map(row=>row.command||row.event),
-     ['open','HELLO','MCV1|INFO','MCV1|STATUS','MOVEXY 0 FWD 160 FWD','waiting_for_move_reply','STOP']);
+     ['open','HELLO','MCV1|INFO','MCV1|STATUS','MOVEXY 0 FWD 10 FWD','waiting_for_move_reply','STOP']);
   const receiptDir=join(root,'bridge','jog');
   const receipts=[];
   const runs=await readdir(receiptDir);
@@ -284,8 +289,8 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
 
 test('Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog', {timeout:90000}, async t=>{
   const {root,page,consoleView,posts,answer,zero,wire,errors,openDirections,armOnce,onceButton,direction}=await start(t,'mock',{width:600,height:1024});
-  assert.equal(await page.locator('#header [data-bridge-mode]').textContent(),'MOCK');
-  const returnToFlow=consoleView.getByRole('button',{name:'← 返回流程',exact:true});
+  assert.equal(await page.locator('.manual-control-heading [data-bridge-mode]').textContent(),'模拟');
+  const returnToFlow=consoleView.getByRole('button',{name:'退出',exact:true});
   const openManual=page.locator('#header').getByRole('button',{name:'手动控制',exact:true});
   const waitForRoute=id=>page.waitForFunction(route=>document.querySelector('mcv-shell').route===route,id);
   await returnToFlow.click();
@@ -305,15 +310,15 @@ test('Mock console keeps its slide entry and a failed or interrupted arm cannot 
   await openManual.click();
   await waitForRoute('jog');
   await openDirections();
-  assert.equal(await consoleView.getByRole('button',{name:'无目标滑动微调 →',exact:true}).count(),1);
+  assert.equal(await consoleView.locator('[data-action="slide.open"]').count(),1);
   await zero();
   await armOnce();
   let startIndex=posts.length;
-  await direction('← X− 左').click();
+  await direction('X+').click();
   await answer('motion');
-  await waitForPosition(page,{x_steps:-320,armMode:null});
+  await waitForPosition(page,{x_steps:100,armMode:null});
   assertIntents(posts,startIndex,['jog','confirm']);
-  assert.deepEqual(posts[startIndex].args,{dx:-1,dy:0,steps:320,source:'knob'});
+  assert.deepEqual(posts[startIndex].args,{dx:1,dy:0,steps:100,source:'knob'});
   await page.locator('#modal .overlay').waitFor({state:'hidden'});
   await page.screenshot({path:join(root,'mock-ready.png')});
 
@@ -322,7 +327,7 @@ test('Mock console keeps its slide entry and a failed or interrupted arm cannot 
   startIndex=posts.length;
   await onceButton.click();
   await page.getByRole('status').filter({hasText:'测试：武装请求被拒绝'}).waitFor();
-  assert.equal(await direction('↓ Y+ 前').isDisabled(),true);
+  assert.equal(await direction('Y+').isDisabled(),true);
   assertIntents(posts,startIndex,['arm']);
   await page.unroute('**/api/intents');
   let responseReady,releaseResponse;
@@ -340,7 +345,7 @@ test('Mock console keeps its slide entry and a failed or interrupted arm cannot 
   try{
     await onceButton.click();
     assert.equal(await armed,true);
-    await page.locator('#header button.global-stop').click();
+    await page.locator('.manual-control-heading button.global-stop').click();
     await page.waitForFunction(()=>document.querySelector('mcv-shell').state?.stopped);
   }finally{
     releaseResponse();
@@ -350,31 +355,27 @@ test('Mock console keeps its slide entry and a failed or interrupted arm cannot 
     const state=document.querySelector('mcv-shell').state;
     return state.stopped&&!state.armed&&!state.busy&&!state.position.known;
   });
-  assert.equal(await direction('→ X+ 右').isDisabled(),true);
+  assert.equal(await direction('X+').isDisabled(),true);
   assertIntents(posts,startIndex,['arm','stop']);
   assert.deepEqual(await wire(),[],'Mock must never use the pyserial replacement factory');
   assert.deepEqual(errors,[]);
 });
 
-test('Real Z shares sustained arm and ledger across rotary and buttons, with confirmation, clipping and limits', {timeout:90000}, async t=>{
-  const {root,page,consoleView,posts,answer,wire,errors,openDirections,armOnce,armSession,axis,gear,direction,reading}=await start(t,'real',{width:1024,height:600});
-  const up=direction('Z+ 上'),down=direction('Z− 下');
+test('Real Z uses sustained arm and the one-screen buttons, with confirmation, clipping and limits', {timeout:90000}, async t=>{
+  const {root,page,consoleView,posts,answer,wire,errors,openDirections,armOnce,armSession,tools,gear,direction,reading}=await start(t,'real',{width:1024,height:600},{kioskConfig:{z_lower_limit_fitted:true},zLimits:{down:false}});
+  const up=direction('Z+'),down=direction('Z−');
   const zeroDialog=page.getByRole('dialog',{name:'记录人工零点？',exact:true});
   const motionDialog=page.getByRole('dialog',{name:'确认点动？',exact:true});
   const waitAt=(z,armMode=null)=>waitForPosition(page,{z_steps:z,z_mm:z/1000,armMode});
 
   await openDirections();
-  await axis('Z 轴').click();
+  await gear('10 步').click();
   assert.equal(await up.isDisabled(),true);
   assert.equal(await down.isDisabled(),true);
-  assert.equal(await consoleView.locator('.jog-console-z-limits').count(),0,
-    'indicators are hidden with neither fitted switch');
-  assert.match(await reading('Z').innerText(),/位置未知/);
-  assert.deepEqual(await consoleView.getByRole('group',{name:'步长档位'}).getByRole('button').allTextContents(),
-    ['10 μm · 10 步','100 μm · 100 步','1 mm · 1000 步','5 mm · 5000 步']);
-  assert.equal(await gear('10 μm · 10 步').getAttribute('aria-pressed'),'true');
-  assert.match(await consoleView.innerText(),/计数零点（人工）.*非物理限位/);
-
+  assert.match(await reading('Z').innerText(),/—/);
+  assert.equal(await gear('10 步').getAttribute('aria-pressed'),'true');
+  await tools();
+  assert.match(await consoleView.innerText(),/计数零点不代表物理限位/);
   await consoleView.getByRole('button',{name:'人工归零',exact:true}).click();
   await zeroDialog.waitFor();
   assert.match(await zeroDialog.innerText(),/Z 已在最低点/);
@@ -382,19 +383,17 @@ test('Real Z shares sustained arm and ledger across rotary and buttons, with con
   await waitAt(0);
   assert.equal(await up.isDisabled(),true,'zero sets the ledger without arming');
   assert.equal(await down.isDisabled(),true);
-  assert.match(await reading('Z').innerText(),/0\.000 mm[\s\S]*0 步/);
-  for(const control of [up,down,gear('5 mm · 5000 步')]){
+  assert.match(await reading('Z').innerText(),/Z 0/);
+  for(const control of [up,down,gear('6400 步')]){
     const box=await control.boundingBox();
     assert.ok(box&&box.width>=44&&box.height>=44,'Z controls must be touch targets');
   }
   await page.locator('#modal .overlay').waitFor({state:'hidden'});
   const viewport = page.viewportSize();
   const previewBox = await consoleView.locator('[data-manual-camera]').boundingBox();
-  const knobBox = await consoleView.locator('mcv-touch-knob .knob-dial').boundingBox();
-  assert.ok(previewBox && knobBox && previewBox.x + previewBox.width <= knobBox.x,
-    'the preview and rotary dial share the screen side by side');
-  assert.ok(knobBox.y >= 0 && knobBox.y + knobBox.height <= viewport.height,
-    'the rotary dial is visible without scrolling at 1024 × 600');
+  const axesBox = await consoleView.locator('.manual-axes').boundingBox();
+  assert.ok(previewBox && axesBox && previewBox.x + previewBox.width <= axesBox.x);
+  assert.ok(axesBox.y >= 0 && axesBox.y + axesBox.height <= viewport.height);
   await page.screenshot({path:join(root,'real-z-ready.png')});
 
   let startIndex=posts.length;
@@ -402,13 +401,14 @@ test('Real Z shares sustained arm and ledger across rotary and buttons, with con
   await up.click();
   await motionDialog.waitFor();
   assert.match(await motionDialog.innerText(),/Z 轴上行 10 步（≈0\.010 mm）/);
-  assert.equal(await direction('→ X+ 右').isDisabled(),true);
-  assert.deepEqual(await wire(),[],'Z confirmation must precede opening the serial replacement');
+  assert.equal(await direction('X+').isDisabled(),true);
+  const movement=async()=>(await wire()).filter(row=>/^(PULSEZ|MOVEXY) /.test(row.command));
+  assert.deepEqual(await movement(),[],'limit polls are read-only, Z confirmation must precede motion');
   await motionDialog.getByRole('button',{name:'取消',exact:true}).click();
   await waitAt(0);
   assertIntents(posts,startIndex,['arm','jog','confirm']);
   assert.equal(posts[startIndex+2].args.answer,false);
-  assert.deepEqual(await wire(),[],'a rejected motion writes no serial commands');
+  assert.deepEqual(await movement(),[],'a rejected motion writes no serial commands');
 
   startIndex=posts.length;
   await armOnce();
@@ -417,61 +417,56 @@ test('Real Z shares sustained arm and ledger across rotary and buttons, with con
   await waitAt(10);
   assertIntents(posts,startIndex,['arm','jog','confirm']);
   assert.deepEqual(posts[startIndex+1].args,{direction:'UP',steps:10,source:'knob'});
-  assert.match(await reading('Z').innerText(),/0\.010 mm[\s\S]*10 步/);
-  const first=(await wire()).filter(row=>row.event==='write').map(row=>row.command);
+  assert.match(await reading('Z').innerText(),/Z 10/);
+  const motionPort=(await movement())[0].port;
+  const first=(await wire()).filter(row=>row.port===motionPort&&row.event==='write').map(row=>row.command);
    assert.deepEqual(first.slice(0,4),['HELLO','MCV1|INFO','MCV1|STATUS','PULSEZ 10 UP']);
   assert.ok(first.includes('READZ'));
   assert.ok(first.every(command=>!command.startsWith('MOVEXY')));
 
-  const dial=consoleView.locator('mcv-touch-knob .knob-dial');
-  const rotate=direction=>dial.press(direction>0?'ArrowRight':'ArrowLeft');
   startIndex=posts.length;
   await armSession();
-  await rotate(-1);
+  await down.click();
   await waitAt(0,'session');
   assert.equal(await down.isDisabled(),true);
   const beforeLowerEdge=posts.length;
-  await rotate(-1);
-  assert.equal(posts.length,beforeLowerEdge,'an outward detent at the lower edge sends no intent');
-  assert.equal(await consoleView.locator('mcv-touch-knob').evaluate(knob=>knob.data.swallowedDetents.lower),1);
-
-  await gear('5 mm · 5000 步').click();
-  await rotate(1);
-  await waitAt(5000,'session');
-  await rotate(1);
-  await waitAt(10000,'session');
+  await down.evaluate(node=>node.click());
+  assert.equal(posts.length,beforeLowerEdge,'lower edge cannot send an outward move');
+  await gear('6400 步').click();
+  for(const z of [6400,12800,19200]) {
+    await up.click();
+    await waitAt(z,'session');
+  }
+  await gear('10 步').click();
   await up.click();
-  await waitAt(15000,'session');
-  await gear('10 μm · 10 步').click();
-  await up.click();
-  await waitAt(15010,'session');
-  await gear('5 mm · 5000 步').click();
+  await waitAt(19210,'session');
+  await gear('6400 步').click();
   const beforeClip=(await wire()).length;
-  await rotate(1);
+  await up.click();
   await waitAt(20000,'session');
   const sustained=posts.slice(startIndex);
   assertIntents(posts,startIndex,['arm','jog','jog','jog','jog','jog','jog']);
   assert.deepEqual(sustained[0].args,{mode:'session'});
   assert.deepEqual(sustained.slice(1).map(post=>[post.args.direction,post.args.steps,post.args.source]),
-    [['DOWN',10,'knob'],['UP',5000,'knob'],['UP',5000,'knob'],['UP',5000,'knob'],['UP',10,'knob'],['UP',5000,'knob']]);
+    [['DOWN',10,'knob'],['UP',6400,'knob'],['UP',6400,'knob'],['UP',6400,'knob'],['UP',10,'knob'],['UP',6400,'knob']]);
   const lastRequest=sustained.at(-1).request_id;
   await page.waitForFunction(id=>document.querySelector('mcv-shell').state.logs.some(row=>row.knob_jog?.request_id===id),lastRequest);
   const receipt=await page.evaluate(id=>document.querySelector('mcv-shell').state.logs.find(row=>row.knob_jog?.request_id===id).knob_jog,lastRequest);
   assert.equal(receipt.outcome,'clipped');
-  assert.equal(receipt.requested_steps,5000);
-  assert.equal(receipt.actual_steps,4990);
+  assert.equal(receipt.requested_steps,6400);
+  assert.equal(receipt.actual_steps,790);
   const clipWires=(await wire()).slice(beforeClip).filter(row=>row.command?.startsWith('PULSEZ '));
-  assert.deepEqual(clipWires.map(row=>row.command),['PULSEZ 4990 UP']);
-  assert.match(await reading('Z').innerText(),/20\.000 mm[\s\S]*20000 步/);
+  assert.deepEqual(clipWires.map(row=>row.command),['PULSEZ 790 UP']);
+  assert.match(await reading('Z').innerText(),/Z 20000/);
   assert.equal(await up.isDisabled(),true);
   assert.equal(await down.isEnabled(),true);
-  assert.equal(await direction('→ X+ 右').isEnabled(),true);
+  assert.equal(await direction('X+').isEnabled(),true);
   const beforeUpperEdge=posts.length;
-  await rotate(1);
-  assert.equal(posts.length,beforeUpperEdge,'an outward detent at the upper edge sends no intent');
-  assert.equal(await consoleView.locator('mcv-touch-knob').evaluate(knob=>knob.data.swallowedDetents.upper),1);
+  await up.evaluate(node=>node.click());
+  assert.equal(posts.length,beforeUpperEdge,'upper edge cannot send an outward move');
+  await tools();
   await consoleView.locator('details[data-receipt-fold] > summary').click();
-  assert.match(await consoleView.locator('[data-intent-log]').innerText(),/削边[^\n]*(?:4990|4,990)/);
+  assert.match(await consoleView.locator('[data-intent-log]').innerText(),/削边[^\n]*790/);
   await consoleView.locator('[data-intent-log]').scrollIntoViewIfNeeded();
   await page.screenshot({path:join(root,'real-z-clipped.png')});
   assert.deepEqual(errors,[]);
@@ -551,3 +546,76 @@ test('Real console Z limit indicators appear and highlight when both switches ar
   assert.equal(await lower.getAttribute('data-limit-state'),'triggered');
   assert.deepEqual(errors,[]);
 });
+
+
+for(const viewport of [{width:800,height:480},{width:1920,height:1080}]){
+  test('One-screen manual console at '+viewport.width+' × '+viewport.height,{timeout:60000},async t=>{
+    const {page,root,errors,posts,zero,armOnce,consoleView,direction}=await start(t,'real',viewport,{
+      kioskConfig:{z_upper_limit_fitted:true,z_lower_limit_fitted:false},zLimits:{up:false},
+    });
+    await zero();
+    await armOnce();
+    await page.locator('.manual-control-heading [data-arm-status]').filter({hasText:'单次已武装'}).waitFor();
+    await page.waitForFunction(()=>document.querySelector('[data-limit-axis=up]')?.dataset.limitState==='clear');
+    await page.locator('#modal .overlay').waitFor({state:'hidden'});
+    await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await direction('Z−').isDisabled(),true);
+    assert.match(await consoleView.locator('.manual-limits').innerText(),/未装（软件限位未启用）/);
+    assert.equal(await consoleView.locator('[data-manual-camera] img').count(),0);
+    await consoleView.locator('[data-no-signal]').waitFor();
+    const slider=consoleView.locator('[data-manual-light] input');
+    await slider.press('ArrowRight');
+    await page.waitForFunction(()=>document.querySelector('mcv-shell').state.light.percent===37);
+    assert.equal(await slider.inputValue(),'37');
+    assert.equal(posts.at(-1).intent,'light.set');
+    await slider.press('ArrowLeft');
+    await page.waitForFunction(()=>document.querySelector('mcv-shell').state.light.percent===36);
+    await slider.evaluate(node=>node.blur());
+    await page.waitForTimeout(300);
+    const geometry=await consoleView.evaluate(root=>{
+      const visible=n=>n.getClientRects().length && !n.closest('details:not([open]) > :not(summary)');
+      const all=[...root.querySelectorAll('button,input,summary')].filter(visible);
+      const bounds=n=>{const {x,y,width,height}=n.getBoundingClientRect();return {x,y,width,height}};
+      const hit=all.map(n=>({label:n.textContent||n.type,...bounds(n)}));
+      const bad=hit.filter(b=>b.width<44||b.height<44||b.x<0||b.y<0||b.y+b.height>innerHeight||b.x+b.width>innerWidth);
+      const overlap=hit.filter((a,i)=>hit.some((b,j)=>j>i&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height));
+      const overflow=[document.documentElement,root,...root.querySelectorAll('.manual-control-heading,.manual-axes,.manual-foot,.manual-direction-grid,.manual-limits,button')].filter(n=>
+        visible(n)&&(n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1)).map(n=>({name:n.className, w:n.clientWidth, h:n.clientHeight, sw:n.scrollWidth, sh:n.scrollHeight}));
+      return {hit,bad,overlap,overflow};
+    });
+    const prefix='manual-'+viewport.width+'x'+viewport.height;
+    await page.screenshot({path:join(root,prefix+'.png')});
+    await writeFile(join(root,prefix+'.json'),JSON.stringify({viewport,...geometry},null,2));
+    assert.deepEqual(geometry.bad,[]);
+    assert.deepEqual(geometry.overlap,[]);
+    assert.deepEqual(geometry.overflow,[]);
+    // Exercise the additional fields from the separate soft-limit task without
+    // altering firmware, bridge inventory, or sending motion to this substitute.
+    const checks=await page.locator('mcv-jog').evaluate(host=>{
+      const view=host.view, original=view.state, result=[];
+      const down=host.querySelector('.jog-console-lower');
+      const check=(changes={})=>{
+        view.state={...original,position:{...original.position,z_steps:2000},
+          z_limit_fitted:{up:true,down:false},z_limits:{up:false},
+          z_soft_limit:{enabled:true,ready:true,remaining_steps:150,max_down_steps:100},...changes};
+        view._renderControls();
+        result.push([down.disabled,down.title]);
+      };
+      try {
+        check();
+        check({z_limits:{up:true}});
+        check({z_limits:{up:null}});
+        check({z_soft_limit:{enabled:true,ready:true,remaining_steps:90,max_down_steps:100}});
+        check({z_soft_limit:{enabled:true,ready:true,remaining_steps:150,max_down_steps:50}});
+        check({motor_power_required:true,motor_power:null});
+        check({motor_power_required:true,motor_power:false});
+      } finally { view.state=original; view._renderControls(); }
+      return result;
+    });
+    assert.deepEqual(checks.map(c=>c[0]),[false,true,true,true,true,true,true]);
+    assert.match(checks[3][1],/余量/);
+    assert.match(checks[4][1],/50 步/);
+    assert.equal(geometry.hit.filter(b=>/^[XYZ][+−]$/.test(b.label)).length,6);
+    assert.deepEqual(errors,[]);
+  });
+}

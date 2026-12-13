@@ -15,7 +15,11 @@ test('live view renders the shared Mock preview, saves its exact PNG and links b
       }
     });
     const route = id => page.waitForFunction(id => document.querySelector('mcv-shell')?.route === id, id);
-    const openLive = () => page.locator('#header').getByRole('button', {name: '实时画面', exact: true}).click();
+    const openLive = async () => {
+      const tools = page.locator('#header .tools-menu summary');
+      if (await tools.isVisible()) await tools.click();
+      await page.locator('#header').getByRole('button', {name: '实时画面', exact: true}).click();
+    };
     const live = page.locator('mcv-live-view');
     const photo = live.getByRole('button', {name: '拍照存证', exact: true});
     try {
@@ -57,11 +61,11 @@ test('live view renders the shared Mock preview, saves its exact PNG and links b
 
       await live.getByRole('button', {name: '去手动控制', exact: true}).click();
       await route('jog');
-      await page.locator('mcv-jog').getByRole('button', {name: '← 返回流程', exact: true}).click();
+      await page.locator('mcv-jog').getByRole('button', {name: '退出', exact: true}).click();
       await route('work');
       await openLive();
       await route('detect');
-      await live.getByRole('button', {name: '开始扫描', exact: true}).click();
+      await live.getByRole('button', {name: '去自动对焦', exact: true}).click();
       await route('work');
       assert.equal((await qa.state()).phase, 'live');
       assert.deepEqual(intents, ['camera.open', 'camera.capture']);

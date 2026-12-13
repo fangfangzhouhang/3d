@@ -1,85 +1,139 @@
 import { button, escape as e } from './components.js';
-import { gearsForAxis } from './touch-knob.js';
 import { KnobControls } from './knob-controls.js';
-import { updateCameraView } from './camera-view.js';
+import './live-view.js';
 
+// The existing jog intent, confirmation, cancellation and receipt handling are shared
+// with the standalone knob tester. This page has no dial, buffered moves or repeats.
+const presets = [1, 10, 100, 1000, 6400];
 const directions = [
-  { label: '↑ Y− 后', axis: 'Y', sign: -1, placement: 'up' },
-  { label: '← X− 左', axis: 'X', sign: -1, placement: 'left' },
-  { label: '→ X+ 右', axis: 'X', sign: 1, placement: 'right' },
-  { label: '↓ Y+ 前', axis: 'Y', sign: 1, placement: 'down' },
-  { label: 'Z+ 上', axis: 'Z', sign: 1 },
-  { label: 'Z− 下', axis: 'Z', sign: -1 },
+  ['Y', 1, 'up'], ['X', -1, 'left'], ['X', 1, 'right'], ['Y', -1, 'down'],
+  ['Z', 1, 'raise'], ['Z', -1, 'lower'],
 ];
 
-function limitIndicator(key, label, tripped) {
-  const dot = tripped === true ? 'near' : tripped === false ? 'ok' : '';
-  const state = tripped === true ? 'triggered' : tripped === false ? 'clear' : 'unknown';
-  const status = tripped === true ? '已触发' : tripped === false ? '未触发' : '未知';
-  return '<div class="jog-console-z-limit' + (tripped === true ? ' triggered' : '') +
-    '" data-limit-axis="' + key + '" data-limit-state="' + state + '"><mcv-dot state="' + dot +
-    '" label="' + e(label + ' · ' + status) + '"></mcv-dot><span>' + e(label) +
-    '</span><small>' + e(status) + '</small></div>';
+function sensor(s, key, online) {
+  const fitted = s.z_limit_fitted?.[key] ?? Object.hasOwn(s.z_limits || {}, key);
+  if (!fitted) return { value: 'unfitted', text: '未装' };
+  const reading = online ? s.z_limits?.[key] : null;
+  return reading === true ? { value: 'triggered', text: '已触发' }
+    : reading === false ? { value: 'clear', text: '未触发' }
+    : { value: 'unknown', text: '未知' };
+}
+
+function sensorText(key, label, sensor, suffix = '') {
+  const fitted = sensor.value !== 'unfitted';
+  return '<span class="' + (fitted ? 'jog-console-z-limit ' + sensor.value : 'manual-unfitted') + '"' +
+    (fitted ? ' data-limit-axis="' + key + '" data-limit-state="' + sensor.value + '"' : '') + '>' +
+    label + '：' + sensor.text + e(suffix) + '</span>';
+}
+
+function powerBlocked(s) {
+  return s.mode === 'real' && (s.motor_power === false || (s.motor_power_required && s.motor_power !== true));
+}
+
+function zGuard(s, online, steps) {
+  const upper = sensor(s, 'up', online), lower = sensor(s, 'down', online);
+  const soft = s.z_soft_limit;
+  const needsSoft = s.mode === 'real' && lower.value === 'unfitted';
+  const known = online && s.position?.known && Number.isInteger(s.position.z_steps);
+  const remaining = known && Number.isInteger(soft?.remaining_steps) ? soft.remaining_steps : null;
+  const cap = soft?.max_down_steps;
+  let reason = '';
+  if (needsSoft) {
+    if (!soft?.enabled) reason = '软件限位未启用';
+    else if (upper.value !== 'clear') reason = '请检查上限位';
+    else if (!known || remaining === null) reason = '位置未知，请人工归零';
+    else if (!soft.ready) reason = soft.reason || '软件限位尚未就绪';
+    else if (!Number.isInteger(cap) || cap <= 0) reason = '单次上限未配置';
+    else if (steps > cap) reason = '单次最多 ' + cap + ' 步';
+    else if (steps > remaining) reason = '步长超出余量';
+  }
+  const suffix = needsSoft ? (soft?.enabled ? '（软件限位）' : '（软件限位未启用）') : '';
+  const detail = needsSoft && soft?.enabled
+    ? (remaining === null ? '余量未知' : '余 ' + remaining + ' 步') + (reason ? ' · ' + reason : '') : '';
+  return {upper, lower, reason, suffix, detail};
 }
 
 export class ManualControlPage extends KnobControls {
   constructor(root, bridge) {
     super(root, { ...bridge, embedded: true });
     this.abort = new AbortController();
-    this.renderedSections = new Map();
+    this.steps = 100;
     this._renderLayout();
-    this.bindKnob();
     this.root.addEventListener('click', event => this._click(event), { signal: this.abort.signal });
+    this.root.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && this.menu.open) {
+        event.stopPropagation();
+        this.menu.open = false;
+        this.menu.querySelector('summary').focus();
+      }
+    }, {signal: this.abort.signal});
   }
 
   _renderLayout() {
     this.root.innerHTML = `
       <section class="page jog-console manual-control">
-        <div class="page-head manual-control-heading">
-          ${button('← 返回流程', 'tool.back', {}, 'text-button')}
-          <h1>手动控制</h1>
-        </div>
+        <header class="manual-control-heading">
+          <div><h1>手动控制</h1><span data-bridge-mode></span></div>
+          <strong data-arm-status role="status"></strong>
+          <div data-readings aria-label="三轴位置（步）"></div>
+          <div class="manual-sensors"><strong data-manual-upper></strong><span data-motor-power></span></div>
+          ${button('停止', 'stop', {}, 'danger global-stop')}
+          ${button('退出', 'tool.back', {}, 'manual-exit')}
+        </header>
         <div class="manual-control-grid">
-          <section class="manual-preview" aria-label="相机画面" data-manual-camera></section>
-          <div class="manual-rotary stack">
-            <section class="card stack" aria-label="旋钮控制">
-              <div class="knob-test-axes" data-axes role="group" aria-label="轴选择"></div>
-              <div class="knob-test-gears" data-gears role="group" aria-label="步长档位"></div>
-              <div class="row manual-bridge-actions" data-bridge-actions></div>
-            </section>
-            <mcv-touch-knob></mcv-touch-knob>
-            <section class="card stack" aria-label="计数位置">
-              <div class="knob-test-readings jog-console-readings" data-readings></div>
-              <p class="muted">计数零点（人工）· 非物理限位</p>
-              <p class="muted">人工归零前，确认 Z 已在最低点。</p>
-              <section aria-label="Z 轴点动" data-z-limit-indicators></section>
-              <div class="knob-test-status-grid" data-status-grid></div>
-            </section>
-          </div>
-        </div>
-        <div class="manual-lower-controls">
-          <details class="card manual-directions" data-direction-fold>
-            <summary>方向按钮点动</summary>
-            <div class="manual-direction-grid">
-              <div class="jog-console-pad" data-xy-directions role="group" aria-label="XY 点动方向"></div>
-              <div class="jog-console-z-directions" data-z-directions role="group" aria-label="Z 轴点动方向"></div>
+          <section class="manual-preview" aria-label="相机画面"><mcv-live-view compact></mcv-live-view></section>
+          <section class="manual-axes" aria-label="三轴控制">
+            <div class="manual-axis-heading">
+              <h2>三轴控制</h2>
+              <span role="status" data-manual-reason></span>
+              <details class="manual-menu">
+                <summary>更多</summary>
+                <div class="manual-popover">
+                  <p>人工归零前，确认 Z 已在最低点。计数零点不代表物理限位。</p>
+                  <div data-bridge-actions></div>
+                  <details data-receipt-fold><summary>点动回执</summary><div data-intent-log></div></details>
+                </div>
+              </details>
             </div>
-          </details>
-          <div data-mock-slide></div>
+            <div class="manual-direction-grid">
+              <div class="jog-console-pad" data-xy-directions role="group" aria-label="XY 点动方向">
+                <span aria-hidden="true">XY</span>
+              </div>
+              <div class="manual-z-pad" data-z-directions role="group" aria-label="Z 轴点动方向">
+                <span aria-hidden="true">Z</span>
+              </div>
+            </div>
+            <div class="manual-limits">
+              <div><span>X 限位：未装（占位）</span><span>Y 限位：未装（占位）</span></div>
+              <div class="jog-console-z-limits" data-z-limit-indicators role="group" aria-label="Z 轴限位状态"></div>
+            </div>
+          </section>
         </div>
-        <p class="muted jog-console-reason" role="status" data-manual-reason></p>
-        <details class="card manual-receipts" data-receipt-fold>
-          <summary>点动回执</summary>
-          <div class="knob-test-log-list" data-intent-log></div>
-        </details>
-      </section>
-    `;
+        <footer class="manual-foot">
+          <div class="manual-presets"><h2>步长</h2><div data-gears role="group" aria-label="步长档位"></div></div>
+          ${button('自动对焦', 'open-prefocus', {}, 'manual-focus')}
+          <div data-arm-action></div>
+        </footer>
+      </section>`;
+    this.menu = this.root.querySelector('.manual-menu');
+    this.root.querySelector('[data-gears]').innerHTML = presets.map(steps =>
+      button(steps + ' 步', 'gear', {steps})).join('');
+    this.directions = directions.map(([axis, sign, placement]) => {
+      const host = this.root.querySelector(axis === 'Z' ? '[data-z-directions]' : '[data-xy-directions]');
+      host.insertAdjacentHTML('beforeend', button(axis + (sign > 0 ? '+' : '−'), 'jog.direction',
+        { axis, sign }, 'jog-console-direction jog-console-' + placement, true));
+      return {node: host.lastElementChild, axis, sign};
+    });
   }
 
   updateState(state, online) {
-    if (state) this._accept(state, online);
-    else this._syncKnobState();
-    updateCameraView(this.root.querySelector('[data-manual-camera]'), state || {}, { online });
+    const newlyStopped = state?.stopped && !this.state?.stopped;
+    if (state && !this._accept(state, online)) return;
+    if (!state) this._renderControls();
+    const viewer = this.root.querySelector('mcv-live-view');
+    const shell = this.root.closest('mcv-shell');
+    viewer.data = {state: state || {}, online, send: (intent, args) => shell.send(intent, args)};
+    if (state?.confirmation || newlyStopped || !online) this.menu.open = false;
   }
 
   dispose() {
@@ -87,33 +141,67 @@ export class ManualControlPage extends KnobControls {
     super.dispose();
   }
 
+  cancelPending({ pause = false } = {}) {
+    this.cancelVersion += 1;
+    this.declinedInFlight = true;
+    this.jogSendPaused = pause;
+    this._syncKnobState();
+  }
+
+  _syncKnobState() {
+    if (!this.disposed) this._renderControls();
+  }
+
   _click(event) {
     const target = event.target.closest('button[data-action]');
+    if (this.menu.open && !this.menu.contains(event.target)) {
+      this.menu.open = false;
+      if (target?.dataset.action === 'jog.direction') {
+        event.stopPropagation();
+        return;
+      }
+    }
     if (!target || target.disabled) return;
     const { action, args } = target.dataset;
     if (action === 'jog.direction') {
       event.stopPropagation();
       this._sendDirection(JSON.parse(args));
-    } else if (['axis', 'gear', 'zero', 'arm', 'disarm', 'reset'].includes(action)) {
+    } else if (action === 'gear') {
       event.stopPropagation();
+      const {steps} = JSON.parse(args);
+      if (presets.includes(steps)) this.steps = steps;
+      this._renderControls();
+    } else if (['zero', 'arm', 'disarm', 'reset'].includes(action)) {
+      event.stopPropagation();
+      this.menu.open = false;
       this._handleAction(action, JSON.parse(args || '{}'));
+    } else if (action === 'slide.open') {
+      this.menu.open = false;
     }
   }
 
-  _directionReason({ axis, sign }) {
+  _directionReason({ axis, sign }, guard) {
     const reason = this.jogBlockedReason(axis);
-    if (reason || axis !== 'Z') return reason;
+    if (reason) return reason;
+    if (powerBlocked(this.state)) return '电机电源未接通或未知';
+    if (axis !== 'Z') return '';
     const z = this.state.position.z_steps;
-    const upper = this.state.max_steps ?? 20000;
-    if (sign < 0 && z <= 0) return 'Z 已到下界';
-    if (sign > 0 && z >= upper) return 'Z 已到上界';
+    if (guard.upper.value === 'triggered') return 'Z 上限位已触发';
+    if (guard.upper.value === 'unknown') return 'Z 上限位状态未知';
+    if (sign < 0) {
+      if (guard.lower.value === 'triggered') return 'Z 下限位已触发';
+      if (guard.lower.value === 'unknown') return 'Z 下限位状态未知';
+      if (guard.reason) return guard.reason;
+      if (z <= 0) return 'Z 已到下界';
+    }
+    if (sign > 0 && z >= (this.state.max_steps ?? 20000)) return 'Z 已到上界';
     return '';
   }
 
   _sendDirection({ axis, sign }) {
-    const direction = directions.find(item => item.axis === axis && item.sign === sign);
-    if (!direction || this._directionReason(direction)) return;
-    const steps = gearsForAxis(axis, this._stepsPerMmXY)[this.gearIndexByAxis[axis]].value;
+    const direction = this.directions.find(item => item.axis === axis && item.sign === sign);
+    if (!direction || this._directionReason(direction, zGuard(this.state, this.online, this.steps))) return;
+    const steps = this.steps;
     const args = axis === 'Z' ? { direction: sign > 0 ? 'UP' : 'DOWN', steps }
       : { dx: axis === 'X' ? sign : 0, dy: axis === 'Y' ? sign : 0, steps };
     const row = this._recordLog(axis + (sign > 0 ? '+' : '−') + ' · ' + steps + ' 步', '方向');
@@ -123,37 +211,62 @@ export class ManualControlPage extends KnobControls {
     });
   }
 
-  _renderDirection(direction) {
-    const { label, axis, sign, placement } = direction;
-    const reason = this._directionReason(direction);
-    return button(label, 'jog.direction', { axis, sign },
-      'jog-console-direction' + (placement ? ' jog-console-' + placement : ''), Boolean(reason), reason);
-  }
-
-  _updateSection(selector, html) {
-    if (this.renderedSections.get(selector) === html) return;
-    this.root.querySelector(selector).innerHTML = html;
-    this.renderedSections.set(selector, html);
-  }
-
   _renderControls() {
-    super._renderControls();
     const s = this.state || {};
-    this._updateSection('[data-xy-directions]', directions.filter(d => d.axis !== 'Z').map(d => this._renderDirection(d)).join(''));
-    this._updateSection('[data-z-directions]', directions.filter(d => d.axis === 'Z').map(d => this._renderDirection(d)).join(''));
-    const limits = [['up', '上限位'], ['down', '下限位']].filter(([key]) => Object.hasOwn(s.z_limits || {}, key));
-    this._updateSection('[data-z-limit-indicators]', limits.length
-      ? '<div class="jog-console-z-limits" role="group" aria-label="Z 轴限位状态">' +
-        limits.map(([key, label]) => limitIndicator(key, label, s.z_limits[key])).join('') + '</div>'
-      : '');
-    this._updateSection('[data-mock-slide]', s.mode === 'mock'
-      ? button('无目标滑动微调 →', 'slide.open', { id: null }, '', !this.online || s.busy || s.stopped || this.sending)
-      : '');
-    const reason = this.jogBlockedReason(this.axis);
-    const boundary = this.knob.data.zBoundary;
-    const zReason = boundary === 'lower' ? 'Z 已到下界' : boundary === 'upper' ? 'Z 已到上界' : '';
-    const label = reason || zReason;
-    const status = this.root.querySelector('[data-manual-reason]');
-    if (status.textContent !== label) status.textContent = label;
+    const get = selector => this.root.querySelector(selector);
+    const text = (sel, value) => {
+      const node = get(sel);
+      if (node.textContent !== value) node.textContent = value;
+    };
+    const guard = zGuard(s, this.online, this.steps);
+    const offline = !this.online || !this.state;
+    const locked = offline || s.busy || s.confirmation || this.sending;
+    const blocked = locked || this.contextBlocked;
+    const canArm = !blocked && !s.stopped && s.position?.known && !powerBlocked(s);
+    text('[data-bridge-mode]', s.mode === 'real' ? '实机 · 急停待验' : s.mode === 'mock' ? '模拟' : '离线');
+    text('[data-arm-status]', offline ? '武装未知' : s.stopped ? '已停止' : !s.armed ? '未武装'
+      : s.arm_scope === 'workflow' ? '流程已武装' : s.arm_mode === 'session' ? '持续已武装' : '单次已武装');
+    get('[data-arm-status]').classList.toggle('is-armed', !!(!offline && s.armed));
+    const p = s.position || {};
+    this._setMarkup(get('[data-readings]'), ['X','Y','Z'].map(axis => {
+      const value = p[axis.toLowerCase() + '_steps'];
+      const reading = !offline && p.known && Number.isInteger(value) ? value : '—';
+      return '<span data-axis-reading="' + axis + '">' + axis + ' ' + reading + '</span>';
+    }).join('') + ' 步');
+    text('[data-manual-upper]', 'Z 上限位：' + guard.upper.text);
+    get('[data-manual-upper]').classList.toggle('triggered', guard.upper.value === 'triggered');
+    text('[data-motor-power]', s.mode !== 'real' || !('motor_power' in s || s.motor_power_required) ? ''
+      : !offline && s.motor_power === true ? '电机电源已接通'
+      : !offline && s.motor_power === false ? '电机电源未接通' : '电机电源未知');
+    this._setMarkup(get('[data-z-limit-indicators]'), sensorText('up','Z 上限位',guard.upper)
+      + sensorText('down','Z 下限位',guard.lower,guard.suffix));
+    this._setMarkup(get('[data-bridge-actions]'), [
+      button('人工归零','zero',{},'',blocked),
+      button('持续武装','arm',{mode:'session'},'',!canArm || s.armed),
+      button('复位','reset',{},'',locked || !s.stopped),
+      s.mode === 'mock' ? button('滑动微调','slide.open',{id:null},'',blocked || s.stopped) : '',
+    ].join(''));
+    this._setMarkup(get('[data-arm-action]'), s.armed
+      ? button('解除武装','disarm',{},'manual-disarm',!!locked)
+      : button('武装','arm',{},'manual-arm',!canArm,'单次武装，点动前仍需确认'));
+    const focus = get('.manual-focus');
+    const scanned = s.panorama || !['idle','live'].includes(s.phase);
+    focus.disabled = !!(blocked || s.stopped || scanned);
+    focus.title = scanned ? '请先结束当前轮次，再从扫描起点对焦' : '前往对焦设置，不会自动运动';
+    for (const {node, axis, sign} of this.directions) {
+      node.title = this._directionReason({axis, sign}, guard);
+      node.disabled = !!node.title;
+    }
+    for (const node of this.root.querySelectorAll('[data-gears] button')) {
+      const selected = this.steps === JSON.parse(node.dataset.args).steps;
+      node.classList.toggle('selected', selected);
+      node.setAttribute('aria-pressed', String(selected));
+      node.disabled = !!(s.busy || s.confirmation || this.sending);
+    }
+    const reason = offline ? '桥未连接' : s.stopped ? '更多 → 复位' : powerBlocked(s) ? '请检查电源'
+      : this.contextBlocked ? '请先结束微调' : !p.known ? '更多 → 人工归零'
+      : this.jogSendPaused && s.armed ? '请先解除武装' : guard.detail || (scanned ? '本轮已扫描' : '');
+    text('[data-manual-reason]', reason);
+    this._renderLogs();
   }
 }

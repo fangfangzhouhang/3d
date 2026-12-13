@@ -253,6 +253,7 @@ class Bridge:
                                      focus_threshold=focus_threshold(cfg.get("dataset_focus_threshold")))
         self.state["scan"] = None
         self.state["target_focus"] = None
+        self.state["scan_focus"] = None
         self.state["workflow"] = None
         light_port = cfg.get("light_port", "COM21")
         if mode == "real" and isinstance(light_port, str):
@@ -376,6 +377,7 @@ class Bridge:
             self._log(f"Web Kiosk 已启动 · Real 点动 · {serial_port} · 等待归零、武装和确认")
         previous = self.state.get("workflow")
         if previous:
+            self.state["scan_focus"] = copy.deepcopy(previous.get("scan_focus"))
             previous.setdefault("visits", [])
             previous.setdefault("decisions", [])
             if previous.get("adaptive"):
@@ -819,6 +821,7 @@ class Bridge:
             data["capture"] = self.capture_store.snapshot()
             data["dataset"].update(self.capture_store.dataset_snapshot())
             data["focus_requirements"] = self._focus_requirements()
+            data["focus_requirements"]["preflight_reason"] = self._prefocus_reason(data["focus_requirements"])
             data["focus_requirements"].update(strategy=self._focus_config.search_mode,
                 score=self._focus_config.score_method, coarse=self._focus_config.coarse_step_um,
                 fine=self._focus_config.fine_step_um, half=self._focus_config.search_half_window_um)
@@ -1612,15 +1615,90 @@ class Bridge:
         elif notice.exists():
             _write_json(notice, {})
 
+    def _prefocus_reason(self, requirements):
+        # The optional soft-limit policy owns descent authorization. Do not
+        # invent a fitted switch when running on the upper-switch-only board.
+        if not requirements.get("down_ready", requirements["lower_limit_fitted"]):
+            return requirements.get("down_reason") or "Z 下限位未装，下行尚未放行。可人工跳过对焦"
+        if not self.position_cache.get("known") or self.position_cache.get("z_steps") is None:
+            return "请在扫描起点人工对位并归零"
+        if self._z_limits_enabled() and (self._z_limits or {}).get("up") is True:
+            return "Z 上限位已触发，请先检查设备"
+        if not requirements["camera_ready"]:
+            return "对焦需要真实相机画面，请检查连接"
+        if not requirements["z_window_ready"]:
+            return f"请先粗调 Z 到 {requirements['min_z_um']:g}–{requirements['max_z_um']:g} µm"
+        if not requirements["armed_session"] or not self.controller.workflow_armed:
+            return "请先启用流程武装，再逐段确认对焦"
+        return ""
+
+    def _request_scan_focus(self, args, *, skip):
+        if args or self.state["phase"] != "live" or self.state["treatment"]:
+            raise IntentError("FOCUS_PHASE", "请在新一轮扫描前打开实时画面")
+        position = self.sink.position()
+        if position.xy() is None or position.z_steps is None or not position.reference_epoch:
+            raise IntentError("POSITION_UNKNOWN", "请在扫描起点人工对位并归零")
+        reason = self._prefocus_reason(self._focus_requirements())
+        if skip:
+            previous = self.state["scan_focus"] or {}
+            attempt = secrets.token_hex(12)
+            record = dict(status="skipped", attempt_id=attempt, target_id="@scan",
+                message="已人工跳过对焦，扫描将保持当前 Z 高度", reason="operator_skip",
+                skipped_at=evidence_store.utc(), evidence="operator_skip", physical_effect_verified=False,
+                previous={key: previous.get(key) for key in
+                          ("status", "reason", "message", "attempt_id", "record", "record_sha256")},
+                preflight_reason=reason, z_focus_um=None, Z_focus=None, samples=[],
+                xy_target_steps=list(position.xy()), z_steps=position.z_steps,
+                reference_epoch=position.reference_epoch)
+            from demo.capture_store import _write_json
+            try:
+                path = self.root / "focus" / f"{attempt}.json"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                _write_json(path, record)
+                record.update(record=path.relative_to(self.root).as_posix(),
+                              record_sha256=evidence_store.digest(path))
+            except OSError as exc:
+                raise IntentError("FOCUS_RECORD", "无法保存跳过记录，请检查存储后重试") from exc
+            self.state["scan_focus"] = record
+            self._log(record["message"])
+            return
+        if reason:
+            raise IntentError("SCAN_FOCUS_BLOCKED", reason)
+        if not self.controller.workflow_activity():
+            raise IntentError("JOG_NOT_ARMED", "请重新启用流程武装")
+        self.state["scan_focus"] = dict(status="focusing", message="正在扫描起点对焦，请确认各段运动",
+                                        Z_focus=None, xy_target_steps=list(position.xy()))
+        self._launch(lambda gen: self._focus_target(gen, {"id": "@scan"}, position.xy(),
+                                                     scan_origin=position))
+
+    @staticmethod
+    def _same_scan_origin(position, focus):
+        return (focus.get("status") in ("focused", "skipped") and position.xy() is not None
+                and list(position.xy()) == focus.get("xy_target_steps")
+                and position.reference_epoch and position.reference_epoch == focus.get("reference_epoch")
+                and position.z_steps is not None and position.z_steps == focus.get("z_steps"))
+
     def _request_scan(self, args):
         from demo.xy_scan import find_out_of_range_tile, parse_xy_travel_box_steps, plan_scan, scan_footprint
 
         size = args.get("size_mm", 3)
-        if set(args) - {"size_mm"} or type(size) is not int or size not in (3, 5):
+        focus_first = args.get("focus_first", False)
+        if (set(args) - {"size_mm", "focus_first"} or type(focus_first) is not bool
+                or type(size) is not int or size not in (3, 5)):
             raise IntentError("SCAN_RANGE", "请选择 3×3 mm 或 5×5 mm", 400)
-        origin = self.sink.position().xy()
+        position = self.sink.position()
+        origin = position.xy()
+        # Legacy direct scans have no pre-scan choice. A live choice cannot
+        # be bypassed by dropping the focus_first field on a retry.
+        scan_focus = copy.deepcopy(self.state["scan_focus"])
+        if (focus_first or scan_focus) and not self._same_scan_origin(position, scan_focus or {}):
+            if self.state["phase"] == "review":
+                raise IntentError("STALE_SCAN_FOCUS", "已离开原扫描起点，请开始新一轮并重新确认对焦")
+            raise IntentError("STALE_SCAN_FOCUS", "请在当前起点重新对焦或人工确认跳过")
         if origin is None:
             raise IntentError("POSITION_UNKNOWN", "扫描前请先人工对位并归零")
+        if scan_focus and not self.controller.workflow_armed:
+            raise IntentError("SCAN_NOT_ARMED", "请先启用流程武装，再开始扫描")
         if not self.controller.armed or self.controller.arm_mode != "session":
             raise IntentError("SCAN_NOT_ARMED", "扫描前请启用持续武装，并确认每段运动")
         if self.mode == "real" and (self._camera_provider is None or self._camera_provider.preview() is None):
@@ -1652,7 +1730,7 @@ class Bridge:
 
         def run_scan(generation):
             try:
-                self._scan(generation, plan, signs, footprint=footprint)
+                self._scan(generation, plan, signs, footprint=footprint, scan_focus=scan_focus)
             except Exception as exc:
                 # Only roll back an unfinished scan view. A concurrent stop
                 # owns its own phase. Keep any partial files for diagnosis.
@@ -1671,11 +1749,11 @@ class Bridge:
 
         # A legacy caller may already have a live continuous grant. Promote
         # it only after this bridge has validated an actual six-step scan.
-        if not self.controller.workflow_activity(begin=True):
+        if not self.controller.workflow_activity(begin=not scan_focus):
             raise IntentError("SCAN_NOT_ARMED", "扫描前请重新持续武装")
         self._launch(run_scan)
 
-    def _scan(self, generation, plan, signs, *, footprint=None):
+    def _scan(self, generation, plan, signs, *, footprint=None, scan_focus=None):
         import cv2
 
         from demo.jog_panel import JogIntent
@@ -1693,6 +1771,8 @@ class Bridge:
         with self.lock:
             if not self._alive(generation) or origin is None:
                 return
+            if scan_focus and not self._same_scan_origin(self.sink.position(), scan_focus):
+                raise IntentError("STALE_SCAN_FOCUS", "起点已变化，请重新对焦或人工跳过")
             self.state.update(phase="scanning", step=0, selected=None, targets=[], report=None,
                 panorama=None, rounds=[], current_round=0, recheck=None, frame=None, focus=None,
                 adjustment_history=[], treatment=None, error=None, target_focus=None,
@@ -1703,16 +1783,33 @@ class Bridge:
                           footprint=footprint))
             self.manual_contexts.clear()
             self.dataset_sources = {}
+            if scan_focus:
+                self.state["workflow"].update(order="focus_first", scan_focus=scan_focus,
+                                              page=2, formal=True)
+                self.state["scan"]["fixed_z_steps"] = scan_focus["z_steps"]
             # Invalidate the old review before writing any new tiles. If later
             # storage fails too, a restart still sees an interrupted scan.
             self._save_scan_checkpoint(scan_id)
             self._publish()
 
+        # A workflow grant can survive a rejected confirmation. In the new
+        # sequence stop this scan instead of asking for the next tile, without
+        # extending or revoking the operator's grant.
+        segment_declined = False
+
         def cancelled():
             with self.lock:
-                return not self._alive(generation) or not self.controller.armed
+                if segment_declined or not self._alive(generation) or not self.controller.armed:
+                    return True
+                if scan_focus:
+                    current = self.sink.position()
+                    if (current.xy() is None or current.z_steps != scan_focus["z_steps"]
+                            or current.reference_epoch != scan_focus["reference_epoch"]):
+                        return True
+                return False
 
         def move_to(tile):
+            nonlocal segment_declined
             current = self.sink.position().xy()
             if current is None or cancelled():
                 return False
@@ -1722,8 +1819,11 @@ class Bridge:
                 return True
             self._jog(generation, JogIntent((x > 0) - (x < 0), (y > 0) - (y < 0),
                                             max(abs(x), abs(y)), axis_steps=(abs(x), abs(y))))
-            return (not cancelled() and self.sink.last_result is not None
-                    and self.sink.last_result.status == "sent" and self.sink.position().xy() == target)
+            reached = (not cancelled() and self.sink.last_result is not None
+                       and self.sink.last_result.status == "sent" and self.sink.position().xy() == target)
+            if scan_focus and not reached:
+                segment_declined = True
+            return reached
 
         def capture(tile):
             if mock_camera is not None:
@@ -1746,6 +1846,9 @@ class Bridge:
         manifest.update(scan_id=scan_id, stage_origin_steps=dict(x=origin[0], y=origin[1]),
                         stage_directions=dict(x=signs[0], y=signs[1]),
                         footprint=scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin))
+        if scan_focus:
+            manifest.update(fixed_z_steps=scan_focus["z_steps"], scan_focus_id=scan_focus["attempt_id"],
+                            scan_focus_status=scan_focus["status"])
         temporary = result.manifest_path.with_suffix(".tmp")
         temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         temporary.replace(result.manifest_path)
@@ -1766,6 +1869,8 @@ class Bridge:
                 if self._alive(generation) and not manifest["stopped"]:
                     self.state["targets"] = self.target_provider.detect(panorama, manifest)
                     self.state.update(phase="review", step=2)
+                    if scan_focus:
+                        self.state["workflow"]["page"] = 3
             if self._alive(generation) and (manifest["stopped"] or not manifest["frame_count"]):
                 self.state.update(phase="live", step=1,
                     error="扫描已中断，请核对位置和武装后重新扫描" if manifest["stopped"] else "扫描未取得有效图像，请检查相机")
@@ -1794,7 +1899,7 @@ class Bridge:
                     min_z_um=lower, max_z_um=upper,
                     armed_session=self.controller.armed and self.controller.arm_mode == "session")
 
-    def _request_target_focus(self, args):
+    def _request_target_focus(self, args, *, position_only=False):
         if set(args) != {"id"} or not isinstance(args["id"], str):
             raise IntentError("INVALID_ARGS", "需要已纳入的目标编号", 400)
         if self.state["phase"] != "review" or self.state["selected"] != args["id"]:
@@ -1805,14 +1910,28 @@ class Bridge:
         requirements = self._focus_requirements()
         if not requirements["scan_ready"]:
             raise IntentError("FOCUS_SCAN_REQUIRED", "请先从扫描拼接获得目标位坐标")
-        if not requirements["lower_limit_fitted"]:
-            raise IntentError("FOCUS_Z_LOWER_LIMIT", "对焦需 Z 双向运动，当前未确认安装 Z 下限位")
+        w = self.state.get("workflow") or {}
+        fixed = w.get("scan_focus")
+        if position_only != bool(fixed):
+            raise IntentError("FOCUS_ORDER", "当前流程请沿用本轮扫描的对焦顺序")
+        if fixed:
+            if (w.get("session") != self.session or w.get("page") != 4
+                    or fixed.get("status") not in ("focused", "skipped")
+                    or fixed.get("reference_epoch") != self.sink.position().reference_epoch):
+                raise IntentError("STALE_REFERENCE", "请进入本轮人工微调，参考点已变时请开始新一轮")
+            if self.sink.position().z_steps != fixed["z_steps"]:
+                raise IntentError("STALE_SCAN_Z", f"请核对安全高度并手动回到扫描 Z {fixed['z_steps']} 步")
+        elif not requirements.get("down_ready", requirements["lower_limit_fitted"]):
+            raise IntentError("FOCUS_Z_LOWER_LIMIT", requirements.get("down_reason") or
+                              "对焦需 Z 双向运动，当前未确认安装 Z 下限位")
         if not requirements["camera_ready"]:
             raise IntentError("FOCUS_CAMERA_REQUIRED", "对焦需要真实相机新帧")
         if self.sink.position().xy() is None or self.sink.position().z_steps is None:
             raise IntentError("POSITION_UNKNOWN", "请人工归零，建立 XYZ 参考点")
-        if not requirements["z_window_ready"]:
+        if not fixed and not requirements["z_window_ready"]:
             raise IntentError("FOCUS_Z_WINDOW", f"请粗调 Z 到 {requirements['min_z_um']:g}–{requirements['max_z_um']:g} µm")
+        if fixed and not self.controller.workflow_armed:
+            raise IntentError("JOG_NOT_ARMED", "请先启用流程武装，再定位到目标")
         if not requirements["armed_session"]:
             raise IntentError("JOG_NOT_ARMED", "请先持续武装，再移到目标并对焦")
         panorama = self.state["panorama"]
@@ -1825,12 +1944,11 @@ class Bridge:
         current = self.sink.position().xy()
         if sum(abs(wanted - actual) for wanted, actual in zip(destination, current)) > self._focus_config.max_xy_travel_pulses:
             raise IntentError("FOCUS_XY_TRAVEL", "目标超过本次移位预算，请先用点动移近再对焦")
-        w = self.state.get("workflow") or {}
         if w.get("reference_epoch") and w["reference_epoch"] != self.sink.position().reference_epoch:
             raise IntentError("STALE_REFERENCE", "扫描参考点已变，请重新扫描")
         self._publish_target_focus(target, "positioning", "移到目标，等待各段运动确认")
         self._save_session()
-        self._launch(lambda generation: self._focus_target(generation, target, destination))
+        self._launch(lambda generation: self._focus_target(generation, target, destination, fixed=fixed))
 
     def _publish_target_focus(self, target, status, message, **details):
         focus = dict(target_id=target["id"], status=status, message=message, Z_focus=None, **details)
@@ -1841,7 +1959,7 @@ class Bridge:
         self.state["target_focus"] = focus
         self._publish()
 
-    def _focus_target(self, generation, target, destination):
+    def _focus_target(self, generation, target, destination, *, scan_origin=None, fixed=None):
         from demo.autofocus import FocusSourceError, run_focus
         from demo.jog_panel import JogIntent, ZJogIntent, Z_STEPS_PER_MM
         from demo.workflow_focus import WorkflowFocusSource
@@ -1881,7 +1999,16 @@ class Bridge:
             move(ZJogIntent(direction, steps))
 
         try:
-            for axis, target_steps in enumerate(destination):
+            if scan_origin:
+                current = self.sink.position()
+                if (current.xy() != destination or current.z_steps != scan_origin.z_steps
+                        or current.reference_epoch != scan_origin.reference_epoch):
+                    raise FocusSourceError("POSITION_UNKNOWN", "扫描起点已变化，请重新确认")
+                reason = self._prefocus_reason(self._focus_requirements())
+                if reason:
+                    raise FocusSourceError("SCAN_FOCUS_BLOCKED", reason)
+            # Origin focus can never reposition the XY stage.
+            for axis, target_steps in enumerate(() if scan_origin else destination):
                 current = self.sink.position().xy()
                 if current is None:
                     raise FocusSourceError("POSITION_UNKNOWN", "无法确认 XY 位置")
@@ -1894,16 +2021,39 @@ class Bridge:
                     if after is None or after[axis] != current[axis] + signed:
                         raise FocusSourceError("FOCUS_XY_INCOMPLETE", "已确认 XY 脉冲与目标位置不一致")
                     current, remaining = after, target_steps - after[axis]
-            with self.lock:
-                self._publish_target_focus(target, "focusing", "XY 已到位，正在采集 Z 焦栈")
-            source = WorkflowFocusSource(config, get_z_steps=lambda: self.sink.position().z_steps,
-                jog_z=jog_z, capture=capture, cancelled=cancelled, steps_per_mm=Z_STEPS_PER_MM,
-                mock_frame=self.frames.preview() if self.mode == "mock" else None)
-            result = run_focus(source, config, cancelled=cancelled, target_id=target["id"])
+            if fixed:
+                current = self.sink.position()
+                if (cancelled() or not self.controller.armed or current.xy() != destination
+                        or current.z_steps != fixed["z_steps"]
+                        or current.reference_epoch != fixed["reference_epoch"]):
+                    raise FocusSourceError("STALE_SCAN_Z", "位置或授权变化，请确认后重新定位")
+                # An XY receipt refers to the original focus. It is not a second
+                # measurement at this target and never requests a Z pulse.
+                result = dict(status=fixed["status"], z_focus_um=fixed["Z_focus"],
+                              reason=fixed.get("reason"), samples=[], moves=[], source="scan_origin",
+                              scan_focus_id=fixed["attempt_id"], z_steps=current.z_steps)
+                evidence = "camera_scan_position" if self.mode == "real" else "mock_scan_position"
+            else:
+                if not scan_origin:
+                    with self.lock:
+                        self._publish_target_focus(target, "focusing", "XY 已到位，正在采集 Z 焦栈")
+                source = WorkflowFocusSource(config, get_z_steps=lambda: self.sink.position().z_steps,
+                    jog_z=jog_z, capture=capture, cancelled=cancelled, steps_per_mm=Z_STEPS_PER_MM,
+                    mock_frame=self.frames.preview() if self.mode == "mock" else None)
+                result = run_focus(source, config, cancelled=cancelled, target_id=target["id"])
+                if scan_origin:
+                    current = self.sink.position()
+                    if (cancelled() or not self.controller.armed or current.xy() != destination
+                            or current.reference_epoch != scan_origin.reference_epoch
+                            or result["status"] == "focused" and current.z_steps != round(
+                                result["z_focus_um"] * Z_STEPS_PER_MM / 1000)):
+                        raise FocusSourceError("STALE_SCAN_Z", "位置或授权变化，请重新对焦或人工跳过")
         except (FocusSourceError, OSError, TimeoutError, ValueError) as exc:
             result = dict(status="cancelled" if cancelled() else "failed", z_focus_um=None,
                           reason=getattr(exc, "reason", "source_error"), detail=str(exc), samples=[], moves=[])
 
+        if scan_origin:
+            result.update(z_steps=self.sink.position().z_steps, reference_epoch=scan_origin.reference_epoch)
         attempt_id = secrets.token_hex(12)
         result.update(target_id=target["id"], xy_target_steps=list(destination), evidence=evidence,
                       attempt_id=attempt_id, light=dict(enabled=start_light[0], percent=start_light[1]),
@@ -1921,21 +2071,37 @@ class Bridge:
         except (OSError, TypeError, ValueError) as exc:
             record_path = None
             result["record_error"] = str(exc)
-            if result["status"] == "focused":
+            if result["status"] in ("focused", "skipped"):
                 result.update(status="failed", reason="focus_record_failed", z_focus_um=None,
                               detail="对焦记录保存失败，请检查存储路径和可用空间后重试")
         with self.lock:
             status = result["status"]
             message = ("已对焦" if status == "focused"
                        else result.get("detail") or result.get("reason") or "未取得有效焦点")
-            self._publish_target_focus(target, status, message, reason=result.get("reason"),
-                z_focus_um=result["z_focus_um"], confidence=result.get("confidence"),
-                evidence=evidence, record=record_path, record_error=result.get("record_error"),
-                record_sha256=record_hash if record_path else None,
+            details = dict(reason=result.get("reason"), z_focus_um=result["z_focus_um"],
+                confidence=result.get("confidence"), evidence=evidence, record=record_path,
+                record_error=result.get("record_error"), record_sha256=record_hash if record_path else None,
                 attempt_id=attempt_id, samples=result["samples"], xy_target_steps=list(destination),
                 settings=result.get("settings", {}))
-            self._save_session()
-            self._log(f"目标 {target['id']} · {message}")
+            if scan_origin:
+                if not self._alive(generation):
+                    status, details["z_focus_um"] = "cancelled", None
+                message = {"focused": "起点对焦完成，扫描将保持此 Z 高度",
+                           "low_confidence": "焦点置信度低，请重试或人工跳过",
+                           "cancelled": "对焦已取消，请核对位置后重试或人工跳过"}.get(
+                           status, "对焦未完成，请核对位置和授权后重试或人工跳过")
+                self.state["scan_focus"] = dict(status=status, message=message, Z_focus=details["z_focus_um"],
+                    z_steps=result["z_steps"], reference_epoch=result["reference_epoch"], **details)
+                self._log(message)
+            else:
+                if fixed:
+                    details.update(z_steps=result.get("z_steps"), source="scan_origin",
+                                   scan_focus_id=fixed["attempt_id"])
+                    if status in ("focused", "skipped"):
+                        message = "已到目标位，沿用扫描高度" if status == "focused" else "已到目标位，本轮已跳过对焦"
+                self._publish_target_focus(target, status, message, **details)
+                self._save_session()
+                self._log(f"目标 {target['id']} · {message}")
 
     def _calibration_action(self, action, args):
         from demo import kiosk_evidence as evidence
@@ -1985,9 +2151,12 @@ class Bridge:
             step = args["step"]
             if type(step) is not int or step not in (1, 2, 3, 4, 5):
                 raise IntentError("STEP_REQUIRED", "请选择有效步骤")
-            if step in (3, 4) and (not selected or not selected["included"]):
+            focus_first = w.get("order") == "focus_first"
+            if focus_first and step == 1:
+                raise IntentError("FOCUS_ORDER", "如需重新对焦，请开始新一轮")
+            if (step == 4 or step == 3 and not focus_first) and (not selected or not selected["included"]):
                 raise IntentError("TARGET_REQUIRED", "请先选中一个已纳入目标")
-            if step == 4 and selected.get("Z_focus") is None:
+            if step == 4 and not focus_first and selected.get("Z_focus") is None:
                 raise IntentError("FOCUS_REQUIRED", "请先完成所选目标的对焦")
             if step == 5 and self._workflow_blocked():
                 raise IntentError("WORKFLOW_NOT_READY", self._workflow_blocked())
@@ -2031,6 +2200,8 @@ class Bridge:
         from demo.xy_scan import parse_xy_travel_box_steps
         from microcleaning.control_system.planning.stage2_position import Z_MIN_STEPS, Z_MAX_STEPS
 
+        if (w.get("scan_focus") or {}).get("status") == "skipped":
+            raise IntentError("VISIT_NOT_READY", "本轮已跳过对焦，不能自动回位，可人工跳过复检并保存")
         requirements = self._focus_requirements()
         if not all(requirements[k] for k in ("camera_ready", "armed_session", "lower_limit_fitted", "scan_ready")):
             raise IntentError("VISIT_NOT_READY", "请检查相机、Z 下限位和持续武装")
@@ -2143,7 +2314,13 @@ class Bridge:
         if not included:
             return "请先纳入待清洗目标"
         for target in included:
-            if target.get("Z_focus") is None:
+            origin = self.state["workflow"].get("scan_focus")
+            if origin:
+                focus = target.get("focus") or {}
+                if (focus.get("scan_focus_id") != origin.get("attempt_id")
+                        or focus.get("status") != origin.get("status")):
+                    return f"请先定位到 {target['id']}，再检查微调"
+            elif target.get("Z_focus") is None:
                 return f"请先给 {target['id']} 自动对焦"
             attempt_id = (target.get("focus") or {}).get("attempt_id")
             if not attempt_id or not any(record.get("focus_attempt") == attempt_id
@@ -2223,6 +2400,8 @@ class Bridge:
                 light_at_finish={key: light.get(key) for key in ("enabled", "percent", "evidence")},
                 operator_error=self.state["error"], physical_effect_verified=False)
 
+            if workflow.get("scan_focus"):
+                report.update(order="focus_first", scan_focus=copy.deepcopy(workflow["scan_focus"]))
             if not rounds and "visits" in workflow:
                 visits = copy.deepcopy(workflow["visits"])
                 current = {v["visit_id"] for t in targets if t["included"] for v in visits
@@ -2883,7 +3062,7 @@ class Bridge:
                     self.state["error"] = None
                     self.state.update(phase="idle", camera=False, pump=False, stopped=False,
                         step=-1, selected=None, targets=[], report=None, frame=None, focus=None,
-                        panorama=None, scan=None, target_focus=None, current_round=0, rounds=[], recheck=None,
+                        panorama=None, scan=None, target_focus=None, scan_focus=None, current_round=0, rounds=[], recheck=None,
                         adjustment_history=[], treatment=None, workflow=None)
                     if self.mode == "real":
                         self.state["evidence"] = "mock"
@@ -2951,17 +3130,19 @@ class Bridge:
                     if args or self.mode != "real" or self.state["phase"] not in ("idle", "live", "review"):
                         raise IntentError("CAMERA_RESTART_UNAVAILABLE", "当前流程不能重新请求实机相机")
                     self._launch(self._restart_camera)
+                elif action in ("scan.focus", "scan.skipFocus"):
+                    self._request_scan_focus(args, skip=action == "scan.skipFocus")
                 elif action == "detect":
                     if self.state["phase"] != "live":
                         raise IntentError("INVALID_PHASE", "请先打开摄像头")
-                    if self.mode == "mock" and not args:
+                    if self.mode == "mock" and not args and not self.state["scan_focus"]:
                         self._launch(self._detect)
                     else:
                         self._request_scan(args)
                 elif action == "rescan":
                     if self.state["phase"] != "review":
                         raise IntentError("INVALID_PHASE", "仅全图审核时允许重新扫描")
-                    if self.mode == "mock" and not args:
+                    if self.mode == "mock" and not args and not self.state["scan_focus"]:
                         self.sink.disarm()
                         self._launch(self._detect)
                     else:
@@ -2985,8 +3166,8 @@ class Bridge:
                     self._publish()
                 elif action == "target.annotate":
                     self._annotate_target(args)
-                elif action == "target.focus":
-                    self._request_target_focus(args)
+                elif action in ("target.focus", "target.position"):
+                    self._request_target_focus(args, position_only=action == "target.position")
                 elif action in ("workflow.step", "workflow.adaptive", "workflow.align",
                                 "workflow.visit", "workflow.decide"):
                     self._six_action(action, args)

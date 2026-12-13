@@ -1,0 +1,25 @@
+00-entry {"width":1024,"height":600,"horizontal":[],"stop":true}
+00-compact-entry {"width":800,"height":480,"horizontal":[],"stop":true}
+00-compact-pin {"width":800,"height":480,"horizontal":[],"stop":true}
+00-compact-preview {"fit":"contain","position":"50% 50%","natural":[320,240],"shown":[346.66666666666663,260],"clear":true}
+00-compact-preview {"width":800,"height":480,"horizontal":[],"stop":true}
+00-compact-live {"fit":"contain","position":"50% 50%","natural":[320,240],"shown":[402.66666666666663,302],"clear":true}
+00-compact-live {"width":800,"height":480,"horizontal":[],"stop":true}
+00-compact-motion {"width":800,"height":480,"horizontal":[],"stop":true}
+00-compact-cancel {"width":800,"height":480,"horizontal":[],"stop":true}
+compact {"entry":{"height":294,"fullButton":true},"motion":{"honest":true,"readable":true,"stopHit":true},"cancelled":{"progress":"2 扫描全图","frame":"MOCK · 模拟扫描未完成 · 仅保留已采区域 · 待扫描","stopVisible":true}}
+01-short-scan {"width":1024,"height":600,"horizontal":[],"stop":true}
+.work .rail {"before":27,"limit":172,"after":172}
+scan-confirmations {"count":34}
+02-compact-draw {"width":800,"height":480,"horizontal":[],"stop":true}
+02-short-targets {"width":1024,"height":600,"horizontal":[],"stop":true}
+03-short-focus {"width":1024,"height":600,"horizontal":[],"stop":true}
+06-short-skip {"width":1024,"height":600,"horizontal":[],"stop":true}
+.six-history {"before":0,"limit":160,"after":160}
+fresh-dismissals {"scrim":true,"escape":true}
+07-short-tutorial {"width":1024,"height":600,"horizontal":[],"stop":true}
+07a-short-prepare {"width":1024,"height":600,"horizontal":[],"stop":true}
+08-short-measure {"width":1024,"height":600,"horizontal":[],"stop":true}
+09-short-missing {"width":1024,"height":600,"horizontal":[],"stop":true}
+10-short-hidden {"width":1024,"height":600,"horizontal":[],"stop":true}
+touch {"status":"passed"}

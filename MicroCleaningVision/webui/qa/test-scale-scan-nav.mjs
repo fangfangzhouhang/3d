@@ -105,7 +105,12 @@ async function startFixture(t, kioskConfig = {}, viewport = { width: 1280, heigh
     const deadline = Date.now() + timeoutMs;
     const seen = new Set();
     while (Date.now() < deadline) {
-      const snap = await page.evaluate(() => document.querySelector('mcv-shell')?.state);
+      // A full snapshot includes the entire base64 preview. Only move the
+      // status fields across the test runner boundary while polling for a reply.
+      const snap = await page.evaluate(() => {
+        const s = document.querySelector('mcv-shell')?.state;
+        return s && {busy:s.busy, phase:s.phase, confirmation:s.confirmation};
+      });
       if (snap && !snap.busy && !snap.confirmation) return snap;
       if (snap?.confirmation && !seen.has(snap.confirmation.id)) {
         seen.add(snap.confirmation.id);
@@ -119,37 +124,33 @@ async function startFixture(t, kioskConfig = {}, viewport = { width: 1280, heigh
   return { root, baseUrl, browser, context, page, pageErrors, intent, waitIdle, answerConfirm, answerUntilIdle };
 }
 
-test('S1: configured xy_steps_per_mm updates jog labels, DRO mm, and scan preview step counts together', async t => {
+test('S1: calibrated XY scale drives scan previews while manual buttons send explicit pulses', async t => {
   const fx = await startFixture(t, { scan: { xy_steps_per_mm: 640 } });
   const { baseUrl, page, pageErrors, answerConfirm } = fx;
+  const jogs = [];
+  page.on('request', request => {
+    if (request.method() !== 'POST' || new URL(request.url()).pathname !== '/api/intents') return;
+    const body = request.postDataJSON();
+    if (body.intent === 'jog') jogs.push(body.args);
+  });
   await page.goto(baseUrl + '/#jog');
-  await page.waitForFunction(() => Boolean(document.querySelector('mcv-shell')?.state));
-
-  const gearButtons = await page.locator('[data-gears] button').allInnerTexts();
-  assert.deepEqual(gearButtons, ['0.1 mm · 64 步', '0.5 mm · 320 步', '1 mm · 640 步', '5 mm · 3200 步']);
-  assert.equal(await page.locator('[data-knob-gear]').innerText(), '1 mm · 640 步');
-
+  await page.locator('mcv-jog [data-gears]').waitFor();
+  assert.equal(await page.evaluate(() => document.querySelector('mcv-shell').state.steps_per_mm), 640);
+  assert.deepEqual(await page.locator('[data-gears] button').allInnerTexts(),
+    ['1 步', '10 步', '100 步', '1000 步', '6400 步']);
+  await page.locator('.manual-menu > summary').click();
   await page.getByRole('button', { name: '人工归零', exact: true }).click();
   await answerConfirm(true);
-  await page.getByRole('button', { name: '武装（持续）', exact: true }).click();
-  await page.waitForFunction(() => {
-    const s = document.querySelector('mcv-shell')?.state;
-    return Boolean(s && s.armed && s.arm_mode === 'session');
-  });
-
-  const dial = page.locator('.knob-dial');
-  await dial.focus();
-  await page.keyboard.press('ArrowRight');
-  await page.waitForFunction(() => {
-    const s = document.querySelector('mcv-shell')?.state;
-    return Boolean(s && !s.busy && s.position?.x_steps === 640);
-  });
-  const xReading = await page.locator('[data-axis-reading="X"]').innerText();
-  assert.match(xReading, /1\.00 mm/);
-  assert.match(xReading, /640 步/);
-
+  await page.getByRole('button', { name: '100 步', exact: true }).click();
+  await page.getByRole('button', { name: '武装', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('mcv-shell').state.armed);
+  await page.getByRole('button', { name: 'X+', exact: true }).click();
+  assert.equal(await answerConfirm(true), 'motion');
+  assert.deepEqual(jogs, [{dx: 1, dy: 0, steps: 100, source: 'knob'}]);
+  await page.waitForFunction(() => document.querySelector('mcv-shell').state.position?.x_steps === 100);
+  assert.equal(await page.locator('[data-axis-reading="X"]').innerText(), 'X 100');
   const stepRatio = await page.evaluate(() => document.querySelector('mcv-shell').state.scan_previews['3'].x_offset_steps);
-  assert.ok(stepRatio > 1300, `expected 3x3 x steps at 640 steps/mm (>1300), got ${stepRatio}`);
+  assert.ok(stepRatio > 1300, 'expected 3x3 x steps at 640 steps/mm (>1300), got ' + stepRatio);
   assert.deepEqual(pageErrors, []);
 });
 
@@ -167,12 +168,9 @@ test('S2: UI displays backend scan footprint disclosure and rejects out-of-range
   await page.waitForFunction(() => document.querySelector('mcv-shell')?.state?.camera === true);
   assert.equal((await intent('zero')).ok, true);
   await answerConfirm(true);
-  assert.equal((await intent('arm', { mode: 'session' })).ok, true);
-  await page.waitForFunction(() => {
-    const s = document.querySelector('mcv-shell')?.state;
-    return Boolean(s && s.armed && s.arm_mode === 'session' && !s.busy);
-  });
-
+  assert.equal((await intent('arm', { mode:'session',scope:'workflow' })).ok,true);
+  await page.waitForFunction(()=>document.querySelector('mcv-shell').state.arm_scope==='workflow');
+  await page.getByRole('button',{name:'跳过并留痕'}).click();
   const footprint=page.locator('[data-scan-footprint]');
   assert.match(await footprint.innerText(), /请确认起点离行程边缘有足够余量/);
   assert.match(await footprint.innerText(), /超出行程范围/);
@@ -217,7 +215,8 @@ test('S3: adjustment navigation interception, slide-align/report exit controls, 
     return Boolean(s && s.armed && s.arm_mode === 'session' && !s.busy);
   });
 
-  await page.getByRole('button', { name: '扫描 3×3 mm', exact: true }).click();
+  // Legacy direct scan still supports the original adjustment navigation.
+  assert.equal((await intent('detect',{size_mm:3})).ok,true);
   await page.waitForFunction(() => {
     const s = document.querySelector('mcv-shell')?.state;
     return Boolean(s && s.phase !== 'live');

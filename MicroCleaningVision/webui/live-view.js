@@ -3,6 +3,115 @@ import {cameraPreview, updateCameraView} from './camera-view.js';
 import {captureStatus, makeLightQueue} from './light-controls.js';
 import './dataset-capture-panel.js';
 
+// Use the shell's existing tap thresholds. Commit on click, after pointerup,
+// so closing a modal cannot retarget a touch click to the motion pad behind it.
+export function bindCameraTaps(shell, interval, distance, duration, movement) {
+  let down, previous;
+  const reset = () => { down = previous = null; };
+  function surface(target) {
+    if (target.closest('button,input,label,select,textarea,a,[data-action],[data-live-bar]')) return;
+    const dialog = target.closest('[data-live-dialog]');
+    if (dialog) return dialog;
+    const frame = target.closest('mcv-live-view .live-frame');
+    if (frame) return frame;
+    // Never bind panorama, annotation, target-selection or adjustment surfaces.
+    if (shell.route === 'work' && shell.state?.phase === 'live' && !shell.state.panorama &&
+        !shell.state.workflow && target.matches('mcv-work img[data-camera-frame][data-camera-source="camera"]')) {
+      return shell;
+    }
+  }
+  shell.addEventListener('pointerdown', event => {
+    const area = surface(event.target);
+    if (!area || !event.isPrimary || event.button !== 0) { reset(); return; }
+    down = {area, type:event.pointerType, id:event.pointerId, x:event.clientX, y:event.clientY, time:performance.now()};
+  });
+  shell.addEventListener('pointercancel', reset);
+  shell.addEventListener('pointermove', event => {
+    if (down && event.pointerId === down.id && Math.hypot(event.clientX-down.x,event.clientY-down.y) > movement) reset();
+  });
+  // A fresh SSE frame can replace the workbench image between down and up.
+  // Its mouse click can then be lost or land on #content. Check both hits
+  // against the camera surface; dialog exit still waits for the final click.
+  shell.addEventListener('pointerup', event => {
+    if (down?.area !== shell || event.pointerType !== 'mouse') return;
+    const hit = document.elementFromPoint(event.clientX,event.clientY);
+    if (down.id !== event.pointerId || !hit || surface(hit) !== shell) return reset();
+    finish(event,shell);
+  });
+  shell.addEventListener('click', event => {
+    if (down) finish(event,surface(event.target));
+  });
+  function finish(event,area) {
+    const tap = down, now = performance.now();
+    down = null;
+    if (!tap || area !== tap.area || now-tap.time > duration ||
+        Math.hypot(event.clientX-tap.x,event.clientY-tap.y) > movement) { reset(); return; }
+    const first = previous;
+    previous = tap;
+    if (!first || first.area !== area || first.type !== tap.type || tap.time-first.time > interval ||
+        Math.hypot(tap.x-first.x,tap.y-first.y) > distance) return;
+    reset();
+    if (area.matches('[data-live-dialog]')) area.closest('mcv-live-view').closeFullscreen();
+    else if (area !== shell) area.closest('mcv-live-view').openFullscreen();
+    else {
+      const viewer = document.createElement('mcv-live-view');
+      viewer.setAttribute('compact','');
+      viewer.setAttribute('floating','');
+      shell.append(viewer);
+      updateCameraOverlay(shell);
+      viewer.openFullscreen();
+      if (!viewer.full) viewer.remove();
+    }
+  }
+}
+
+// Keep a workspace overlay outside #content, which is rebuilt as frames arrive.
+export function updateCameraOverlay(shell) {
+  const viewer = shell.querySelector('mcv-live-view[floating]');
+  if (!viewer) return;
+  if (shell.route !== 'work') { viewer.remove(); return; }
+  viewer.data = {state:shell.state, online:shell.online, send:(...args) => shell.send(...args)};
+}
+
+// The dataset role lives in the operator's form, not in the bridge. Never reuse
+// it for another shell, connection or group, even on the same physical screen.
+const selection = new WeakMap();
+
+// A drag can end immediately before a page change. Keep its final level in
+// the current shell session, with the same throttle and no automatic retries.
+const lighting = new WeakMap();
+function shellLighting(shell, session) {
+  const previous = lighting.get(shell);
+  if (previous && previous.session === session) return previous.queue;
+  previous?.queue.dispose();
+  const queue = makeLightQueue(percent => {
+    const s = shell.state;
+    if (!shell.isConnected || !shell.online || !s || s.session !== session ||
+        !s.light?.available || s.stopped || s.busy || s.confirmation) return false;
+    return shell.send('light.set', {percent});
+  }, accepted => {
+    if (shell.state?.session !== session) return;
+    for (const viewer of shell.querySelectorAll('mcv-live-view')) {
+      if (viewer.lightQueue !== queue) continue;
+      if (accepted !== undefined) viewer.lightError = !accepted;
+      if (accepted === false) viewer.fullscreenFeedback('亮度发送失败，请重试');
+      viewer.renderLight();
+    }
+  });
+  lighting.set(shell, {session, queue});
+  return queue;
+}
+
+export function cancelPendingLight(shell) {
+  lighting.get(shell)?.queue.clearPending();
+}
+
+function selectedRole(viewer) {
+  const shell = viewer.closest('mcv-shell'), state = viewer.data.state;
+  const saved = selection.get(shell);
+  return saved && saved.session === state?.session && saved.group === state?.dataset?.group?.group_id ? saved.role : '';
+}
+
 class LiveView extends View {
   setOffline() {
     this.data = {...this.data, online: false};
@@ -10,7 +119,7 @@ class LiveView extends View {
 
   disconnectedCallback() {
     this.closeFullscreen();
-    this.lightQueue?.dispose();
+    this.lightQueue = null;
     this.lightSession = undefined;
     this.probedSession = undefined;
     this.probingSession = undefined;
@@ -18,6 +127,37 @@ class LiveView extends View {
 
   render() {
     const {state = {}, online = false} = this.data;
+    if (this.hasAttribute('compact')) {
+      if (!this.querySelector('.live-frame')) {
+        this.innerHTML = `<div class="live-frame" data-manual-camera aria-label="实时画面，双击全屏"></div>
+          <div class="live-light" data-manual-light>
+            <label for="manual-light-range">亮度</label>
+            <input type="range" id="manual-light-range" min="0" max="100" step="1" disabled>
+            <span class="light-percent">—</span>
+            <span class="light-status" role="status" hidden></span>
+          </div>`;
+        this.bindLightRange(this.querySelector('.live-light input'));
+      }
+      if (!this.hasAttribute('floating')) {
+        const frame = this.querySelector('.live-frame');
+        const src = this.liveSource();
+        if (src && src !== this.badFrame) {
+          this.badFrame = null;
+          updateCameraView(frame, state, {online});
+          const image = frame.querySelector('img');
+          image.onerror = () => {
+            if (!image.isConnected || this.liveSource() !== src || !image.complete || image.naturalWidth) return;
+            this.badFrame = src;
+            this.noSignal(frame);
+          };
+        } else this.noSignal(frame);
+      }
+      this.updateLightSession(state);
+      this.renderFullscreen();
+      this.renderLight();
+      this.probeLight(state, online);
+      return;
+    }
     if (!this.querySelector('.live-frame')) {
       this.innerHTML = `<section class="page live-view">
         <div class="page-head">
@@ -25,7 +165,7 @@ class LiveView extends View {
           <h1>实时画面</h1>
           <button type="button" class="btn live-dataset-toggle" data-dataset-toggle
             aria-controls="live-dataset-panel" aria-expanded="false">数据采集</button>
-          <button type="button" class="btn" data-live-fullscreen lang="en" aria-haspopup="dialog">FULLSCREEN</button>
+          <button type="button" class="btn" data-live-fullscreen aria-haspopup="dialog">全屏</button>
         </div>
         <div class="stage live-frame"></div>
         <div class="live-controls">
@@ -44,12 +184,19 @@ class LiveView extends View {
             <small class="capture-status" role="status"></small>
             ${button('拍照存证', 'camera.capture')}
             ${button('去手动控制', 'tool.nav', {id: 'jog'})}
-            ${button('开始扫描', 'flow.nav', {id: 'work', step: 1}, 'primary')}
+            ${button('去自动对焦', 'open-prefocus', {}, 'primary')}
           </div>
         </div>
         <mcv-dataset-capture-panel id="live-dataset-panel" hidden></mcv-dataset-capture-panel>
       </section>`;
       this.bindLightControls();
+      this.addEventListener('change', event => {
+        const shell = this.closest('mcv-shell'), {state} = this.data;
+        const group = state?.dataset?.group?.group_id;
+        if (shell && group && event.target.matches('mcv-dataset-capture-panel select[name="role"]')) {
+          selection.set(shell, {session:state.session, group, role:event.target.value});
+        }
+      });
       this.querySelector('[data-live-fullscreen]').addEventListener('click', () => this.openFullscreen());
       this.querySelector('[data-dataset-toggle]').addEventListener('click', () => {
         const panel = this.querySelector('mcv-dataset-capture-panel');
@@ -80,6 +227,16 @@ class LiveView extends View {
     this.probeLight(state, online);
   }
 
+  noSignal(frame) {
+    const {state:s, online} = this.data;
+    const canConnect = online && s?.mode === 'real' && !s.panorama && !s.busy &&
+      !s.confirmation && !s.stopped && ['idle','live'].includes(s.phase);
+    const action = canConnect ? s.camera ? 'camera.restart' : 'camera.open' : '';
+    if (frame.querySelector('[data-no-signal]')?.dataset.noSignal === action) return;
+    frame.innerHTML = '<div data-no-signal="' + action + '" role="status">无信号' +
+      (action ? button(s.camera ? '重新连接相机' : '打开相机',action) : '') + '</div>';
+  }
+
   fullscreenBlocked() {
     const {state = {}} = this.data;
     return Boolean(state.busy || state.confirmation || state.stopped || state.pump ||
@@ -90,20 +247,22 @@ class LiveView extends View {
     if (this.full || this.fullscreenBlocked() || this.closest('mcv-shell')?.querySelector('#modal .overlay')) return;
     const dialog = document.createElement('dialog');
     dialog.setAttribute('data-live-dialog', '');
-    dialog.lang = 'en';
-    dialog.setAttribute('aria-label', 'Fullscreen live view');
+    dialog.lang = 'zh-CN';
+    dialog.setAttribute('aria-label', '全屏实时画面');
     dialog.innerHTML = `
-      <p data-live-signal role="status">NO SIGNAL</p>
-      <button type="button" data-live-exit autofocus>EXIT</button>
+      <p data-live-signal role="status">无信号</p>
+      <button type="button" data-live-exit autofocus>退出</button>
       <div data-live-bar>
-        <label for="live-full-brightness">BRIGHTNESS</label>
+        <label for="live-full-brightness">亮度</label>
         <input type="range" id="live-full-brightness" data-live-brightness min="0" max="100" step="1" disabled>
         <span data-live-percent>—</span>
-        <button type="button" data-live-capture disabled>CAPTURE</button>
+        <button type="button" data-live-capture disabled>拍照</button>
       </div>
       <p data-live-feedback role="status" hidden></p>`;
     const find = name => dialog.querySelector('[data-live-' + name + ']');
-    this.full = {dialog, session:this.data.state?.session, signal:find('signal'), range:find('brightness'),
+    const state = this.data.state;
+    this.full = {dialog, session:state?.session, armed:state?.armed, up:state?.z_limits?.up,
+      down:state?.z_limits?.down, power:state?.motor_power, signal:find('signal'), range:find('brightness'),
       percent:find('percent'), photo:find('capture'), feedback:find('feedback')};
     this.bindLightRange(this.full.range);
     find('exit').addEventListener('click', () => this.closeFullscreen());
@@ -124,7 +283,8 @@ class LiveView extends View {
     this.lastRangeInput = undefined;
     full.dialog.close();
     full.dialog.remove();
-    if (this.isConnected) this.renderLight();
+    if (this.hasAttribute('floating')) this.remove();
+    else if (this.isConnected) this.renderLight();
   }
 
   liveSource() {
@@ -138,14 +298,27 @@ class LiveView extends View {
 
   renderFullscreen() {
     const blocked = this.fullscreenBlocked();
-    this.querySelector('[data-live-fullscreen]').disabled = blocked;
+    const entry = this.querySelector('[data-live-fullscreen]');
+    if (entry) entry.disabled = blocked;
     const full = this.full;
     if (!full) return;
-    if (blocked || full.session !== this.data.state?.session) {
+    const state = this.data.state;
+    const warning = full.session !== state?.session ? '连接已切换，请核对状态'
+      : !full.up && state?.z_limits?.up === true ? 'Z 上限位已触发'
+      : !full.down && state?.z_limits?.down === true ? 'Z 下限位已触发'
+      : full.power === true && state?.motor_power !== true ? '电机电源未接通或信号中断'
+      : full.armed && !state?.armed ? '武装已解除' : '';
+    if (blocked || warning) {
+      const shell = this.closest('mcv-shell');
       this.lightQueue?.clearPending();
       this.closeFullscreen();
+      if (warning) shell?.notify(warning);
       return;
     }
+    full.armed = state?.armed;
+    full.up = state?.z_limits?.up;
+    full.down = state?.z_limits?.down;
+    full.power = state?.motor_power;
     const src = this.liveSource();
     if (full.src !== src) {
       full.src = src;
@@ -154,7 +327,7 @@ class LiveView extends View {
       const image = full.loading = src ? new Image() : null;
       if (!image) this.clearFullscreenImage(full);
       else {
-        image.alt = 'Live camera feed';
+        image.alt = '相机实时画面';
         image.setAttribute('data-live-image', '');
         image.onload = () => {
           if (this.full !== full || image !== full.loading || this.liveSource() !== src) return;
@@ -194,9 +367,9 @@ class LiveView extends View {
     const full = this.full;
     if (!full?.image || !this.liveSource() || this.fullscreenBlocked() || this.savingPhoto) return;
     const panel = this.querySelector('mcv-dataset-capture-panel');
-    if (panel.pending) { this.fullscreenFeedback('Capture in progress. Please wait.'); return; }
+    if (panel?.pending) { this.fullscreenFeedback('正在拍照，请稍候'); return; }
     const groupId = this.data.state.dataset?.group?.group_id;
-    const role = groupId && panel.groupId === groupId && panel.roleSelect?.value;
+    const role = groupId && selectedRole(this);
     this.savingPhoto = full.photo.disabled = true;
     let saved = false;
     try {
@@ -205,8 +378,8 @@ class LiveView extends View {
     } catch { /* A failed dataset capture must not silently become a plain photo. */ }
     finally {
       this.savingPhoto = false;
-      if (this.full === full) this.fullscreenFeedback(!saved ? 'Save failed'
-        : role ? 'Saved · Photo + JSON' : 'Saved · Photo only');
+      if (this.full === full) this.fullscreenFeedback(!saved ? '保存失败'
+        : role ? '已保存 · 照片和 JSON' : '已保存 · 仅照片');
       if (this.full) this.renderFullscreen();
     }
   }
@@ -222,7 +395,14 @@ class LiveView extends View {
     toggle.setAttribute('aria-expanded', String(shown));
     const label = active ? '数据采集 · 已开组' : '数据采集';
     if (toggle.textContent !== label) toggle.textContent = label;
-    if (shown) panel.data = {state, online, send, preview: cameraPreview(state)};
+    if (shown) {
+      panel.data = {state, online, send, preview: cameraPreview(state)};
+      const role = selectedRole(this);
+      if (role && panel.roleSelect.value !== role) {
+        panel.roleSelect.value = role;
+        panel.render();
+      }
+    }
   }
 
   bindLightControls() {
@@ -255,20 +435,15 @@ class LiveView extends View {
   }
 
   updateLightSession(state) {
-    if (state.session === this.lightSession) return;
-    this.lightQueue?.dispose();
+    const shell = this.closest('mcv-shell');
+    // A newly mounted preview renders once before it receives the bridge
+    // snapshot. It must not replace the shell's active queue with an empty one.
+    if (!shell || !state.session || (this.lightQueue && state.session === this.lightSession)) return;
     this.lightSession = state.session;
     this.lightError = false;
     this.draggingLight = false;
     this.lastRangeInput = undefined;
-    this.lightQueue = makeLightQueue(percent => {
-      if (!this.isConnected || !this.data.online || !this.data.state?.light?.available) return false;
-      return this.data.send?.('light.set', {percent});
-    }, accepted => {
-      if (accepted !== undefined) this.lightError = !accepted;
-      if (accepted === false) this.fullscreenFeedback('Brightness update failed');
-      this.renderLight();
-    });
+    this.lightQueue = shellLighting(shell, state.session);
   }
 
   requestLight(percent) {
@@ -313,9 +488,12 @@ class LiveView extends View {
     const enabled = pending ? proposed > 0 : light?.enabled === true;
     card.setAttribute('aria-disabled', String(!available));
     card.dataset.lightError = String(Boolean(this.lightError));
-    power.disabled = range.disabled = !available;
-    power.setAttribute('aria-checked', String(enabled));
-    power.textContent = enabled ? '关闭' : '开启';
+    range.disabled = !available;
+    if (power) {
+      power.disabled = !available;
+      power.setAttribute('aria-checked', String(enabled));
+      power.textContent = enabled ? '关闭' : '开启';
+    }
     if (!this.draggingLight || !available) range.value = String(percent);
     card.querySelector('.light-percent').textContent = available ? percent + '%' : '—';
     if (this.full) {
@@ -333,6 +511,10 @@ class LiveView extends View {
       : light.enabled === null || (light.enabled === false && percent > 0) ? '预设亮度 · 尚未发送'
       : enabled ? '已发送亮度' : '已发送关闭';
     if (status.textContent !== text) status.textContent = text;
+    if (this.hasAttribute('compact')) {
+      status.hidden = available && !this.lightError;
+      range.title = text;
+    }
   }
 }
 

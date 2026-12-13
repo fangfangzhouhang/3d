@@ -1,0 +1,118 @@
+TAP version 13
+# Light/capture artifacts: D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\delta12-evidence\\runtime\\light-capture-2026-12-13T16-52-57-335Z
+# Subtest: Mock live lighting controls, failure feedback and in-viewport photos
+ok 1 - Mock live lighting controls, failure feedback and in-viewport photos
+  ---
+  duration_ms: 57965.7578
+  type: 'test'
+  ...
+# Subtest: drag requests keep a 200 ms interval and retain the released tail
+ok 2 - drag requests keep a 200 ms interval and retain the released tail
+  ---
+  duration_ms: 4.6118
+  type: 'test'
+  ...
+# Subtest: one request remains in flight and a failed latest write is not retried
+ok 3 - one request remains in flight and a failed latest write is not retried
+  ---
+  duration_ms: 0.3746
+  type: 'test'
+  ...
+# Subtest: clearing unavailable or unmounted controls cannot emit an old tail
+ok 4 - clearing unavailable or unmounted controls cannot emit an old tail
+  ---
+  duration_ms: 0.364
+  type: 'test'
+  ...
+# Subtest: archive hint reflects only bridge state and remains true before the first scan
+ok 5 - archive hint reflects only bridge state and remains true before the first scan
+  ---
+  duration_ms: 0.1924
+  type: 'test'
+  ...
+# Full-screen UI evidence: D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\live-final\\fullscreen-5revGQ
+# Subtest: full-screen live view: offline camera contract, controls and loss of signal
+    # Subtest: 800 x 480
+    ok 1 - 800 x 480
+      ---
+      duration_ms: 10759.7089
+      type: 'test'
+      ...
+    # Subtest: 1920 x 1080
+    ok 2 - 1920 x 1080
+      ---
+      duration_ms: 12901.3139
+      type: 'test'
+      ...
+    1..2
+ok 6 - full-screen live view: offline camera contract, controls and loss of signal
+  ---
+  duration_ms: 24647.2594
+  type: 'test'
+  ...
+# Subtest: Real console uses explicit one-shot confirmation, ledger and same-connection STOP
+ok 7 - Real console uses explicit one-shot confirmation, ledger and same-connection STOP
+  ---
+  duration_ms: 8493.5325
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\real-pcWAHX
+# Subtest: Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog
+ok 8 - Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog
+  ---
+  duration_ms: 6658.1862
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\mock-A9heMD
+# Subtest: Real Z uses sustained arm and the one-screen buttons, with confirmation, clipping and limits
+ok 9 - Real Z uses sustained arm and the one-screen buttons, with confirmation, clipping and limits
+  ---
+  duration_ms: 8640.8419
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\real-cpxVBO
+# Subtest: Real console Z limit indicators show only fitted axis independently
+ok 10 - Real console Z limit indicators show only fitted axis independently
+  ---
+  duration_ms: 6355.0534
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\real-BywPZ9
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\real-oGVNM7
+# Subtest: Real console Z limit indicators appear and highlight when both switches are true
+ok 11 - Real console Z limit indicators appear and highlight when both switches are true
+  ---
+  duration_ms: 3427.8974
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\real-q5RuNA
+# Subtest: One-screen manual console at 800 × 480
+ok 12 - One-screen manual console at 800 × 480
+  ---
+  duration_ms: 4452.2051
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\real-3gd6iM
+# Subtest: One-screen manual console at 1920 × 1080
+ok 13 - One-screen manual console at 1920 × 1080
+  ---
+  duration_ms: 4659.4173
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\results\\manual-final\\real-8XzfXa
+# Live view proof: D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\delta12-evidence\\runtime\\ui-merge-live-2026-12-13T16-55-04-093Z
+# Subtest: live view renders the shared Mock preview, saves its exact PNG and links back into the workflow
+ok 14 - live view renders the shared Mock preview, saves its exact PNG and links back into the workflow
+  ---
+  duration_ms: 28601.3902
+  type: 'test'
+  ...
+1..14
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155551.324

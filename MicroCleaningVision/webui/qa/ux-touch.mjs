@@ -167,6 +167,7 @@ async function scan(){
   await wait(()=>document.querySelector('mcv-shell').state.position.known&&!document.querySelector('mcv-shell').state.busy);
   await tap('持续武装');
   await wait(()=>document.querySelector('mcv-shell').state.armed);
+  if(await page.locator('[data-action="scan.skipFocus"]').count())await tap('跳过并留痕');
   await tap('扫描 3×3 mm');
   await wait(()=>document.querySelector('mcv-shell').state.confirmation?.kind==='motion'&&
     document.querySelector('#modal mcv-confirm .dialog')?.innerText.includes('不向真机发送指令'));
@@ -196,17 +197,18 @@ async function scan(){
   save('compact',{entry,motion,cancelled});
   assert.ok(entry.height>=145&&entry.fullButton,'camera action must be fully visible');
   assert.deepEqual(motion,{honest:true,readable:true,stopHit:true});
-  assert.match(cancelled.progress,/^1 /);
+  assert.match(cancelled.progress,/^2 /);
   assert.match(cancelled.frame,/中断|未完成/);
   assert.doesNotMatch(cancelled.frame,/拼接全图/);
   assert.equal(cancelled.stopVisible,true);
   await page.setViewportSize({width:1024,height:600});
-  await tap('持续武装');
+  if(!await page.evaluate(()=>document.querySelector('mcv-shell').state.armed))await tap('持续武装');
   await wait(()=>document.querySelector('mcv-shell').state.armed);
   await snap('01-short-scan');
   await page.locator('.work .audit details summary').tap();
   await scrollDown('.work .rail');
   await page.locator('.work .audit details summary').tap();
+  if(await page.locator('[data-action="scan.skipFocus"]').count())await tap('跳过并留痕');
   await tap('扫描 3×3 mm');
   // Stay inside the mock page. Exercise every confirmation as a touchscreen operator.
   const t0=Date.now();
@@ -223,7 +225,7 @@ async function scan(){
       count++;
     }else await page.waitForTimeout(40);
   }
-  await page.locator('.six[data-step="2"]').waitFor();
+  await page.locator('.six[data-step="3"]').waitFor();
   save('scan-confirmations',{count});
 }
 async function draw(x,y,compact=false){
@@ -241,7 +243,7 @@ async function draw(x,y,compact=false){
   const b=await page.locator('[data-editor-canvas]').boundingBox();
   await gesture(b.x+x*b.width,b.y+y*b.height,40,35);
   await tap('完成 → 全图审核');
-  await page.locator('.six[data-step="2"]').waitFor();
+  await page.locator('.six[data-step="3"]').waitFor();
 }
 try{
   const {value:base}=await createInterface({input:child.stdout})[Symbol.asyncIterator]().next();
@@ -262,8 +264,8 @@ try{
   await scrollDown('.six .panorama-rail');
   await page.locator('[data-action="target.select"]').filter({hasText:'T3'}).first().tap();
   await wait(()=>document.querySelector('mcv-shell').state.selected==='T3');
-  await tap('去对焦 →');
-  await page.locator('.six[data-step="3"]').waitFor();
+  await tap('去微调 →');
+  await page.locator('.six[data-step="4"]').waitFor();
   await snap('03-short-focus');
   await scrollDown('.six .panorama-rail');
   await tap('提前结束并保存');

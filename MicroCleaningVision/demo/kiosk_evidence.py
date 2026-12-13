@@ -210,8 +210,11 @@ def verify_report_records(root, report):
     from microcleaning.vision.recheck_ledger import read_ledger
 
     warnings = report.setdefault("warnings", [])
-    for target in report["targets"]:
-        focus = target.get("focus")
+    entries = [(target["id"], target.get("focus")) for target in report["targets"]]
+    origin = report.get("scan_focus")
+    if origin:
+        entries.append(("@scan", origin))
+    for target_id, focus in entries:
         if not focus or not focus.get("attempt_id"):
             continue
         attempt = focus["attempt_id"]
@@ -223,14 +226,26 @@ def verify_report_records(root, report):
             if sha256(raw).hexdigest() != focus.get("record_sha256"):
                 raise ValueError("对焦记录校验失败")
             record = json.loads(raw)
-            if (record["target_id"] != target["id"]
+            if (record["target_id"] != target_id
                     or any(record.get(k) != focus.get(k) for k in
                            ("attempt_id", "status", "z_focus_um", "xy_target_steps", "samples"))):
                 raise ValueError("对焦记录与目标不一致")
+            if origin:
+                if (record.get("z_steps") != focus.get("z_steps")
+                        or focus.get("Z_focus") != record.get("z_focus_um")):
+                    raise ValueError("对焦高度与原始记录不一致")
+                if target_id == "@scan":
+                    if (record.get("reference_epoch") != focus.get("reference_epoch")
+                            or focus.get("z_steps") != report["scan"].get("fixed_z_steps")):
+                        raise ValueError("扫描高度与起点不一致")
+                elif (record.get("scan_focus_id") != origin["attempt_id"]
+                      or focus.get("scan_focus_id") != origin["attempt_id"]):
+                    raise ValueError("目标定位与起点对焦批次不一致")
             focus["result"] = record
         except (OSError, ValueError, KeyError, TypeError) as exc:
             focus["record_error"] = str(exc)
-            warnings.append(f"{target['id']} 对焦证据缺失或已变更")
+            label = "扫描起点" if target_id == "@scan" else target_id
+            warnings.append(f"{label} 对焦证据缺失或已变更")
 
     ledgers = {}
     for visit in report["recheck"].get("visits", []):

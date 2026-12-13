@@ -5,6 +5,7 @@ import './treatment.js';
 import './slide-align.js';
 import {loopRoute,usesWorkflowWorkspace,workflowStepsHTML} from './loop.js';
 import {flowHTML,workStep} from './flow.js';
+import {bindCameraTaps,updateCameraOverlay,cancelPendingLight} from './live-view.js';
 import {cameraStatus,scanSafetyHTML} from './camera-view.js';
 import {createDraft,draftDirty} from './annotation.js';
 import {DEFAULT_XY_STEPS_PER_MM,gearStepsForMm,validStepsPerMm,xyGearsForScale} from './xy-scale.js';
@@ -44,6 +45,7 @@ if(globalThis.ResizeObserver){
   this.headerObserver=new ResizeObserver(()=>this.style.setProperty('--kiosk-header-size',header.offsetHeight+'px'));
   this.headerObserver.observe(header);
 }
+bindCameraTaps(this, DOUBLE_TAP_WINDOW_MS, DOUBLE_TAP_DISTANCE_PX, TAP_MAX_DURATION_MS, TAP_MOVE_PX);
 this.addEventListener('click',event=>this.click(event));
 // Local interactions such as drawing and scrolling need not send an intent.
 // Record only trusted input, never SSE, video, timers or simulated clicks.
@@ -105,10 +107,12 @@ async load(){try{const r=await fetch('/api/state');if(!r.ok)throw Error();this.a
 accept(s){
   const previous=this.state;
   if(previous?.session===s.session&&previous.revision>s.revision)return;
+  if(previous?.session!==s.session||s.stopped||s.busy||s.confirmation||!s.light?.available)cancelPendingLight(this);
   // An archived six-step run can reopen without passing through the cover.
   // Keep its entry only after the bridge accepts the reset in this session.
   if(s.mode==='mock'&&previous?.mode==='mock'&&previous.session===s.session&&
      previous.workflow&&usesWorkflowWorkspace(previous)&&!s.workflow&&s.phase==='idle')this.mockWorkflowEntry=true;
+  if(s.mode==='mock'&&s.scan_focus&&(!previous||previous.session!==s.session))this.mockWorkflowEntry=true;
   if(s.mode==='mock'&&s.scan?.status==='failed'&&
      (previous?.session!==s.session||previous?.scan?.status!=='failed'))this.mockWorkflowEntry=true;
   if(previous?.session!==s.session||previous?.panorama?.frame!==s.panorama?.frame)this.workspaceFrame=null;
@@ -153,7 +157,7 @@ accept(s){
   if(this.logOpen)this.renderLogs();
   if(pendingExit)void this.navigate(pendingExit.id,pendingExit.mode,{step:pendingExit.step});
 }
-network(){this.querySelector('#network').innerHTML=this.online?'':'<div class="offline" role="status">桥未连接 · 操作暂停 · 正在重连</div>';this.querySelector('mcv-slide-align')?.updateState(this.state,{online:this.online});if(!this.online){this.querySelector('mcv-jog')?.setOffline();this.querySelector('mcv-live-view')?.setOffline()}}
+network(){this.querySelector('#network').innerHTML=this.online?'':'<div class="offline" role="status">桥未连接 · 操作暂停 · 正在重连</div>';this.querySelector('mcv-slide-align')?.updateState(this.state,{online:this.online});if(!this.online){cancelPendingLight(this);this.querySelector('mcv-jog')?.setOffline();this.querySelector('mcv-live-view')?.setOffline()}}
 currentFlowStep(){
   if(tools.has(this.route)&&this.toolOrigin)return this.toolOrigin.step;
   if(this.flowStep!==null&&this.flowStep!==undefined)return this.flowStep;
@@ -268,10 +272,11 @@ if(id==='jog')await this.querySelector?.('mcv-jog')?.loading;
 }
 treatmentHasPendingOffset(){const a=this.state?.treatment;if(!a?.active||!a.nozzle_mm||Math.hypot(a.delta_mm?.x||0,a.delta_mm?.y||0)<1e-9)return false;const target=this.state.targets.find(t=>t.id===a.target_id),shot=target?.history?.findLast(x=>x.source==='处理台点喷');return !shot?.nozzle_mm||Math.hypot(a.nozzle_mm.x-shot.nozzle_mm.x,a.nozzle_mm.y-shot.nozzle_mm.y)>1e-9}
 renderPage(){
+updateCameraOverlay(this);
 this.renderHeader();
 // Keep the cover's focus and long-press target in place during bridge updates.
 if(this.route==='home'&&this.querySelector('mcv-home'))return;
-const live=this.querySelector('mcv-live-view');
+const live=this.querySelector('mcv-live-view:not([compact])');
 if(live&&this.route==='detect'){
   live.data={state:this.state||{},online:this.online,send:live.data.send};
   this.renderPending();
@@ -474,6 +479,15 @@ if(action==='calibration.measure'||action==='calibration.approve'){
   return;
 }
 if(action==='workflow.image'){this.workspaceFrame=args.kind;this.renderPage();return}
+if(action==='open-prefocus'){
+  const s=this.state;
+  if(!this.online||!s||s.busy||s.confirmation||s.stopped)return this.notify('请先处理当前状态，再进入对焦');
+  if(s.workflow||!['idle','live'].includes(s.phase))return this.notify('请先结束本轮，选择新一轮后再对焦');
+  if(!Object.hasOwn(s,'scan_focus'))return this.notify('当前版本不支持扫描前对焦');
+  if(s.mode==='mock')this.mockWorkflowEntry=true;
+  await this.navigate('work',null,{step:1});
+  return;
+}
 if(action==='workflow.mock-entry'){
   if(this.mockWorkflowEntry&&this.state.arm_scope==='workflow'&&!await this.send('disarm'))return;
   this.mockWorkflowEntry=!this.mockWorkflowEntry;this.renderPage();return
@@ -487,23 +501,8 @@ if(action==='nav'||action==='flow.nav'||action==='tool.nav'||action==='tool.back
   if(actionNode.matches('.home-start')&&this.state?.mode==='mock'&&
      ['idle','live'].includes(this.state.phase)&&!this.state.stopped&&!this.state.busy)this.mockWorkflowEntry=true;
   const destination=action==='tool.back'?this.toolOrigin||flowDestination(workStep(this.state||{})):args;
-  const visitJog=action==='nav'&&destination.id==='jog'&&actionNode.closest('.six[data-step="5"]');
   this.overlay=null;this.closeModal(false);
   await this.navigate(destination.id,destination.mode||null,{step:destination.step??null});
-  if(visitJog&&this.route==='jog'){
-    const heading=this.querySelector('.manual-control-heading');
-    const directions=this.querySelector('mcv-jog [data-direction-fold]');
-    if(heading&&directions&&!heading.querySelector('[data-directions-jump]')){
-      const jump=document.createElement('button');
-      jump.type='button';jump.className='btn';jump.dataset.directionsJump='';
-      jump.textContent='定位方向按钮 ↓';
-      jump.addEventListener('click',()=>{
-        directions.open=true;
-        directions.scrollIntoView({block:'start'});
-      });
-      heading.append(jump);
-    }
-  }
   return;
 }
 if(action==='treatment.open'){if(await this.send('target.enter',{id:args.id},actionNode)){this.treatmentSource={id:args.source||this.route,mode:args.mode||this.reviewMode};this.treatmentHistory=null;this.navigate('treatment')}return}
@@ -525,7 +524,7 @@ if(action==='gallery.segment'){actionNode.closest('mcv-segments').data={...actio
 if(action==='gallery.check'){const el=actionNode.closest('mcv-check');el.data={...el.data,approved:!el.data.approved};return}
 if(action==='gallery.toggle'){const el=actionNode.closest('mcv-toggle');el.data={...el.data,enabled:!el.data.enabled};return}
 if(action==='camera.capture'){
-  if(await this.send('camera.capture',{},actionNode))this.notify(this.state.mode==='mock'?'已保存模拟照片':'照片已存证');
+  if(await this.send('camera.capture',{},actionNode))this.notify(this.state.mode==='mock'?'已保存模拟照片':'已保存 · 仅照片');
   return;
 }
 if(action==='logs'){this.logOpen=!this.logOpen;this.renderLogs();return}

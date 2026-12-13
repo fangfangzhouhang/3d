@@ -1,4 +1,4 @@
-import {guide} from './six-step.js';
+import {guide,focusFirst,fixedHeight,stepOf} from './six-step.js';
 import './live-view.js';
 import {View,button,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
@@ -32,6 +32,41 @@ function workLightHTML(state, online) {
     '</div></section>';
 }
 
+function focusControls(s,online){
+  const f=s.scan_focus;
+  const busy=!online||s.busy||s.stopped||!!s.confirmation;
+  const reason=focusReason(s,online);
+  return '<div class="row" aria-label="扫描起点对焦">'+
+    button(f?'重新对焦':'自动对焦','scan.focus',{},'primary',!!reason,reason)+
+    button('跳过并留痕','scan.skipFocus',{},'',busy||!s.position?.known||s.phase!=='live')+'</div>';
+}
+function focusReason(s,online){
+  if(!online)return '等待桥连接';
+  if(s.stopped)return '已停止，请复位后重新归零';
+  if(s.confirmation)return '请核对本次移动';
+  if(s.busy)return '正在处理，请等待';
+  if(!s.camera)return '请打开相机';
+  if(s.mode==='real'&&s.evidence!=='camera')return '相机无信号，请重新连接';
+  if(!s.position?.known)return '核对起点，先人工归零';
+  if(s.armed&&s.arm_scope!=='workflow')return '请先解除手动武装，再点持续武装';
+  return s.focus_requirements?.preflight_reason||(!s.focus_requirements?.armed_session?'请持续武装后再对焦':'');
+}
+function focusAudit(s,online){
+  const f=s.scan_focus,req=s.focus_requirements||{},reason=focusReason(s,online);
+  const stale=['skipped','focused'].includes(f?.status)&&!fixedHeight(s);
+  const message=stale?'起点已变，请重新对焦或确认跳过。':f?.message;
+  const problem=s.scan?.failure_message||s.error;
+  const recover=online&&s.position?.known&&!s.stopped&&!s.busy&&!s.confirmation;
+  const z=s.position?.known&&Number.isInteger(s.position.z_steps)?s.position.z_steps+' 步':'未知';
+  return '<h3>扫描起点　Z '+e(z)+'</h3>'+
+    (message?'<p role="status">'+e(message)+'</p>':'')+
+    (problem&&problem!==message?'<p role="alert">'+e(problem)+'</p>':'')+
+    (reason&&reason!==message?'<p role="status">'+e(reason)+'</p>':'')+
+    (!reason&&!message?'<p>逐段确认 Z 移动，找到清晰高度。</p>':'')+
+    (recover&&!req.z_window_ready?button('手动调 Z','tool.nav',{id:'jog'}):'')+
+    '<p class="muted">跳过将按当前高度扫描，报告记为未对焦。</p>';
+}
+
 function workControlsHTML(s, phase, active, online, explicitMock) {
   const partial = s.mode==='real' && phase==='stopped' && Boolean(s.panorama) && !s.report;
   const finish = button(s.report?'再来一轮':partial?'查看已保存的全图':phase==='recheck_decision'?'继续复检决策':'进入全图审核',
@@ -40,18 +75,21 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
   const stop = button('停止','stop',{},'danger') + (s.stopped?button('复位重开','reset',{},'',active):'');
   const camera = button('打开摄像头','camera.open',{},(s.mode==='real'||explicitMock)&&!s.camera?'primary':'',active||s.camera||s.stopped||(s.mode==='real'&&!online));
   const sessionArmed=s.armed&&s.arm_mode==='session';
+  const manualGrant=focusFirst(s)&&s.armed&&s.arm_scope!=='workflow';
   const readyCamera=s.camera&&(s.mode==='mock'||s.evidence==='camera');
   const zeroStyle=readyCamera&&!s.position?.known?'primary':'';
   const armStyle=readyCamera&&s.position?.known&&!sessionArmed?'primary':'';
   // A retained frame can still occupy the stage if the camera was closed.
   const fallbackOpen=!s.camera&&s.frame?camera:'';
+  const first=focusFirst(s)&&stepOf(s)===1;
   if (s.mode !== 'real') {
     const explicit=explicitMock;
     const workflowChoice=button('MOCK 全流程','workflow.mock-entry',{},'primary',active||!online||s.stopped);
     const scanControls=explicit&&phase!=='scanning'?
       '<div class="row">'+fallbackOpen+button('人工归零','zero',{},zeroStyle,active||!online||s.stopped)+
-      button('持续武装','arm',{mode:'session'},armStyle,active||!online||s.stopped||sessionArmed||!s.position?.known)+'</div>'+
-      '<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>':scanProgressHTML(s.scan);
+      (manualGrant?button('解除武装','disarm',{},'',active||!online):
+        button('持续武装','arm',{mode:'session'},armStyle,active||!online||s.stopped||sessionArmed||!s.position?.known))+'</div>'+
+      (first?focusControls(s,online):'<div class="row" aria-label="MOCK 扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>'):scanProgressHTML(s.scan);
     return '<div class="card controls'+(explicit?' work-scanning-controls':'')+'">'+
       (explicit?'':'<div class="row">'+camera+button('扫描合成全图','detect',{},'',active||phase!=='live')+'</div>')+
       scanControls+'<div class="row">'+(explicit?'':finish)+stop+(explicit?'':workflowChoice)+'</div></div>';
@@ -59,14 +97,14 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
 
   const scanning = phase === 'scanning';
   const zero = button('人工归零','zero',{},zeroStyle,active||!online);
-  const arm = button(sessionArmed?'解除武装':'持续武装',sessionArmed?'disarm':'arm',
-    sessionArmed?{}:{mode:'session'},armStyle,active||!online||s.stopped||!s.position?.known);
+  const arm = button(sessionArmed||manualGrant?'解除武装':'持续武装',sessionArmed||manualGrant?'disarm':'arm',
+    sessionArmed||manualGrant?{}:{mode:'session'},armStyle,active||!online||s.stopped||!s.position?.known);
   const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>';
   const mark = phase === 'review' ? button('添加人工形状','panorama.mark-toggle',{},'',active||s.stopped) : '';
   return '<div class="card controls work-scanning-controls">' +
     (scanning ? '' : '<div class="row">'+(s.camera&&phase==='live'&&s.evidence!=='camera'
       ?button('重新连接相机','camera.restart',{},'primary',active||!online||s.stopped):fallbackOpen)+zero+arm+'</div>') +
-    (phase === 'review' || scanning ? '' : presets) +
+    (phase === 'review' || scanning ? '' : first?focusControls(s,online):presets) +
     (scanning ? scanProgressHTML(s.scan) : '') +
     '<div class="row">'+mark+(partial||phase==='review'?finish:'')+stop+'</div></div>';
 }
@@ -92,7 +130,7 @@ retainWorkflow(s,online){
   // expires while it is being pressed, keep exactly identical controls and
   // apply the new permission state now. Never defer, replay or synthesize a tap.
   if((prior.armed!==s.armed||prior.arm_mode!==s.arm_mode)&&
-     !this.querySelector('.six[data-step="2"] .mark-row'))return false;
+     !this.querySelector('.six[data-marking] .mark-row'))return false;
   this._data={...this.data,state:s};
   return true;
 }
@@ -139,7 +177,7 @@ if(usesWorkflowWorkspace(s)){
 }
 const modeStatus=real?'<p class="tag">REAL · 采像与运动</p>':portraitStatus(s);
 const scanFailed=(real||explicitMock)&&s.scan?.status==='failed'&&['idle','live'].includes(phase);
-const phaseLabel=scanFailed?'扫描失败':PHASES[phase]||phase;
+const phaseLabel=scanFailed?'扫描失败':(real||explicitMock)&&focusFirst(s)&&stepOf(s)===1&&phase==='live'?'扫描起点':PHASES[phase]||phase;
 this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' work-real':explicitMock?' work-mock-scan':'')+'"><aside class="rail"><div class="card brand-card"><h1>清洗工作台</h1>'+modeStatus+
   '</div>'+positionCard(s,{entry:!(real||explicitMock)})+(real?workLightHTML(s,online):'')+
   '<div class="metrics" id="metrics"></div><div class="card"><div id="status"></div><div class="meta-grid"><div><small>泵 / 阀</small><span>'+
@@ -163,23 +201,32 @@ else ts.forEach(t=>fill(this,'#targets','mcv-check',{...t,disabled:phase!=='revi
 this.querySelector('#markers').innerHTML=workTargetMarkers(s);
 const target=ts.find(t=>t.id===s.selected);
 if(real||explicitMock){
-  this.querySelector('.brand-card').outerHTML=guide(1,s);
+  const focusing=focusFirst(s)&&stepOf(s)===1;
+  this.querySelector('.brand-card').outerHTML=guide(focusing?3:1,s);
   this.querySelector('#metrics').remove();
   this.querySelector('#steps').parentElement.remove();
   this.querySelector('#hints').remove();
   this.querySelector('#status').parentElement.remove();
+  if(s.phase==='live'&&s.panorama&&s.workflow){
+    this.querySelector('.rail').insertAdjacentHTML('afterbegin',
+      '<div class="card"><p>扫描已中断，保留已采画面。</p>'+
+      button('新一轮','reset',{},'',!online||active)+'</div>');
+  }
   const problem=s.scan?.failure_message||s.error;
   const reason=scanReadiness(s,'detect',online);
   const audit=this.querySelector('.audit');
-  audit.innerHTML='<h3>扫描准备</h3><p '+(problem?'role="alert"':'role="status"')+'>'+
+  const height=focusFirst(s)&&fixedHeight(s)?'<p data-fixed-height>'+
+    (s.scan_focus.status==='skipped'?'已跳过对焦':'对焦完成')+' · 固定 Z '+e(s.scan_focus.z_steps)+' 步</p>'+
+    (phase==='live'?button('重新对焦','scan.focus',{},'',!!focusReason(s,online)):''):'';
+  audit.innerHTML=focusing?focusAudit(s,online):'<h3>扫描准备</h3>'+height+'<p '+(problem?'role="alert"':'role="status"')+'>'+
     e(problem||reason||'请选择扫描范围')+'</p>'+(problem&&reason?'<p>'+e(reason)+'</p>':'')+
     (s.error&&problem!==s.error?'<p role="alert">'+e(s.error)+'</p>':'')+scanFootprintHTML(s);
   const rail=this.querySelector('.rail');
-  rail.insertBefore(audit,rail.querySelector('.work-light'));
+  rail.insertBefore(audit,focusing?rail.querySelector('.position-card'):rail.querySelector('.work-light'));
 }else if(s.mode==='mock'&&['idle','live'].includes(phase)){
   const entry=this.querySelector('.brand-card');
   entry.classList.add('six-entry');
-  entry.innerHTML='<h1>六步演练</h1><p>自己标点、对焦和微调，完成后查看报告。</p>';
+  entry.innerHTML='<h1>六步演练</h1><p>先对焦、扫描，再标点和微调，完成后查看报告。</p>';
   const begin=this.querySelector('[data-action="workflow.mock-entry"]');
   begin.setAttribute('aria-label','MOCK 全流程');
   begin.textContent='开始六步演练 →';

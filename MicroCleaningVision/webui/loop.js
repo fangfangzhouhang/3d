@@ -1,4 +1,4 @@
-import {steps,stepOf,workspace as sixWorkspace} from './six-step.js';
+import {steps,stepOf,focusFirst,fixedHeight,workspace as sixWorkspace} from './six-step.js';
 import {button,escape as e} from './components.js';
 import {areaMm,geometryFromTarget} from './shape-geometry.js';
 import {shapeOverlay,legacyMarkersHTML,latestTarget} from './target-shapes.js';
@@ -58,14 +58,15 @@ function reviewContext(target,pano){
 
 export function sixHTML(s,online,deviceControls){
   const t=s.targets?.find(v=>v.id===s.selected);
-  const preview=[1,2,4].includes(stepOf(s));
+  const marking=stepOf(s)===(focusFirst(s)?3:2);
+  const preview=marking||[1,2,4].includes(stepOf(s));
   const plane=s.panorama?'<div class="six-plane" style="--ratio:'+Number(s.panorama.width_px)/Number(s.panorama.height_px)+
     ';--label-size:'+Number(s.panorama.width_px)*.028+'px">'+panoramaScene(s,{outsideLabels:true})+'</div>':'';
   return sixWorkspace(s,{online,deviceControls,views:{
     target:(r,index)=>markRow(r,t,s.panorama,!online||s.busy||s.stopped,index),
     context:reviewContext(t,s.panorama),
     focus:targetFocusHTML(s,t,online,true),
-    panorama:preview&&plane?'<section class="six-preview">'+(stepOf(s)===2?'':'<div class="preview-meta">'+
+    panorama:preview&&plane?'<section class="six-preview">'+(marking?'':'<div class="preview-meta">'+
       '<span class="workflow-image-source tag">'+
       (s.panorama.evidence==='real_scan'?'相机拼接原图':'合成拼接原图')+'</span></div>')+plane+'</section>':plane,
     rescan:scanPresetButtons(s,'rescan',{online}),footprint:scanFootprintHTML(s),
@@ -104,15 +105,18 @@ export function scanReadiness(s, action, online=true) {
   if (action === 'detect' && s.phase !== 'live') return '请回到待扫描状态';
   if (action === 'detect' && s.mode==='real' && s.evidence !== 'camera') return '相机无信号，请重新连接。替代画面不能扫描';
   if (!s.position?.known) return '请建立人工零点';
+  if (focusFirst(s)&&s.armed&&s.arm_scope!=='workflow')return '请先解除手动武装，再点持续武装';
   if (!s.armed || s.arm_mode !== 'session') return '请启用持续武装';
   return '';
 }
 
 export function scanPresetButtons(s, action, {online=true}={}) {
   const reason = scanReadiness(s, action, online);
+  const first=focusFirst(s);
+  if (first&&action==='rescan'&&!fixedHeight(s))return '<p>重扫需回到原扫描起点，或选择新一轮。</p>';
   const label = action === 'rescan' ? '重扫' : '扫描';
   return [3, 5].map(size => button(label + ' ' + size + '×' + size + ' mm',
-    action, {size_mm:size}, size === 3 ? 'primary' : '', Boolean(reason), reason)).join('');
+    action, first&&action==='detect'?{size_mm:size,focus_first:true}:{size_mm:size}, size === 3 ? 'primary' : '', Boolean(reason), reason)).join('');
 }
 
 export function scanFootprintHTML(s) {

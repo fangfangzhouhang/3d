@@ -1,0 +1,62 @@
+[
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\initial\\app.js",
+    "Hash": "9B1A72F080CDD26795E6C8DC0392518D989AACCC91968EED01514F5CE8E3EBF3"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\initial\\live-view.js",
+    "Hash": "D4F4A5F60F6D821D5FE84DDDB30E031ABBB162A3B0B75A116DA8E08DB5CC7B13"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\initial\\styles.css",
+    "Hash": "B72EBB8011B54DB8529CCCE6DF698E6C0066C8CC8A1F2CB5D5241E1A7660BFB5"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\app.js",
+    "Hash": "E8B554192329CF115D64825E81206AFCA376FFD93434911A11A3E5B25A595CCA"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\live-view.js",
+    "Hash": "F07F298D8FE51470ECA5AD733F6D333B78EEBF6ACA3F08EF295BF5C074C94310"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\styles.css",
+    "Hash": "AE7C93B83BDAE3BB161B0398BDE6729DB4F58B679D3D2A636E6DF8B33BF1C3DF"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\pages.js",
+    "Hash": "205E8E375D752F1F4D9F99B225801C48E77F6A94EA4A4280719367D32F70ACBA"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\qa\\test-live-fullscreen.mjs",
+    "Hash": "B467EC3C1CC26D656E0370436A783E9E04EB25F259F3C125222946793DDCB3D6"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\demo\\web_bridge.py",
+    "Hash": "9C1D0CB19AD7AD7B7211E1E9E4049F2AF5A539B75B44F9E8092E79F6D70870D7"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\demo\\kiosk_evidence.py",
+    "Hash": "4026012DA59EA16A9EAB04FCE42FD0011DC9195E8E7ADC0B1A9A9DDAB9392EDA"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\demo\\workflow_archive.py",
+    "Hash": "E6621A4F732AA5EF2957F1D0A24942495906A3BDFD98796C757B749D09259BCA"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\manual-control.js",
+    "Hash": "1F455DE3FEB70DC03F1B2791D36A33DFE67A69A143A2ABDCC565894CE18A1F43"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\manual-control.css",
+    "Hash": "E9B226C76EDB5D62509AA6B627B15D2EE4117EC03409EE83AFA24040254B5D1D"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\six-step.js",
+    "Hash": "39EB9470C0DD7462A207A315EFC67E6399E8D85EB6BE0648BC8E2310EF369F70"
+  },
+  {
+    "Path": "D:\\ShareCache\\孙佳俊\\mcv-mf-1214\\audit\\MicroCleaningVision\\webui\\loop.js",
+    "Hash": "F1AC0054599D0EBD1245894E293C9E0C47BDBC0E1DC48681DABAF14624FB2A93"
+  }
+]

@@ -1,0 +1,168 @@
+[
+  {
+    "width": 800,
+    "height": 480,
+    "errors": [],
+    "posts": [
+      {
+        "intent": "light.set",
+        "args": {
+          "percent": 50
+        }
+      },
+      {
+        "intent": "light.set",
+        "args": {
+          "percent": 60
+        }
+      }
+    ],
+    "blocked": [],
+    "layout": {
+      "scroll": [
+        800,
+        480
+      ],
+      "dirs": [
+        [
+          534,
+          131,
+          60,
+          54
+        ],
+        [
+          465,
+          194,
+          60,
+          54
+        ],
+        [
+          603,
+          194,
+          60,
+          54
+        ],
+        [
+          534,
+          257,
+          60,
+          54
+        ],
+        [
+          681,
+          131,
+          93,
+          54
+        ],
+        [
+          681,
+          257,
+          93,
+          54
+        ]
+      ],
+      "minDirectionSize": 54,
+      "overflow": [],
+      "overlap": [],
+      "outside": []
+    },
+    "farTapOpened": false,
+    "nearTapOpened": true,
+    "limitNotice": "Z 上限位已触发",
+    "corrupt": {
+      "signalText": "无信号\n重新连接相机",
+      "hasNoSignal": true
+    },
+    "lightBeforeExit": "60",
+    "exitedTo": "work",
+    "lightAfterExit": "60",
+    "lastRequestedLight": "60",
+    "workHit": "<img class=\"frame\" data-camera-frame=\"\" data-camera-source=\"camera\" src=\"data:image/png;ba",
+    "mouseWithoutFrame": true,
+    "mouseAcrossFrame": true,
+    "touchAcrossFrame": true
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "errors": [],
+    "posts": [
+      {
+        "intent": "light.set",
+        "args": {
+          "percent": 50
+        }
+      },
+      {
+        "intent": "light.set",
+        "args": {
+          "percent": 60
+        }
+      }
+    ],
+    "blocked": [],
+    "layout": {
+      "scroll": [
+        1920,
+        1080
+      ],
+      "dirs": [
+        [
+          1281,
+          277,
+          140,
+          131
+        ],
+        [
+          1121,
+          427,
+          140,
+          131
+        ],
+        [
+          1440,
+          427,
+          140,
+          131
+        ],
+        [
+          1281,
+          577,
+          140,
+          131
+        ],
+        [
+          1623,
+          277,
+          215,
+          131
+        ],
+        [
+          1623,
+          577,
+          215,
+          131
+        ]
+      ],
+      "minDirectionSize": 131,
+      "overflow": [],
+      "overlap": [],
+      "outside": []
+    },
+    "farTapOpened": false,
+    "nearTapOpened": true,
+    "limitNotice": "Z 上限位已触发",
+    "corrupt": {
+      "signalText": "无信号\n重新连接相机",
+      "hasNoSignal": true
+    },
+    "lightBeforeExit": "60",
+    "exitedTo": "work",
+    "lightAfterExit": "60",
+    "lastRequestedLight": "60",
+    "workHit": "<img class=\"frame\" data-camera-frame=\"\" data-camera-source=\"camera\" src=\"data:image/png;ba",
+    "mouseWithoutFrame": true,
+    "mouseAcrossFrame": true,
+    "touchAcrossFrame": true
+  }
+]

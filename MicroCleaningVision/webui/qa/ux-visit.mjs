@@ -553,16 +553,16 @@ try{
   assert.equal((await state()).arm_scope,'workflow');
   assert.equal(await page.locator('[data-arm-status]').innerText(),'流程已武装');
   await tap('手动点动');
-  const jump=page.locator('[data-directions-jump]');
+  const jump=page.locator('[data-xy-directions]');
   await jump.waitFor();
   assert.ok((await jump.boundingBox()).y<430);
   await snap('05-jog-entry');
   await page.locator('[data-gears] button').first().tap();
   const beforeJump=await state();
-  await jump.tap();
+  assert.ok(await jump.isVisible());
   assert.deepEqual((await state()).position,beforeJump.position);
   assert.equal((await state()).armed,beforeJump.armed);
-  const move=page.getByRole('button',{name:'→ X+ 右',exact:true});
+  const move=page.getByRole('button',{name:'X+',exact:true});
   const bounds=await move.boundingBox();
   assert.ok(bounds.y>=0&&bounds.y+bounds.height<=480);
   await snap('05-jog');
@@ -573,7 +573,7 @@ try{
   // In sustained-arm mode the direction control submits immediately. The
   // subsequent workflow return still asks for its own motion confirmation.
   await page.waitForFunction(x=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.position.x_steps!==x},record.position.x_steps);
-  await tap('← 返回流程');
+  await page.locator('.manual-exit').tap();
   await page.locator('.six[data-step="5"]').waitFor();
   const beforeReturn=await state();
   assert.equal(beforeReturn.arm_scope,'workflow');

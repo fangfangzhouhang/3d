@@ -69,7 +69,7 @@ for(const pass of ['before','after']){
     assert.equal((await requestHide({topic:'1',other:true},headers)).status(),400);
     assert.equal((await requestHide({topic:'other'},headers)).status(),400);
     await tap('MOCK 全流程');
-    const scanGuide=page.locator('[data-guide="1"]');
+    const scanGuide=page.locator('[data-guide="3"]');
     await scanGuide.waitFor();
     if(pass==='before'){
       await page.route('**/api/guide-hide',route=>route.fulfill({status:500,json:{error:'GUIDE_SAVE_FAILED'}}),{times:1});
@@ -97,7 +97,7 @@ for(const pass of ['before','after']){
     console.log(pass,JSON.stringify({scanHidden,xyHidden}));
     assert.deepEqual({scanHidden,xyHidden},{scanHidden:true,xyHidden:true});
     const stored=JSON.parse(await readFile(join(root,'bridge','hidden-guides.json'),'utf8'));
-    assert.deepEqual(stored,{'1':true,xy:true});
+    assert.deepEqual(stored,{'3':true,xy:true});
     assert.deepEqual(errors,[]);
   }finally{
     await browser?.close();

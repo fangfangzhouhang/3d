@@ -154,6 +154,12 @@ def _html_report(report, scan_files):
                   "未知" if rate is None else f"{rate:.2%}", gold, outcome[result["decision"]],
                   visit.get("error") or "、".join(reasons.get(key, key) for key in result["reasons"]))
         rows.append("<tr>" + "".join(cell(v) for v in values) + "</tr>")
+    origin = report.get("scan_focus")
+    prefocus = ""
+    if origin:
+        label = "人工跳过，未测得焦点" if origin.get("status") == "skipped" else "已对焦"
+        prefocus = ("<h2>扫描起点对焦</h2><p>" + label + " · 扫描固定 Z "
+                    + text(origin.get("z_steps")) + " 步</p>" + details(origin))
     inspection = ""
     if "visits" in activity:
         inspection = ("<h2>复检记录</h2><p>未接泵 · 模拟喷射。位置来自脉冲账本，未验证材料去除。</p>"
@@ -199,7 +205,7 @@ def _html_report(report, scan_files):
         '</nav>'
         '<h1>运行报告</h1>'
         + "".join("<p>证据不完整 · " + text(warning) + "</p>" for warning in report.get("warnings", []))
-        + inspection
+        + prefocus + inspection
         + '<details><summary>运行信息与原始文件</summary><dl>'
         + "".join(f"<dt>{label}</dt><dd>{(time_text if key.endswith('_at') else text)(report.get(key))}</dd>" for label, key in (
             ("运行编号", "run_id"), ("开始时间", "started_at"), ("结束时间", "ended_at"),
