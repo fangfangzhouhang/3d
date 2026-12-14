@@ -1,0 +1,384 @@
+{
+  "rows": [
+    {
+      "name": "800-page",
+      "pass": true,
+      "observed": {
+        "width": 800,
+        "height": 480,
+        "w": 800,
+        "h": 480,
+        "blocked": 0,
+        "dirs": 6,
+        "minHit": 54.390625,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": false,
+        "lowerTitle": "",
+        "reason": "下行余量 113 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位保护中）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "800-cap-margin",
+      "pass": true,
+      "observed": {
+        "width": 800,
+        "height": 480,
+        "w": 800,
+        "h": 480,
+        "blocked": 1,
+        "dirs": 6,
+        "minHit": 54.390625,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "单次最多 113 步",
+        "reason": "下行余量 113 步 · 单次最多 113 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位保护中）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "800-off",
+      "pass": true,
+      "observed": {
+        "width": 800,
+        "height": 480,
+        "w": 800,
+        "h": 480,
+        "blocked": 6,
+        "dirs": 6,
+        "minHit": 54.390625,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "电机电源未接通",
+        "reason": "",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源未接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "800-unknown",
+      "pass": true,
+      "observed": {
+        "width": 800,
+        "height": 480,
+        "w": 800,
+        "h": 480,
+        "blocked": 6,
+        "dirs": 6,
+        "minHit": 54.390625,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "电机电源未知",
+        "reason": "",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源未知",
+        "overflow": []
+      }
+    },
+    {
+      "name": "800-upper",
+      "pass": true,
+      "observed": {
+        "width": 800,
+        "height": 480,
+        "w": 800,
+        "h": 480,
+        "blocked": 2,
+        "dirs": 6,
+        "minHit": 54.390625,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "Z 上限位已触发",
+        "reason": "下行余量 113 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：已触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "800-below-floor",
+      "pass": true,
+      "observed": {
+        "width": 800,
+        "height": 480,
+        "w": 800,
+        "h": 480,
+        "blocked": 1,
+        "dirs": 6,
+        "minHit": 54.390625,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "当前低于软件下界 17 步，请核对零点和配置；下行余量0 步",
+        "reason": "当前低于软件下界 17 步，请核对零点和配置；下行余量0 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "800-fullscreen",
+      "pass": true,
+      "observed": {
+        "buttons": [
+          "退出",
+          "拍照"
+        ],
+        "actions": 0,
+        "absent": "无信号",
+        "photoDisabled": true,
+        "light": "42"
+      }
+    },
+    {
+      "name": "800-full-power-interrupt",
+      "pass": true,
+      "observed": {
+        "open": false,
+        "msg": "电机电源未接通或信号中断",
+        "requests": []
+      }
+    },
+    {
+      "name": "800-order",
+      "pass": true,
+      "observed": [
+        true,
+        true,
+        2,
+        1
+      ]
+    },
+    {
+      "name": "1920-page",
+      "pass": true,
+      "observed": {
+        "width": 1920,
+        "height": 1080,
+        "w": 1920,
+        "h": 1080,
+        "blocked": 0,
+        "dirs": 6,
+        "minHit": 130.546875,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": false,
+        "lowerTitle": "",
+        "reason": "下行余量 113 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位保护中）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "1920-cap-margin",
+      "pass": true,
+      "observed": {
+        "width": 1920,
+        "height": 1080,
+        "w": 1920,
+        "h": 1080,
+        "blocked": 1,
+        "dirs": 6,
+        "minHit": 130.546875,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "单次最多 113 步",
+        "reason": "下行余量 113 步 · 单次最多 113 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位保护中）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "1920-off",
+      "pass": true,
+      "observed": {
+        "width": 1920,
+        "height": 1080,
+        "w": 1920,
+        "h": 1080,
+        "blocked": 6,
+        "dirs": 6,
+        "minHit": 130.546875,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "电机电源未接通",
+        "reason": "",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源未接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "1920-unknown",
+      "pass": true,
+      "observed": {
+        "width": 1920,
+        "height": 1080,
+        "w": 1920,
+        "h": 1080,
+        "blocked": 6,
+        "dirs": 6,
+        "minHit": 130.546875,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "电机电源未知",
+        "reason": "",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源未知",
+        "overflow": []
+      }
+    },
+    {
+      "name": "1920-upper",
+      "pass": true,
+      "observed": {
+        "width": 1920,
+        "height": 1080,
+        "w": 1920,
+        "h": 1080,
+        "blocked": 2,
+        "dirs": 6,
+        "minHit": 130.546875,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "Z 上限位已触发",
+        "reason": "下行余量 113 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：已触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "1920-below-floor",
+      "pass": true,
+      "observed": {
+        "width": 1920,
+        "height": 1080,
+        "w": 1920,
+        "h": 1080,
+        "blocked": 1,
+        "dirs": 6,
+        "minHit": 130.546875,
+        "overlap": false,
+        "power": 1,
+        "upper": 1,
+        "lower": 1,
+        "xy": false,
+        "lowerDisabled": true,
+        "lowerTitle": "当前低于软件下界 17 步，请核对零点和配置；下行余量0 步",
+        "reason": "当前低于软件下界 17 步，请核对零点和配置；下行余量0 步",
+        "signal": "无信号\n重新连接相机",
+        "light": "42",
+        "limits": "Z 上限位：未触发\nZ 下限位：未装（软件限位待机）",
+        "powerText": "电机电源已接通",
+        "overflow": []
+      }
+    },
+    {
+      "name": "1920-fullscreen",
+      "pass": true,
+      "observed": {
+        "buttons": [
+          "退出",
+          "拍照"
+        ],
+        "actions": 0,
+        "absent": "无信号",
+        "photoDisabled": true,
+        "light": "42"
+      }
+    },
+    {
+      "name": "1920-full-power-interrupt",
+      "pass": true,
+      "observed": {
+        "open": false,
+        "msg": "电机电源未接通或信号中断",
+        "requests": []
+      }
+    },
+    {
+      "name": "1920-order",
+      "pass": true,
+      "observed": [
+        true,
+        true,
+        2,
+        1
+      ]
+    }
+  ],
+  "errors": [],
+  "unhandled": []
+}

@@ -23,3 +23,13 @@
 手动页保留 XY 十字键和 Z 上下键，主要控件为黑白灰，停止为红色，低频说明折叠。全屏仅保留亮度、拍照、退出。双击与单击、拍照文件、返回状态和两种尺寸见 [浏览器逐项结果](logs/browser/browser.tap) 与 [手动版交付](../manual-focus-1214/DELIVERY.md)。真实手指误触、相机出图、运动方向和物理精度仍需现场验证。
 
 普通单次点动仍走人工确认。既有持续武装下手动方向键沿用连续点动通道，操作者逐笔按键，沿用原有免逐笔弹窗行为。执行前仍复查授权。停止、退出流程和闲置撤权后，旧确认不能恢复运动。未接泵的模拟复检可以留痕继续到报告，不能由此评定显影效果。新会话走 [起点先对焦](logs/flow/focus-first.log)，[旧会话兼容](logs/flow/legacy.log) 保持旧顺序。
+
+## 追加验收 · 手动每次移动多远
+
+| 操作 | 应看到什么 | 证据 |
+| --- | --- | --- |
+| 逐档选择 1、10、100、1000、6400 步 | XY 和 Z 依当前比例分别估算，切档不发送运动。XY 配置异常时提示无效，Z 仍单独换算。 | [各档结果](screens/manual/summary.json) · [异常比例](screens/manual/800x480-invalid-scale.png) |
+| 请求 Z+ 6400 步，离线上界只容纳 790 步 | 档位仍显示 6.4 mm。收到匹配的回执后，上次动作显示 790 步约 790 μm。改选 1 步也不会改写回执。 | [小屏](screens/manual/800x480-distance-clipped.png) · [大屏](screens/manual/1920x1080-distance-clipped.png) · [替身报文检查](../../MicroCleaningVision/webui/qa/test-real-jog-console.mjs) |
+| 1 步、3 步、确认取消、断电、回执乱序 | 不将微小距离舍入为零，不把失败写成完成。失去有效参考后清除上次提示。 | [精度与异常](audit/distance/round2/out/verdict.json) · [异步检查](audit/distance/round2/out/races.json) · [比例配置回归](logs/precision/precision.log) |
+
+真实位移还受机械传动、失步等影响，须独立测量。历史独审与追加版复跑分开存放。当前 299 份生产输入的[综合复跑](audit/current/verdict.json)和[距离专项](audit/distance/REVIEW.md)共用相同摘要。

@@ -149,6 +149,9 @@ test('S1: calibrated XY scale drives scan previews while manual buttons send exp
   assert.deepEqual(jogs, [{dx: 1, dy: 0, steps: 100, source: 'knob'}]);
   await page.waitForFunction(() => document.querySelector('mcv-shell').state.position?.x_steps === 100);
   assert.equal(await page.locator('[data-axis-reading="X"]').innerText(), 'X 100');
+  assert.equal(await page.locator('[data-distance-xy]').innerText(), 'XY ≈ 156.25 μm');
+  assert.equal(await page.locator('[data-distance-z]').innerText(), 'Z ≈ 100 μm');
+  assert.equal(await page.locator('[data-distance-receipt]').innerText(), '上次 X+ · 100 步 ≈ 156.25 μm');
   const stepRatio = await page.evaluate(() => document.querySelector('mcv-shell').state.scan_previews['3'].x_offset_steps);
   assert.ok(stepRatio > 1300, 'expected 3x3 x steps at 640 steps/mm (>1300), got ' + stepRatio);
   assert.deepEqual(pageErrors, []);

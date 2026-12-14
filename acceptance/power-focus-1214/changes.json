@@ -3,20 +3,20 @@
   "comparison": "git diff --numstat --no-renames",
   "totals": {
     "production": {
-      "files": 33,
-      "added": 941,
-      "deleted": 181,
+      "files": 35,
+      "added": 1030,
+      "deleted": 185,
       "binary": 0
     },
     "tests": {
-      "files": 23,
-      "added": 1906,
+      "files": 24,
+      "added": 1984,
       "deleted": 195,
       "binary": 0
     },
     "documentation": {
-      "files": 19,
-      "added": 381,
+      "files": 20,
+      "added": 472,
       "deleted": 14,
       "binary": 0
     },
@@ -27,19 +27,25 @@
       "binary": 0
     },
     "evidence": {
-      "files": 149,
-      "added": 18554,
+      "files": 195,
+      "added": 25098,
       "deleted": 0,
-      "binary": 80
+      "binary": 98
     },
     "acceptance_tools": {
-      "files": 24,
-      "added": 1769,
+      "files": 31,
+      "added": 2315,
       "deleted": 0,
       "binary": 0
     }
   },
   "files": [
+    {
+      "path": "MicroCleaningVision/demo/jog_panel.py",
+      "category": "production",
+      "added": 1,
+      "deleted": 1
+    },
     {
       "path": "MicroCleaningVision/demo/manual_jog.py",
       "category": "production",
@@ -49,8 +55,14 @@
     {
       "path": "MicroCleaningVision/demo/web_bridge.py",
       "category": "production",
-      "added": 213,
-      "deleted": 15
+      "added": 217,
+      "deleted": 17
+    },
+    {
+      "path": "MicroCleaningVision/demo/xy_scale.py",
+      "category": "production",
+      "added": 15,
+      "deleted": 0
     },
     {
       "path": "MicroCleaningVision/demo/z_soft_limit.py",
@@ -205,7 +217,7 @@
     {
       "path": "MicroCleaningVision/project_state.yaml",
       "category": "documentation",
-      "added": 20,
+      "added": 23,
       "deleted": 1
     },
     {
@@ -259,7 +271,7 @@
     {
       "path": "MicroCleaningVision/test/test_web_bridge.py",
       "category": "tests",
-      "added": 65,
+      "added": 95,
       "deleted": 39
     },
     {
@@ -319,7 +331,7 @@
     {
       "path": "MicroCleaningVision/webui/knob-controls.js",
       "category": "production",
-      "added": 18,
+      "added": 19,
       "deleted": 11
     },
     {
@@ -331,14 +343,14 @@
     {
       "path": "MicroCleaningVision/webui/manual-control.css",
       "category": "production",
-      "added": 66,
+      "added": 82,
       "deleted": 37
     },
     {
       "path": "MicroCleaningVision/webui/manual-control.js",
       "category": "production",
-      "added": 27,
-      "deleted": 27
+      "added": 79,
+      "deleted": 28
     },
     {
       "path": "MicroCleaningVision/webui/pages.js",
@@ -355,8 +367,14 @@
     {
       "path": "MicroCleaningVision/webui/qa/test-real-jog-console.mjs",
       "category": "tests",
-      "added": 81,
+      "added": 87,
       "deleted": 16
+    },
+    {
+      "path": "MicroCleaningVision/webui/qa/test-scale-scan-nav.mjs",
+      "category": "tests",
+      "added": 3,
+      "deleted": 0
     },
     {
       "path": "MicroCleaningVision/webui/qa/test-touch-knob-bridge.mjs",
@@ -367,7 +385,7 @@
     {
       "path": "MicroCleaningVision/webui/qa/test-z-soft-limit.mjs",
       "category": "tests",
-      "added": 273,
+      "added": 312,
       "deleted": 0
     },
     {
@@ -397,49 +415,49 @@
     {
       "path": "MicroCleaningVision/说明文档/进度记录/实时进度记录.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "MicroCleaningVision/说明文档/进度记录/提交与拉取日志.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "MicroCleaningVision/说明文档/项目记忆/ARCHITECTURE.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "MicroCleaningVision/说明文档/项目记忆/DECISIONS.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "MicroCleaningVision/说明文档/项目记忆/EXPERIMENTS.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "MicroCleaningVision/说明文档/项目记忆/INTERFACES.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "MicroCleaningVision/说明文档/项目记忆/PROJECT.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "MicroCleaningVision/说明文档/项目记忆/ROADMAP.md",
       "category": "documentation",
-      "added": 6,
+      "added": 10,
       "deleted": 0
     },
     {
@@ -451,25 +469,271 @@
     {
       "path": "acceptance/power-focus-1214/CLAIMS.md",
       "category": "documentation",
-      "added": 25,
+      "added": 35,
       "deleted": 0
     },
     {
       "path": "acceptance/power-focus-1214/DELIVERY.md",
       "category": "documentation",
-      "added": 57,
+      "added": 65,
       "deleted": 0
     },
     {
       "path": "acceptance/power-focus-1214/FIELD.md",
       "category": "documentation",
-      "added": 58,
+      "added": 59,
       "deleted": 0
     },
     {
       "path": "acceptance/power-focus-1214/SHA256SUMS",
       "category": "evidence",
-      "added": 248,
+      "added": 305,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/bridge.json",
+      "category": "evidence",
+      "added": 641,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/confirm_paths.json",
+      "category": "evidence",
+      "added": 102,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/edge.json",
+      "category": "evidence",
+      "added": 151,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/floor-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/floor-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/gcc.txt",
+      "category": "evidence",
+      "added": 5,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/host.jsonl",
+      "category": "evidence",
+      "added": 87,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/manual-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/manual-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/production.json",
+      "category": "evidence",
+      "added": 301,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/recovery.json",
+      "category": "evidence",
+      "added": 59,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/supplement.json",
+      "category": "evidence",
+      "added": 149,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/ui.json",
+      "category": "evidence",
+      "added": 384,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/current/verdict.json",
+      "category": "evidence",
+      "added": 24,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/REVIEW.md",
+      "category": "documentation",
+      "added": 33,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/SHA256SUMS",
+      "category": "evidence",
+      "added": 26,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/bridge_distance.py",
+      "category": "acceptance_tools",
+      "added": 31,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/bridge_probe.py",
+      "category": "acceptance_tools",
+      "added": 225,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/distance.cjs",
+      "category": "acceptance_tools",
+      "added": 84,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/clipped-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/clipped-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/distance-bridge.json",
+      "category": "evidence",
+      "added": 206,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/distance-ui.json",
+      "category": "evidence",
+      "added": 690,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/fallback-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/fallback-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/production.json",
+      "category": "evidence",
+      "added": 301,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/races.json",
+      "category": "evidence",
+      "added": 46,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/out/verdict.json",
+      "category": "evidence",
+      "added": 63,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/races.cjs",
+      "category": "acceptance_tools",
+      "added": 73,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/replay.ps1",
+      "category": "acceptance_tools",
+      "added": 25,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/clipped-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/clipped-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/distance-bridge.json",
+      "category": "evidence",
+      "added": 206,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/distance-ui.json",
+      "category": "evidence",
+      "added": 618,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/fallback-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/fallback-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/production.json",
+      "category": "evidence",
+      "added": 301,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/races.json",
+      "category": "evidence",
+      "added": 46,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/round2/out/verdict.json",
+      "category": "evidence",
+      "added": 60,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/snapshot.py",
+      "category": "acceptance_tools",
+      "added": 27,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/distance/verdict.py",
+      "category": "acceptance_tools",
+      "added": 35,
       "deleted": 0
     },
     {
@@ -823,7 +1087,7 @@
     {
       "path": "acceptance/power-focus-1214/changes.json",
       "category": "evidence",
-      "added": 1538,
+      "added": 1880,
       "deleted": 0
     },
     {
@@ -959,6 +1223,30 @@
       "deleted": 0
     },
     {
+      "path": "acceptance/power-focus-1214/logs/history/distance-web01/browser.tap",
+      "category": "evidence",
+      "added": 357,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/distance-web01/inputs.json",
+      "category": "evidence",
+      "added": 803,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/distance-web01/run.json",
+      "category": "evidence",
+      "added": 33,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/distance-web01/summary.json",
+      "category": "evidence",
+      "added": 301,
+      "deleted": 0
+    },
+    {
       "path": "acceptance/power-focus-1214/logs/history/prior-candidate.patch",
       "category": "evidence",
       "added": 201,
@@ -1007,6 +1295,24 @@
       "deleted": 0
     },
     {
+      "path": "acceptance/power-focus-1214/logs/precision/precision.log",
+      "category": "evidence",
+      "added": 2,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/precision/precision.xml",
+      "category": "evidence",
+      "added": 1,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/precision/run.json",
+      "category": "evidence",
+      "added": 36,
+      "deleted": 0
+    },
+    {
       "path": "acceptance/power-focus-1214/logs/python/python.log",
       "category": "evidence",
       "added": 7,
@@ -1021,7 +1327,7 @@
     {
       "path": "acceptance/power-focus-1214/logs/python/run.json",
       "category": "evidence",
-      "added": 70,
+      "added": 72,
       "deleted": 0
     },
     {
@@ -1045,13 +1351,13 @@
     {
       "path": "acceptance/power-focus-1214/replay.py",
       "category": "acceptance_tools",
-      "added": 129,
+      "added": 143,
       "deleted": 0
     },
     {
       "path": "acceptance/power-focus-1214/result.json",
       "category": "evidence",
-      "added": 76,
+      "added": 102,
       "deleted": 0
     },
     {
@@ -1343,6 +1649,18 @@
       "deleted": null
     },
     {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-distance-clipped.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-distance-reset.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
       "path": "acceptance/power-focus-1214/screens/manual/1920x1080-focus-blocked.png",
       "category": "evidence",
       "added": null,
@@ -1362,6 +1680,12 @@
     },
     {
       "path": "acceptance/power-focus-1214/screens/manual/1920x1080-focus-ready.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-invalid-scale.png",
       "category": "evidence",
       "added": null,
       "deleted": null
@@ -1421,6 +1745,18 @@
       "deleted": null
     },
     {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-distance-clipped.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-distance-reset.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
       "path": "acceptance/power-focus-1214/screens/manual/800x480-focus-blocked.png",
       "category": "evidence",
       "added": null,
@@ -1440,6 +1776,12 @@
     },
     {
       "path": "acceptance/power-focus-1214/screens/manual/800x480-focus-ready.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-invalid-scale.png",
       "category": "evidence",
       "added": null,
       "deleted": null
@@ -1501,7 +1843,7 @@
     {
       "path": "acceptance/power-focus-1214/screens/manual/summary.json",
       "category": "evidence",
-      "added": 363,
+      "added": 481,
       "deleted": 0
     },
     {
@@ -1513,19 +1855,19 @@
     {
       "path": "acceptance/power-focus-1214/verify.py",
       "category": "acceptance_tools",
-      "added": 130,
+      "added": 162,
       "deleted": 0
     },
     {
       "path": "context/DECISIONS.md",
       "category": "documentation",
-      "added": 8,
+      "added": 10,
       "deleted": 0
     },
     {
       "path": "context/STATUS.md",
       "category": "documentation",
-      "added": 12,
+      "added": 14,
       "deleted": 13
     },
     {

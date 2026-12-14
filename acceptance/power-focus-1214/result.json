@@ -3,24 +3,25 @@
   "base": "fee6c5640b15300e0282ed507fa43ebb9b9d968a",
   "scope": "OFFLINE_TARGETED",
   "release_commit": "git rev-parse HEAD at this delivery",
-  "source_sha256": "56fe17c1560a2cca337b47bca741480c334974861fe927f98722f26c607896a1",
+  "source_sha256": "e69a1c04c206a20a270c3d777a487fa4736781c8e9d1897c78b8a295a313376b",
   "application_inputs": 798,
   "python": {
     "modules": 25,
-    "tests": 403,
+    "tests": 405,
     "subtests": 116,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
     "baseline_retained": 391,
     "expanded": 6,
-    "new": 6
+    "new": 8
   },
   "node": {
     "suites_invoked": 7,
     "tests": 48,
     "passed": 48,
-    "earlier_attempt": "47/48, missing READY URL in simulated fixture, cause unresolved"
+    "earlier_attempt": "47/48, missing READY URL in simulated fixture, cause unresolved",
+    "distance_first_attempt": "46/48, 1920x1080 line box 2px short, child and parent both counted"
   },
   "browser_flows": [
     "focus-first",
@@ -50,8 +51,8 @@
       "ui": 18,
       "supplement": 9
     },
-    "input_sha256": "e3fe3a70295ad0bc5bb6ed452eb3972405c1b73b9a002ab972805b1bb32c4028",
-    "bridge_sha256": "139eb3492f4ad29807277e7bca84676cf311eb560a3a8b1270a9824cf72440db",
+    "input_sha256": "071f5f88392ae83875bdec062026b8dd0a7891afe8f87218871d98b8a8139db2",
+    "bridge_sha256": "019bb467c960fd91b8005da5d8e6bddccce776518658b7d2f9aaf93b099871c6",
     "passed": true
   },
   "firmware": {
@@ -72,5 +73,30 @@
   "muse_replay": "PENDING",
   "algorithm_admission": "HOLD",
   "soft_limit_template_enabled": false,
-  "lower_limit_fitted": false
+  "lower_limit_fitted": false,
+  "precision_regression": {
+    "modules": 2,
+    "tests": 18,
+    "failed": 0,
+    "log": "logs/precision/precision.log"
+  },
+  "manual_distance": {
+    "request": "selected step preview and last single-axis jog receipt",
+    "scale": "steps_per_mm for XY, z_steps_per_mm for Z",
+    "source": "knob_jog.actual_steps for full and clipped",
+    "mechanical_measurement": "NOT_PERFORMED",
+    "review": "audit/distance/REVIEW.md",
+    "independent_passed": {
+      "ui": 36,
+      "async": 8,
+      "dialog_log": 6
+    },
+    "example": {
+      "axis": "Z+",
+      "requested_steps": 6400,
+      "completed_steps": 790,
+      "equivalent_um": 790,
+      "fixture": "offline"
+    }
+  }
 }

@@ -1,0 +1,59 @@
+{
+  "initial_zero": [
+    "Z_BUSY",
+    "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零"
+  ],
+  "at_zero": {
+    "armed": false,
+    "known": false,
+    "z": null,
+    "power": true,
+    "reason": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+    "error": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+    "up": false,
+    "margin": null
+  },
+  "z_model_at_zero": 114,
+  "arm": [
+    "Z_BUSY",
+    "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零"
+  ],
+  "until_idle": {
+    "armed": false,
+    "known": false,
+    "z": null,
+    "power": true,
+    "reason": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+    "error": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+    "up": false,
+    "margin": null
+  },
+  "busy_samples": [
+    "Z UP=0 DOWN=0 SENT=1 BUSY=1 POWER=1 LOSS=9",
+    "Z UP=0 DOWN=0 SENT=2 BUSY=1 POWER=1 LOSS=9",
+    "Z UP=0 DOWN=0 SENT=3 BUSY=1 POWER=1 LOSS=9"
+  ],
+  "after_idle": {
+    "armed": false,
+    "known": false,
+    "z": null,
+    "power": true,
+    "reason": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+    "error": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+    "up": false,
+    "margin": null
+  },
+  "wire": [],
+  "end": {
+    "armed": false,
+    "known": false,
+    "z": null,
+    "power": true,
+    "reason": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+    "error": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+    "up": false,
+    "margin": null
+  },
+  "model_delta_since_zero": -45,
+  "unsafe_reference": false
+}

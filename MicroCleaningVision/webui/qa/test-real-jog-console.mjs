@@ -261,6 +261,7 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
   assert.deepEqual(posts[startIndex+1].args,{dx:1,dy:0,steps:10,source:'knob'});
   assert.equal(posts[startIndex+2].args.answer,true);
   assert.match(await reading('X').innerText(),/X 10/);
+  assert.equal(await consoleView.locator('[data-distance-receipt]').innerText(),'上次 X+ · 10 步 ≈ 31.25 μm');
 
   startIndex=posts.length;
   await armOnce();
@@ -478,6 +479,11 @@ test('Real Z uses sustained arm and the one-screen buttons, with confirmation, c
   assert.equal(receipt.outcome,'clipped');
   assert.equal(receipt.requested_steps,6400);
   assert.equal(receipt.actual_steps,790);
+  assert.equal(await consoleView.locator('[data-distance-z]').innerText(),'Z ≈ 6.4 mm');
+  assert.equal(await consoleView.locator('[data-distance-receipt]').innerText(),'上次 Z+ · 削边 790 步 ≈ 790 μm');
+  await gear('1 步').click();
+  assert.equal(await consoleView.locator('[data-distance-z]').innerText(),'Z ≈ 1 μm');
+  assert.equal(await consoleView.locator('[data-distance-receipt]').innerText(),'上次 Z+ · 削边 790 步 ≈ 790 μm');
   const clipWires=(await wire()).slice(beforeClip).filter(row=>row.command?.startsWith('PULSEZ '));
   assert.deepEqual(clipWires.map(row=>row.command),['PULSEZ 790 UP']);
   assert.match(await reading('Z').innerText(),/Z 20000/);

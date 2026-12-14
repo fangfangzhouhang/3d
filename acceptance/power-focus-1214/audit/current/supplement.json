@@ -1,0 +1,149 @@
+[
+  {
+    "case": "busy-starts-after-zero-dialog",
+    "passed": true,
+    "observed": {
+      "armed": false,
+      "known": false,
+      "z": null,
+      "power": true,
+      "reason": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+      "error": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+      "up": false,
+      "margin": null
+    },
+    "seen": 1
+  },
+  {
+    "case": "idle-does-not-restore-reference",
+    "passed": true,
+    "reply": [
+      "MOTOR_POWER_LOST",
+      "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装"
+    ],
+    "observed": {
+      "armed": false,
+      "known": false,
+      "z": null,
+      "power": true,
+      "reason": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+      "error": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+      "up": false,
+      "margin": null
+    }
+  },
+  {
+    "case": "fresh-human-zero-only",
+    "passed": true,
+    "observed": {
+      "armed": false,
+      "known": true,
+      "z": 0,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 0
+    }
+  },
+  {
+    "case": "unowned-busy-during-pending",
+    "passed": true,
+    "reply": [
+      "CONFIRM_EXPIRED",
+      "确认已处理"
+    ],
+    "observed": {
+      "armed": false,
+      "known": false,
+      "z": null,
+      "power": true,
+      "reason": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+      "error": "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装",
+      "up": false,
+      "margin": null
+    },
+    "moves": [
+      "PULSEZ 175 UP"
+    ]
+  },
+  {
+    "case": "owned-busy-is-normal",
+    "passed": true,
+    "seen": 2,
+    "observed": {
+      "armed": false,
+      "known": true,
+      "z": 137,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 120
+    },
+    "moves": [
+      "PULSEZ 175 UP",
+      "PULSEZ 38 DOWN 175 17 113"
+    ]
+  },
+  {
+    "case": "lower-absent-no-homing",
+    "passed": true,
+    "reply": [
+      "Z_HOME_NOT_ENABLED",
+      "未安装 Z 下限位传感器（z_lower_limit_fitted=false），Z 寻零未启用"
+    ]
+  },
+  {
+    "case": "power-off-before-arm",
+    "passed": true,
+    "reply": [
+      "MOTOR_POWER_LOST",
+      "电机电源未接通，请检查供电和感知线，恢复后重新归零并武装"
+    ],
+    "observed": {
+      "armed": false,
+      "known": false,
+      "z": null,
+      "power": false,
+      "reason": "电机电源未接通，请检查供电和感知线，恢复后重新归零并武装",
+      "error": "电机电源未接通，请检查供电和感知线，恢复后重新归零并武装",
+      "up": false,
+      "margin": null
+    }
+  },
+  {
+    "case": "upper-poll-in-flight-when-confirmed",
+    "passed": true,
+    "reply": [
+      "ACCEPTED",
+      ""
+    ],
+    "moves": [
+      "PULSEZ 175 UP"
+    ],
+    "observed": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": "Z 上限位已触发，本次确认已取消，请核实位置",
+      "up": false,
+      "margin": 158
+    }
+  },
+  {
+    "case": "one-pulse-drift-mid-mock-scan",
+    "passed": true,
+    "captures": [
+      0
+    ],
+    "moves": [],
+    "phase": "live",
+    "error": "扫描已中断，请核对位置和武装后重新扫描",
+    "planned": 35,
+    "fixed_z": 0,
+    "current_z": 1
+  }
+]

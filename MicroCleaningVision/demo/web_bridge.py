@@ -1534,7 +1534,7 @@ class Bridge:
             if is_z:
                 label = "Z+ 上" if intent.direction == "UP" else "Z− 下"
                 if completed:
-                    action = f"{label} 点动 {actual_steps} 步（{actual_steps / z_steps_per_mm:.2f} mm）"
+                    action = f"{label} 点动 {actual_steps} 步（{xy_scale.format_jog_distance(actual_steps, z_steps_per_mm)}）"
                     if actual_steps != intent.steps:
                         action += f" · 削边：请求 {intent.steps} 步，实际 {actual_steps} 步"
                 elif at_boundary:
@@ -1552,7 +1552,9 @@ class Bridge:
                     for axis, value in (("X", intent.dx), ("Y", intent.dy)) if value)
                 action = f"向 {direction} 点动 {intent.steps} 步"
                 if completed:
-                    action += f"（{intent.steps / xy_steps_per_mm:.2f} mm）"
+                    distance = ("XY 配置无效，距离未知" if self.confirm.xy_scale_warning
+                                else xy_scale.format_jog_distance(intent.steps, xy_steps_per_mm))
+                    action += f"（{distance}）"
             controller = self.adjust_controller or self.controller
             cancelled = controller.workflow_armed and result and result.status == "declined"
             self._motion_cancelled = bool(cancelled)

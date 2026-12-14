@@ -150,6 +150,7 @@ export class KnobControls {
       } else if (result.outcome === 'rejected') {
         request.row.text += ' · 未完成';
       }
+      request.row.onReceipt?.(result);
     }
   }
 

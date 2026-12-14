@@ -1,0 +1,63 @@
+{
+  "input_sha256": "51fc6a82a9c743f3a9b68f1c1ff30d394db66e1af658fc7d56f9fb34eec0c43f",
+  "source_count": 299,
+  "browser_passed": 34,
+  "browser_total": 36,
+  "browser_failed": [
+    "800-fallback-visible",
+    "1920-fallback-visible"
+  ],
+  "checks": {
+    "copy": true,
+    "valid-scale": true,
+    "invalid-scale-probed": true,
+    "full-clip-noop": true,
+    "dialog-log-coherence": false,
+    "browser": false
+  },
+  "precision": [
+    {
+      "sample": 0,
+      "kind": "dialog",
+      "expected_um": 1.953125,
+      "observed_um": 0.0,
+      "passed": false
+    },
+    {
+      "sample": 0,
+      "kind": "operator-log",
+      "expected_um": 1.953125,
+      "observed_um": 0.0,
+      "passed": false
+    },
+    {
+      "sample": 1,
+      "kind": "dialog",
+      "expected_um": 1,
+      "observed_um": 1.0,
+      "passed": true
+    },
+    {
+      "sample": 1,
+      "kind": "operator-log",
+      "expected_um": 1,
+      "observed_um": 0.0,
+      "passed": false
+    },
+    {
+      "sample": 3,
+      "kind": "dialog",
+      "expected_um": 3,
+      "observed_um": 3.0,
+      "passed": true
+    },
+    {
+      "sample": 3,
+      "kind": "operator-log",
+      "expected_um": 3,
+      "observed_um": 0.0,
+      "passed": false
+    }
+  ],
+  "passed": false
+}

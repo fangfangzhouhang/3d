@@ -27,7 +27,7 @@ async function exercise(browser, viewport, output, result) {
     frame:null,panorama:null,busy:false,armed:false,stopped:false,logs:[],targets:[],position,
     motor_power:true,motor_power_required:true,z_limit_fitted:{up:true,down:false},z_limits:{up:false},z_soft_limit:soft};
   const refusal = '请求下行 10 步，单次最多 5 步；下行余量300 步';
-  let expectRefusal = false;
+  let expectRefusal = false, expectClipped = false;
   await context.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url()), path = url.pathname;
     if (url.origin === origin && request.method() === 'GET') {
@@ -49,6 +49,15 @@ async function exercise(browser, viewport, output, result) {
       const {intent,args} = request.postDataJSON();
       if (intent==='workflow.activity' && Object.keys(args).length===0 && state.arm_scope==='workflow') {
         result.activity=(result.activity||0)+1;
+        return route.fulfill({json:{accepted:true}});
+      }
+      if (expectClipped && intent==='jog' && args.direction==='UP' && args.steps===6400 && args.source==='knob') {
+        expectClipped=false;
+        const {request_id}=request.postDataJSON();
+        state.logs=[{knob_jog:{request_id,outcome:'clipped',requested_steps:6400,actual_steps:790}}];
+        state.revision++;
+        state.position={...position,z_steps:20000,z_mm:20};
+        state.z_soft_limit={...soft,remaining_steps:19950};
         return route.fulfill({json:{accepted:true}});
       }
       if (expectRefusal && intent==='jog' && args.direction==='DOWN' && args.steps===10 && args.source==='knob') {
@@ -137,7 +146,36 @@ async function exercise(browser, viewport, output, result) {
     assert.ok(await down.isEnabled());
     assert.match(await panel.innerText(),/未装（软件限位保护中）/);
     assert.match(await message.innerText(),/余量 300 步/);
+    const xy=manual.locator('[data-distance-xy]'), z=manual.locator('[data-distance-z]');
+    result.distances=[];
+    for (const [steps,x,d] of [[1,'3.125 μm','1 μm'],[10,'31.25 μm','10 μm'],[1000,'3.125 mm','1 mm'],
+      [6400,'20 mm','6.4 mm'],[100,'312.5 μm','100 μm']]) {
+      await manual.getByRole('button',{name:steps+' 步',exact:true}).tap();
+      const shown=[await xy.innerText(),await z.innerText()];
+      assert.deepEqual(shown,['XY ≈ '+x,'Z ≈ '+d]);
+      result.distances.push({steps,shown});
+    }
+    await send({steps_per_mm:0,z_steps_per_mm:null});
+    assert.deepEqual([await xy.innerText(),await z.innerText()],['XY —','Z —']);
+    await send({steps_per_mm:DEFAULT_XY_STEPS_PER_MM,z_steps_per_mm:Z_STEPS_PER_MM});
+    await send({xy_scale_warning:'XY 配置无效，毫米估算退回名义值'});
+    assert.deepEqual([await xy.innerText(),await z.innerText()],['XY 配置无效','Z ≈ 100 μm']);
+    await checkLayout('invalid-scale');
+    await send({xy_scale_warning:null});
     await checkLayout('soft-ready');
+    await send({position:{...position,z_steps:19210,z_mm:19.21},z_soft_limit:{...soft,remaining_steps:19160}});
+    await manual.getByRole('button',{name:'6400 步',exact:true}).tap();
+    expectClipped=true;
+    await manual.locator('.jog-console-raise').tap();
+    const last=manual.locator('[data-distance-receipt]');
+    await last.filter({hasText:'上次 Z+ · 削边 790 步 ≈ 790 μm'}).waitFor();
+    assert.equal(expectClipped,false);
+    result.clipped=await last.innerText();
+    await checkLayout('distance-clipped');
+    await send({motor_power:false,position:{known:false},logs:[]});
+    assert.equal(await last.innerText(),'');
+    await send({motor_power:true,position,z_soft_limit:soft});
+    await checkLayout('distance-reset');
     await manual.getByRole('button',{name:'1000 步',exact:true}).tap();
     assert.ok(await down.isDisabled());
     assert.match(await message.innerText(),/余量 300 步.*最多 100 步/);
@@ -179,6 +217,7 @@ async function exercise(browser, viewport, output, result) {
     await page.locator('#toast .toast').filter({hasText:refusal}).waitFor();
     assert.equal(expectRefusal,false);
     assert.doesNotMatch(await page.locator('#toast').innerText(),/Z_SOFT_CAP/);
+    assert.equal(await manual.locator('[data-distance-receipt]').innerText(),'Z− · 距离未确认');
     await snap('rejected');
     await page.locator('#toast mcv-toast').waitFor({state:'detached'});
     await send({phase:'live',camera:true,evidence:'camera',scan_focus:null,arm_scope:'workflow',

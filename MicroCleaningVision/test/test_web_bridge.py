@@ -299,6 +299,36 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(state["armed"])
         self.assertEqual((state["position"]["x_steps"], state["position"]["y_steps"]), (320, -320))
 
+    def test_manual_distance_single_pulses(self):
+        self.zero()
+        for args, prompt, log_text in [
+            (dict(dx=1, dy=0), "≈3.125 μm", "3.125 μm"),
+            (dict(direction="UP"), "≈0.001 mm", "1 μm"),
+        ]:
+            self.send("arm")
+            self.send("jog", dict(args, steps=1, source="knob"))
+            pending = self.wait(lambda s: s["confirmation"])["confirmation"]
+            self.assertIn(prompt, " ".join(pending["lines"]))
+            self.answer()
+            log = self.idle()["logs"][-1]
+            self.assertEqual(log["knob_jog"]["actual_steps"], 1)
+            self.assertIn(log_text, log["operator_message"])
+            self.assertNotIn("0.00 mm", log["operator_message"])
+
+    def test_manual_distance_scale_and_warning(self):
+        from demo.xy_scale import format_jog_distance
+        self.assertEqual(format_jog_distance(1, 512), "1.95313 μm")
+        self.assertEqual(format_jog_distance(100, 640), "156.25 μm")
+        self.assertEqual(format_jog_distance(1000, 320), "3.125 mm")
+        self.bridge.confirm.xy_scale_warning = "XY 配置无效，毫米估算退回名义值"
+        self.zero()
+        self.send("arm")
+        self.send("jog", dict(dx=0, dy=1, steps=10, source="knob"))
+        self.answer()
+        log = self.idle()["logs"][-1]
+        self.assertIn("XY 配置无效，距离未知", log["operator_message"])
+        self.assertNotIn("31.25", log["operator_message"])
+
     def test_cancelled_jog_log_cannot_claim_completion(self):
         self.zero(); self.send("arm")
         self.send("jog", dict(dx=-1, dy=0, steps=32)); self.answer(False)

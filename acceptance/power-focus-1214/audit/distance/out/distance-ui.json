@@ -1,0 +1,690 @@
+{
+  "rows": [
+    {
+      "name": "800-gear0",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 1.95313 μmZ ≈ 1 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-gear1",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 19.5313 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 19.5313 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-gear2",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 195.313 μm",
+        "z": "Z ≈ 100 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 195.313 μmZ ≈ 100 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-gear3",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 mm",
+        "z": "Z ≈ 1 mm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 1.95313 mmZ ≈ 1 mm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-gear4",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 12.5 mm",
+        "z": "Z ≈ 6.4 mm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 12.5 mmZ ≈ 6.4 mm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-pending",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "X+ · 等待回执",
+        "label": "单次预估 XY ≈ 1.95313 μmZ ≈ 1 μm\nX+ · 等待回执",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-unrelated-reply",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "X+ · 等待回执",
+        "label": "单次预估 XY ≈ 1.95313 μmZ ≈ 1 μm\nX+ · 等待回执",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-frozen-xy",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 2.5 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "上次 X+ · 1 步 ≈ 1.95313 μm",
+        "label": "单次预估 XY ≈ 2.5 μmZ ≈ 1 μm\n上次 X+ · 1 步 ≈ 1.95313 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-gear-keeps-receipt",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 16 mm",
+        "z": "Z ≈ 6.4 mm",
+        "receipt": "上次 X+ · 1 步 ≈ 1.95313 μm",
+        "label": "单次预估 XY ≈ 16 mmZ ≈ 6.4 mm\n上次 X+ · 1 步 ≈ 1.95313 μm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-clip",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "上次 Z+ · 削边 3 步 ≈ 3 μm",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\n上次 Z+ · 削边 3 步 ≈ 3 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-edge",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "Z+ · 已到边，未执行",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\nZ+ · 已到边，未执行",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 6,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-bad-full",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "Z− · 距离未确认",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\nZ− · 距离未确认",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-rejected",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "X− · 距离未确认",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\nX− · 距离未确认",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 6,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-negative-y",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "上次 Y− · 10 步 ≈ 25 μm",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\n上次 Y− · 10 步 ≈ 25 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-depower",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 6,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-limit",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 2,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-invalid-state",
+      "pass": true,
+      "observed": {
+        "xy": "XY —",
+        "z": "Z —",
+        "receipt": "",
+        "label": "单次预估 XY —Z —",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "800-fallback-visible",
+      "pass": false,
+      "observed": {
+        "xy": "XY ≈ 31.25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 31.25 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-gear0",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 1.95313 μmZ ≈ 1 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-gear1",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 19.5313 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 19.5313 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-gear2",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 195.313 μm",
+        "z": "Z ≈ 100 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 195.313 μmZ ≈ 100 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-gear3",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 mm",
+        "z": "Z ≈ 1 mm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 1.95313 mmZ ≈ 1 mm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-gear4",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 12.5 mm",
+        "z": "Z ≈ 6.4 mm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 12.5 mmZ ≈ 6.4 mm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-pending",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "X+ · 等待回执",
+        "label": "单次预估 XY ≈ 1.95313 μmZ ≈ 1 μm\nX+ · 等待回执",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "X+ · 等待回执",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-unrelated-reply",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 1.95313 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "X+ · 等待回执",
+        "label": "单次预估 XY ≈ 1.95313 μmZ ≈ 1 μm\nX+ · 等待回执",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "X+ · 等待回执",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-frozen-xy",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 2.5 μm",
+        "z": "Z ≈ 1 μm",
+        "receipt": "上次 X+ · 1 步 ≈ 1.95313 μm",
+        "label": "单次预估 XY ≈ 2.5 μmZ ≈ 1 μm\n上次 X+ · 1 步 ≈ 1.95313 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "上次 X+ · 1 步 ≈ 1.95313 μm",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-gear-keeps-receipt",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 16 mm",
+        "z": "Z ≈ 6.4 mm",
+        "receipt": "上次 X+ · 1 步 ≈ 1.95313 μm",
+        "label": "单次预估 XY ≈ 16 mmZ ≈ 6.4 mm\n上次 X+ · 1 步 ≈ 1.95313 μm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "上次 X+ · 1 步 ≈ 1.95313 μm",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-clip",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "上次 Z+ · 削边 3 步 ≈ 3 μm",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\n上次 Z+ · 削边 3 步 ≈ 3 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 1,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "上次 Z+ · 削边 3 步 ≈ 3 μm",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-edge",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "Z+ · 已到边，未执行",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\nZ+ · 已到边，未执行",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "Z+ · 已到边，未执行",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-bad-full",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "Z− · 距离未确认",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\nZ− · 距离未确认",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "Z− · 距离未确认",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-rejected",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "X− · 距离未确认",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\nX− · 距离未确认",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "X− · 距离未确认",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-negative-y",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "上次 Y− · 10 步 ≈ 25 μm",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm\n上次 Y− · 10 步 ≈ 25 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": [
+          {
+            "text": "上次 Y− · 10 步 ≈ 25 μm",
+            "w": 0,
+            "h": 2,
+            "x": "visible",
+            "y": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920-depower",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 6,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-limit",
+      "pass": true,
+      "observed": {
+        "xy": "XY ≈ 25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 25 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": true,
+        "blocked": 2,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-invalid-state",
+      "pass": true,
+      "observed": {
+        "xy": "XY —",
+        "z": "Z —",
+        "receipt": "",
+        "label": "单次预估 XY —Z —",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    },
+    {
+      "name": "1920-fallback-visible",
+      "pass": false,
+      "observed": {
+        "xy": "XY ≈ 31.25 μm",
+        "z": "Z ≈ 10 μm",
+        "receipt": "",
+        "label": "单次预估 XY ≈ 31.25 μmZ ≈ 10 μm",
+        "xyWarning": false,
+        "lower": false,
+        "blocked": 0,
+        "pageOk": true,
+        "overlap": false,
+        "overflow": false,
+        "extended": []
+      }
+    }
+  ],
+  "errors": [],
+  "unhandled": []
+}

@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-14 · 手动点动距离
+
+手动页读取 steps_per_mm、z_steps_per_mm 和 xy_scale_warning。用 knob_jog.request_id 匹配本页请求，full、clipped 使用 actual_steps，at_boundary 明示未执行，拒绝或不完整回执不报告完成距离。
+
 ## 2026-12-14 · Z 轴、供电与前置对焦集成候选
 
 实机桥在归零或武装前收到未结束的 Z 运动时返回 Z_BUSY。确认归零后再次读取，运动未结束就不建立参考，停稳不自动恢复。

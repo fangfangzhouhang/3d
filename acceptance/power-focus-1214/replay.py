@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 p = argparse.ArgumentParser()
 p.add_argument('--repo', type=Path, default=HERE.parents[1])
 p.add_argument('--index', action='store_true', help='Pre-commit use only. Default reads committed HEAD.')
-p.add_argument('--part', choices=['python','browser','flow','all'], default='all')
+p.add_argument('--part', choices=['python','browser','flow','precision','all'], default='all')
 p.add_argument('--output', type=Path)
 args = p.parse_args()
 repo = args.repo.resolve()
@@ -98,9 +98,23 @@ if args.part in ('all','python'):
     old.update(f'{expanded}[{released}-{setting}]' for released in ('False','True') for setting in ('on','disabled','missing'))
     require(old<=set(cases), 'Missing baseline or expanded test '+str(old-set(cases)))
     extra = set(cases)-old
-    require(len(extra)==6 and all('test_unowned_z_motion_' in t or 'test_sampled_upper_' in t for t in extra), 'Check new regression coverage')
+    distances = {'test.test_web_bridge.BridgeTests::test_manual_distance_' + name
+                 for name in ('single_pulses', 'scale_and_warning')}
+    require(distances <= extra and len(extra)==8 and all('test_unowned_z_motion_' in t or 'test_sampled_upper_' in t
+            for t in extra - distances), 'Check new regression coverage')
     item.update(retained=391, expanded=6, new_tests=sorted(extra))
     item.update(tests=len(cases), subtests=int(m[2]),status='passed')
+    save('run.json',record)
+if args.part in ('all','precision'):
+    item,log = run('precision.log',py+['-m','pytest','-q','--disable-warnings','-p','no:cacheprovider','--tb=short',
+        'test/test_jog_panel.py','test/test_xy_scale_config.py','--junitxml='+str(out/'precision.xml')])
+    suite = ET.parse(out/'precision.xml').getroot().find('testsuite')
+    require(suite is not None and all(int(suite.get(k))==0 for k in ('failures','errors','skipped')),
+            'Incomplete jog display or XY scale run')
+    cases = list(suite.iter('testcase'))
+    require(all(any(module in case.get('classname') for case in cases) for module in ('test_jog_panel','test_xy_scale_config')),
+            'Missing jog display or XY scale tests')
+    item.update(tests=len(cases),status='passed')
     save('run.json',record)
 if args.part in ('all','browser','flow'):
     node = shutil.which('node')

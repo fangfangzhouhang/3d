@@ -222,7 +222,7 @@ def _axis_text(steps: int, direction: str, axis: str, scale: float) -> str:
     if steps == 0:
         return f"{axis} 轴不移动"
     way = "正向" if direction == "FWD" else "反向"
-    return f"{axis} 轴{way} {steps:,} 步（≈{steps / scale:.2f} mm）"
+    return f"{axis} 轴{way} {steps:,} 步（≈{_xy_scale.format_jog_distance(steps, scale)}）"
 
 
 def plan_display_lines(request, plan: dict, *, xy_steps_per_mm: float | None = None) -> list[str]:

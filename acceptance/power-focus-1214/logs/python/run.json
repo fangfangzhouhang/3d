@@ -1,8 +1,8 @@
 {
-  "base": "fee6c5640b15300e0282ed507fa43ebb9b9d968a",
+  "base": "c0b90fb8a2e2baf2714b9239193e4908ef293e6c",
   "source": "index",
-  "source_sha256": "56fe17c1560a2cca337b47bca741480c334974861fe927f98722f26c607896a1",
-  "started": "2026-12-14T09:25:58.997420+00:00",
+  "source_sha256": "e69a1c04c206a20a270c3d777a487fa4736781c8e9d1897c78b8a295a313376b",
+  "started": "2026-12-14T09:54:26.052272+00:00",
   "part": "python",
   "hardware": "NOT_PERFORMED",
   "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
@@ -46,11 +46,11 @@
         "test/test_focus_guardrails.py",
         "test/test_workflow_archive.py",
         "test/test_workflow_end_to_end.py",
-        "--junitxml=D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\py02\\python.xml"
+        "--junitxml=D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-py02\\python.xml"
       ],
       "status": "passed",
       "exit_code": 0,
-      "sha256": "e819d6a260e461e7bb0c15665d2bc165dbc50371df91aa0fe190cf4fcb07914d",
+      "sha256": "68ae45b73997dcd487771aa4cde170f6dc36b36f84125a01dac07a56f14d3dfa",
       "retained": 391,
       "expanded": 6,
       "new_tests": [
@@ -59,12 +59,14 @@
         "test.test_motor_supply_integration::test_unowned_z_motion_requires_new_stationary_zero[armed]",
         "test.test_motor_supply_integration::test_unowned_z_motion_requires_new_stationary_zero[motion-confirm]",
         "test.test_motor_supply_integration::test_unowned_z_motion_requires_new_stationary_zero[startup]",
-        "test.test_motor_supply_integration::test_unowned_z_motion_requires_new_stationary_zero[zero-confirm]"
+        "test.test_motor_supply_integration::test_unowned_z_motion_requires_new_stationary_zero[zero-confirm]",
+        "test.test_web_bridge.BridgeTests::test_manual_distance_scale_and_warning",
+        "test.test_web_bridge.BridgeTests::test_manual_distance_single_pulses"
       ],
-      "tests": 403,
+      "tests": 405,
       "subtests": 116
     }
   ],
-  "completed": "2026-12-14T09:31:32.781920+00:00",
+  "completed": "2026-12-14T09:59:57.550606+00:00",
   "status": "passed"
 }

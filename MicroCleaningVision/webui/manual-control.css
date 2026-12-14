@@ -209,6 +209,22 @@ mcv-shell:has(#modal .overlay) .manual-control-heading :is([data-arm-status],.ma
   gap: calc(var(--manual-gap) * 1.4);
   padding: clamp(7px, 1.65vh, 18px) var(--manual-inset);
 }
+/* The preview changes with the preset. The receipt stays with the completed move. */
+.manual-foot { row-gap: clamp(5px, .8vh, 10px); }
+.manual-distances {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25em 1em;
+  font-size: var(--manual-small);
+  color: var(--muted);
+  line-height: 1.5;
+  padding-block: 2px;
+}
+.manual-distances b { color: var(--ink); margin-inline-start: 1em; font-size: 1.08em; }
+.manual-distances [data-distance-receipt] { color: var(--ink); }
 .manual-presets [data-gears] {
   display: grid; height: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--manual-gap);
 }

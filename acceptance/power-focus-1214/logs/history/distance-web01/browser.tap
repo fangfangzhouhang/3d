@@ -1,0 +1,357 @@
+TAP version 13
+# Full-screen UI evidence: D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\screens\\fullscreen-0CZsRi
+# Subtest: full-screen live view: offline camera contract, controls and loss of signal
+    # Subtest: 800 x 480
+    ok 1 - 800 x 480
+      ---
+      duration_ms: 11380.1361
+      type: 'test'
+      ...
+    # Subtest: 1920 x 1080
+    ok 2 - 1920 x 1080
+      ---
+      duration_ms: 13209.982
+      type: 'test'
+      ...
+    1..2
+ok 1 - full-screen live view: offline camera contract, controls and loss of signal
+  ---
+  duration_ms: 25557.0435
+  type: 'test'
+  ...
+# Subtest: Real console uses explicit one-shot confirmation, ledger and same-connection STOP
+ok 2 - Real console uses explicit one-shot confirmation, ledger and same-connection STOP
+  ---
+  duration_ms: 8697.9318
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-urOWs3
+# Subtest: Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog
+ok 3 - Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog
+  ---
+  duration_ms: 6610.975
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\mock-cZuDfy
+# Subtest: Real Z uses sustained arm and the one-screen buttons, with confirmation, clipping and limits
+ok 4 - Real Z uses sustained arm and the one-screen buttons, with confirmation, clipping and limits
+  ---
+  duration_ms: 8165.6267
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-3OzeXc
+# Subtest: Real console Z limit indicators show only fitted axis independently
+ok 5 - Real console Z limit indicators show only fitted axis independently
+  ---
+  duration_ms: 5909.4316
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-tkFrp2
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-Xecgij
+# Subtest: Real console Z limit indicators appear and highlight when both switches are true
+ok 6 - Real console Z limit indicators appear and highlight when both switches are true
+  ---
+  duration_ms: 3171.7442
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-iVYKRi
+# Subtest: One-screen manual console at 800 × 480
+ok 7 - One-screen manual console at 800 × 480
+  ---
+  duration_ms: 4847.2059
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-DOYoQV
+# Subtest: One-screen manual console at 1920 × 1080
+ok 8 - One-screen manual console at 1920 × 1080
+  ---
+  duration_ms: 5178.4779
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-r0X6Ds
+# Subtest: Power interruptions revoke grants and require a new reference in the live bridge fixture
+ok 9 - Power interruptions revoke grants and require a new reference in the live bridge fixture
+  ---
+  duration_ms: 6124.5222
+  type: 'test'
+  ...
+# Substitute console artifacts in D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\manual\\real-D1NGuT
+# Subtest: S1: calibrated XY scale drives scan previews while manual buttons send explicit pulses
+ok 10 - S1: calibrated XY scale drives scan previews while manual buttons send explicit pulses
+  ---
+  duration_ms: 4736.2536
+  type: 'test'
+  ...
+# Subtest: S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes
+ok 11 - S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes
+  ---
+  duration_ms: 3970.3143
+  type: 'test'
+  ...
+# Subtest: S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button
+ok 12 - S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button
+  ---
+  duration_ms: 29683.6026
+  type: 'test'
+  ...
+# MOCK_SELF_TEST_TRACE=[{"step":"1-初始态(位置未知+未arm)","mode":"mock","armed":false,"armMode":null,"armIdleRemaining":null,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":false,"x_steps":null,"y_steps":null,"z_steps":null,"zero_set_at":null,"updated_at":"2026-12-14T09:52:05.565479+00:00","last_run_id":"1a40c6b366f41332f9723a6a","note":"Web bridge restarted; establish a new human reference","status":"POSITION_UNCERTAIN","pending_motion":null,"reference_epoch":null,"coordinate_frame":"stage2_steps_from_human_zero","z_mm":null},"knobDisabled":true,"knobReason":"POSITION_UNKNOWN,NOT_ARMED","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"旋钮已禁用：位置未知 · 未 arm（未武装）"},{"step":"2-归零后(未arm)","mode":"mock","armed":false,"armMode":null,"armIdleRemaining":null,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:07.754425+00:00","last_run_id":null,"note":"人工对位后归零；只是计数起点，不是回零","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":true,"knobReason":"NOT_ARMED","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"旋钮已禁用：未 arm（未武装）"},{"step":"3-武装后(X轴就绪)","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:07.754425+00:00","last_run_id":null,"note":"人工对位后归零；只是计数起点，不是回零","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"已武装就绪 · 拖动 / 滚轮 / 方向键转一格动一笔"},{"step":"4-X轴顺时针拖动1格","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":320,"y_steps":0,"z_steps":0,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:08.418887+00:00","last_run_id":"jog_4596ad8b1b864abfaec858ea4b1690d8","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"已武装就绪 · 拖动 / 滚轮 / 方向键转一格动一笔"},{"step":"5-X轴滚轮逆时针1格","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:08.538680+00:00","last_run_id":"jog_96bda03c2392487291f403236605fbd0","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"X","effectiveSteps":320,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"已武装就绪 · 拖动 / 滚轮 / 方向键转一格动一笔"},{"step":"6-Y轴快转升档排队中","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":0,"z_steps":0,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:08.538680+00:00","last_run_id":"jog_96bda03c2392487291f403236605fbd0","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"Y","effectiveSteps":1600,"boosted":true,"pendingCount":2,"pendingDirection":1,"paused":false,"reasonText":"运动执行中 · 继续拧将计数并合并为下一笔"},{"step":"7-Y轴快转合并笔落定","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":3520,"z_steps":0,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:09.025605+00:00","last_run_id":"jog_4cbe9b746e544a47a5590a5b340cebfd","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"Y","effectiveSteps":1600,"boosted":true,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"已武装就绪 · 拖动 / 滚轮 / 方向键转一格动一笔"},{"step":"8-切轴Z清队列","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":3520,"z_steps":0,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:09.025605+00:00","last_run_id":"jog_4cbe9b746e544a47a5590a5b340cebfd","note":"按固件确认走完的 MOVEXY 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0},"knobDisabled":false,"knobReason":"","axis":"Z","effectiveSteps":10,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"运动执行中 · 继续拧将计数并合并为下一笔"},{"step":"9-Z轴同会话上行至10步","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":3840,"z_steps":10,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:09.585519+00:00","last_run_id":"jog_9b29c6c52cc54471a93ef23c5fe3dafc","note":"按固件确认走完的 PULSEZ 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0.01},"knobDisabled":false,"knobReason":"","axis":"Z","effectiveSteps":10,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"已武装就绪 · 拖动 / 滚轮 / 方向键转一格动一笔"},{"step":"9-Z轴同会话上行至20步","mode":"mock","armed":true,"armMode":"session","armIdleRemaining":14,"busy":false,"stopped":false,"pos":{"format":"stage2-position-v0","known":true,"x_steps":0,"y_steps":3840,"z_steps":20,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:09.698085+00:00","last_run_id":"jog_8a0e74ecd93c4c1c9524a0390895721e","note":"按固件确认走完的 PULSEZ 累加；不是位移实测","status":"READY","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":0.02},"knobDisabled":false,"knobReason":"","axis":"Z","effectiveSteps":10,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"已武装就绪 · 拖动 / 滚轮 / 方向键转一格动一笔"},{"step":"10-急停触发中(禁用态)","mode":"mock","armed":false,"armMode":null,"armIdleRemaining":null,"busy":false,"stopped":true,"pos":{"format":"stage2-position-v0","known":false,"x_steps":null,"y_steps":null,"z_steps":null,"zero_set_at":"2026-12-14T09:52:07.754425+00:00","updated_at":"2026-12-14T09:52:09.823021+00:00","last_run_id":"1a40c6b366f41332f9723a6a","note":"STOP; human reference required","status":"POSITION_UNCERTAIN","pending_motion":null,"reference_epoch":"d1df160bf140452ba4bb7ab50c0606a7","coordinate_frame":"stage2_steps_from_human_zero","z_mm":null},"knobDisabled":true,"knobReason":"ESTOP,POSITION_UNKNOWN,NOT_ARMED","axis":"Z","effectiveSteps":10,"boosted":false,"pendingCount":0,"pendingDirection":0,"paused":false,"reasonText":"旋钮已禁用：急停触发中 · 位置未知 · 未 arm（未武装）"}]
+# Subtest: Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、切轴清队列与急停
+ok 13 - Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、切轴清队列与急停
+  ---
+  duration_ms: 6343.7354
+  type: 'test'
+  ...
+# Subtest: Real 模式独立测试页保留归零确认及急停，持续武装旋钮逐笔免确认
+ok 14 - Real 模式独立测试页保留归零确认及急停，持续武装旋钮逐笔免确认
+  ---
+  duration_ms: 4548.9578
+  type: 'test'
+  ...
+# Subtest: 一次性武装消费后禁用旋钮；未武装 Z 请求记录 JOG_NOT_ARMED 原码和原文
+ok 15 - 一次性武装消费后禁用旋钮；未武装 Z 请求记录 JOG_NOT_ARMED 原码和原文
+  ---
+  duration_ms: 5245.3029
+  type: 'test'
+  ...
+# Subtest: 发送拒绝和网络失败恢复原笔并与同向 pending 叠加，暂停后不自动重试，disarm 明确取消
+ok 16 - 发送拒绝和网络失败恢复原笔并与同向 pending 叠加，暂停后不自动重试，disarm 明确取消
+  ---
+  duration_ms: 5368.7525
+  type: 'test'
+  ...
+# Subtest: stop 在途取消后，迟到失败不得复活待发队列
+ok 17 - stop 在途取消后，迟到失败不得复活待发队列
+  ---
+  duration_ms: 4045.2385
+  type: 'test'
+  ...
+# Subtest: reset 在途取消后，迟到失败不得复活待发队列
+ok 18 - reset 在途取消后，迟到失败不得复活待发队列
+  ---
+  duration_ms: 4441.4826
+  type: 'test'
+  ...
+# Subtest: disarm 在途取消后，迟到失败不得复活待发队列
+ok 19 - disarm 在途取消后，迟到失败不得复活待发队列
+  ---
+  duration_ms: 5195.5031
+  type: 'test'
+  ...
+# Subtest: confirm 在途取消后，迟到失败不得复活待发队列
+ok 20 - confirm 在途取消后，迟到失败不得复活待发队列
+  ---
+  duration_ms: 3985.1322
+  type: 'test'
+  ...
+# Subtest: 桥会话切换清掉之前已恢复的发送失败笔和暂停状态
+ok 21 - 桥会话切换清掉之前已恢复的发送失败笔和暂停状态
+  ---
+  duration_ms: 4075.7711
+  type: 'test'
+  ...
+# Subtest: 桥会话切换后，迟到的旧会话失败不能恢复点动
+ok 22 - 桥会话切换后，迟到的旧会话失败不能恢复点动
+  ---
+  duration_ms: 3972.8729
+  type: 'test'
+  ...
+# Subtest: Z 计数下限吞格、反向复跑，桥削边和 0 步回执更新原笔记录
+ok 23 - Z 计数下限吞格、反向复跑，桥削边和 0 步回执更新原笔记录
+  ---
+  duration_ms: 5097.2571
+  type: 'test'
+  ...
+# Subtest: 旋钮合并日志明确显示已入笔格数、总格数与累计丢格
+ok 24 - 旋钮合并日志明确显示已入笔格数、总格数与累计丢格
+  ---
+  duration_ms: 4392.0735
+  type: 'test'
+  ...
+# Subtest: 6.1.1 格 → 意图映射：顺/逆时针与三种输入（拖动/滚轮/方向键）一致，且覆盖 X/Y/Z 与 invert 开关
+ok 25 - 6.1.1 格 → 意图映射：顺/逆时针与三种输入（拖动/滚轮/方向键）一致，且覆盖 X/Y/Z 与 invert 开关
+  ---
+  duration_ms: 9.7476
+  type: 'test'
+  ...
+# Subtest: 6.1.2 队列封顶：运动忙时合并为最多 1 笔，封顶为 4 倍有效档位并服从轴上限
+ok 26 - 6.1.2 队列封顶：运动忙时合并为最多 1 笔，封顶为 4 倍有效档位并服从轴上限
+  ---
+  duration_ms: 0.4598
+  type: 'test'
+  ...
+# Subtest: 6.1.3 反向清队列：正向攒量后反向转，未发量立即清零，落定不发出旧方向
+ok 27 - 6.1.3 反向清队列：正向攒量后反向转，未发量立即清零，落定不发出旧方向
+  ---
+  duration_ms: 0.3235
+  type: 'test'
+  ...
+# Subtest: 6.1.4 快转升档与回落：同向快转升一档（封顶最大档）、慢转回落、已发出笔不变
+ok 28 - 6.1.4 快转升档与回落：同向快转升一档（封顶最大档）、慢转回落、已发出笔不变
+  ---
+  duration_ms: 0.3137
+  type: 'test'
+  ...
+# Subtest: 6.1.5 四种禁用态：未 arm / 非 real / 位置未知 / 急停触发中，零发出且视觉态明确
+ok 29 - 6.1.5 四种禁用态：未 arm / 非 real / 位置未知 / 急停触发中，零发出且视觉态明确
+  ---
+  duration_ms: 1.5393
+  type: 'test'
+  ...
+# Subtest: 6.1.6 切轴清队列：攒量后切轴，未发量立即清零，新轴从零计数
+ok 30 - 6.1.6 切轴清队列：攒量后切轴，未发量立即清零，新轴从零计数
+  ---
+  duration_ms: 0.6076
+  type: 'test'
+  ...
+# Subtest: 默认配置检查：invert 默认 false，快转阈值暴露在 TOUCH_KNOB_CONFIG
+ok 31 - 默认配置检查：invert 默认 false，快转阈值暴露在 TOUCH_KNOB_CONFIG
+  ---
+  duration_ms: 0.1786
+  type: 'test'
+  ...
+# Subtest: 合并封顶三例：1000×8→4000、Z5000×3→10000、XY1600×8→6400，展示与发出一致
+ok 32 - 合并封顶三例：1000×8→4000、Z5000×3→10000、XY1600×8→6400，展示与发出一致
+  ---
+  duration_ms: 1.2923
+  type: 'test'
+  ...
+# Subtest: restoreLastEmitted 恢复方向与完整格数且仅恢复一次；同向待发叠加
+ok 33 - restoreLastEmitted 恢复方向与完整格数且仅恢复一次；同向待发叠加
+  ---
+  duration_ms: 0.4001
+  type: 'test'
+  ...
+# Subtest: restoreLastEmitted 遇反向已有待发返回 false；显式取消和切轴使旧笔不可恢复
+ok 34 - restoreLastEmitted 遇反向已有待发返回 false；显式取消和切轴使旧笔不可恢复
+  ---
+  duration_ms: 0.3164
+  type: 'test'
+  ...
+# Subtest: 桥失败状态先到仍可恢复最近发出笔，并保持该笔快转档位的待发显示
+ok 35 - 桥失败状态先到仍可恢复最近发出笔，并保持该笔快转档位的待发显示
+  ---
+  duration_ms: 0.3615
+  type: 'test'
+  ...
+# Subtest: 一次性武装 busy 落定保留 awaitingReArm；明确 false/null 稳定空闲才清队列
+ok 36 - 一次性武装 busy 落定保留 awaitingReArm；明确 false/null 稳定空闲才清队列
+  ---
+  duration_ms: 0.2237
+  type: 'test'
+  ...
+# Subtest: hard safety block 在已武装或 busy 落定窗口保留待发但零发出
+ok 37 - hard safety block 在已武装或 busy 落定窗口保留待发但零发出
+  ---
+  duration_ms: 0.2697
+  type: 'test'
+  ...
+# Subtest: 发送失败暂停保留恢复量与真实武装状态；人工重新武装解除暂停后才发出
+ok 38 - 发送失败暂停保留恢复量与真实武装状态；人工重新武装解除暂停后才发出
+  ---
+  duration_ms: 0.8489
+  type: 'test'
+  ...
+# Subtest: Z 到边只吞向外格，反向照发，重复到边按两端分别累计
+ok 39 - Z 到边只吞向外格，反向照发，重复到边按两端分别累计
+  ---
+  duration_ms: 0.3861
+  type: 'test'
+  ...
+# Subtest: Z 忙时待发用落定后的账本重新判边，沿边吞完整待发方向的格数
+ok 40 - Z 忙时待发用落定后的账本重新判边，沿边吞完整待发方向的格数
+  ---
+  duration_ms: 0.2285
+  type: 'test'
+  ...
+# Subtest: 同会话 Z 暂缺运动中读回时只计待发，恢复已知位置后才允许实际发送
+ok 41 - 同会话 Z 暂缺运动中读回时只计待发，恢复已知位置后才允许实际发送
+  ---
+  duration_ms: 0.2459
+  type: 'test'
+  ...
+# Subtest: 发出笔保留实际档位和已入笔、丢弃、部分入笔的格数分解
+ok 42 - 发出笔保留实际档位和已入笔、丢弃、部分入笔的格数分解
+  ---
+  duration_ms: 0.3336
+  type: 'test'
+  ...
+# Live view proof: D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\delta12-evidence\\runtime\\ui-merge-live-2026-12-14T09-53-02-193Z
+# Subtest: live view renders the shared Mock preview, saves its exact PNG and links back into the workflow
+ok 43 - live view renders the shared Mock preview, saves its exact PNG and links back into the workflow
+  ---
+  duration_ms: 26659.8116
+  type: 'test'
+  ...
+# D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\screens\\z-ui-gz3hFP
+# Subtest: Z protection display and focus conditions in an isolated touchscreen
+    # Subtest: 800x480
+    ok 1 - 800x480
+      ---
+      duration_ms: 8256.9934
+      type: 'test'
+      ...
+    # Subtest: 1920x1080
+    not ok 2 - 1920x1080
+      ---
+      duration_ms: 1413.4285
+      type: 'test'
+      location: 'D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\MicroCleaningVision\\webui\\qa\\test-z-soft-limit.mjs:296:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        power-off
+        + actual - expected
+        
+        + [
+        +   [
+        +     '\n            单次预估 ',
+        +     'bounds',
+        +     1814,
+        +     1814,
+        +     31,
+        +     33
+        +   ]
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0:
+          0: |-
+            
+                        单次预估 
+          1: 'bounds'
+          2: 1814
+          3: 1814
+          4: 31
+          5: 33
+      operator: 'deepStrictEqual'
+      stack: |-
+        checkLayout (file:///D:/ShareCache/%E5%AD%99%E4%BD%B3%E4%BF%8A/mcv-power-focus-1214/resume-ark/distance-web01/MicroCleaningVision/webui/qa/test-z-soft-limit.mjs:133:14)
+        async exercise (file:///D:/ShareCache/%E5%AD%99%E4%BD%B3%E4%BF%8A/mcv-power-focus-1214/resume-ark/distance-web01/MicroCleaningVision/webui/qa/test-z-soft-limit.mjs:143:7)
+        async TestContext.<anonymous> (file:///D:/ShareCache/%E5%AD%99%E4%BD%B3%E4%BF%8A/mcv-power-focus-1214/resume-ark/distance-web01/MicroCleaningVision/webui/qa/test-z-soft-limit.mjs:299:9)
+        async Test.run (node:internal/test_runner/test:1208:7)
+        async TestContext.<anonymous> (file:///D:/ShareCache/%E5%AD%99%E4%BD%B3%E4%BF%8A/mcv-power-focus-1214/resume-ark/distance-web01/MicroCleaningVision/webui/qa/test-z-soft-limit.mjs:296:7)
+        async Test.run (node:internal/test_runner/test:1208:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+      ...
+    1..2
+not ok 44 - Z protection display and focus conditions in an isolated touchscreen
+  ---
+  duration_ms: 10689.4247
+  type: 'test'
+  location: 'D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-web01\\MicroCleaningVision\\webui\\qa\\test-z-soft-limit.mjs:286:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..44
+# tests 48
+# suites 0
+# pass 46
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210002.383

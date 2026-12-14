@@ -1,0 +1,36 @@
+{
+  "base": "c0b90fb8a2e2baf2714b9239193e4908ef293e6c",
+  "source": "index",
+  "source_sha256": "e69a1c04c206a20a270c3d777a487fa4736781c8e9d1897c78b8a295a313376b",
+  "started": "2026-12-14T09:55:45.527301+00:00",
+  "part": "precision",
+  "hardware": "NOT_PERFORMED",
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "guard_sha256": "46232b29477fa31f59a491837bab0ed72351c926b60c424f4279cf56967da44b",
+  "runs": [
+    {
+      "name": "precision.log",
+      "argv": [
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "--disable-warnings",
+        "-p",
+        "no:cacheprovider",
+        "--tb=short",
+        "test/test_jog_panel.py",
+        "test/test_xy_scale_config.py",
+        "--junitxml=D:\\ShareCache\\孙佳俊\\mcv-power-focus-1214\\resume-ark\\distance-extra02\\precision.xml"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "sha256": "36dcef6f7146bbdbe063e4c8e4cb45e2405d4b66d3aa96f1618b76d0ee60f8cd",
+      "tests": 18
+    }
+  ],
+  "completed": "2026-12-14T09:55:48.595270+00:00",
+  "status": "passed"
+}

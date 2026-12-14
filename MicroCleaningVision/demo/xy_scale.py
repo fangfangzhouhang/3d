@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 
 # 待实测标定——驱动现为 5000 脉冲/转，导程待 5000 步行程实测定案，标定后只改此处
@@ -18,6 +19,20 @@ def validate_steps_per_mm(value, name: str = "xy_steps_per_mm") -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
         raise ValueError(f"{name} 必须是大于 0 的有限数值")
     return float(value)
+
+
+def format_jog_distance(steps: int, steps_per_mm: float) -> str:
+    """Keep exact two-place labels, retaining six significant digits for fine jogs."""
+    mm = steps / steps_per_mm
+    if not math.isfinite(mm):
+        return "距离未知"
+    simple = f"{mm:.2f}"
+    if float(simple) == mm:
+        return simple + " mm"
+    value, unit = (mm * 1000, "μm") if abs(mm) < 1 else (mm, "mm")
+    # Match the touchscreen's Number.toPrecision(6) at half-way values.
+    with localcontext(prec=6, rounding=ROUND_HALF_UP):
+        return f"{Decimal.from_float(value).normalize():f} {unit}"
 
 
 def xy_steps_per_mm() -> float:

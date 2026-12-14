@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "name": "800-sse-before-http-failure",
+      "pass": true,
+      "observed": "上次 Y+ · 1 步 ≈ 3.125 μm"
+    },
+    {
+      "name": "800-duplicate-ignored",
+      "pass": true,
+      "observed": "上次 Y+ · 1 步 ≈ 3.125 μm"
+    },
+    {
+      "name": "800-new-session-old-receipt",
+      "pass": true,
+      "observed": ""
+    },
+    {
+      "name": "800-nominal-max",
+      "pass": true,
+      "observed": "单次预估 XY ≈ 20 mmZ ≈ 6.4 mm"
+    },
+    {
+      "name": "1920-sse-before-http-failure",
+      "pass": true,
+      "observed": "上次 Y+ · 1 步 ≈ 3.125 μm"
+    },
+    {
+      "name": "1920-duplicate-ignored",
+      "pass": true,
+      "observed": "上次 Y+ · 1 步 ≈ 3.125 μm"
+    },
+    {
+      "name": "1920-new-session-old-receipt",
+      "pass": true,
+      "observed": ""
+    },
+    {
+      "name": "1920-nominal-max",
+      "pass": true,
+      "observed": "单次预估 XY ≈ 20 mmZ ≈ 6.4 mm"
+    }
+  ],
+  "errors": [],
+  "unhandled": []
+}

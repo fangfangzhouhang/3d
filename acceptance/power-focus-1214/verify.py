@@ -71,7 +71,7 @@ require(identity == source['source_sha256'], 'Invalid acceptance input manifest'
 blobs('MicroCleaningVision/' + n for n in inputs if 'MicroCleaningVision/' + n not in QUERIES)
 for name, expected in inputs.items():
     require(sha(QUERIES['MicroCleaningVision/' + name]) == expected, 'Untested input ' + name)
-for group in ('python', 'browser', 'flow'):
+for group in ('python', 'browser', 'flow', 'precision'):
     path = PREFIX + 'logs/' + group + '/'
     run = json.loads(QUERIES[path + 'run.json'])
     require(run['part'] == group and run['status'] == 'passed' and run['source_sha256'] == identity, 'Wrong evidence ' + group)
@@ -84,9 +84,41 @@ require(len(audit_manifest)==39 and {independent+n for _,n in audit_manifest}=={
 for digest, name in audit_manifest:
     require(sha(QUERIES[independent+name])==digest,'Independent review mismatch '+name)
 verdict=json.loads(QUERIES[independent+'round2/out/verdict.json'])
-require(verdict['passed'] and all(verdict['checks'].values()) and verdict['bridge_sha256']==inputs['demo/web_bridge.py'], 'Independent acceptance missing or stale')
+require(verdict['passed'] and all(verdict['checks'].values()) and verdict['bridge_sha256']=='139eb3492f4ad29807277e7bca84676cf311eb560a3a8b1270a9824cf72440db', 'Independent acceptance missing or stale')
 require(verdict['input_sha256']==sha(QUERIES[independent+'round2/out/production.json']), 'Audit snapshot mismatch')
 require(json.loads(QUERIES[independent+'proof/out/verdict.json'])==verdict, 'Independent replay differs')
+# The unchanged original independent archive covers the pre-distance integration.
+# Recheck the same probes on the final production snapshot and bind it to the UI audit.
+current = PREFIX+'audit/current/'
+final = json.loads(QUERIES[current+'verdict.json'])
+prod = json.loads(QUERIES[current+'production.json'])
+require(final['passed'] and final['checks']==verdict['checks'] and final['counts']==verdict['counts']
+        and final['bridge_sha256']==inputs['demo/web_bridge.py']==prod['demo/web_bridge.py']
+        and final['input_sha256']==sha(QUERIES[current+'production.json']), 'Current integration audit missing or stale')
+require(len(prod)==299, 'Incomplete production snapshot')
+blobs('MicroCleaningVision/'+p for p in prod if 'MicroCleaningVision/'+p not in QUERIES)
+for path, expected in prod.items():
+    raw=QUERIES['MicroCleaningVision/'+path]
+    lf=raw.replace(b'\r\n', b'\n')
+    require(expected in {sha(raw),sha(lf),sha(lf.replace(b'\n', b'\r\n'))},'Unreviewed production source '+path)
+distance = PREFIX+'audit/distance/'
+checksums = list(manifest(QUERIES[distance+'SHA256SUMS']))
+require(len(checksums)==26 and {distance+n for _,n in checksums}==
+        {n for n in unique if n.startswith(distance) and n!=distance+'SHA256SUMS'}, 'Incomplete distance audit')
+for digest, name in checksums:
+    require(sha(QUERIES[distance+name])==digest, 'Distance audit mismatch '+name)
+review=distance+'round2/out/'
+detail=json.loads(QUERIES[review+'verdict.json'])
+races=json.loads(QUERIES[review+'races.json'])['rows']
+require(detail['passed'] and all(detail['checks'].values()) and detail['input_sha256']==final['input_sha256']
+        and QUERIES[review+'production.json']==QUERIES[current+'production.json']
+        and detail['browser_passed']==detail['browser_total']==36
+        and len(detail['precision'])==6 and all(row['passed'] for row in detail['precision'])
+        and len(races)==8 and all(row['pass'] for row in races),'Missing or stale distance checks')
+report=json.loads(QUERIES[PREFIX+'result.json'])
+require(report['source_sha256']==identity and report['independent']==final
+        and report['manual_distance']['mechanical_measurement']=='NOT_PERFORMED', 'Release summary mismatch')
+print('Verified current production and independent distance audit',final['input_sha256'])
 for key, count in [('races',7),('upper',3)]:
     rows=json.loads(QUERIES[PREFIX+'audit/recheck/'+key+'.json'])
     require(len(rows)==count and all(x['passed'] is True for x in rows), 'Missing counterexample '+key)

@@ -11,8 +11,11 @@ power_focus_20261214:
   soft_limit_enabled_in_template: false
   order: focus_first
   offline_acceptance: passed_targeted
-  software_input_sha256: 56fe17c1560a2cca337b47bca741480c334974861fe927f98722f26c607896a1
-  python: {modules: 25, passed: 403, subtests: 116}
+  software_input_sha256: e69a1c04c206a20a270c3d777a487fa4736781c8e9d1897c78b8a295a313376b
+  python: {modules: 25, passed: 405, subtests: 116}
+  distance_regression: {modules: 2, passed: 18}
+  jog_distance: {preview: per_axis, receipt: completed_steps, physical_measurement: NOT_PERFORMED}
+  distance_independent: {ui: 36, async: 8, precision: 6}
   node: {passed: 48, total: 48, prior_fixture_startup_failure: true}
   flow_replay: [focus_first, legacy]
   independent_review: passed_offline_after_fix

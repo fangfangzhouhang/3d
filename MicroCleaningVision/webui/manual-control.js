@@ -1,5 +1,6 @@
 import { button, escape as e, motorPower } from './components.js';
 import { KnobControls } from './knob-controls.js';
+import { DEFAULT_XY_STEPS_PER_MM, Z_STEPS_PER_MM, validStepsPerMm } from './xy-scale.js';
 import './live-view.js';
 
 // The existing jog intent, confirmation, cancellation and receipt handling are shared
@@ -9,6 +10,23 @@ const directions = [
   ['Y', 1, 'up'], ['X', -1, 'left'], ['X', 1, 'right'], ['Y', -1, 'down'],
   ['Z', 1, 'raise'], ['Z', -1, 'lower'],
 ];
+
+// Distances are pulse equivalents, never a measurement of stage travel.
+// Older snapshots may omit a scale. An explicit invalid reading must stay unknown.
+function axisScale(state, axis) {
+  if (axis !== 'Z' && state.xy_scale_warning) return null;
+  const value = axis === 'Z' ? state.z_steps_per_mm : state.steps_per_mm;
+  if (value === undefined) return axis === 'Z' ? Z_STEPS_PER_MM : DEFAULT_XY_STEPS_PER_MM;
+  return validStepsPerMm(value, null);
+}
+
+function distance(steps, scale) {
+  if (!scale) return '—';
+  const mm = steps / scale;
+  const value = mm < 1 ? mm * 1000 : mm;
+  if (!Number.isFinite(value) || value <= 0) return '—';
+  return '≈ ' + Number(value.toPrecision(6)) + (mm < 1 ? ' μm' : ' mm');
+}
 
 function sensor(s, key, online) {
   const fitted = s.z_limit_fitted?.[key] ?? Object.hasOwn(s.z_limits || {}, key);
@@ -113,6 +131,10 @@ export class ManualControlPage extends KnobControls {
           </section>
         </div>
         <footer class="manual-foot">
+          <div class="manual-distances" aria-live="polite" aria-atomic="true">
+            <span>单次预估 <b data-distance-xy></b><b data-distance-z></b></span>
+            <span data-distance-receipt></span>
+          </div>
           <div class="manual-presets"><div data-gears role="group" aria-label="步长档位"></div></div>
           ${button('自动对焦', 'open-prefocus', {}, 'manual-focus')}
           <div data-arm-action></div>
@@ -207,9 +229,31 @@ export class ManualControlPage extends KnobControls {
     const args = axis === 'Z' ? { direction: sign > 0 ? 'UP' : 'DOWN', steps }
       : { dx: axis === 'X' ? sign : 0, dy: axis === 'Y' ? sign : 0, steps };
     const row = this._recordLog(axis + (sign > 0 ? '+' : '−') + ' · ' + steps + ' 步', '方向');
+    const label = axis + (sign > 0 ? '+' : '−');
+    const scale = axisScale(this.state, axis);
+    this.lastMove = row;
+    row.session = this.state.session;
+    row.reference = this.state.position.reference_epoch;
+    row.summary = label + ' · 等待回执';
+    // This callback runs once for the matching request, even if events and HTTP race.
+    row.onReceipt = result => {
+      const count = result.actual_steps;
+      const complete = Number.isSafeInteger(count) && count > 0 && result.requested_steps === steps
+        && ((result.outcome === 'full' && count === steps) || (result.outcome === 'clipped' && count < steps));
+      if (complete) {
+        const amount = distance(count, scale);
+        row.text += scale ? ' · 折算 ' + amount : ' · 距离未知';
+        row.summary = '上次 ' + label + ' · ' + (count < steps ? '削边 ' : '') + count + ' 步 ' + (scale ? amount : '距离未知');
+      } else {
+        row.summary = label + (result.outcome === 'at_boundary' ? ' · 已到边，未执行' : ' · 距离未确认');
+      }
+    };
     this.submitJog(args, {
       jogRow: row,
-      onFailure: () => this.cancelPending({ pause: true }),
+      onFailure: () => {
+        row.summary = label + ' · 距离未确认';
+        this.cancelPending({ pause: true });
+      },
     });
   }
 
@@ -231,6 +275,13 @@ export class ManualControlPage extends KnobControls {
       : s.arm_scope === 'workflow' ? '流程已武装' : s.arm_mode === 'session' ? '持续已武装' : '单次已武装');
     get('[data-arm-status]').classList.toggle('is-armed', !!(!offline && !power.blocked && s.armed));
     const p = s.position || {};
+    if (offline || power.blocked || s.stopped || !p.known || this.lastMove?.session !== s.session
+        || this.lastMove?.reference !== p.reference_epoch) {
+      this.lastMove = null;
+    }
+    text('[data-distance-xy]', s.xy_scale_warning ? 'XY 配置无效' : 'XY ' + distance(this.steps, axisScale(s, 'X')));
+    text('[data-distance-z]', 'Z ' + distance(this.steps, axisScale(s, 'Z')));
+    text('[data-distance-receipt]', this.lastMove?.summary || '');
     this._setMarkup(get('[data-readings]'), ['X','Y','Z'].map(axis => {
       const value = p[axis.toLowerCase() + '_steps'];
       const reading = !offline && p.known && Number.isInteger(value) ? value : '—';

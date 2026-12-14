@@ -110,14 +110,14 @@
         "x_steps": null,
         "y_steps": null,
         "z_steps": null,
-        "zero_set_at": "2026-12-14T09:26:37.949878+00:00",
-        "updated_at": "2026-12-14T09:26:38.060843+00:00",
-        "last_run_id": "cf97f8e5af281666a052298f",
+        "zero_set_at": "2026-12-14T09:56:04.845226+00:00",
+        "updated_at": "2026-12-14T09:56:04.952772+00:00",
+        "last_run_id": "ac63a543a780aea8e6729057",
         "note": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
         "status": "POSITION_UNCERTAIN",
         "pending_motion": {
-          "motion_id": "motion_5c08e8662927",
-          "run_id": "jog_d8bafa0fcff0472f9e0306adea5a3518",
+          "motion_id": "motion_6ba03c35b99c",
+          "run_id": "jog_0f082cd0805e4bc4b4a773960318da87",
           "lines": [
             "PULSEZ 1 UP"
           ],
@@ -129,12 +129,12 @@
             0,
             0
           ],
-          "started_at": "2026-12-14T09:26:38.042854+00:00",
-          "reference_epoch": "8794844b95d74b599493957d0dd36036",
+          "started_at": "2026-12-14T09:56:04.936582+00:00",
+          "reference_epoch": "37884000328d48c68a00edab532fed6c",
           "before_z_steps": 0,
           "expected_z_steps": 1
         },
-        "reference_epoch": "8794844b95d74b599493957d0dd36036",
+        "reference_epoch": "37884000328d48c68a00edab532fed6c",
         "coordinate_frame": "stage2_steps_from_human_zero",
         "z_mm": null
       },
@@ -269,14 +269,14 @@
         "x_steps": null,
         "y_steps": null,
         "z_steps": null,
-        "zero_set_at": "2026-12-14T09:26:38.185090+00:00",
-        "updated_at": "2026-12-14T09:26:38.293754+00:00",
-        "last_run_id": "64b020a3797af28f74f10945",
+        "zero_set_at": "2026-12-14T09:56:05.081096+00:00",
+        "updated_at": "2026-12-14T09:56:05.187487+00:00",
+        "last_run_id": "57b5709b8530fe4a25dfe32f",
         "note": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
         "status": "POSITION_UNCERTAIN",
         "pending_motion": {
-          "motion_id": "motion_01f33c5839be",
-          "run_id": "jog_4767a8cc50c04bd6853805e635995d95",
+          "motion_id": "motion_fcec1581da22",
+          "run_id": "jog_c781e98bf250461ab3bdc87827fbe807",
           "lines": [
             "PULSEZ 1 UP"
           ],
@@ -288,12 +288,12 @@
             0,
             0
           ],
-          "started_at": "2026-12-14T09:26:38.277760+00:00",
-          "reference_epoch": "46947aec4a5a49308ee48ba45d84b3b3",
+          "started_at": "2026-12-14T09:56:05.172575+00:00",
+          "reference_epoch": "83e4f82139fa4093b053dfbee38a621b",
           "before_z_steps": 0,
           "expected_z_steps": 1
         },
-        "reference_epoch": "46947aec4a5a49308ee48ba45d84b3b3",
+        "reference_epoch": "83e4f82139fa4093b053dfbee38a621b",
         "coordinate_frame": "stage2_steps_from_human_zero",
         "z_mm": null
       },
@@ -428,14 +428,14 @@
         "x_steps": null,
         "y_steps": null,
         "z_steps": null,
-        "zero_set_at": "2026-12-14T09:26:38.405302+00:00",
-        "updated_at": "2026-12-14T09:26:38.514634+00:00",
-        "last_run_id": "d3253ed323361e6e668ccaed",
+        "zero_set_at": "2026-12-14T09:56:05.313102+00:00",
+        "updated_at": "2026-12-14T09:56:05.425176+00:00",
+        "last_run_id": "3c2d7b780f1f74730fac8ce0",
         "note": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
         "status": "POSITION_UNCERTAIN",
         "pending_motion": {
-          "motion_id": "motion_7ca970188671",
-          "run_id": "jog_f18308d2d74641c4a8fc8b564c2e92fb",
+          "motion_id": "motion_77e74f713db6",
+          "run_id": "jog_8acee8493bb3447992faf880a2d41a1e",
           "lines": [
             "PULSEZ 1 UP"
           ],
@@ -447,12 +447,12 @@
             0,
             0
           ],
-          "started_at": "2026-12-14T09:26:38.498642+00:00",
-          "reference_epoch": "8898982d33d5457383e93e40359a0cf3",
+          "started_at": "2026-12-14T09:56:05.406398+00:00",
+          "reference_epoch": "7506490819a84e6c9d42b4c699232d05",
           "before_z_steps": 0,
           "expected_z_steps": 1
         },
-        "reference_epoch": "8898982d33d5457383e93e40359a0cf3",
+        "reference_epoch": "7506490819a84e6c9d42b4c699232d05",
         "coordinate_frame": "stage2_steps_from_human_zero",
         "z_mm": null
       },

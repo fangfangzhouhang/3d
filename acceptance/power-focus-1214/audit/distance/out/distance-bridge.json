@@ -1,0 +1,206 @@
+{
+  "512": {
+    "steps_per_mm": 512,
+    "z_steps_per_mm": 1000,
+    "xy_scale_warning": null,
+    "rows": [
+      {
+        "args": {
+          "dx": 1,
+          "dy": 0,
+          "steps": 1
+        },
+        "confirm": [
+          "X 轴正向 1 步（≈0.00 mm）",
+          "Y 轴不移动",
+          "账本位置：(0, 0) 步 → (1, 0) 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q4",
+          "outcome": "full",
+          "requested_steps": 1,
+          "actual_steps": 1
+        },
+        "message": "向 +X 点动 1 步（0.00 mm） · 已完成",
+        "z": 0
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 1
+        },
+        "confirm": [
+          "Z 轴上行 1 步（≈0.001 mm）",
+          "Z 账本位置：0 → 1 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q7",
+          "outcome": "full",
+          "requested_steps": 1,
+          "actual_steps": 1
+        },
+        "message": "Z+ 上 点动 1 步（0.00 mm） · 已完成",
+        "z": 1
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 19996
+        },
+        "confirm": [
+          "Z 轴上行 19,996 步（≈19.996 mm）",
+          "Z 账本位置：1 → 19,997 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q10",
+          "outcome": "full",
+          "requested_steps": 19996,
+          "actual_steps": 19996
+        },
+        "message": "Z+ 上 点动 19996 步（20.00 mm） · 已完成",
+        "z": 19997
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 10
+        },
+        "confirm": [
+          "Z 轴上行 3 步（≈0.003 mm）",
+          "Z 账本位置：19,997 → 20,000 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q13",
+          "outcome": "clipped",
+          "requested_steps": 10,
+          "actual_steps": 3
+        },
+        "message": "Z+ 上 点动 3 步（0.00 mm） · 削边：请求 10 步，实际 3 步 · 已完成",
+        "z": 20000
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 10
+        },
+        "confirm": null,
+        "reply": {
+          "request_id": "q16",
+          "outcome": "at_boundary",
+          "requested_steps": 10,
+          "actual_steps": 0
+        },
+        "message": "Z+ 上 点动 0 步（0.00 mm） · 已到边，未执行",
+        "z": 20000
+      }
+    ]
+  },
+  "0": {
+    "steps_per_mm": 320,
+    "z_steps_per_mm": 1000,
+    "xy_scale_warning": "XY 配置无效，毫米估算退回名义值（xy_steps_per_mm 必须是大于 0 的有限数值）",
+    "rows": [
+      {
+        "args": {
+          "dx": 1,
+          "dy": 0,
+          "steps": 1
+        },
+        "confirm": [
+          "XY 配置无效，毫米估算退回名义值（xy_steps_per_mm 必须是大于 0 的有限数值）",
+          "X 轴正向 1 步（≈0.00 mm）",
+          "Y 轴不移动",
+          "账本位置：(0, 0) 步 → (1, 0) 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q20",
+          "outcome": "full",
+          "requested_steps": 1,
+          "actual_steps": 1
+        },
+        "message": "向 +X 点动 1 步（0.00 mm） · 已完成",
+        "z": 0
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 1
+        },
+        "confirm": [
+          "XY 配置无效，毫米估算退回名义值（xy_steps_per_mm 必须是大于 0 的有限数值）",
+          "Z 轴上行 1 步（≈0.001 mm）",
+          "Z 账本位置：0 → 1 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q23",
+          "outcome": "full",
+          "requested_steps": 1,
+          "actual_steps": 1
+        },
+        "message": "Z+ 上 点动 1 步（0.00 mm） · 已完成",
+        "z": 1
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 19996
+        },
+        "confirm": [
+          "XY 配置无效，毫米估算退回名义值（xy_steps_per_mm 必须是大于 0 的有限数值）",
+          "Z 轴上行 19,996 步（≈19.996 mm）",
+          "Z 账本位置：1 → 19,997 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q26",
+          "outcome": "full",
+          "requested_steps": 19996,
+          "actual_steps": 19996
+        },
+        "message": "Z+ 上 点动 19996 步（20.00 mm） · 已完成",
+        "z": 19997
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 10
+        },
+        "confirm": [
+          "XY 配置无效，毫米估算退回名义值（xy_steps_per_mm 必须是大于 0 的有限数值）",
+          "Z 轴上行 3 步（≈0.003 mm）",
+          "Z 账本位置：19,997 → 20,000 步（账本估算）",
+          "确认后才会打开串口发送；拒绝或超时都不会运动。"
+        ],
+        "reply": {
+          "request_id": "q29",
+          "outcome": "clipped",
+          "requested_steps": 10,
+          "actual_steps": 3
+        },
+        "message": "Z+ 上 点动 3 步（0.00 mm） · 削边：请求 10 步，实际 3 步 · 已完成",
+        "z": 20000
+      },
+      {
+        "args": {
+          "direction": "UP",
+          "steps": 10
+        },
+        "confirm": null,
+        "reply": {
+          "request_id": "q32",
+          "outcome": "at_boundary",
+          "requested_steps": 10,
+          "actual_steps": 0
+        },
+        "message": "Z+ 上 点动 0 步（0.00 mm） · 已到边，未执行",
+        "z": 20000
+      }
+    ]
+  }
+}
