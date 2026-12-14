@@ -19,6 +19,13 @@ MotionResult_t Motion_Init(void);
 MotionResult_t Motion_StartAxis(MotionAxis_t axis, uint32_t pulses,
                                 MotionDirection_t direction);
 
+/** Only for the upper-only installation. The caller supplies the bridge
+ * ledger and its minimum coordinate and single-command cap, all in pulses.
+ * Firmware also requires enough completed ascent since boot or interruption.
+ */
+MotionResult_t Motion_StartBoundedDown(uint32_t pulses, uint32_t z_before,
+                                       uint32_t z_floor, uint32_t z_cap);
+
 /** Start X and Y together. One zero count skips that axis, both zero are
  * invalid. Preflight precedes any start. Foreground only; Z may be running.
  */
@@ -33,7 +40,7 @@ void Motion_StopAxis(MotionAxis_t axis);
 /** Stop all active axes now. Foreground only; allowed during motion. */
 void Motion_StopAll(void);
 
-/** Stop all active axes with the safety cause. Foreground safety service only. */
+/** Synchronously stop all axes on a safety fault or detected power loss (also timer ISR). */
 void Motion_StopAllForSafety(void);
 
 /** Request 10..20000 pulses/s for all axes. Returns rejection or OK.
@@ -49,8 +56,8 @@ bool Motion_IsBusy(MotionAxis_t axis);
  */
 bool Motion_GetStatus(MotionAxis_t axis, MotionStatus_t *status);
 
-/** Return both raw Z limit inputs after Safety_Init. Check installation
- * separately with SafetyInputs_GetZLimitStatus. Foreground only.
+/** Sample both raw Z limits and stop/latch the monitored limit if active.
+ * Foreground only. Check installation separately with SafetyInputs_GetZLimitStatus.
  */
 MotionLimits_t Motion_GetLimits(void);
 

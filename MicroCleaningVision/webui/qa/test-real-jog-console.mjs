@@ -26,6 +26,7 @@ import sys
 import threading
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path.cwd() / 'test'))
 root, mode = Path(sys.argv[1]), sys.argv[2]
 wire = root / 'wire.jsonl'
 opened = 0
@@ -35,7 +36,7 @@ def record(value):
         stream.write(json.dumps(value) + '\n')
 
 def fake_port(**settings):
-    from demo.closed_loop_fixture import MockF103Serial
+    from fake_f407 import PoweredF407
 
     global opened
     assert mode == 'real' and settings['port'] == 'COM987', settings
@@ -43,31 +44,43 @@ def fake_port(**settings):
     number = opened
     record({'port': number, 'event': 'open'})
 
-    class Port(MockF103Serial):
+    class Port(PoweredF407):
         release = threading.Event()
         waiting = False
+
+        def _reply(self, command):
+            if command == 'READZ':
+                status = root / 'z_limits.json'
+                limits = json.loads(status.read_text(encoding='utf-8')) if status.exists() else {}
+                self.motor_power = limits.get('power', True)
+                self.power_loss_count = limits.get('loss', 0)
+                line = super()._reply(command)
+                return (line.replace('UP=0', 'UP=' + str(int(bool(limits.get('up')))))
+                        .replace('DOWN=0', 'DOWN=' + str(int(bool(limits.get('down'))))))
+            # Only this exact, guarded return from the previous 10 step rise is expected.
+            if command == 'PULSEZ 10 DOWN 10 0 6400' and self.motor_power and not self._motion_denial():
+                self._active = {'Z': 10}
+                self.safety = 'EXECUTING'
+                return 'STEPZ_START N=10 DOWN'
+            return super()._reply(command)
 
         def write(self, payload):
             command = payload.decode('ascii').strip()
             record({'port': number, 'event': 'write', 'command': command})
-            if command == 'READZ' and (root / 'z_limits.json').exists():
-                limits = json.loads((root / 'z_limits.json').read_text(encoding='utf-8'))
-                self.z_up = bool(limits.get('up', False))
-                self.z_down = bool(limits.get('down', False))
             count = super().write(payload)
             if command == 'STOP':
                 self.release.set()
             return count
 
         def readline(self):
-            if number == 2 and self.writes[-1].startswith(b'MOVEXY ') and not self.waiting:
+            if self.writes[-1].strip() == b'MOVEXY 0 FWD 10 FWD' and not self.waiting:
                 self.waiting = True
                 record({'port': number, 'event': 'waiting_for_move_reply'})
                 if not self.release.wait(15):
                     raise TimeoutError('fixture did not receive STOP')
             return super().readline()
 
-    return Port(None)
+    return Port()
 
 def unexpected_camera(*args, **kwargs):
     raise AssertionError('console fixture must never open a camera')
@@ -164,7 +177,9 @@ async function start(t,mode,viewport,options={}){
     await button.click();
     await page.waitForFunction(expected=>{
       const state=document.querySelector('mcv-shell').state;
-      return state.armed&&state.arm_mode===expected&&!state.busy;
+      // The state stream can publish the grant before the POST and its refresh
+      // have completed. The panel intentionally locks motion until both finish.
+      return state.armed&&state.arm_mode===expected&&!state.busy&&!document.querySelector('mcv-jog').view.sending;
     },mode);
   };
   const openDirections=async()=>{
@@ -236,7 +251,9 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
   await direction('X+').click();
   await page.locator('mcv-confirm').waitFor();
   assert.equal(await direction('Y+').isDisabled(),true);
-  assert.deepEqual(await wire(),[],'confirmation must precede opening the serial replacement');
+  const readOnly=new Set(['HELLO','MCV1|INFO','READZ']);
+  assert.ok((await wire()).every(r=>r.event==='open'||readOnly.has(r.command)),
+    'power polling may read status, but confirmation must precede ARM and motion');
   await answer('motion');
   await waitForPosition(page,{x_steps:10,y_steps:0,armMode:null});
   assertIntents(posts,startIndex,['arm','jog','confirm']);
@@ -252,7 +269,8 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
   await stop.click(); // The global STOP must remain reachable over confirmation.
   await page.waitForFunction(()=>{const s=document.querySelector('mcv-shell').state;return s.stopped&&!s.busy&&!s.confirmation});
   assertIntents(posts,startIndex,['arm','jog','stop']);
-  assert.equal((await wire()).filter(row=>row.event==='open').length,1);
+  assert.deepEqual((await wire()).filter(r=>r.command==='ARM'||/^(PULSEZ|MOVEXY) /.test(r.command)).map(r=>r.command),
+    ['ARM','MOVEXY 10 FWD 0 FWD'],'cancelling while confirming must not dispatch again');
   await zero();
 
   startIndex=posts.length;
@@ -266,9 +284,11 @@ test('Real console uses explicit one-shot confirmation, ledger and same-connecti
   assertIntents(posts,startIndex,['arm','jog','confirm','stop']);
   assert.deepEqual(posts[startIndex+1].args,{dx:0,dy:1,steps:10,source:'knob'},'step selection must survive bridge state updates');
   assert.match(await reading('X').innerText(),/—/);
-  const second=(await wire()).filter(row=>row.port===2);
-   assert.deepEqual(second.slice(0,7).map(row=>row.command||row.event),
-     ['open','HELLO','MCV1|INFO','MCV1|STATUS','MOVEXY 0 FWD 10 FWD','waiting_for_move_reply','STOP']);
+  const rows=await wire();
+  const second=rows.filter(r=>r.port===rows.find(row=>row.event==='waiting_for_move_reply').port);
+  assert.deepEqual(second.slice(0,11).map(row=>row.command||row.event),
+    ['open','HELLO','MCV1|INFO','MCV1|INFO','READZ','ARM','MCV1|INFO','READZ',
+     'MOVEXY 0 FWD 10 FWD','waiting_for_move_reply','STOP']);
   const receiptDir=join(root,'bridge','jog');
   const receipts=[];
   const runs=await readdir(receiptDir);
@@ -362,7 +382,9 @@ test('Mock console keeps its slide entry and a failed or interrupted arm cannot 
 });
 
 test('Real Z uses sustained arm and the one-screen buttons, with confirmation, clipping and limits', {timeout:90000}, async t=>{
-  const {root,page,consoleView,posts,answer,wire,errors,openDirections,armOnce,armSession,tools,gear,direction,reading}=await start(t,'real',{width:1024,height:600},{kioskConfig:{z_lower_limit_fitted:true},zLimits:{down:false}});
+  const {root,page,consoleView,posts,answer,wire,errors,openDirections,armOnce,armSession,tools,gear,direction,reading}=await start(t,'real',{width:1024,height:600},{
+    kioskConfig:{z_upper_limit_fitted:true,z_lower_limit_fitted:false,
+      z_soft_limit:{enabled:true,floor_steps:0,max_down_steps:6400}},zLimits:{up:false}});
   const up=direction('Z+'),down=direction('Z−');
   const zeroDialog=page.getByRole('dialog',{name:'记录人工零点？',exact:true});
   const motionDialog=page.getByRole('dialog',{name:'确认点动？',exact:true});
@@ -420,7 +442,7 @@ test('Real Z uses sustained arm and the one-screen buttons, with confirmation, c
   assert.match(await reading('Z').innerText(),/Z 10/);
   const motionPort=(await movement())[0].port;
   const first=(await wire()).filter(row=>row.port===motionPort&&row.event==='write').map(row=>row.command);
-   assert.deepEqual(first.slice(0,4),['HELLO','MCV1|INFO','MCV1|STATUS','PULSEZ 10 UP']);
+  assert.deepEqual(first.slice(0,8),['HELLO','MCV1|INFO','MCV1|INFO','READZ','ARM','MCV1|INFO','READZ','PULSEZ 10 UP']);
   assert.ok(first.includes('READZ'));
   assert.ok(first.every(command=>!command.startsWith('MOVEXY')));
 
@@ -428,6 +450,7 @@ test('Real Z uses sustained arm and the one-screen buttons, with confirmation, c
   await armSession();
   await down.click();
   await waitAt(0,'session');
+  assert.deepEqual((await movement()).map(r=>r.command),['PULSEZ 10 UP','PULSEZ 10 DOWN 10 0 6400']);
   assert.equal(await down.isDisabled(),true);
   const beforeLowerEdge=posts.length;
   await down.evaluate(node=>node.click());
@@ -561,6 +584,11 @@ for(const viewport of [{width:800,height:480},{width:1920,height:1080}]){
     await page.evaluate(()=>document.fonts.ready);
     assert.equal(await direction('Z−').isDisabled(),true);
     assert.match(await consoleView.locator('.manual-limits').innerText(),/未装（软件限位未启用）/);
+    const visibleText=await consoleView.innerText();
+    assert.doesNotMatch(visibleText,/[XY] 限位|三轴控制|占位/);
+    for(const label of ['Z 上限位','Z 下限位','软件限位未启用','电机电源已接通']){
+      assert.equal(visibleText.split(label).length-1,1,label+' should appear once');
+    }
     assert.equal(await consoleView.locator('[data-manual-camera] img').count(),0);
     await consoleView.locator('[data-no-signal]').waitFor();
     const slider=consoleView.locator('[data-manual-light] input');
@@ -619,3 +647,40 @@ for(const viewport of [{width:800,height:480},{width:1920,height:1080}]){
     assert.deepEqual(errors,[]);
   });
 }
+
+test('Power interruptions revoke grants and require a new reference in the live bridge fixture',
+  {timeout:60000},async t=>{
+    const {page,root,zero,armOnce,direction,consoleView,wire,errors}=await start(t,'real',
+      {width:800,height:480},{kioskConfig:{z_upper_limit_fitted:true,z_lower_limit_fitted:false,
+        z_soft_limit:{enabled:true,floor_steps:0,max_down_steps:100}},zLimits:{power:false}});
+    const grant=consoleView.locator('[data-arm-status]'), power=consoleView.locator('[data-motor-power]');
+    const arm=consoleView.locator('.manual-arm');
+    const setPower=async (power,loss)=>{
+      await writeFile(join(root,'z_limits.json'),JSON.stringify({power,loss}),'utf8');
+      await page.waitForFunction(value=>document.querySelector('mcv-shell').state.motor_power===value,power);
+    };
+    await power.filter({hasText:'电机电源未接通'}).waitFor();
+    assert.ok(await arm.isDisabled());
+    assert.ok(await direction('X+').isDisabled());
+    await setPower(true,0);
+    await zero();
+    await armOnce();
+    assert.ok(await direction('X+').isEnabled());
+    await setPower(false,1);
+    await page.waitForFunction(()=>{
+      const s=document.querySelector('mcv-shell').state;
+      return !s.armed&&!s.position.known;
+    });
+    assert.equal(await grant.innerText(),'未武装');
+    assert.ok(await arm.isDisabled());
+    await setPower(true,1);
+    assert.ok(await arm.isDisabled());
+    assert.match(await consoleView.locator('[data-manual-reason]').innerText(),/重新归零/);
+    await zero();
+    assert.equal(await grant.innerText(),'未武装');
+    assert.ok(await direction('X+').isDisabled());
+    await armOnce();
+    assert.ok(await direction('X+').isEnabled());
+    assert.equal((await wire()).some(r=>/^(ARM|PULSEZ |MOVEXY )/.test(r.command)),false);
+    assert.deepEqual(errors,[]);
+  });

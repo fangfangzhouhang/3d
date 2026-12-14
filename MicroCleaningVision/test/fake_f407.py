@@ -142,3 +142,20 @@ class FakeF407:
     @staticmethod
     def _valid_count(text: str) -> bool:
         return text.isdecimal() and int(text) <= 20_000
+
+
+class PoweredF407(FakeF407):
+    """Offline board with the PC3 status extension; retain legacy byte fixtures."""
+
+    READ_ONLY = {b"HELLO\r\n", b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n",
+                 b"READZ\r\n", b"READXY\r\n"}
+    motor_power = True
+    power_loss_count = 0
+
+    def _reply(self, command):
+        if command == "READZ":
+            return (super()._reply(command)
+                    + f" POWER={int(self.motor_power)} LOSS={self.power_loss_count}")
+        if not self.motor_power and (command == "ARM" or command.startswith(("PULSEZ ", "MOVEXY "))):
+            return "ERR: POWER_OFF"
+        return super()._reply(command)

@@ -11,7 +11,7 @@ import pytest
 
 from demo.web_bridge import Bridge, IntentError, VERSION
 from demo.xy_scan import MockScanCamera, plan_scan
-from fake_f407 import FakeF407
+from fake_f407 import PoweredF407
 
 
 def send(bridge, intent, args=None):
@@ -42,7 +42,7 @@ def fixture_scan_plan(monkeypatch):
 
 def test_scan_real_bridge_then_shape_review(tmp_path, monkeypatch):
     plan = fixture_scan_plan(monkeypatch)
-    board = FakeF407()
+    board = PoweredF407()
     monkeypatch.setattr("serial.Serial", board.open)
     bridge = Bridge(tmp_path / "output", mode="real", serial_port="COM987",
                     config_path=tmp_path / "kiosk.json", tick=0.01, timeout=5)
@@ -72,7 +72,7 @@ def test_scan_real_bridge_then_shape_review(tmp_path, monkeypatch):
             bridge.state.update(phase="live", camera=True, evidence="camera")
         with pytest.raises(IntentError, match="归零"):
             send(bridge, "detect", {"size_mm": 3})
-        assert board.writes == []
+        assert all(cmd in board.READ_ONLY for cmd in board.writes)
         send(bridge, "zero")
         answer_until_idle(bridge)
         send(bridge, "arm", {"mode": "session"})
@@ -112,7 +112,7 @@ def test_scan_real_bridge_then_shape_review(tmp_path, monkeypatch):
 
 def test_scan_stop_saves_first_tile_and_never_sends_unconfirmed_move(tmp_path, monkeypatch):
     plan = fixture_scan_plan(monkeypatch)
-    board = FakeF407()
+    board = PoweredF407()
     monkeypatch.setattr("serial.Serial", board.open)
     bridge = Bridge(tmp_path / "output", mode="real", serial_port="COM987",
                     config_path=tmp_path / "kiosk.json", tick=0.01, timeout=5)
@@ -133,7 +133,7 @@ def test_scan_stop_saves_first_tile_and_never_sends_unconfirmed_move(tmp_path, m
         send(bridge, "stop")
         state, _ = answer_until_idle(bridge)
         assert state["stopped"] and state["phase"] == "stopped"
-        assert board.writes == []
+        assert all(cmd in board.READ_ONLY for cmd in board.writes)
         artifact = bridge.root / "scans" / state["scan"]["artifact_id"]
         manifest = json.loads((artifact / "scan_manifest.json").read_text(encoding="utf-8"))
         assert manifest["stopped"] and manifest["frame_count"] == 1

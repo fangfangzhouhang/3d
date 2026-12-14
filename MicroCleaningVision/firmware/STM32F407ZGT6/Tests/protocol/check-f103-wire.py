@@ -54,8 +54,12 @@ def main():
     old = run(args.f103, [], MATCHING)
     new = run(args.f407, ["--peer"], MATCHING)
     for command, left, right in zip(MATCHING, old, new):
-        assert left == right, (command, left, right)
-        print(f"MATCH {command} -> {right!r}")
+        if command == "READZ":
+            assert left.endswith(b"\r\n") and right == left[:-2] + b" POWER=1 LOSS=0\r\n"
+            print(f"EXTEND {command} -> {right!r}")
+        else:
+            assert left == right, (command, left, right)
+            print(f"MATCH {command} -> {right!r}")
     for command, expected in DELIBERATE.items():
         left = run(args.f103, [], [command])[0]
         right = run(args.f407, ["--peer"], [command])[0]
@@ -66,7 +70,7 @@ def main():
     right = run(args.f407, ["--peer"], crossing)
     assert left[:2] == right[:2]
     assert left[2:] == [b"STEP_START N=1 FWD\r\n", b"Z UP=0 DOWN=0 SENT=0 BUSY=0\r\n"]
-    assert right[2:] == [b"ERR: BUSY\r\n", b"Z UP=0 DOWN=0 SENT=0 BUSY=1\r\n"]
+    assert right[2:] == [b"ERR: BUSY\r\n", b"Z UP=0 DOWN=0 SENT=0 BUSY=1 POWER=1 LOSS=0\r\n"]
     print(f"DIFF Z then XY -> old {left[2:]!r}, new {right[2:]!r}")
     shot = ("ARM", "PULSE 1", "@XY 2", "PULSE 1")
     left = run(args.f103, [], shot)
@@ -74,7 +78,8 @@ def main():
     assert left[:3] == right[:3]
     assert left[3] == b"STEP_START N=1 FWD\r\n" and right[3] == b"ERR: ARM_REQUIRED\r\n"
     print(f"DIFF one-shot after completion -> old {left[3]!r}, new {right[3]!r}")
-    print(f"PASS {len(MATCHING)} matching steps and {len(DELIBERATE)+2} documented differences")
+    extended = MATCHING.count("READZ")
+    print(f"PASS {len(MATCHING)-extended} matching steps, {extended} checked power extensions and {len(DELIBERATE)+2} documented differences")
 
     first = run(args.f407, ["--peer"], ("MCV1|INFO", "ARM", "PULSE 2", "READ"))
     second = run(args.f407, ["--peer-next"], ("MCV1|INFO", "READ", "PULSE 1"))

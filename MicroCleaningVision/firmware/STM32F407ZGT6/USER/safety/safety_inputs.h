@@ -48,7 +48,7 @@ bool SafetyInputs_ZLimitRawActive(SafetyZLimit_t limit);
  */
 void SafetyInputs_ReportZLimitFault(SafetyZLimit_t limit);
 
-/** Count a raw-limit stop and latch its fault. Motion timer ISR only. */
+/** Count and latch a raw stop from a motion timer ISR or masked foreground. */
 void SafetyInputs_RecordZLimitStop(SafetyZLimit_t limit);
 
 /** Sample installed Z limit inputs for diagnostics. Foreground only, during motion. */

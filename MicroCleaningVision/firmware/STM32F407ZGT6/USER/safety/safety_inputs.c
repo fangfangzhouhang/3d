@@ -46,7 +46,8 @@ static bool matches_input_config(BoardPin_t pin, uint32_t pull)
 bool SafetyInputs_Init(void)
 {
   unsigned i;
-  inputs_valid = true;
+  const BoardPin_t power = BOARD_MOTOR_POWER;
+  inputs_valid = matches_input_config(power, GPIO_PULLUP);
   for (i = 0; i < SAFETY_Z_LIMIT_COUNT; ++i) {
     inputs_valid = matches_input_config(limit_pins[i], GPIO_PULLDOWN) && inputs_valid;
     limit_input_init(&limit_diagnostics[i], BOARD_Z_LIMIT_ACTIVE_HIGH != 0u,

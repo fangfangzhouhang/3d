@@ -30,6 +30,7 @@ from demo import kiosk_evidence as evidence_store
 from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_threshold,
                                   dataset_filename, laplacian_variance, new_group, preview_focus)
 from demo.light_controller import LightController
+from demo.z_soft_limit import ZSoftLimit
 from demo.run_package import DatasetError, RunPackageStore, export_image
 from demo.workflow_archive import WorkflowArchive, scan_inventory
 from tools.kiosk.config import load_config
@@ -164,6 +165,13 @@ class Bridge:
         self._arm_clock = arm_clock or time.monotonic
         self._last_arm_idle_remaining = None
         self.mode = mode
+        self.motor_power = None
+        self._power_identity = None
+        self._lost_reference = False
+        self._unowned_z_busy = False
+        self._lost_to_motion = False
+        self._awaiting_motion = False
+        self._awaiting_z = False
         self.target_provider = target_provider if target_provider is not None else EmptyTargetProvider()
         self._focus_config = FocusConfig.from_config()
         self.confirm = JogConfirmBridge(timeout=timeout)
@@ -199,13 +207,17 @@ class Bridge:
         if (not saved or not saved.get("manual_contexts")
                 or load_position(self.position_path).to_dict() != _position_with_z(saved.get("position"))):
             mark_unknown(self.position_path, run_id=self.session, reason="Web bridge restarted; establish a new human reference")
+        self.z_soft_limit = (ZSoftLimit.from_config(real_config[0], lambda: (self._z_limits or {}).get("up"))
+                             if real_config else None)
         self.controller = JogController(
             stage2_calibration=PROJECT / "firmware" / "system_config" / "calibration" / "mm_per_px.json",
             position_path=self.position_path, output_root=self.root / "jog",
             serial_port=serial_port if mode == "real" else None,
             serial_factory=serial_factory, confirm=partial(self._confirm_jog_motion, confirm_motion),
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
-            on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
+            on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion,
+            z_soft_limit=self.z_soft_limit,
+            motor_power_guard=self._observe_power if self.mode == "real" else None)
         self.sink = ControllerJogSink(self.controller)
         self._serial_factory = serial_factory
         self._jog_confirm = confirm_motion
@@ -390,7 +402,7 @@ class Bridge:
         if pin_warning:
             logging.getLogger(__name__).warning(pin_warning)
             self._log("警告：未配置有效的本机维护 PIN，维护解锁已禁用")
-        if self._z_limits_enabled():
+        if self.mode == "real" or self._z_limits_enabled():
             self.refresh_z_limits()
         self.poller = threading.Thread(target=self._poll, name="web-state", daemon=True)
         self.poller.start()
@@ -661,6 +673,78 @@ class Bridge:
         self._save_session()
         self._log(f"{target['id']} {source} · Mock 残留 {after:.6f} · 清洗率 {target['latest']['rate_display']}% · 非实物效果")
 
+    def _power_reason(self):
+        if self.mode != "real" or self.motor_power is True and not self._lost_reference:
+            return ""
+        if self.motor_power is False:
+            return "电机电源未接通，请检查供电和感知线，恢复后重新归零并武装"
+        if self.motor_power is None:
+            return "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装"
+        if self._unowned_z_busy:
+            return "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零"
+        if self._lost_to_motion:
+            return "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装"
+        return "电机电源曾中断或控制板已重启，请重新归零并武装"
+
+    def _discard_power_reference(self):
+        """Call only while idle or after the ledger writer has finished."""
+        from microcleaning.control_system.planning.stage2_position import mark_unknown
+        reason = self._power_reason()
+        self._invalidate_cached_positions()
+        paths = [self.position_path]
+        if self.adjust_sink:
+            paths.append(self.adjust_position_path)
+            self.state["adjustment"]["invalidated"] = True
+        for path in paths:
+            mark_unknown(path, run_id=self.session, reason=reason)
+        self._refresh_positions()
+
+    def _observe_power(self, reply, *, idle_poll=False):
+        """Same sample contract for the idle poller and the sole motion owner.
+
+        Do not write a MOVING ledger from the serial callback. The worker
+        finalizer invalidates both ledgers after the executor finishes.
+        """
+        with self.lock:
+            before = self.motor_power, self._power_identity
+            valid = (reply is not None and reply.boot_id and type(reply.power_loss_count) is int
+                     and type(reply.motor_power) is bool)
+            identity = (reply.boot_id, reply.power_loss_count) if valid else None
+            self.motor_power = reply.motor_power if valid else None
+            self._power_identity = identity
+            if reply is not None:
+                self._z_limits = self._build_z_limits(up=reply.z_up, down=reply.z_down)
+            else:
+                self._z_limits = self._build_z_limits()
+            changed = before != (self.motor_power, identity)
+            interrupted = before[0] is True and (self.motor_power is not True or before[1] != identity)
+            # A poll without an active serial owner must never establish a
+            # reference while the previous controller is still issuing pulses.
+            # An executor reading BUSY on its own in-flight move is expected.
+            if idle_poll:
+                was_busy = self._unowned_z_busy
+                self._unowned_z_busy = bool(valid and reply.motor_power and reply.z_busy is not False)
+                changed |= was_busy != self._unowned_z_busy
+                if self._unowned_z_busy and not was_busy:
+                    self._lost_to_motion = True
+                    interrupted = True
+            if interrupted:
+                self._lost_reference = True
+                self._invalidate_cached_positions()
+                for controller in (self.controller, self.adjust_controller):
+                    if controller is not None:
+                        controller.disarm(self._power_reason())
+                self.confirm.cancel_event.set()
+                self.state.update(confirmation=None, error=self._power_reason())
+                if not self.worker_busy:
+                    self._discard_power_reference()
+                self._log(self._power_reason())
+            elif changed:
+                if self._lost_reference:
+                    self.state["error"] = self._power_reason()
+                self._publish()
+            return self.motor_power is True and not self._lost_reference
+
     def _z_limits_enabled(self):
         return self.z_upper_limit_fitted or self.z_lower_limit_fitted
 
@@ -688,6 +772,8 @@ class Bridge:
             hello = self._read_stage2_reply(conn, parse_stage2_reply)
             if hello.kind != "STEP_OK":
                 raise Stage2ProtocolError("NO_HELLO", hello.raw)
+            from microcleaning.control_system.serial.stage2_link import Stage2SerialLink
+            return Stage2SerialLink(connection=conn).read_motor_power()
         conn.write(encode_read_z())
         flush = getattr(conn, "flush", None)
         if callable(flush):
@@ -709,19 +795,28 @@ class Bridge:
             return parse_stage2_reply(raw)
         raise TimeoutError("READZ_TIMEOUT")
 
-    def refresh_z_limits(self):
-        if not self._z_limits_enabled():
+    def refresh_z_limits(self, *, before_arm=False, after_zero_confirmation=False):
+        if self.mode != "real" and not self._z_limits_enabled():
             return None
         with self.lock:
-            if self.closed.is_set() or self.worker_busy or self._z_polling:
+            if before_arm:
+                while self._z_polling and not self.closed.is_set():
+                    self.changed.wait(.05)
+            # A waiting manual jog holds the device lease but has not opened
+            # the port. Its owner waits for our poll to finish before dispatch.
+            borrowed = self._awaiting_motion and not before_arm
+            if (self.closed.is_set() or self._z_polling
+                    or self.worker_busy and not (borrowed or after_zero_confirmation)):
                 return copy.deepcopy(self._z_limits)
             self._z_polling = True
+            confirming_z = borrowed and self._awaiting_z
             mode = self.mode
             serial_obj = self.serial
             serial_port = self._serial_port
             position_path = self.position_path
             serial_timeout = min(float(self.timeout), 2.0)
         values = self._build_z_limits()
+        sample = None
         try:
             if mode == "mock":
                 values = self._read_z_limits_connection(serial_obj, handshake=False)
@@ -729,22 +824,42 @@ class Bridge:
                 from microcleaning.control_system.serial.resource_lease import ResourceLease, device_resources
                 from microcleaning.control_system.serial.serial_port import open_serial_port
 
-                lease = ResourceLease(device_resources(serial_port, position_path)) if serial_port else nullcontext()
+                lease = ResourceLease(device_resources(serial_port, position_path)) if serial_port and not borrowed else nullcontext()
                 with lease:
                     conn = open_serial_port(serial_port, 115200, serial_timeout)
                     try:
-                        values = self._read_z_limits_connection(conn, handshake=True)
+                        sample = self._read_z_limits_connection(conn, handshake=True)
+                        values = self._build_z_limits(up=sample.z_up, down=sample.z_down)
                     finally:
                         try:
                             conn.close()
                         except Exception:
                             pass
-        except Exception:
+        except Exception as exc:
             values = self._build_z_limits()
+            sample = None
+            if mode == "real":
+                with self.lock:
+                    detail = f"电源与限位读取失败 · {self._serial_port} · {exc}"
+                    if detail != getattr(self, "_last_power_error", None):
+                        self._last_power_error = detail
+                        self._log(detail)
         finally:
             with self.lock:
                 self._z_polling = False
                 changed = self._z_limits != values
+                if mode == "real":
+                    if sample is not None:
+                        self._last_power_error = None
+                    self._observe_power(sample, idle_poll=True)
+                    if confirming_z and sample is not None and sample.z_up is True:
+                        # A sampled hit invalidates this pending decision even if
+                        # the switch releases before the operator responds.
+                        reason = "Z 上限位已触发，本次确认已取消，请核实位置"
+                        (self.adjust_controller or self.controller).disarm(reason)
+                        self.confirm.cancel_event.set()
+                        self.state.update(confirmation=None, error=reason)
+                        self._log(reason)
                 self._z_limits = values
                 if changed:
                     self.state["revision"] += 1
@@ -773,7 +888,7 @@ class Bridge:
                 if (previous or {}).get("id") != (current or {}).get("id"):
                     self.state["confirmation"] = current
                     self._publish()
-            if self._z_limits_enabled() and time.monotonic() - last_z_poll >= .24:
+            if (self.mode == "real" or self._z_limits_enabled()) and time.monotonic() - last_z_poll >= .24:
                 last_z_poll = time.monotonic()
                 self.refresh_z_limits()
 
@@ -848,6 +963,13 @@ class Bridge:
                 data["scan_previews"] = scan_previews
             if self._z_limits_enabled():
                 data["z_limits"] = copy.deepcopy(self._z_limits)
+            # A legacy config with no inventory cannot assert a sensor is absent.
+            if self.z_soft_limit and (self._z_limits_enabled() or self.z_soft_limit.required):
+                data["z_limit_fitted"] = dict(up=self.z_upper_limit_fitted, down=self.z_lower_limit_fitted)
+                ledger = self.adjust_position_cache if self.adjust_sink else self.position_cache
+                data["z_soft_limit"] = self.z_soft_limit.snapshot(ledger or {})
+            data.update(motor_power_required=self.mode == "real", motor_power=self.motor_power,
+                        motor_power_reason=self._power_reason())
             data["ledger_sequence"] = self.ledger_sequence
             targets = data["targets"]
             data.update(target_count=len(targets),
@@ -916,7 +1038,9 @@ class Bridge:
             serial_port=self._serial_port, serial_factory=self._serial_factory,
             confirm=partial(self._confirm_jog_motion, self._jog_confirm) if self.mode == "real" else self.confirm.ask,
             confirm_canceller=self.confirm.cancel_all, arm_clock=self._arm_clock,
-            on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion)
+            on_session_disarm=self._session_disarmed, on_knob_motion_start=self._prepare_jog_motion,
+            z_soft_limit=self.z_soft_limit,
+            motor_power_guard=self._observe_power if self.mode == "real" else None)
         self.adjust_sink = ControllerJogSink(self.adjust_controller)
         if preserve and not self.controller.transfer_workflow_arm(self.adjust_controller):
             self.controller.disarm("ADJUSTMENT_AUTH_EXPIRED")
@@ -1244,6 +1368,12 @@ class Bridge:
                     self._log("操作失败：" + str(exc))
             finally:
                 with self.lock:
+                    if self._lost_reference:
+                        self._discard_power_reference()
+                        message = self._power_reason()
+                        previous = self.state.get("error")
+                        self.state["error"] = (f"{message}。{previous}" if previous and message not in previous
+                                               else previous or message)
                     self._refresh_positions()
                     self.worker_busy = False
                     self.state["confirmation"] = None
@@ -1260,7 +1390,18 @@ class Bridge:
         return self._alive(generation)
 
     def _confirm_jog_motion(self, ask, request, plan):
-        if not ask(request, plan):
+        with self.lock:
+            self._awaiting_motion = self.mode == "real"
+            self._awaiting_z = self._awaiting_motion and request.lines[0].startswith("PULSEZ ")
+        try:
+            approved = ask(request, plan)
+        finally:
+            with self.lock:
+                self._awaiting_motion = False
+                self._awaiting_z = False
+                while self._z_polling and not self.closed.is_set():
+                    self.changed.wait(.05)
+        if not approved or self._power_reason():
             return False
         self._prepare_jog_motion()
         return True
@@ -1276,10 +1417,21 @@ class Bridge:
 
     def _zero(self, generation):
         include_z = (self.adjust_sink is None or self.mode == "real") and not (self.state["treatment"] or {}).get("active")
+        identity = self._power_identity
         answer = self.confirm.ask_zero(include_z=include_z)
+        if answer and self.mode == "real":
+            self.refresh_z_limits(after_zero_confirmation=True)
+            if self._unowned_z_busy:
+                raise IntentError("Z_BUSY", self._power_reason())
+            if self.motor_power is not True or identity != self._power_identity:
+                raise IntentError("MOTOR_POWER_LOST", self._power_reason() or "供电状态变化，请重新确认归零")
         with self.lock:
             if answer and generation == self.generation and not self.closed.is_set():
                 if self._active_sink().set_zero(confirmed=True, include_z=include_z):
+                    if self._lost_reference:
+                        self._lost_reference = False
+                        self._lost_to_motion = False
+                        self.state["error"] = None
                     adjustment = self.state["adjustment"]
                     if adjustment is not None:
                         reference = self.adjust_sink.position()
@@ -1335,6 +1487,10 @@ class Bridge:
         error = None
         if intent.steps > MAX_PULSE_STEPS:
             error = IntentError("JOG_STEPS_OVER_FIRMWARE_CAP", f"单条 PULSEZ 固件上限 {MAX_PULSE_STEPS} 步")
+        elif intent.direction == "DOWN" and self.z_soft_limit and self.z_soft_limit.required:
+            code, message, _ = self.z_soft_limit.check(position.to_dict(), intent.steps)
+            if code:
+                error = IntentError(code, message)
         elif position.xy() is None or position.z_steps is None:
             error = IntentError("POSITION_UNKNOWN", "Z 位置未知：请先确认 Z 在最低点并人工归零")
         elif (not intent.from_knob and not Z_MIN_STEPS <= position.z_steps + intent.delta_steps <= Z_MAX_STEPS
@@ -1415,7 +1571,9 @@ class Bridge:
                         move.update(dx=intent.dx * counts[0], dy=intent.dy * counts[1])
                     adjustment["last_move"] = move
                     adjustment["moves"].append(move)
-                    if rollback and getattr(result.motion, "firmware_rejected", False):
+                    if rollback and (getattr(result.motion, "firmware_rejected", False)
+                                     or is_z and result.status == "denied" and self.z_soft_limit
+                                     and self.z_soft_limit.required):
                         adjustment.update(cancelling=False, remaining_moves=0, rollback_blocked=result.message)
                 position = sink.position()
                 if position.xy() is None or (is_z and position.z_steps is None):
@@ -1434,7 +1592,10 @@ class Bridge:
                     else:
                         self.adjust_moves.append(ZJogIntent(intent.direction, actual_steps) if is_z else intent)
             self._refresh_positions()
-            if self._z_limits_enabled() and is_z and result and getattr(result, "motion", None):
+            # On real links _observe_power owns the latest paired sample.
+            # Replaying an earlier READZ after a disconnect can falsely turn
+            # an unknown switch back into a reassuring "clear" indication.
+            if self.mode == "mock" and self._z_limits_enabled() and is_z and result and getattr(result, "motion", None):
                 from microcleaning.control_system.serial.stage2_protocol import Stage2ProtocolError, parse_stage2_reply
 
                 for raw_reply in reversed(getattr(result.motion, "replies", ()) or ()):
@@ -1892,7 +2053,24 @@ class Bridge:
         lower = Z_MIN_STEPS * 1000 / Z_STEPS_PER_MM + half
         upper = Z_MAX_STEPS * 1000 / Z_STEPS_PER_MM - half
         camera = self._camera_provider
-        return dict(scan_ready=bool(panorama.get("stage_origin_steps") and panorama.get("canvas_origin_mm")),
+        down_reason = ""
+        policy = self.z_soft_limit
+        if policy and (policy.required or not self.z_lower_limit_fitted):
+            # Budget the entire window and the planner's largest single
+            # command. Never chop a command to fit a smaller descent cap.
+            code, down_reason, remaining = policy.check(self.position_cache)
+            if policy.enabled:
+                lower += policy.floor_steps * 1000 / Z_STEPS_PER_MM
+                half_steps = math.ceil(half * Z_STEPS_PER_MM / 1000)
+                largest = math.ceil(min(2 * half, self._focus_config.max_move_um) * Z_STEPS_PER_MM / 1000)
+                if not code and remaining < half_steps:
+                    down_reason = f"对焦至少需向下 {half_steps} 步，当前余量 {remaining} 步，请核对最低点和高度"
+                elif not code and largest > policy.max_down_steps:
+                    down_reason = (f"对焦单次最多需要 {largest} 步，软件上限 {policy.max_down_steps} 步，"
+                                   f"当前下行余量 {remaining} 步")
+        down_reason = self._power_reason() or down_reason
+        return dict(down_ready=not down_reason, down_reason=down_reason,
+                    scan_ready=bool(panorama.get("stage_origin_steps") and panorama.get("canvas_origin_mm")),
                     camera_ready=self.mode == "mock" or camera is not None and camera.preview() is not None,
                     lower_limit_fitted=self.mode == "mock" or self.z_lower_limit_fitted,
                     z_window_ready=z_um is not None and lower <= z_um <= upper,
@@ -1907,6 +2085,7 @@ class Bridge:
         target = self._treatment_target(args)
         if not target["included"]:
             raise IntentError("FOCUS_TARGET_EXCLUDED", "目标已排除，请先纳入审核清单")
+        self._refresh_positions()
         requirements = self._focus_requirements()
         if not requirements["scan_ready"]:
             raise IntentError("FOCUS_SCAN_REQUIRED", "请先从扫描拼接获得目标位坐标")
@@ -2007,6 +2186,12 @@ class Bridge:
                 reason = self._prefocus_reason(self._focus_requirements())
                 if reason:
                     raise FocusSourceError("SCAN_FOCUS_BLOCKED", reason)
+            elif not fixed and self.z_soft_limit and self.z_soft_limit.required:
+                with self.lock:
+                    self._refresh_positions()
+                    ready = self._focus_requirements()
+                if not ready["down_ready"] or not ready["z_window_ready"]:
+                    raise FocusSourceError("FOCUS_Z_LOWER_LIMIT", ready["down_reason"] or "当前高度不足以对焦")
             # Origin focus can never reposition the XY stage.
             for axis, target_steps in enumerate(() if scan_origin else destination):
                 current = self.sink.position().xy()
@@ -2935,6 +3120,12 @@ class Bridge:
             return self._submit_dataset(action, args, request_id, signature)
         if action in ("light.set", "light.probe"):
             return self._submit_light(action, args, request_id, signature)
+        if self.mode == "real" and action in ("arm", "zero"):
+            with self.lock:
+                fresh = not self.worker_busy and request_id not in self.seen
+                arm_generation = self.generation
+            if fresh:
+                self.refresh_z_limits(before_arm=True)
         with self.lock:
             self._check_arm_session()
             if request_id in self.seen:
@@ -2947,7 +3138,7 @@ class Bridge:
             was_workflow = active_controller.workflow_armed
             if action == "jog" and active_controller.arm_session_timed_out and not self.state["stopped"]:
                 raise IntentError("JOG_NOT_ARMED", "持续武装已空闲超时，请重新武装")
-            if action in ("disarm", "reset") and active_controller.arm_mode == "session":
+            if action in ("disarm", "reset") and (active_controller.arm_mode == "session" or self.worker_busy):
                 active_controller.disarm(action.upper())
             if action == "stop":
                 self.generation += 1
@@ -3023,6 +3214,13 @@ class Bridge:
                 if self.worker_busy:
                     raise IntentError("BUSY", "操作尚未结束；可随时停止")
                 if self.mode == "real":
+                    if action in ("arm", "zero") and (not fresh or arm_generation != self.generation):
+                        raise IntentError("BUSY", "状态已变，请重新确认")
+                    if action in ("arm", "zero") and self._unowned_z_busy:
+                        raise IntentError("Z_BUSY", self._power_reason())
+                    if action in ("arm", "zero", "jog", "scan.focus") and (
+                            self.motor_power is not True or action != "zero" and self._lost_reference):
+                        raise IntentError("MOTOR_POWER_LOST", self._power_reason())
                     if action in ("clean", "recheck.rewash", "recheck.finish"):
                         raise IntentError("REAL_CLEAN_NOT_SUPPORTED", "Real 模式仅接通点动，当前桥未接入实机清洗")
                     if action in ("target.enter", "target.leave", "target.spray", "target.recheck"):

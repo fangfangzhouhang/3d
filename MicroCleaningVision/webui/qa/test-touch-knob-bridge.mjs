@@ -25,6 +25,7 @@ import sys
 import threading
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path.cwd() / 'test'))
 root, mode = Path(sys.argv[1]), sys.argv[2]
 wire = root / 'wire.jsonl'
 
@@ -33,18 +34,18 @@ def record(value):
         stream.write(json.dumps(value) + '\n')
 
 def fake_port(**settings):
-    from demo.closed_loop_fixture import MockF103Serial
+    from fake_f407 import PoweredF407
 
     assert mode == 'real' and settings['port'] == 'COM987', settings
     record({'event': 'open'})
 
-    class Port(MockF103Serial):
+    class Port(PoweredF407):
         def write(self, payload):
             command = payload.decode('ascii').strip()
             record({'event': 'write', 'command': command})
             return super().write(payload)
 
-    return Port(None)
+    return Port()
 
 with patch('serial.Serial', side_effect=fake_port):
     from demo.web_bridge import Bridge, Server
@@ -182,7 +183,7 @@ test('Mock 持续武装全流程：XY/Z 连续点动、忙时合并不补 arm、
 
   // 3) 持续武装：一份会话覆盖后续所有 XY / Z 点动。
   await page.getByRole('button', { name: '武装（持续）', exact: true }).click();
-  await page.waitForFunction(() => window.knobTestApp.state.armed === true);
+  await page.waitForFunction(() => window.knobTestApp.state.armed === true && !window.knobTestApp.sending);
   s = await snap('3-武装后(X轴就绪)');
   assert.equal(s.knobDisabled, false);
   assert.equal(s.armMode, 'session');
@@ -299,6 +300,7 @@ test('Real 模式独立测试页保留归零确认及急停，持续武装旋钮
 
   let s = await readPageState(page);
   assert.equal(s.mode, 'real');
+  assert.equal(await page.evaluate(() => window.knobTestApp.state.motor_power), true);
   assert.equal(s.knobDisabled, true);
   assert.ok(s.knobReason.includes('POSITION_UNKNOWN'));
   assert.ok(s.knobReason.includes('NOT_ARMED'));
@@ -306,7 +308,7 @@ test('Real 模式独立测试页保留归零确认及急停，持续武装旋钮
   await page.getByRole('button', { name: '人工归零', exact: true }).click();
   await confirmDialog(page);
   await page.getByRole('button', { name: '武装（持续）', exact: true }).click();
-  await page.waitForFunction(() => window.knobTestApp.state.armed === true);
+  await page.waitForFunction(() => window.knobTestApp.state.armed === true && !window.knobTestApp.sending);
 
   s = await readPageState(page);
   assert.equal(s.knobDisabled, false);

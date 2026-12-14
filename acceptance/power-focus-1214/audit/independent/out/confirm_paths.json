@@ -1,0 +1,102 @@
+[
+  {
+    "mode": "once",
+    "source": "knob",
+    "confirm": "motion",
+    "unconfirmed_wire": [],
+    "after": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 158
+    }
+  },
+  {
+    "mode": "once",
+    "source": "plain",
+    "confirm": "motion",
+    "unconfirmed_wire": [],
+    "after": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 158
+    }
+  },
+  {
+    "mode": "session",
+    "source": "knob",
+    "confirm": null,
+    "unconfirmed_wire": [
+      "PULSEZ 15 DOWN 175 17 113"
+    ],
+    "after": {
+      "armed": true,
+      "known": true,
+      "z": 160,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 143
+    }
+  },
+  {
+    "mode": "session",
+    "source": "plain",
+    "confirm": "motion",
+    "unconfirmed_wire": [],
+    "after": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 158
+    }
+  },
+  {
+    "mode": "workflow",
+    "source": "knob",
+    "confirm": null,
+    "unconfirmed_wire": [
+      "PULSEZ 15 DOWN 175 17 113"
+    ],
+    "after": {
+      "armed": true,
+      "known": true,
+      "z": 160,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 143
+    }
+  },
+  {
+    "mode": "workflow",
+    "source": "plain",
+    "confirm": "motion",
+    "unconfirmed_wire": [],
+    "after": {
+      "armed": true,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 158
+    }
+  }
+]

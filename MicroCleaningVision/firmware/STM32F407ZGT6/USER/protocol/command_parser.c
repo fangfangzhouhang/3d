@@ -120,6 +120,8 @@ ProtocolRequest CommandParser_Parse(const char *line)
   while (*s != '\0') {
     while (*s == ' ' || *s == '\t') ++s;
     if (*s == '\0') break;
+    /* A malformed extension must not leave an unused grant behind. */
+    if (n == 3u && strcmp(arg[0], "PULSEZ") == 0) r.software_down = true;
     if (n == 6u) return r;
     arg[n++] = s;
     while (*s != '\0' && *s != ' ' && *s != '\t') ++s;
@@ -144,6 +146,15 @@ ProtocolRequest CommandParser_Parse(const char *line)
     if (r.count[0] > 20000u) r.count[0] = 20000u;
     r.result = PROTOCOL_OK;
     return r;
+  } else if (strcmp(arg[0], "PULSEZ") == 0 && n == 6u) {
+    /* PULSEZ N DOWN Z FLOOR CAP. Never infer permission from a legacy line. */
+    r.command = CMD_PULSEZ;
+    if (strcmp(arg[2], "DOWN") != 0 || !number(arg[1], &r.count[0]) ||
+        !number(arg[3], &r.z_before) || !number(arg[4], &r.z_floor) || !number(arg[5], &r.z_cap)) {
+      bad_argument(&r, "BAD_PULSEZ");
+      return r;
+    }
+    r.direction[0] = MOTION_DOWN;
   } else if ((strcmp(arg[0], "PULSE") == 0 || strcmp(arg[0], "PULSEZ") == 0) &&
              (n == 2u || n == 3u)) {
     bool z = strcmp(arg[0], "PULSEZ") == 0;

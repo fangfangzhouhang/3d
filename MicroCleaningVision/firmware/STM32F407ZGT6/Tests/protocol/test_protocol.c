@@ -131,6 +131,291 @@ static void test_boot_id(void)
   puts("PASS Boot ID pending, error, timeout, distinct modeled entropy and wire INFO");
 }
 
+static void bounded_reject(const char *line, const char *reply)
+{
+  unsigned before = falling_edges[MOTION_Z];
+  expect("ARM", "ARMED\r\n");
+  expect(line, reply);
+  step_timer_irq(MOTION_Z);
+  idle_axis(MOTION_Z);
+  assert(falling_edges[MOTION_Z] == before);
+  assert(Safety_GetStatus().state == SAFETY_DISARMED);
+}
+
+static void ascend_two(void)
+{
+  unsigned i;
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 2 UP", "STEPZ_START N=2 UP\r\n");
+  for (i = 0; i < 4u; ++i) step_timer_irq(MOTION_Z);
+  idle_axis(MOTION_Z);
+  assert(snapshot(MOTION_Z).stop_reason == MOTION_STOP_TARGET);
+}
+
+/* Serial text through the production parser, dispatcher, latch and timer. */
+static void test_bounded_z(void)
+{
+  unsigned before;
+  expect("PULSEZ 1 DOWN 2 0 1", "ERR: ARM_REQUIRED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 2 0 1", "ERR: Z_REFERENCE\r\n");
+  expect("ARM", "ARMED\r\n");
+  tick_ms += SAFETY_ARM_TIMEOUT_MS;
+  expect("PULSEZ 1 DOWN 2 0 1", "ERR: ARM_REQUIRED\r\n");
+  puts("PASS bounded DOWN requires fresh ARM and earns no credit at cold start");
+
+  ascend_two();
+  bounded_reject("PULSEZ 1 UP 2 0 1", "ERR: BAD_PULSEZ\r\n");
+  bounded_reject("PULSEZ 1 DOWN -1 0 1", "ERR: BAD_PULSEZ\r\n");
+  bounded_reject("PULSEZ 1 DOWN 4294967296 0 1", "ERR: BAD_PULSEZ\r\n");
+  bounded_reject("PULSEZ 1 DOWN 2 0", "ERR: BAD_CMD\r\n");
+  bounded_reject("PULSEZ 1 DOWN 2 0 1 extra", "ERR: BAD_CMD\r\n");
+  bounded_reject("PULSEZ 0 DOWN 2 0 1", "ERR: N=0\r\n");
+  bounded_reject("PULSEZ 20001 DOWN 2 0 1", "ERR: N>20000\r\n");
+  puts("PASS malformed bounded DOWN and integer overflow consume unused ARM without pulses");
+  bounded_reject("PULSEZ 1 DOWN 2 3 1", "ERR: Z_LIMIT\r\n");
+  bounded_reject("PULSEZ 2 DOWN 2 1 2", "ERR: Z_LIMIT\r\n");
+  bounded_reject("PULSEZ 1 DOWN 2 0 0", "ERR: Z_LIMIT\r\n");
+  bounded_reject("PULSEZ 2 DOWN 2 0 1", "ERR: Z_LIMIT\r\n");
+  bounded_reject("PULSEZ 1 DOWN 2 0 20001", "ERR: Z_LIMIT\r\n");
+  bounded_reject("PULSEZ 1 DOWN 20001 0 1", "ERR: Z_LIMIT\r\n");
+  bounded_reject("PULSEZ 1 DOWN 3 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS invalid floor, Z, cap, overshoot, or inflated ledger refused with no edge");
+
+  expect("ARM", "ARMED\r\n");
+  full_normal = true;
+  expect("PULSEZ 1 DOWN 2 0 1", "");
+  full_normal = false;
+  batch(NULL, 0u, "ERR: TX_BUSY\r\n");
+  expect("PULSEZ 1 DOWN 2 0 1", "ERR: ARM_REQUIRED\r\n");
+  idle_axis(MOTION_Z);
+  puts("PASS bounded DOWN TX backpressure leaves no authorization");
+
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 1 DOWN", "ERR: Z_LIMIT\r\n");
+  expect("PULSEZ 1 DOWN 2 1 1", "STEPZ_START N=1 DOWN\r\n");
+  expect("PULSEZ 1 DOWN 2 1 1", "ERR: BUSY\r\n");
+  assert(!output_high(directions[MOTION_Z]));
+  step_timer_irq(MOTION_Z);
+  step_timer_irq(MOTION_Z);
+  expect("READZ", "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=0\r\n");
+  expect("PULSEZ 1 DOWN 1 0 1", "ERR: ARM_REQUIRED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 2 1 1", "ERR: Z_REFERENCE\r\n");
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 1 DOWN 1 0 1", "STEPZ_START N=1 DOWN\r\n");
+  step_timer_irq(MOTION_Z);
+  step_timer_irq(MOTION_Z);
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS legacy DOWN remains blocked; bounded motion reaches floor without replay or overlapping starts");
+
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  set_input(up_limit, true);
+  before = falling_edges[MOTION_Z];
+  expect("PULSEZ 1 DOWN 2 0 1", "ERR: FAULT\r\n");
+  assert(Safety_GetStatus().faults == SAFETY_FAULT_Z_LIMIT_UP);
+  assert(falling_edges[MOTION_Z] == before);
+  expect("CLEAR", "ERR: CLEAR_REJECTED\r\n");
+  set_input(up_limit, false);
+  expect("CLEAR", "CLEARED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS active upper input blocks bounded start and latches until released and cleared");
+
+  /* A slow timer leaves time for an entire switch event between edges.
+   * Sample it once in the foreground, release it before another timer IRQ. */
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 2 DOWN 2 0 2", "STEPZ_START N=2 DOWN\r\n");
+  before = falling_edges[MOTION_Z];
+  set_input(up_limit, true);
+  App_Service();
+  set_input(up_limit, false);
+  idle_axis(MOTION_Z);
+  step_timer_irq(MOTION_Z);
+  assert(falling_edges[MOTION_Z] == before && snapshot(MOTION_Z).completed_pulses == 0u);
+  assert(snapshot(MOTION_Z).stop_reason == MOTION_STOP_LIMIT);
+  assert(Safety_GetStatus().faults == SAFETY_FAULT_Z_LIMIT_UP);
+  expect("ARM", "ERR: FAULT\r\n");
+  expect("CLEAR", "CLEARED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS foreground upper sample between timer edges halts bounded descent and latches");
+
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 2 DOWN 2 0 2", "STEPZ_START N=2 DOWN\r\n");
+  step_timer_irq(MOTION_Z);
+  step_timer_irq(MOTION_Z);
+  before = falling_edges[MOTION_Z];
+  set_input(up_limit, true);
+  step_timer_irq(MOTION_Z);
+  idle_axis(MOTION_Z);
+  assert(falling_edges[MOTION_Z] == before && snapshot(MOTION_Z).completed_pulses == 1u);
+  assert(Safety_GetStatus().faults == SAFETY_FAULT_Z_LIMIT_UP);
+  set_input(up_limit, false);
+  expect("CLEAR", "CLEARED\r\n");
+  puts("PASS upper input prevents the next falling edge on bounded descent");
+
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 1 DOWN 2 0 1", "STEPZ_START N=1 DOWN\r\n");
+  step_timer_irq(MOTION_Z);
+  set_input(up_limit, true);
+  step_timer_irq(MOTION_Z);
+  idle_axis(MOTION_Z);
+  assert(snapshot(MOTION_Z).stop_reason == MOTION_STOP_LIMIT);
+  set_input(up_limit, false);
+  expect("READZ", "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=0\r\n");
+  expect("MCV1|STATUS", "MCV1|STATUS|ESTOP=UNKNOWN|PUMP=NOT_ENABLED|SAFETY=FAULT_LATCHED|FAULTS=00000001|VALVE=NOT_ENABLED|FLUID=IDLE|LAST=00000001\r\n");
+  expect("ARM", "ERR: FAULT\r\n");
+  expect("CLEAR", "CLEARED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS last rising edge latches upper fault even when SENT equals requested count");
+
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 1 DOWN 2 0 1", "STEPZ_START N=1 DOWN\r\n");
+  step_timer_irq(MOTION_Z);
+  expect("STOP", "STEP_STOPPED\r\n");
+  idle_axis(MOTION_Z);
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 2 UP", "STEPZ_START N=2 UP\r\n");
+  step_timer_irq(MOTION_Z);
+  step_timer_irq(MOTION_Z);
+  expect("DISARM", "DISARMED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS STOP during descent and aborted ascent cannot leave spendable credit");
+
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 1 DOWN 2 0 1", "STEPZ_START N=1 DOWN\r\n");
+  rx_ready = false;
+  ++rx_stats.hardware_faults;
+  expect("ARM", "ERR: FAULT\r\n");
+  idle_axis(MOTION_Z);
+  rx_ready = true;
+  expect("CLEAR", "CLEARED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS UART input fault stops bounded descent, clears credit and latches");
+}
+
+static void restore_motor_power(void)
+{
+  set_input(power_sense, false);
+  App_Service();
+  tick_ms += 99u;
+  assert(!Safety_MotorPower().present);
+  ++tick_ms;
+  assert(Safety_MotorPower().present);
+  assert(!Safety_IsExecuting());
+}
+
+static void test_power(void)
+{
+  unsigned before;
+  expect("READZ", "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=0 LOSS=0\r\n");
+  expect("ARM", "ERR: POWER_OFF\r\n");
+  expect("PULSE 1", "ERR: POWER_OFF\r\n");
+  expect("MOVEXY 1 FWD 1 REV", "ERR: POWER_OFF\r\n");
+  expect("MOVE 1", "ERR: POWER_OFF\r\n");
+  expect("TO_SCOPE", "ERR: POWER_OFF\r\n");
+  expect("TO_NEEDLE", "ERR: POWER_OFF\r\n");
+  expect("PULSEZ 1 UP", "ERR: POWER_OFF\r\n");
+  expect("PULSEZ 1 DOWN", "ERR: POWER_OFF\r\n");
+  expect("PULSEZ 1 DOWN 1 0 1", "ERR: POWER_OFF\r\n");
+  assert(!Motion_IsBusy(MOTION_X) && !Motion_IsBusy(MOTION_Y) && !Motion_IsBusy(MOTION_Z));
+  assert(!Safety_AuthorizeMotion() && !Safety_BeginMotion());
+  assert(Motion_StartAxis(MOTION_Z, 1u, MOTION_UP) == MOTION_SAFETY_BLOCKED);
+  assert(Motion_StartXY(1u, MOTION_FWD, 1u, MOTION_REV) == MOTION_SAFETY_BLOCKED);
+  puts("PASS open PC3 reports power off and denies ARM, XY and Z without movement");
+
+  tick_ms = UINT32_MAX - 105u;
+  set_input(power_sense, false);
+  App_Service();
+  tick_ms += 99u;
+  expect("ARM", "ERR: POWER_OFF\r\n");
+  set_input(power_sense, true);
+  expect("READZ", "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=0 LOSS=0\r\n");
+  restore_motor_power();
+  expect("READZ", "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=0\r\n");
+  expect("PULSE 1", "ERR: ARM_REQUIRED\r\n");
+  puts("PASS power bounce restarts the full 100 ms wait across tick wrap without auto ARM");
+
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  set_input(power_sense, true);
+  assert(!Safety_BeginMotion());
+  expect("READZ", "Z UP=0 DOWN=0 SENT=2 BUSY=0 POWER=0 LOSS=1\r\n");
+  expect("READZ", "Z UP=0 DOWN=0 SENT=2 BUSY=0 POWER=0 LOSS=1\r\n");
+  assert(Safety_GetStatus().state == SAFETY_DISARMED);
+  restore_motor_power();
+  expect("READZ", "Z UP=0 DOWN=0 SENT=2 BUSY=0 POWER=1 LOSS=1\r\n");
+  expect("PULSEZ 1 DOWN 2 0 1", "ERR: ARM_REQUIRED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 2 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS idle drop revokes ARM at commit, clears Z credit and counts once across recovery");
+
+  expect("ARM", "ARMED\r\n");
+  expect("MOVEXY 2 FWD 2 REV", "STEP2_START X=2 FWD Y=2 REV\r\n");
+  step_timer_irq(MOTION_X);
+  step_timer_irq(MOTION_Y);
+  set_input(power_sense, true);
+  step_timer_irq(MOTION_X);
+  idle_axis(MOTION_X);
+  idle_axis(MOTION_Y);
+  assert(snapshot(MOTION_X).completed_pulses == 0u && snapshot(MOTION_Y).completed_pulses == 0u);
+  assert(Safety_GetStatus().faults == SAFETY_FAULT_MOTOR_POWER);
+  expect("CLEAR", "ERR: CLEAR_REJECTED\r\n");
+  expect("ARM", "ERR: FAULT\r\n");
+  restore_motor_power();
+  expect("READZ", "Z UP=0 DOWN=0 SENT=2 BUSY=0 POWER=1 LOSS=2\r\n");
+  expect("ARM", "ERR: FAULT\r\n");
+  expect("CLEAR", "CLEARED\r\n");
+  expect("PULSE 1", "ERR: ARM_REQUIRED\r\n");
+  puts("PASS first XY timer observation of lost power stops both axes, latches and requires CLEAR then ARM");
+
+  ascend_two();
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 1 DOWN 2 0 1", "STEPZ_START N=1 DOWN\r\n");
+  before = falling_edges[MOTION_Z];
+  set_input(power_sense, true);
+  step_timer_irq(MOTION_Z);
+  idle_axis(MOTION_Z);
+  assert(falling_edges[MOTION_Z] == before);
+  assert(Safety_GetStatus().faults == SAFETY_FAULT_MOTOR_POWER);
+  restore_motor_power();
+  expect("CLEAR", "CLEARED\r\n");
+  bounded_reject("PULSEZ 1 DOWN 1 0 1", "ERR: Z_REFERENCE\r\n");
+  puts("PASS falling-edge check blocks descent immediately and invalidates remaining pulses");
+
+  expect("ARM", "ARMED\r\n");
+  expect("PULSEZ 1 UP", "STEPZ_START N=1 UP\r\n");
+  step_timer_irq(MOTION_Z);
+  set_input(power_sense, true);
+  set_input(up_limit, true);
+  step_timer_irq(MOTION_Z);
+  idle_axis(MOTION_Z);
+  assert(snapshot(MOTION_Z).completed_pulses == 0u);
+  assert(Safety_GetStatus().faults == (SAFETY_FAULT_MOTOR_POWER | SAFETY_FAULT_Z_LIMIT_UP));
+  restore_motor_power();
+  expect("CLEAR", "ERR: CLEAR_REJECTED\r\n");
+  set_input(up_limit, false);
+  expect("CLEAR", "CLEARED\r\n");
+  puts("PASS Z rising-edge loss leaves partial pulse uncredited and preserves concurrent upper fault");
+
+  expect("ARM", "ARMED\r\n");
+  expect("PULSE 1", "STEP_START N=1 FWD\r\n");
+  before = falling_edges[MOTION_X];
+  set_input(power_sense, true);
+  App_Service();
+  idle_axis(MOTION_X);
+  step_timer_irq(MOTION_X);
+  assert(falling_edges[MOTION_X] == before);
+  expect("READZ", "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=0 LOSS=5\r\n");
+  restore_motor_power();
+  expect("CLEAR", "CLEARED\r\n");
+  expect("PULSE 1", "ERR: ARM_REQUIRED\r\n");
+  puts("PASS foreground detects loss before next edge; repeated OFF samples do not double count");
+}
+
 static void test_arm_cycle(void)
 {
   unsigned before;
@@ -435,12 +720,23 @@ int main(int argc, char **argv)
     return 0;
   }
 #endif
+  if (argc == 2 && strcmp(argv[1], "--power") == 0) set_input(power_sense, true);
   App_Init();
   if (argc == 2 && strcmp(argv[1], "--boot") == 0) {
     test_boot_id();
     return 0;
   }
   fill_boot_id(argc == 2 && strcmp(argv[1], "--peer-next") == 0 ? 0x50607080u : 0x10203040u);
+  if (argc == 2 && strcmp(argv[1], "--power") == 0) {
+    test_power();
+    return 0;
+  }
+  tick_ms += 100u;
+  assert(Safety_MotorPower().present);
+  if (argc == 2 && strcmp(argv[1], "--bounded-z") == 0) {
+    test_bounded_z();
+    return 0;
+  }
   if (argc == 2 && strcmp(argv[1], "--arm-cycle") == 0) {
     test_arm_cycle();
     return 0;
@@ -480,15 +776,15 @@ int main(int argc, char **argv)
 
   expect("PULSE 1", "ERR: ARM_REQUIRED\r\n");
   expect("CLEAR", "ERR: CLEAR_REJECTED\r\n");
-  set_input(arm, false);
+  assert(Safety_MotorPower().present);
   expect("PULSE 1", "ERR: ARM_REQUIRED\r\n");
   assert(Safety_GetStatus().state == SAFETY_DISARMED);
   expect("ARM", "ARMED\r\n");
-  set_input(arm, true);
+  assert(BoardIO_MotorPowerRaw());
   expect("MCV1|STATUS", "MCV1|STATUS|ESTOP=UNKNOWN|PUMP=NOT_ENABLED|SAFETY=AUTHORIZED|FAULTS=00000000|VALVE=NOT_ENABLED|FLUID=IDLE|LAST=00000000\r\n");
-  set_input(arm, false);
+  assert(Safety_MotorPower().present);
   expect("ARM", "ERR: ARM_REJECTED\r\n");
-  puts("PASS ARM is explicit and independent of PC3");
+  puts("PASS stable PC3 is required but does not replace explicit ARM");
 
   expect("SPEED 0", "SPEED=10Hz OK\r\n");
   expect("SPEED 4294967295", "SPEED=20000Hz OK\r\n");
@@ -547,7 +843,7 @@ int main(int argc, char **argv)
   expect("PULSEZ 1 DOWN", "ERR: Z_LIMIT\r\n");
   assert(!Motion_IsBusy(MOTION_Z) && Safety_GetStatus().faults == 0u);
   expect("PULSEZ 2", "STEPZ_START N=2 UP\r\n");
-  expect("READZ", "Z UP=0 DOWN=0 SENT=0 BUSY=1\r\n");
+  expect("READZ", "Z UP=0 DOWN=0 SENT=0 BUSY=1 POWER=1 LOSS=0\r\n");
   expect("PULSE 1", "ERR: BUSY\r\n");
   expect("MOVE 1", "ERR: BUSY\r\n");
   expect("MOVEXY 1 REV 2 FWD", "ERR: BUSY\r\n");
@@ -560,7 +856,7 @@ int main(int argc, char **argv)
   step_timer_irq(MOTION_Z);
   set_input(up_limit, true);
   step_timer_irq(MOTION_Z);
-  expect("READZ", "Z UP=1 DOWN=0 SENT=1 BUSY=0\r\n");
+  expect("READZ", "Z UP=1 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=0\r\n");
   expect("ARM", "ERR: FAULT\r\n");
   expect("PULSE 1", "ERR: FAULT\r\n");
   expect("CLEAR", "ERR: CLEAR_REJECTED\r\n");

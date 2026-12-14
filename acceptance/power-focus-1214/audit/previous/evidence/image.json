@@ -1,0 +1,13 @@
+{
+  "package": "a778f2bbf7ced7eeaa20d267ca8e241c513742338a52e575c9bd9b7db1fdd542",
+  "hex": "c137d492a60bf147c1c752dae813fed95491759315eb9826b2cd4a754cad5d8c",
+  "axf": "5a968285c9039b1d76045e478a449bd9271356c140eb8a11bf7c21ac1e683547",
+  "hex_size": 89082,
+  "records": 1982,
+  "first": "0x8000000",
+  "last": "0x8007ba3",
+  "load_bytes": 31652,
+  "equal_axf": true,
+  "verified_inputs": 136,
+  "matched_field_hashes": true
+}

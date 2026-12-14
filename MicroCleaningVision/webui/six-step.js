@@ -1,4 +1,4 @@
-import {button as btn, escape as e} from './components.js';
+import {button as btn, escape as e,motorPower} from './components.js';
 import {Z_STEPS_PER_MM} from './xy-scale.js';
 
 const legacyLabels=['扫描全图','人工标点','Z 对焦','人工微调','模拟复检','保存报告'];
@@ -182,7 +182,8 @@ export function workspace(s,{online,deviceControls,views}){
   const targets='<section class="card six-targets"><h3>'+(blank?'目标清单':tally+' 团')+(n===mark?
     '<span class="workflow-image-source">'+(s.panorama.evidence==='real_scan'?'相机拼接原图':'合成拼接原图')+'</span>':'')+'</h3>'+
     (blank?example:rows.map((r,index)=>n===mark?views.target(r,index):btn(r.id+' · '+describe(r),'target.select',{id:r.id},r.id===s.selected?'selected':'',lock||!r.included)).join('')||'<p>请先添加人工形状</p>')+'</section>';
-  const arm=btn('持续武装','arm',{mode:'session'},'',lock||s.armed&&s.arm_mode==='session');
+  const power=motorPower(s,online);
+  const arm=btn('持续武装','arm',{mode:'session'},'',lock||power.blocked||s.armed&&s.arm_mode==='session');
   let left=guide(n===mark?2:n===comparePage?1:n,s),right='',actions='';
   if(n===comparePage||n===mark){
     const a=w.alignment;
@@ -211,7 +212,7 @@ export function workspace(s,{online,deviceControls,views}){
   }else if(n===4&&first){
     const ready=w.ready&&included.every(checked);
     const here=t?.included&&atFocus(t,s.position)&&s.target_focus?.target_id===t.id;
-    const blocked=!s.position?.known?'位置未知，请重新归零并开始新一轮':
+    const blocked=power.blocked?power.label:!s.position?.known?'位置未知，请重新归零并开始新一轮':
       s.position.reference_epoch!==w.reference_epoch?'参考点已变，请开始新一轮':
       s.position.z_steps!==w.scan_focus.z_steps?'当前高度与扫描高度不同，请先用手动控制核对并恢复高度':
       !req.armed_session?'请持续武装后再定位':'';
@@ -237,7 +238,7 @@ export function workspace(s,{online,deviceControls,views}){
   }else if(n===5){
     const end=t?.manual_adjustments?.at(-1)?.position;
     const position=p=>['x','y','z'].map(axis=>axis.toUpperCase()+' '+e(p?.[axis+'_steps']??'未知')).join('　');
-    const unavailable=w.session!==s.session||w.reference_epoch!==s.position?.reference_epoch?
+    const unavailable=power.blocked?power.label+'，可跳过并保存':w.session!==s.session||w.reference_epoch!==s.position?.reference_epoch?
       '参考点已变，请重新扫描。也可跳过并保存报告。':!req.camera_ready?'相机无信号，可跳过或重试':
       first&&w.scan_focus.status==='skipped'?'未确认焦点，跳过走位后可保存报告':
       !req.lower_limit_fitted?'缺少 Z 下限位，请跳过走位':

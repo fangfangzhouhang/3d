@@ -170,10 +170,16 @@ static void handle_line(const char *line)
               (request.command == CMD_STOP || request.command == CMD_MCV_STOP ||
                request.command == CMD_DISARM);
   check_uart_health();
-  if (!stop && !admit_normal(&request)) return;
-  if (request.result == PROTOCOL_OK && request.command == CMD_MCV_TXSTAT) txstat_reply(&reply);
-  else CommandDispatch_Execute(&request, &reply);
-  if (reply.size != 0u) send_reply(&reply, stop ? UART_TX_CRITICAL : UART_TX_NORMAL);
+  if (stop || admit_normal(&request)) {
+    if (request.result == PROTOCOL_OK && request.command == CMD_MCV_TXSTAT) txstat_reply(&reply);
+    else CommandDispatch_Execute(&request, &reply);
+    if (reply.size != 0u) send_reply(&reply, stop ? UART_TX_CRITICAL : UART_TX_NORMAL);
+  }
+  /* A rejected extension (including malformed input and TX backpressure)
+   * consumes any unused ARM. Never disarm a transaction already executing. */
+  if (request.software_down && Safety_CheckMotionPermit() == SAFETY_PERMIT_GRANTED) {
+    Safety_DisarmMotion();
+  }
 }
 
 static void reject_line(UartRxReject reason)

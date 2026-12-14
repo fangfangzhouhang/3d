@@ -1,4 +1,12 @@
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Real motion always requires an explicit, current power reading. Mock has no PC3.
+export function motorPower(state, online=true) {
+  if (state?.mode !== 'real' && state?.motor_power_required !== true) return {label:'',blocked:false};
+  const value = online ? state.motor_power : null;
+  const label = value === true ? '电机电源已接通' : value === false ? '电机电源未接通' : '电机电源未知';
+  return {label,blocked:value !== true};
+}
+
 export function button(text, action, args={}, variant='', disabled=false, reason='') {
   return '<button type="button" class="btn '+variant+'" data-action="'+escape(action)+'" data-args="'+escape(JSON.stringify(args))+'" '+(disabled?'disabled ':'')+' title="'+escape(reason)+'">'+escape(text)+'</button>';
 }

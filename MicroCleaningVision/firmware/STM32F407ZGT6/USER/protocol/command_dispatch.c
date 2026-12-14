@@ -227,7 +227,9 @@ static void start_motion(const ProtocolRequest *r, ProtocolReply *reply)
   if (Safety_CheckMotionPermit() != SAFETY_PERMIT_GRANTED) {
     result = Safety_GetStatus().state == SAFETY_FAULT_LATCHED ?
              PROTOCOL_HARDWARE_FAULT : PROTOCOL_SAFETY_BLOCKED;
-    ProtocolCompat_Error(r, result, NULL, reply);
+    ProtocolCompat_Error(r, result,
+                         result == PROTOCOL_SAFETY_BLOCKED && !Safety_MotorPower().present
+                           ? "POWER_OFF" : NULL, reply);
     return;
   }
   if (!motion_groups_idle() || Fluid_GetState() != FLUID_IDLE) {
@@ -248,7 +250,15 @@ static void start_motion(const ProtocolRequest *r, ProtocolReply *reply)
                            (unsigned long)y, ProtocolCompat_Direction(dy));
     }
   } else {
-    result = motion_result(Motion_StartAxis(z ? MOTION_Z : MOTION_X, r->count[0], r->direction[0]));
+    started = z && r->software_down
+                ? Motion_StartBoundedDown(r->count[0], r->z_before, r->z_floor, r->z_cap)
+                : Motion_StartAxis(z ? MOTION_Z : MOTION_X, r->count[0], r->direction[0]);
+    if (r->software_down && started == MOTION_Z_REFERENCE) {
+      ProtocolCompat_Error(r, PROTOCOL_LIMIT_UNAVAILABLE, "Z_REFERENCE", reply);
+      return;
+    }
+    result = r->software_down && started == MOTION_LIMIT_TRIGGERED
+               ? PROTOCOL_HARDWARE_FAULT : motion_result(started);
     if (result == PROTOCOL_OK) {
       if (r->command == CMD_MOVE) {
         ProtocolCompat_Write(reply, "STEP_MOVE N=%lu\r\n", (unsigned long)r->count[0]);
@@ -267,9 +277,12 @@ static void read_motion(ProtocolCommand command, ProtocolReply *reply)
   if (command == CMD_READZ) {
     MotionLimits_t limit = Motion_GetLimits();
     if (Motion_GetStatus(MOTION_Z, &z)) {
-      ProtocolCompat_Write(reply, "Z UP=%u DOWN=%u SENT=%lu BUSY=%u\r\n",
+      /* A loss between snapshots must not accompany BUSY=0 with stale power. */
+      SafetyMotorPower_t power = Safety_MotorPower();
+      ProtocolCompat_Write(reply, "Z UP=%u DOWN=%u SENT=%lu BUSY=%u POWER=%u LOSS=%lu\r\n",
                            limit.z_up ? 1u : 0u, limit.z_down ? 1u : 0u,
-                           (unsigned long)z.completed_pulses, z.busy ? 1u : 0u);
+                           (unsigned long)z.completed_pulses, z.busy ? 1u : 0u,
+                           power.present ? 1u : 0u, (unsigned long)power.losses);
       return;
     }
   } else if (Motion_GetStatus(MOTION_X, &x)) {
@@ -318,6 +331,8 @@ void CommandDispatch_Execute(const ProtocolRequest *r, ProtocolReply *reply)
         ProtocolCompat_Error(r, PROTOCOL_HARDWARE_FAULT, NULL, reply);
       } else if (!App_BootIdReady()) {
         ProtocolCompat_Error(r, PROTOCOL_SAFETY_BLOCKED, "BOOT_UNAVAILABLE", reply);
+      } else if (!Safety_MotorPower().present) {
+        ProtocolCompat_Error(r, PROTOCOL_SAFETY_BLOCKED, "POWER_OFF", reply);
       } else {
         ProtocolCompat_Write(reply, Safety_AuthorizeMotion() ? "ARMED\r\n" : "ERR: ARM_REJECTED\r\n");
       }

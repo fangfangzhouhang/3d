@@ -145,9 +145,9 @@ def test_interrupted_scan_checkpoint_does_not_resume_workflow(tmp_path, monkeypa
 
 def test_real_route_scan_failure_restores_notice_only_with_protocol_substitute(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from fake_f407 import FakeF407
+    from fake_f407 import PoweredF407
 
-    board = FakeF407()
+    board = PoweredF407()
     monkeypatch.setattr("serial.Serial", board.open)
     options = dict(mode="real", serial_port="COM987", config_path=tmp_path/"kiosk.json", tick=.01)
     bridge = Bridge(tmp_path/"output", **options)

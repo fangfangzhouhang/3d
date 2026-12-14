@@ -1,5 +1,5 @@
 import {steps,stepOf,focusFirst,fixedHeight,workspace as sixWorkspace} from './six-step.js';
-import {button,escape as e} from './components.js';
+import {button,escape as e,motorPower} from './components.js';
 import {areaMm,geometryFromTarget} from './shape-geometry.js';
 import {shapeOverlay,legacyMarkersHTML,latestTarget} from './target-shapes.js';
 import {scanSafetyHTML} from './camera-view.js';
@@ -104,6 +104,8 @@ export function scanReadiness(s, action, online=true) {
   if (!s.camera) return '请打开相机';
   if (action === 'detect' && s.phase !== 'live') return '请回到待扫描状态';
   if (action === 'detect' && s.mode==='real' && s.evidence !== 'camera') return '相机无信号，请重新连接。替代画面不能扫描';
+  const power=motorPower(s,online);
+  if (power.blocked) return power.label;
   if (!s.position?.known) return '请建立人工零点';
   if (focusFirst(s)&&s.armed&&s.arm_scope!=='workflow')return '请先解除手动武装，再点持续武装';
   if (!s.armed || s.arm_mode !== 'session') return '请启用持续武装';
@@ -197,34 +199,43 @@ function targetFocusHTML(s,target,online,formal=false){
   const requirements=s.focus_requirements||{};
   const position=s.position||{};
   const xyz=knownXYZ(s);
-  const blocked=focusRecovery(s,online);
+  const blocked=focusRecovery(s,online),power=motorPower(s,online);
   const current=s.target_focus;
   const focus=target && (current?.target_id===target.id ? current : target.focus);
   const focusing=focus?.status==='positioning'||focus?.status==='focusing';
   const focused=focus?.status==='focused' && Number.isFinite(focus.Z_focus);
   const readyToAdjust=focused&&current?.target_id===target.id&&xyz;
   const status=focusing&&s.confirmation?'等待确认':FOCUS_STATUS_LABELS[focus?.status];
+  // Older bridges report only the physical switch. A new refusal always wins.
+  const downReady=Object.hasOwn(requirements,'down_ready')?requirements.down_ready===true:requirements.lower_limit_fitted===true;
+  const downReason=requirements.down_reason||'对焦需要有效的 Z 下行保护，请检查限位配置';
   const prereq=!requirements.scan_ready?'需要已拼接的扫描全图'
+    : !downReady&&requirements.down_reason?downReason
     : !xyz?'请人工对位并归零，建立 XYZ 参考点'
-    : !requirements.lower_limit_fitted?'对焦需要已安装并配置的 Z 下限位'
+    : !downReady?downReason
     : !requirements.camera_ready?'等待相机新帧，可重新连接相机'
     : !requirements.armed_session?'请启用持续武装'
     : !requirements.z_window_ready?'请粗调 Z，使起始位置留出完整对焦窗口'
     : '';
-  const focusReason=blocked||(!target?.included?'请选中已纳入的目标':prereq);
-  const coarseBlocked=blocked||!xyz||!requirements.armed_session;
+  const focusReason=blocked||(power.blocked&&power.label)||(!target?.included?'请选中已纳入的目标':prereq);
+  const coarseBlocked=blocked||power.blocked||!xyz||!requirements.armed_session;
   const zUm=Number.isFinite(position.z_mm)?position.z_mm*1000:null;
   const measuredZ=zUm===null?'':fixed(zUm)+' µm · ';
   const hasWindow=Number.isFinite(requirements.min_z_um)&&Number.isFinite(requirements.max_z_um);
   const coarseButton=(label,direction,steps)=>{
     const awayFromWindow=hasWindow&&zUm!==null&&(direction==='DOWN'?zUm<requirements.min_z_um:zUm>requirements.max_z_um);
-    return button(label,'jog',{direction,steps},'',coarseBlocked||awayFromWindow);
+    const soft=s.z_soft_limit;
+    const exceedsBudget=direction==='DOWN'&&!requirements.lower_limit_fitted&&
+      (soft?.enabled!==true||soft.ready!==true||s.z_limits?.up!==false||
+       !Number.isInteger(soft.remaining_steps)||!Number.isInteger(soft.max_down_steps)||
+       steps>soft.remaining_steps||steps>soft.max_down_steps);
+    return button(label,'jog',{direction,steps},'',coarseBlocked||awayFromWindow||exceedsBudget);
   };
   const setup=(s.mode==='real'&&!requirements.camera_ready
     ? button('重新连接相机','camera.restart',{},'',Boolean(blocked)) : '')+
     (!xyz?button('人工归零','zero',{},'',Boolean(blocked)): '')+
     (!requirements.armed_session?button('持续武装','arm',{mode:'session'},'',
-      Boolean(blocked)||!xyz):'');
+      Boolean(blocked)||power.blocked||!xyz):'');
   const detail=focused?(readyToAdjust?'Z 焦点 ':'上次 Z 焦点 ')+fixed(focus.Z_focus)+' µm'
     : formal&&focus?.status==='low_confidence'?
       (focus.reason?.endsWith('flat_curve')?'不同高度清晰度太接近，请调光后再试':'没有可靠焦点，请调光或换个目标')
@@ -238,7 +249,7 @@ function targetFocusHTML(s,target,online,formal=false){
     (formal?'':button('微调当前目标','adjust.enter',{},'',Boolean(blocked)||!readyToAdjust||!target?.included,
       blocked||(!readyToAdjust?'请先完成当前目标对焦':'')))+'</div>'+
     (setup?'<div class="row focus-recovery" aria-label="连接与定位">'+setup+'</div>':'')+
-    (xyz&&!requirements.z_window_ready&&requirements.lower_limit_fitted?
+    (xyz&&!requirements.z_window_ready&&(requirements.lower_limit_fitted||s.z_soft_limit?.enabled)?
       '<details class="focus-coarse" open><summary>Z 粗调 · '+measuredZ+e(position.z_steps)+' 脉冲</summary>'+
       (hasWindow?'<p class="muted">对焦起始 Z 范围 '+fixed(requirements.min_z_um)+'–'+fixed(requirements.max_z_um)+' µm</p>':'')+
       '<div class="row" aria-label="Z 粗调">'+coarseButton('Z−500','DOWN',500)+coarseButton('Z−100','DOWN',100)+

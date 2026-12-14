@@ -1,0 +1,7 @@
+firmware/** -text whitespace=cr-at-eol
+screens/** -text whitespace=cr-at-eol
+logs/** -text whitespace=cr-at-eol
+audit/** -text whitespace=cr-at-eol
+sitecustomize.py -text whitespace=cr-at-eol
+changes.json text eol=lf
+/SHA256SUMS text eol=lf

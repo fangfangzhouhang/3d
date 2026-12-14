@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import time
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from threading import Event, Lock
 from typing import Any, Callable
 
@@ -29,7 +29,9 @@ from microcleaning.control_system.serial.stage2_protocol import (
     encode_hello,
     encode_move_xy,
     encode_read_xy,
+    encode_read_z,
     encode_stop,
+    f407_boot_id,
     has_f407_motion_grant,
     is_f103_status,
     is_f407_info,
@@ -154,6 +156,11 @@ class Stage2SerialLink:
         # reader must never hold it while waiting for a board response.
         self._write_lock = Lock()
         self.motion_write_guard = None
+        self.motor_power_guard: Callable[[Stage2Reply | None], bool] | None = None
+        self.verify_upper = False
+        self._power_denied = False
+        self._boot_id: str | None = None
+        self._loss_count: int | None = None
         self._stop_requested = Event()
         self._stop_sent = False
         self._motion_attempted = False
@@ -228,6 +235,7 @@ class Stage2SerialLink:
         replies: list[str] = []
         in_flight: str | None = None
         self._motion_attempted = False
+        self._power_denied = False
         try:
             try:
                 self._check_stop()
@@ -251,6 +259,8 @@ class Stage2SerialLink:
                     in_flight = line
                     start = self._exchange(payload)
                     replies.append(start.raw)
+                    if start.raw == "ERR: POWER_OFF":
+                        raise Stage2ProtocolError("MOTOR_POWER_LOST", "电机电源未接通")
                     if (
                         start.kind != "STEP2_START"
                         or start.x_steps != x_steps
@@ -261,6 +271,7 @@ class Stage2SerialLink:
                         raise Stage2ProtocolError("BAD_START", start.raw)
                     idle = self._wait_idle_xy(max(x_steps, y_steps))
                     replies.append(idle.raw)
+                    self._check_motor_power(f407, replies.append)
                     if idle.x_busy or idle.y_busy:
                         raise TimeoutError("电机在读取上限内仍有轴 BUSY")
                     # 固件对零步轴可能保留旧计数；只核对本次确实运动的轴。
@@ -278,11 +289,12 @@ class Stage2SerialLink:
             except (Exception, KeyboardInterrupt) as exc:
                 reason = "OPERATOR_STOPPED" if self._stop_requested.is_set() else _reason_code(exc)
                 stopped = self._stop_into(replies)
+                self._invalidate_power_on_error(reason)
                 raise Stage2TransmitError(
                     reason,
                     str(exc),
                     sent_lines=tuple(sent),
-                    in_flight_line=in_flight,
+                    in_flight_line=None if reason == "JOG_AUTHORIZATION_REVOKED" else in_flight,
                     replies=tuple(replies),
                     stopped=stopped,
                     motion_attempted=self._motion_attempted,
@@ -298,6 +310,8 @@ class Stage2SerialLink:
         if record is not None:
             record(info.raw)
         if is_f407_info(info.raw):
+            self._boot_id = f407_boot_id(info.raw)
+            self._loss_count = None
             return True
         if info.raw in {"MCV1|ERR|SYSTEM|BAD_FORMAT", "ERR: BAD_CMD"}:
             legacy = self._exchange(encode_firmware_status())
@@ -309,11 +323,66 @@ class Stage2SerialLink:
             raise Stage2ProtocolError("FIRMWARE_UNIDENTIFIED", legacy.raw)
         raise Stage2ProtocolError("FIRMWARE_UNIDENTIFIED", info.raw)
 
+    def read_motor_power(self, record: Callable[[str], None] | None = None) -> Stage2Reply:
+        """Read only. Callers own the connection/lease and HELLO handshake."""
+        info = self._exchange(encode_firmware_info())
+        if record is not None:
+            record(info.raw)
+        boot_id = f407_boot_id(info.raw)
+        if boot_id is None:
+            raise Stage2ProtocolError("MOTOR_POWER_UNKNOWN", "未能核实控制板启动标识")
+        reply = self._exchange(encode_read_z())
+        if record is not None:
+            record(reply.raw)
+        if reply.kind != "Z":
+            raise Stage2ProtocolError("BAD_READZ", reply.raw)
+        return replace(reply, boot_id=boot_id)
+
+    def _check_motor_power(self, f407: bool, record=None, *, moving_z=False) -> Stage2Reply | None:
+        if self.motor_power_guard is None and not self.verify_upper:
+            return None
+        if not f407:
+            raise Stage2ProtocolError("MOTOR_POWER_UNKNOWN", "固件无法核实电机供电，禁止运动")
+        reply = self.read_motor_power(record)
+        # Observe loss/reboot even when power has returned. No bridge callback
+        # runs while the writer lock or a motion dispatch guard is held.
+        allowed = self.motor_power_guard is None or self.motor_power_guard(reply) is True
+        self._power_denied = (
+            not allowed or reply.motor_power is not True or reply.boot_id != self._boot_id
+            or reply.power_loss_count is None
+            or (self._loss_count is not None and self._loss_count != reply.power_loss_count)
+        )
+        if reply.boot_id != self._boot_id:
+            raise Stage2ProtocolError("MOTOR_BOARD_RESTART", "控制板已重启，请核实位置并重新归零")
+        if reply.motor_power is None or reply.power_loss_count is None:
+            raise Stage2ProtocolError("MOTOR_POWER_UNKNOWN", "未收到电机电源状态，禁止运动")
+        if self._power_denied:
+            raise Stage2ProtocolError("MOTOR_POWER_LOST", "电机电源未接通或供电已中断，请核实位置并重新归零")
+        self._loss_count = reply.power_loss_count
+        if self.verify_upper and reply.z_up is not False:
+            raise Stage2ProtocolError("Z_UPPER_LIMIT", "Z 上限位触发，停止并重新核实位置")
+        if not moving_z and reply.z_busy:
+            raise Stage2ProtocolError("Z_BUSY", "Z 轴仍忙，禁止运动")
+        return reply
+
+    def _invalidate_power_on_error(self, reason: str) -> None:
+        # The last positive reading cannot authorize a retry after an unreadable
+        # port/board or a rejected ARM/start. Preserve actual loss observations.
+        if (self.motor_power_guard is None or self._power_denied or
+                reason in {"OPERATOR_STOPPED", "Z_GUARD_REVOKED", "JOG_AUTHORIZATION_REVOKED",
+                           "Z_UPPER_LIMIT", "Z_BUSY", "Z_REFERENCE", "Z_LIMIT"}):
+            return
+        try:
+            self.motor_power_guard(None)
+        except Exception:
+            logger.exception("电源状态失效通知异常，保留原始串口错误")
+
     def _authorize_firmware(
         self, f407: bool, record: Callable[[str], None] | None = None,
     ) -> None:
         if not self.armed:
             raise PermissionError("Stage 2 未武装，拒绝发送固件授权")
+        self._check_motor_power(f407, record)
         if not f407:
             return
         reply = self._exchange(encode_arm())
@@ -321,14 +390,18 @@ class Stage2SerialLink:
             record(reply.raw)
         if reply.raw in {"ERR: FAULT", "ERR: ESTOP"}:
             raise Stage2ProtocolError(reply.raw.split()[-1], reply.raw)
+        if reply.raw == "ERR: POWER_OFF":
+            raise Stage2ProtocolError("MOTOR_POWER_LOST", "电机电源未接通")
         classification = classify_arm_reply(reply.raw)
         if classification == "armed":
+            self._check_motor_power(f407, record)
             return
         if classification == "ambiguous":
             status = self._exchange(encode_firmware_status())
             if record is not None:
                 record(status.raw)
             if has_f407_motion_grant(status.raw):
+                self._check_motor_power(f407, record)
                 return
             raise Stage2ProtocolError("ARM_REJECTED", status.raw)
         raise Stage2ProtocolError("ARM_REJECTED", reply.raw)
@@ -368,6 +441,8 @@ class Stage2SerialLink:
                                   x_busy=last.x_busy, y_busy=last.y_busy)
             if last.kind == "STEP2" and not last.x_busy and not last.y_busy:
                 return last
+            if self.motor_power_guard is not None:
+                self._check_motor_power(True)
             remaining = deadline - time.monotonic()
             if remaining <= 0.0:
                 break
@@ -403,8 +478,11 @@ class Stage2SerialLink:
         with self._locked_write() as written:
             if not stopping:
                 self._check_stop()
-            guard = self.motion_write_guard if payload.startswith((b"MOVEXY ", b"PULSEZ ")) else None
+            dispatch = payload == encode_arm() or payload.startswith((b"MOVEXY ", b"PULSEZ "))
+            guard = self.motion_write_guard if dispatch else None
             with guard() if guard is not None else nullcontext():
+                if dispatch:
+                    self._check_stop()
                 if payload.startswith(b"MOVEXY "):
                     # An attempted write can fail after sending a partial command.
                     self._motion_attempted = True
@@ -435,8 +513,8 @@ class Stage2SerialLink:
                 continue
             reply = parse_stage2_reply(raw)
             if stopping and (
-                reply.kind in {"STEP_OK", "STEP2_START", "STEP2", "ARMED"}
-                or reply.raw in {"ERR: ARM_REJECTED", "ERR: BOOT_UNAVAILABLE", "ERR: BAD_CMD"}
+                reply.kind in {"STEP_OK", "STEP2_START", "STEP2", "ARMED", "Z"}
+                or reply.raw in {"ERR: ARM_REJECTED", "ERR: BOOT_UNAVAILABLE", "ERR: BAD_CMD", "ERR: POWER_OFF"}
             ):
                 continue  # Replies already queued before the immediate STOP.
             return reply
@@ -468,6 +546,8 @@ class Stage2SerialLink:
     def _write_payload(connection: Any, payload: bytes, written: list[bytes]) -> None:
         count = connection.write(payload)
         written.append(payload[:count] if isinstance(count, int) else payload)
+        if isinstance(count, int) and count != len(payload):
+            raise OSError("串口写入不完整，需重新核对设备状态")
         flush = getattr(connection, "flush", None)
         if callable(flush):
             flush()
@@ -521,6 +601,8 @@ def _reason_code(exc: BaseException) -> str:
         return "INTERRUPTED"
     if isinstance(exc, TimeoutError):
         return "TIMEOUT"
+    if isinstance(exc, PermissionError) and exc.args == ("JOG_AUTHORIZATION_REVOKED",):
+        return "JOG_AUTHORIZATION_REVOKED"
     if isinstance(exc, OSError):
         return "SERIAL_IO_ERROR"
     return type(exc).__name__.upper()

@@ -1,0 +1,6 @@
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+on False None 电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障
+disabled False None 电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障
+missing False None 电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障

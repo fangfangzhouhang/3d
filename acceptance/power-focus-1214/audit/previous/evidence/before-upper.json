@@ -1,0 +1,427 @@
+[
+  {
+    "mode": "on",
+    "wire": [
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "ARM",
+        "ARMED"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "PULSEZ 1 UP",
+        "STEPZ_START N=1 UP"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "MCV1|STATUS",
+        "MCV1|STATUS|ESTOP=UNKNOWN|PUMP=NOT_ENABLED|SAFETY=FAULT_LATCHED|FAULTS=00000008|VALVE=NOT_ENABLED|FLUID=IDLE|LAST=00000008"
+      ],
+      [
+        "STOP",
+        "STEP_STOPPED"
+      ]
+    ],
+    "final": {
+      "armed": false,
+      "arm_mode": null,
+      "busy": false,
+      "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障",
+      "position": {
+        "format": "stage2-position-v0",
+        "known": false,
+        "x_steps": null,
+        "y_steps": null,
+        "z_steps": null,
+        "zero_set_at": "2026-12-13T17:35:46.879302+00:00",
+        "updated_at": "2026-12-13T17:35:47.007664+00:00",
+        "last_run_id": "dcdefd16779c45dab1eedc22",
+        "note": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+        "status": "POSITION_UNCERTAIN",
+        "pending_motion": {
+          "motion_id": "motion_7c44d4744186",
+          "run_id": "jog_4b2df6d9384f4c50831deaa1d9b7dd9e",
+          "lines": [
+            "PULSEZ 1 UP"
+          ],
+          "before_steps": [
+            0,
+            0
+          ],
+          "expected_steps": [
+            0,
+            0
+          ],
+          "started_at": "2026-12-13T17:35:46.992668+00:00",
+          "reference_epoch": "2f02c32a60904186b86fda31f10fda07",
+          "before_z_steps": 0,
+          "expected_z_steps": 1
+        },
+        "reference_epoch": "2f02c32a60904186b86fda31f10fda07",
+        "coordinate_frame": "stage2_steps_from_human_zero",
+        "z_mm": null
+      },
+      "z_soft_limit": {
+        "enabled": true,
+        "ready": false,
+        "reason": "Z 位置未知，请核实最低点并重新人工归零；下行余量未知",
+        "remaining_steps": null,
+        "floor_steps": 0,
+        "max_down_steps": 100
+      },
+      "motor_power": null,
+      "motor_power_reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+      "z_limits": {
+        "up": null
+      },
+      "z_limit_fitted": {
+        "up": true,
+        "down": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "mode": "disabled",
+    "wire": [
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "ARM",
+        "ARMED"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "PULSEZ 1 UP",
+        "STEPZ_START N=1 UP"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=7"
+      ]
+    ],
+    "final": {
+      "armed": false,
+      "arm_mode": null,
+      "busy": false,
+      "error": null,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 0,
+        "y_steps": 0,
+        "z_steps": 1,
+        "zero_set_at": "2026-12-13T17:35:47.128529+00:00",
+        "updated_at": "2026-12-13T17:35:47.239657+00:00",
+        "last_run_id": "jog_adccb6f6016542cd98ff539c30b4797a",
+        "note": "按固件确认走完的 PULSEZ 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "4fe78bab1778474391b6a0db6b3dbda3",
+        "coordinate_frame": "stage2_steps_from_human_zero",
+        "z_mm": 0.001
+      },
+      "z_soft_limit": {
+        "enabled": false,
+        "ready": false,
+        "reason": "Z 下限位未装，软件限位未启用；下行余量未知",
+        "remaining_steps": null,
+        "floor_steps": null,
+        "max_down_steps": null
+      },
+      "motor_power": true,
+      "motor_power_reason": "",
+      "z_limits": {
+        "up": false
+      },
+      "z_limit_fitted": {
+        "up": true,
+        "down": false
+      }
+    },
+    "passed": false
+  },
+  {
+    "mode": "missing",
+    "wire": [
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "ARM",
+        "ARMED"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "PULSEZ 1 UP",
+        "STEPZ_START N=1 UP"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=7"
+      ]
+    ],
+    "final": {
+      "armed": false,
+      "arm_mode": null,
+      "busy": false,
+      "error": null,
+      "position": {
+        "format": "stage2-position-v0",
+        "known": true,
+        "x_steps": 0,
+        "y_steps": 0,
+        "z_steps": 1,
+        "zero_set_at": "2026-12-13T17:35:47.362321+00:00",
+        "updated_at": "2026-12-13T17:35:47.463760+00:00",
+        "last_run_id": "jog_0b80b5adda134a47be9a71a90d570527",
+        "note": "按固件确认走完的 PULSEZ 累加；不是位移实测",
+        "status": "READY",
+        "pending_motion": null,
+        "reference_epoch": "fa40e9f9395749888d344cadd6c5a4f3",
+        "coordinate_frame": "stage2_steps_from_human_zero",
+        "z_mm": 0.001
+      },
+      "z_soft_limit": {
+        "enabled": false,
+        "ready": false,
+        "reason": "Z 下限位未装，软件限位未启用；下行余量未知",
+        "remaining_steps": null,
+        "floor_steps": null,
+        "max_down_steps": null
+      },
+      "motor_power": true,
+      "motor_power_reason": "",
+      "z_limits": {
+        "up": false
+      },
+      "z_limit_fitted": {
+        "up": true,
+        "down": false
+      }
+    },
+    "passed": false
+  }
+]

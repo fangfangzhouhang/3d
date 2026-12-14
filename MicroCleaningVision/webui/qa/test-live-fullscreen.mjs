@@ -220,7 +220,7 @@ async function exercise(browser, viewport, output, result) {
     await enter();
     await blank('ordinary-mock');
     assert.ok(await level.isDisabled());
-    await send({mode:'real', evidence:'mock'});
+    await send({mode:'real', motor_power:true, motor_power_required:true, evidence:'mock'});
     await blank('real-mode-fallback');
     await send({mode:'mock', evidence:'camera'});
     await blank('mock-with-wrong-evidence');
@@ -366,7 +366,14 @@ async function exercise(browser, viewport, output, result) {
     await send({busy:true});
     await dialog.waitFor({state:'detached'});
     await send({busy:false});
-    result.stateChangeReturns = ['disarmed','upperLimit','busy'];
+    for(const motor_power of [false,null]){
+      await enter();
+      await send({motor_power});
+      await dialog.waitFor({state:'detached'});
+      assert.match(await page.locator('#toast').innerText(),/电机电源/);
+      await send({motor_power:true});
+    }
+    result.stateChangeReturns = ['disarmed','upperLimit','busy','powerLost','powerUnknown'];
 
     // Move through the real manual page, using the same intercepted SSE source.
     const navigate = route => page.evaluate(id => document.querySelector('mcv-shell').navigate(id),route);
@@ -404,7 +411,8 @@ async function exercise(browser, viewport, output, result) {
     result.mouseDuringFrames = true;
     // No alert may obscure the manual-page evidence.
     await page.locator('#toast mcv-toast').waitFor({state:'detached'});
-    await send({armed:true,frame:first});
+    await send({armed:true,frame:first,z_limit_fitted:{up:true,down:false},
+      z_soft_limit:{enabled:true,ready:true,remaining_steps:35,floor_steps:0,max_down_steps:100,reason:''}});
     await navigate('jog');
     const manual = page.locator('mcv-jog [data-manual-camera]');
     await manual.waitFor({state:'visible'});

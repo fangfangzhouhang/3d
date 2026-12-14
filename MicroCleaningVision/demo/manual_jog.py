@@ -23,6 +23,7 @@ from demo import SerialFactory
 from demo import motion_mode
 from demo import xy_scale as _xy_scale
 from demo.reporting import _write_json
+from demo.z_soft_limit import ZSoftLimit
 from microcleaning.control_system.orchestration.hardware_executor import ZJogExecution, execute_z_jog
 from microcleaning.control_system.planning import stage2_position
 from microcleaning.control_system.planning.stage2_axes import MAX_PULSE_STEPS, single_move_dispatch
@@ -98,6 +99,8 @@ class JogController:
         arm_clock=None,
         on_session_disarm=None,
         on_knob_motion_start: Callable[[], None] | None = None,
+        z_soft_limit: ZSoftLimit | None = None,
+        motor_power_guard=None,
     ) -> None:
         if isinstance(baudrate, bool) or not isinstance(baudrate, int) or baudrate <= 0:
             raise ValueError("baudrate must be a positive integer")
@@ -128,6 +131,8 @@ class JogController:
         self._arm_clock = arm_clock or time.monotonic
         self._on_session_disarm = on_session_disarm
         self._on_knob_motion_start = on_knob_motion_start
+        self._z_soft_limit = z_soft_limit
+        self._motor_power_guard = motor_power_guard
         self._busy = False
         self._active_link: Stage2SerialLink | None = None
         self._stop_requested = False
@@ -228,6 +233,9 @@ class JogController:
     def disarm(self, reason: str = "DISARM") -> None:
         with self._dispatch_lock, self._lock:
             was_session = self._clear_arm_locked()
+            if self._busy and self._attempt_grant == self._grant:
+                # Explicit revocation also cancels a consumed once grant.
+                self._grant += 1
         self._notify_session_disarm(was_session, reason)
 
     def _expire_arm_locked(self) -> bool:
@@ -305,7 +313,9 @@ class JogController:
         """Request one MOVEXY; reject over-firmware-cap values without clipping."""
         was_armed, busy, knob_session = self._claim_attempt(from_knob=from_knob)
         if busy:
-            return self._denied("JOG_BUSY", "已有点动或归零操作进行中")
+            # _claim_attempt already handled the nested request. A busy
+            # rejection is not an explicit disarm of the original one-shot.
+            return JogResult("denied", ("JOG_BUSY",), "已有点动或归零操作进行中", self.get_position())
         run_dir = None
         completed = False
         finish_reason = "JOG_EXECUTION_ERROR"
@@ -383,7 +393,9 @@ class JogController:
         """Request one Z pulse move, clipping the marked knob route at the ledger edge."""
         was_armed, busy, knob_session = self._claim_attempt(from_knob=from_knob)
         if busy:
-            return self._denied("JOG_BUSY", "已有点动或归零操作进行中")
+            # _claim_attempt already handled the nested request. A busy
+            # rejection is not an explicit disarm of the original one-shot.
+            return JogResult("denied", ("JOG_BUSY",), "已有点动或归零操作进行中", self.get_position())
         run_dir = None
         completed = False
         finish_reason = "JOG_EXECUTION_ERROR"
@@ -399,6 +411,13 @@ class JogController:
                 return self._denied("JOG_INVALID_DIRECTION", "Z 方向只能是 UP 或 DOWN")
             with ResourceLease(device_resources(self._serial_port, self._position_path)):
                 before = self.get_position()
+                # All routes, including adjustment undo and focus, share this
+                # in-lease check BEFORE any knob clipping or confirmation.
+                policy = self._z_soft_limit
+                if direction == "DOWN" and policy and policy.required:
+                    code, reason, _ = policy.check(before.to_dict(), steps)
+                    if code:
+                        return self._denied(code, reason)
                 if before.xy() is None or before.z_steps is None:
                     return self._denied("POSITION_UNKNOWN", "Z 位置未知；请人工对位并确认 Z 已在最低点，再归零")
                 target = before.z_steps + (steps if direction == "UP" else -steps)
@@ -468,10 +487,35 @@ class JogController:
 
         if knob_session:
             self._authorize_knob_session(True)
+        policy = self._z_soft_limit
+        options = {}
+        register = self._register_link
+        # A board can latch an upper-limit fault on the last counted pulse.
+        # Always inspect the final board status on a real link, even when
+        # software descent is disabled or its configuration is absent.
+        if direction == "UP" and (self._motor_power_guard is not None or policy and policy.enabled):
+            options = dict(verify_upper=True)
+        if direction == "DOWN" and policy and policy.required:
+            current = self.get_position()
+            code, reason, _ = policy.check(current.to_dict(), steps)
+            if code:
+                return self._denied(code, reason)
+            if before != current:
+                return self._denied("POSITION_CHANGED", "确认期间位置账本已变，请重新核对位置")
+
+            options = dict(soft_down=(policy.floor_steps, policy.max_down_steps),
+                           write_guard=lambda: policy.upper() is False and self.motion_authorized())
+        if options:
+            def register(link):
+                if link is not None:
+                    # Serialize STOP/disarm against each protected Z write,
+                    # including a consumed one-shot grant.
+                    link.motion_write_guard = self.motion_authorization
+                self._register_link(link)
         motion = execute_z_jog(
             position_path=self._position_path, position_before=before, request=request,
             direction=direction, steps=steps, port=self._serial_port, baudrate=self._baudrate,
-            timeout=self._serial_timeout, serial_factory=self._serial_factory, on_link=self._register_link,
+            timeout=self._serial_timeout, serial_factory=self._serial_factory, on_link=register, **options,
         )
         if motion.error is None:
             status, reason, message = "sent", "JOG_SENT", "Z 点动完成；位置为脉冲账本估算"
@@ -561,8 +605,9 @@ class JogController:
         with self._lock:
             self._active_link = link
             stopping = self._stop_requested
-            if link is not None and self._attempt_workflow:
+            if link is not None and (self._attempt_workflow or self._motor_power_guard):
                 link.motion_write_guard = self.motion_authorization
+                link.motor_power_guard = self._motor_power_guard
         # stop() may have happened after confirmation but before registration.
         if link is not None and stopping:
             link.request_stop()

@@ -1,5 +1,11 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-14 · Z 轴、供电与前置对焦集成候选
+
+实机桥在归零或武装前收到未结束的 Z 运动时返回 Z_BUSY。确认归零后再次读取，运动未结束就不建立参考，停稳不自动恢复。
+
+F407 接口补充见[受限下行协议](../../firmware/protocol/F407/PC3_Z_20261214.md)。新增 POWER、LOSS、受限 PULSEZ 和桥内 motor_power、motor_power_required、z_soft_limit。下限位安装标志独立于软件保护。旧板无法核验供电时实机桥拒绝授权。
+
 ## 2026-12-12 · 坐标、测量与报告
 
 `integration/kiosk-six-step` 以 [坐标与证据契约 v1](../../../COORDINATES.md) 和 `e8dd9c5` 的桥接口为准。全图形状用 px，中心用 mm，台面账本用整数脉冲，焦栈用 µm。已确认的双轴量测记录只供查阅，定位仍用扫描清单内原尺度。复查图 `for_positioning=false`。同一对焦批次的复检固定参考系、XYZ 终点与成像设置。`workflow.visit` 接受目标编号，`workflow.decide` 记录操作者选择，`workflow.finish` 生成报告。去除率为比例，未知用 null，有效判定独立于跳过或强制继续，失证回写需复核。

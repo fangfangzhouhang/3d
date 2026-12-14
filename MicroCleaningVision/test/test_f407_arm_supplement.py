@@ -8,12 +8,13 @@ from uuid import uuid4
 import pytest
 
 from demo.web_bridge import Bridge, IntentError, VERSION
-from fake_f407 import FakeF407
+from fake_f407 import PoweredF407
+from power_wire_fixture import action_frames, expected_motion
 from microcleaning.control_system.planning.stage2_position import load_position
 
 
 def test_f407_session_twenty_jogs_then_five_after_new_zero(tmp_path, monkeypatch):
-    board = FakeF407()
+    board = PoweredF407()
     opened_ports = []
 
     def open_fake_port(**options):
@@ -56,34 +57,34 @@ def test_f407_session_twenty_jogs_then_five_after_new_zero(tmp_path, monkeypatch
     def assert_unarmed():
         assert not bridge.snapshot()["armed"]
         assert bridge.snapshot()["arm_mode"] is None
-        before = len(board.writes), len(opened_ports)
+        before = list(action_frames(board.writes))
         submit("jog", {"dx": 1, "dy": 0, "steps": 10, "source": "knob"})
         wait_for(lambda state: not state["busy"])
         assert bridge.sink.last_result.reason_codes == ("JOG_NOT_ARMED",)
         expect_refusal("JOG_NOT_ARMED", "jog", {"direction": "UP", "steps": 10, "source": "knob"})
-        assert (len(board.writes), len(opened_ports)) == before
+        assert action_frames(board.writes) == before
 
     def confirm_new_zero(sequence):
-        before = len(board.writes), len(opened_ports)
+        before = list(action_frames(board.writes))
         submit("zero")
         pending = wait_for(lambda state: state["confirmation"] is not None)["confirmation"]
         expect_refusal("BUSY", "arm", {"mode": "session"})
         expect_refusal("BUSY", "jog", {"dx": 1, "dy": 0, "steps": 10, "source": "knob"})
         expect_refusal("BUSY", "jog", {"direction": "UP", "steps": 10, "source": "knob"})
-        assert (len(board.writes), len(opened_ports)) == before
+        assert action_frames(board.writes) == before
         submit("confirm", {"id": pending["id"], "answer": True})
         state = wait_for(lambda state: not state["busy"])
         assert position(state) == (0, 0, 0)
         assert state["ledger_sequence"] == sequence
         assert not state["armed"]
-        assert (len(board.writes), len(opened_ports)) == before
+        assert action_frames(board.writes) == before
         return state["position"]["reference_epoch"]
 
     def run_round(round_number, initial_sequence, reference_epoch, moves):
-        before = len(board.writes), len(opened_ports)
+        before = list(action_frames(board.writes))
         submit("arm", {"mode": "session"})
         assert bridge.snapshot()["arm_mode"] == "session"
-        assert (len(board.writes), len(opened_ports)) == before
+        assert action_frames(board.writes) == before
 
         expected = [0, 0, 0]
         for sequence, (axis, signed_steps) in enumerate(moves, start=initial_sequence + 1):
@@ -101,7 +102,7 @@ def test_f407_session_twenty_jogs_then_five_after_new_zero(tmp_path, monkeypatch
                 args = {"direction": "UP", "steps": steps}
                 command, readback = f"PULSEZ {steps} UP", "READZ"
 
-            wire_start = len(board.writes)
+            wire_start = len(action_frames(board.writes))
             submit("jog", {**args, "source": "knob"})
             state = wait_for(lambda state: not state["busy"])
             assert not state["stopped"] and state["error"] is None
@@ -120,11 +121,12 @@ def test_f407_session_twenty_jogs_then_five_after_new_zero(tmp_path, monkeypatch
             assert receipt["status"] == "sent"
             assert tuple(receipt["position_after"][key] for key in ("x_steps", "y_steps", "z_steps")) == tuple(expected)
 
-            wire = board.writes[wire_start:]
-            commands = ["HELLO", "MCV1|INFO", "ARM", command, readback]
-            assert wire == [(line + "\r\n").encode("ascii") for line in commands]
+            wire = action_frames(board.writes)[wire_start:]
+            assert wire == expected_motion(command)
+            commands = [frame.decode("ascii").strip() for frame in wire]
+            assert readback in commands
             assert board.safety == "DISARMED"
-            assert len(opened_ports) == sequence
+            assert board.writes.count(b"ARM\r\n") == sequence
             trace.append({"round": round_number, "ledger_sequence": sequence, "position_steps": position(state),
                           "delta_steps": {axis.lower(): signed_steps}, "wire": commands})
 
@@ -148,7 +150,7 @@ def test_f407_session_twenty_jogs_then_five_after_new_zero(tmp_path, monkeypatch
 
         assert len(trace) == 25
         assert board.writes.count(b"ARM\r\n") == 25
-        assert opened_ports == ["COM987"] * 25
+        assert len(opened_ports) >= 25 and set(opened_ports) == {"COM987"}
         print(json.dumps({"evidence": "fake_f407", "physical_effect_verified": False, "jogs": trace}))
     finally:
         bridge.close()

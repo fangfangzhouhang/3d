@@ -1,0 +1,201 @@
+--- a/MicroCleaningVision/demo/web_bridge.py
++++ b/MicroCleaningVision/demo/web_bridge.py
+@@ -168,10 +168,7 @@
+         self.motor_power = None
+         self._power_identity = None
+         self._lost_reference = False
+-        self._unowned_z_busy = False
+-        self._lost_to_motion = False
+         self._awaiting_motion = False
+-        self._awaiting_z = False
+         self.target_provider = target_provider if target_provider is not None else EmptyTargetProvider()
+         self._focus_config = FocusConfig.from_config()
+         self.confirm = JogConfirmBridge(timeout=timeout)
+@@ -680,10 +677,6 @@
+             return "电机电源未接通，请检查供电和感知线，恢复后重新归零并武装"
+         if self.motor_power is None:
+             return "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装"
+-        if self._unowned_z_busy:
+-            return "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零"
+-        if self._lost_to_motion:
+-            return "曾检测到未结束的 Z 轴运动，请核实位置并重新归零、武装"
+         return "电机电源曾中断或控制板已重启，请重新归零并武装"
+ 
+     def _discard_power_reference(self):
+@@ -699,7 +692,7 @@
+             mark_unknown(path, run_id=self.session, reason=reason)
+         self._refresh_positions()
+ 
+-    def _observe_power(self, reply, *, idle_poll=False):
++    def _observe_power(self, reply):
+         """Same sample contract for the idle poller and the sole motion owner.
+ 
+         Do not write a MOVING ledger from the serial callback. The worker
+@@ -718,22 +711,12 @@
+                 self._z_limits = self._build_z_limits()
+             changed = before != (self.motor_power, identity)
+             interrupted = before[0] is True and (self.motor_power is not True or before[1] != identity)
+-            # A poll without an active serial owner must never establish a
+-            # reference while the previous controller is still issuing pulses.
+-            # An executor reading BUSY on its own in-flight move is expected.
+-            if idle_poll:
+-                was_busy = self._unowned_z_busy
+-                self._unowned_z_busy = bool(valid and reply.motor_power and reply.z_busy is not False)
+-                changed |= was_busy != self._unowned_z_busy
+-                if self._unowned_z_busy and not was_busy:
+-                    self._lost_to_motion = True
+-                    interrupted = True
+             if interrupted:
+                 self._lost_reference = True
+                 self._invalidate_cached_positions()
+                 for controller in (self.controller, self.adjust_controller):
+                     if controller is not None:
+-                        controller.disarm(self._power_reason())
++                        controller.disarm("电机供电或控制板状态变化")
+                 self.confirm.cancel_event.set()
+                 self.state.update(confirmation=None, error=self._power_reason())
+                 if not self.worker_busy:
+@@ -809,7 +792,6 @@
+                     or self.worker_busy and not (borrowed or after_zero_confirmation)):
+                 return copy.deepcopy(self._z_limits)
+             self._z_polling = True
+-            confirming_z = borrowed and self._awaiting_z
+             mode = self.mode
+             serial_obj = self.serial
+             serial_port = self._serial_port
+@@ -851,15 +833,7 @@
+                 if mode == "real":
+                     if sample is not None:
+                         self._last_power_error = None
+-                    self._observe_power(sample, idle_poll=True)
+-                    if confirming_z and sample is not None and sample.z_up is True:
+-                        # A sampled hit invalidates this pending decision even if
+-                        # the switch releases before the operator responds.
+-                        reason = "Z 上限位已触发，本次确认已取消，请核实位置"
+-                        (self.adjust_controller or self.controller).disarm(reason)
+-                        self.confirm.cancel_event.set()
+-                        self.state.update(confirmation=None, error=reason)
+-                        self._log(reason)
++                    self._observe_power(sample)
+                 self._z_limits = values
+                 if changed:
+                     self.state["revision"] += 1
+@@ -1392,13 +1366,11 @@
+     def _confirm_jog_motion(self, ask, request, plan):
+         with self.lock:
+             self._awaiting_motion = self.mode == "real"
+-            self._awaiting_z = self._awaiting_motion and request.lines[0].startswith("PULSEZ ")
+         try:
+             approved = ask(request, plan)
+         finally:
+             with self.lock:
+                 self._awaiting_motion = False
+-                self._awaiting_z = False
+                 while self._z_polling and not self.closed.is_set():
+                     self.changed.wait(.05)
+         if not approved or self._power_reason():
+@@ -1421,8 +1393,6 @@
+         answer = self.confirm.ask_zero(include_z=include_z)
+         if answer and self.mode == "real":
+             self.refresh_z_limits(after_zero_confirmation=True)
+-            if self._unowned_z_busy:
+-                raise IntentError("Z_BUSY", self._power_reason())
+             if self.motor_power is not True or identity != self._power_identity:
+                 raise IntentError("MOTOR_POWER_LOST", self._power_reason() or "供电状态变化，请重新确认归零")
+         with self.lock:
+@@ -1430,7 +1400,6 @@
+                 if self._active_sink().set_zero(confirmed=True, include_z=include_z):
+                     if self._lost_reference:
+                         self._lost_reference = False
+-                        self._lost_to_motion = False
+                         self.state["error"] = None
+                     adjustment = self.state["adjustment"]
+                     if adjustment is not None:
+@@ -3216,8 +3185,6 @@
+                 if self.mode == "real":
+                     if action in ("arm", "zero") and (not fresh or arm_generation != self.generation):
+                         raise IntentError("BUSY", "状态已变，请重新确认")
+-                    if action in ("arm", "zero") and self._unowned_z_busy:
+-                        raise IntentError("Z_BUSY", self._power_reason())
+                     if action in ("arm", "zero", "jog", "scan.focus") and (
+                             self.motor_power is not True or action != "zero" and self._lost_reference):
+                         raise IntentError("MOTOR_POWER_LOST", self._power_reason())
+--- a/MicroCleaningVision/test/test_motor_supply_integration.py
++++ b/MicroCleaningVision/test/test_motor_supply_integration.py
+@@ -199,76 +199,3 @@
+     assert board.motions() == ["PULSEZ 300 UP"]
+     send(b, "scan.skipFocus")
+     assert b.snapshot()["scan_focus"]["status"] == "skipped"
+-
+-
+-class ResidualZ(GuardedBoard):
+-    """A command issued by a previous bridge is still moving independently."""
+-    residual_busy = False
+-
+-    def _reply(self, command):
+-        if self.residual_busy and command == "READZ":
+-            return super()._reply(command).replace("BUSY=0", "BUSY=1")
+-        return super()._reply(command)
+-
+-
+-@pytest.mark.parametrize("phase", ["startup", "zero-confirm", "armed", "motion-confirm"])
+-def test_unowned_z_motion_requires_new_stationary_zero(rig, phase):
+-    board = ResidualZ()
+-    board.residual_busy = phase == "startup"
+-    b, _ = rig(board=board)
+-    if phase == "zero-confirm":
+-        send(b, "zero")
+-        prompt = changed(b, lambda s: s["confirmation"])["confirmation"]
+-        board.residual_busy = True
+-        send(b, "confirm", dict(id=prompt["id"], answer=True))
+-        changed(b, lambda s: not s["busy"])
+-    elif phase in ("armed", "motion-confirm"):
+-        _raise_z(b)
+-        send(b, "arm", {"mode": "session"})
+-        if phase == "motion-confirm":
+-            send(b, "jog", dict(direction="DOWN", steps=9))
+-            prompt = changed(b, lambda s: s["confirmation"])["confirmation"]
+-        board.residual_busy = True
+-        b.refresh_z_limits()
+-        changed(b, lambda s: not s["busy"])
+-        if phase == "motion-confirm":
+-            with pytest.raises(IntentError) as stale:
+-                send(b, "confirm", dict(id=prompt["id"], answer=True))
+-            assert stale.value.code == "CONFIRM_EXPIRED"
+-    for intent in ("zero", "arm"):
+-        with pytest.raises(IntentError, match="Z 轴仍在运动") as err:
+-            send(b, intent)
+-        assert err.value.code == "Z_BUSY"
+-    state = b.snapshot()
+-    assert state["motor_power"] is True and not state["armed"] and not state["confirmation"]
+-    assert not state["position"]["known"] and not b.sink.position().known
+-    assert state["z_soft_limit"]["remaining_steps"] is None
+-    board.residual_busy = False
+-    b.refresh_z_limits()
+-    with pytest.raises(IntentError, match="重新归零"):
+-        send(b, "arm")
+-    assert not b.sink.position().known
+-    send(b, "zero")
+-    state, prompts = answer_until_idle(b)
+-    assert len(prompts) == 1 and state["position"]["known"] and not state["armed"]
+-    send(b, "arm")
+-    assert b.snapshot()["armed"]
+-    assert board.motions() == (["PULSEZ 120 UP"] if phase in ("armed", "motion-confirm") else [])
+-
+-
+-@pytest.mark.parametrize("direction", ["DOWN", "UP"])
+-def test_sampled_upper_cancels_waiting_z_confirmation_even_after_release(rig, direction):
+-    b, board = rig()
+-    _raise_z(b)
+-    send(b, "arm")
+-    send(b, "jog", dict(direction=direction, steps=9))
+-    prompt = changed(b, lambda s: s["confirmation"])["confirmation"]
+-    board.up = True
+-    b.refresh_z_limits()
+-    board.up = False
+-    changed(b, lambda s: not s["busy"])
+-    b.refresh_z_limits()
+-    with pytest.raises(IntentError) as stale:
+-        send(b, "confirm", dict(id=prompt["id"], answer=True))
+-    assert stale.value.code == "CONFIRM_EXPIRED"
+-    assert not b.snapshot()["armed"] and board.motions() == ["PULSEZ 120 UP"]

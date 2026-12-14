@@ -27,7 +27,7 @@ static inline bool BoardIO_IsHigh(BoardPin_t pin)
   return (pin.port->IDR & pin.pin) != 0u;
 }
 
-/** Return live PC3 button state (pressed=true). ISR-safe during motion. */
-bool BoardIO_IsArmPressed(void);
+/** Read active-low PC3 power sense. Open circuit reads high (off). ISR-safe. */
+bool BoardIO_MotorPowerRaw(void);
 
 #endif

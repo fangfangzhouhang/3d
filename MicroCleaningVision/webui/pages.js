@@ -1,6 +1,6 @@
 import {guide,focusFirst,fixedHeight,stepOf} from './six-step.js';
 import './live-view.js';
-import {View,button,escape as e,fill,mount,setNavigation,portraitStatus} from './components.js';
+import {View,button,escape as e,fill,mount,setNavigation,portraitStatus,motorPower} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
 import {cameraFrameLabel,cameraViewHTML,scanSafetyHTML} from './camera-view.js';
 import {sixHTML,reviewHTML,reportRoundsHTML,rollAttrs,scanFootprintHTML,scanPresetButtons,scanProgressHTML,scanReadiness,targetGeometryArea,usesWorkflowWorkspace,workflowActionsHTML} from './loop.js';
@@ -45,11 +45,17 @@ function focusReason(s,online){
   if(s.stopped)return '已停止，请复位后重新归零';
   if(s.confirmation)return '请核对本次移动';
   if(s.busy)return '正在处理，请等待';
+  const power=motorPower(s,online);
+  if(power.blocked)return power.label;
   if(!s.camera)return '请打开相机';
   if(s.mode==='real'&&s.evidence!=='camera')return '相机无信号，请重新连接';
   if(!s.position?.known)return '核对起点，先人工归零';
   if(s.armed&&s.arm_scope!=='workflow')return '请先解除手动武装，再点持续武装';
-  return s.focus_requirements?.preflight_reason||(!s.focus_requirements?.armed_session?'请持续武装后再对焦':'');
+  const req=s.focus_requirements||{};
+  if(req.preflight_reason)return req.preflight_reason;
+  if(req.down_ready===false||s.mode==='real'&&req.down_ready!==true&&!req.lower_limit_fitted)
+    return req.down_reason||'请检查 Z 下行保护，未放行时可跳过对焦';
+  return !req.armed_session?'请持续武装后再对焦':'';
 }
 function focusAudit(s,online){
   const f=s.scan_focus,req=s.focus_requirements||{},reason=focusReason(s,online);
@@ -61,7 +67,7 @@ function focusAudit(s,online){
   return '<h3>扫描起点　Z '+e(z)+'</h3>'+
     (message?'<p role="status">'+e(message)+'</p>':'')+
     (problem&&problem!==message?'<p role="alert">'+e(problem)+'</p>':'')+
-    (reason&&reason!==message?'<p role="status">'+e(reason)+'</p>':'')+
+    (reason&&reason!==message&&reason!==problem?'<p role="status">'+e(reason)+'</p>':'')+
     (!reason&&!message?'<p>逐段确认 Z 移动，找到清晰高度。</p>':'')+
     (recover&&!req.z_window_ready?button('手动调 Z','tool.nav',{id:'jog'}):'')+
     '<p class="muted">跳过将按当前高度扫描，报告记为未对焦。</p>';
@@ -96,9 +102,10 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
   }
 
   const scanning = phase === 'scanning';
-  const zero = button('人工归零','zero',{},zeroStyle,active||!online);
+  const zero = button('人工归零','zero',{},zeroStyle,active||!online||motorPower(s,online).blocked);
   const arm = button(sessionArmed||manualGrant?'解除武装':'持续武装',sessionArmed||manualGrant?'disarm':'arm',
-    sessionArmed||manualGrant?{}:{mode:'session'},armStyle,active||!online||s.stopped||!s.position?.known);
+    sessionArmed||manualGrant?{}:{mode:'session'},armStyle,active||!online||
+      (!sessionArmed&&!manualGrant&&(s.stopped||!s.position?.known||motorPower(s,online).blocked)));
   const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>';
   const mark = phase === 'review' ? button('添加人工形状','panorama.mark-toggle',{},'',active||s.stopped) : '';
   return '<div class="card controls work-scanning-controls">' +

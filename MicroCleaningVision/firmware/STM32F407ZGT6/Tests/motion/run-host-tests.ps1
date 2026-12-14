@@ -47,7 +47,7 @@ $fixture = Join-Path $buildPath 'test_motion_dual_limit_fixture.exe'
 Write-Output 'Host profile: two simulated Z sensors'
 Build-Tests $fixture @('-DSAFETY_Z_DOWN_INSTALLATION=2')
 Run-Tests $fixture
-foreach ($scenario in @('--bad-hardware', '--bad-input')) {
+foreach ($scenario in @('--bad-hardware', '--bad-input', '--bad-power')) {
   Run-Tests $fixture @($scenario)
 }
 

@@ -1,0 +1,63 @@
+{
+  "initial_zero": [
+    "ACCEPTED",
+    ""
+  ],
+  "at_zero": {
+    "armed": false,
+    "known": true,
+    "z": 0,
+    "power": true,
+    "reason": "",
+    "error": null,
+    "up": false,
+    "margin": 0
+  },
+  "z_model_at_zero": 113,
+  "arm": [
+    "ACCEPTED",
+    ""
+  ],
+  "until_idle": {
+    "armed": true,
+    "known": true,
+    "z": 0,
+    "power": true,
+    "reason": "",
+    "error": null,
+    "up": false,
+    "margin": 0
+  },
+  "busy_samples": [
+    "Z UP=0 DOWN=0 SENT=1 BUSY=1 POWER=1 LOSS=9",
+    "Z UP=0 DOWN=0 SENT=2 BUSY=1 POWER=1 LOSS=9",
+    "Z UP=0 DOWN=0 SENT=3 BUSY=1 POWER=1 LOSS=9",
+    "Z UP=0 DOWN=0 SENT=4 BUSY=1 POWER=1 LOSS=9"
+  ],
+  "after_idle": {
+    "armed": true,
+    "known": true,
+    "z": 0,
+    "power": true,
+    "reason": "",
+    "error": null,
+    "up": false,
+    "margin": 0
+  },
+  "wire": [
+    "PULSEZ 23 UP",
+    "PULSEZ 6 DOWN 23 17 113"
+  ],
+  "end": {
+    "armed": false,
+    "known": true,
+    "z": 17,
+    "power": true,
+    "reason": "",
+    "error": null,
+    "up": false,
+    "margin": 0
+  },
+  "model_delta_since_zero": -27,
+  "unsafe_reference": true
+}

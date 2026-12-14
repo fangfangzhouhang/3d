@@ -9,8 +9,9 @@ from uuid import uuid4
 
 import pytest
 
-from demo.web_bridge import Bridge, VERSION
-from fake_f407 import FakeF407
+from demo.web_bridge import Bridge, IntentError, VERSION
+from fake_f407 import FakeF407, PoweredF407
+from power_wire_fixture import action_frames, expected_motion
 from microcleaning.control_system.planning.stage2_axes import dispatch_motion, stage2_stepper
 from microcleaning.control_system.planning.stepper_preview import preview_motion
 from microcleaning.control_system.safety.motion_gate import (
@@ -209,7 +210,7 @@ def test_f407_real_bridge_five_confirmed_jogs_and_clean_z_limit(monkeypatch):
 
 
 def _exercise_bridge(tmp_path, monkeypatch):
-    board = FakeF407()
+    board = PoweredF407()
     port_opens = []
 
     def fake_port(**options):
@@ -245,7 +246,7 @@ def _exercise_bridge(tmp_path, monkeypatch):
     try:
         submit("zero")
         assert _position(confirm()) == (0, 0, 0)
-        assert board.writes == []
+        assert board.writes and not action_frames(board.writes)
 
         motions = (
             ({"dx": 1, "dy": 0, "steps": 32}, (32, 0, 0), "MOVEXY 32 FWD 0 FWD", READXY),
@@ -256,42 +257,40 @@ def _exercise_bridge(tmp_path, monkeypatch):
         )
         for sequence, (args, delta, command, query) in enumerate(motions, start=1):
             before = _position(bridge.snapshot())
-            offset = len(board.writes)
+            offset = len(action_frames(board.writes))
             submit("arm")
             submit("jog", args)
             wait_for(lambda state: state["confirmation"] is not None)
-            assert len(board.writes) == offset
+            assert len(action_frames(board.writes)) == offset
 
             after = confirm()
             assert not after["stopped"] and after["error"] is None
             assert tuple(new - old for old, new in zip(before, _position(after))) == delta
             assert after["ledger_sequence"] == sequence
-            assert board.writes[offset:] == [HELLO, INFO, ARM, _wire(command), query]
+            assert action_frames(board.writes)[offset:] == expected_motion(command)
 
         before_denial = _position(bridge.snapshot())
-        offset = len(board.writes)
+        offset = len(action_frames(board.writes))
         submit("arm")
-        submit("jog", {"direction": "DOWN", "steps": 25})
-        wait_for(lambda state: state["confirmation"] is not None)
-        assert len(board.writes) == offset
-
-        denied = confirm()
+        # Missing configuration must be blocked on the host before ARM.
+        with pytest.raises(IntentError) as error:
+            submit("jog", {"direction": "DOWN", "steps": 25})
+        assert error.value.code == "Z_SOFT_CONFIG"
+        denied = bridge.snapshot()
+        assert not denied["armed"] and denied["confirmation"] is None
         assert not denied["stopped"] and denied["error"] is None
         assert _position(denied) == before_denial == (16, 12, 100)
         assert denied["ledger_sequence"] == len(motions)
-        assert board.writes[offset:] == [HELLO, INFO, ARM, b"PULSEZ 25 DOWN\r\n"]
-        assert port_opens == ["COM987"] * (len(motions) + 1)
-        assert board.safety == "AUTHORIZED"
+        assert len(action_frames(board.writes)) == offset
+        assert set(port_opens) == {"COM987"}
+        assert board.writes.count(ARM) == len(motions)
+        assert board.safety == "DISARMED"
 
         receipts = [
             json.loads(path.read_text(encoding="utf-8"))
             for path in (output / "jog").glob("*/stage2_receipt.json")
         ]
         assert [receipt["status"] for receipt in receipts].count("sent") == len(motions)
-        rejection, = (receipt for receipt in receipts if receipt["status"] == "denied")
-        assert rejection["firmware_rejected"] is True
-        assert rejection["error"]["reason_code"] == "Z_LIMIT"
-        assert rejection["sent_lines"] == []
-        assert rejection["position_before"]["z_steps"] == rejection["position_after"]["z_steps"] == 100
+        assert len(receipts) == len(motions)  # No fabricated receipt for an unsent command.
     finally:
         bridge.close()

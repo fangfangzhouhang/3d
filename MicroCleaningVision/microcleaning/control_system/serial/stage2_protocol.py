@@ -9,7 +9,8 @@
     READXY                              → STEP2 X=.. BX=.. Y=.. BY=..
 Z 轴命令：
     PULSEZ <N> <UP|DOWN>                 → STEPZ_START N=.. ..
-    READZ                               → Z UP=.. DOWN=.. SENT=.. BUSY=..
+    PULSEZ <N> DOWN <Z> <floor> <cap>   → STEPZ_START N=.. DOWN（受限下行）
+    READZ                               → Z UP=.. DOWN=.. SENT=.. BUSY=.. [POWER=.. LOSS=..]
 """
 
 from __future__ import annotations
@@ -50,6 +51,9 @@ class Stage2Reply:
     z_down: bool | None = None
     z_sent: int | None = None
     z_busy: bool | None = None
+    motor_power: bool | None = None
+    power_loss_count: int | None = None
+    boot_id: str | None = None  # Bound by the link using INFO, never fabricated from READZ.
 
 
 _HELLO_REPLY = "STEP_OK v0.3"
@@ -58,9 +62,12 @@ _READ_REPLY = re.compile(r"^STEP_SENT=(\d+) BUSY=([01])(?: FREQ=\d+)?$")
 _XY_START_REPLY = re.compile(r"^STEP2_START X=(\d+) (FWD|REV) Y=(\d+) (FWD|REV)$")
 _XY_READ_REPLY = re.compile(r"^STEP2 X=(\d+) BX=([01]) Y=(\d+) BY=([01])$")
 _Z_START_REPLY = re.compile(r"^STEPZ_START N=([0-9]+) (UP|DOWN)$")
-_Z_READ_REPLY = re.compile(r"^Z UP=([01]) DOWN=([01]) SENT=([0-9]+) BUSY=([01])$")
+_Z_READ_REPLY = re.compile(
+    r"^Z UP=([01]) DOWN=([01]) SENT=([0-9]+) BUSY=([01])"
+    r"(?: POWER=([01]) LOSS=([0-9]{1,10}))?$"
+)
 _F407_INFO = re.compile(
-    r"MCV1\|INFO\|FW=3\.3\.3\|BOOT=[0-9A-F]{32}\|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+    r"MCV1\|INFO\|FW=3\.3\.3\|BOOT=([0-9A-F]{32})\|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
 )
 _F103_STATUS = re.compile(r"MCV1\|STATUS\|ESTOP=[01]\|PUMP=[01]")
 _F407_STATUS = re.compile(
@@ -118,6 +125,12 @@ def is_f407_info(text: str) -> bool:
     return _F407_INFO.fullmatch(text) is not None
 
 
+def f407_boot_id(text: str) -> str | None:
+    """Boot identity requires a complete supported INFO reply, not a substring."""
+    match = _F407_INFO.fullmatch(text)
+    return match.group(1) if match else None
+
+
 def is_f103_status(text: str) -> bool:
     return _F103_STATUS.fullmatch(text) is not None
 
@@ -125,6 +138,21 @@ def is_f103_status(text: str) -> bool:
 def has_f407_motion_grant(text: str) -> bool:
     match = _F407_STATUS.fullmatch(text)
     return match is not None and match.groups() == ("AUTHORIZED", "00000000")
+
+
+def f407_idle_without_fault(text: str) -> bool:
+    match = _F407_STATUS.fullmatch(text)
+    return match is not None and match.groups() == ("DISARMED", "00000000")
+
+
+def encode_guarded_down(steps: int, z: int, floor: int, cap: int) -> bytes:
+    """The legacy command stays forbidden without a physical lower switch."""
+    _check_steps(steps)
+    _check_steps(cap)
+    if (type(z) is not int or type(floor) is not int or not 0 <= floor <= z <= 20000
+            or steps > min(cap, z - floor)):
+        raise Stage2ProtocolError("Z_SOFT_LIMIT", "下行超过单次上限或账本可用行程，未发送")
+    return f"PULSEZ {steps} DOWN {z} {floor} {cap}\r\n".encode("ascii")
 
 
 def encode_read() -> bytes:
@@ -228,6 +256,9 @@ def parse_stage2_reply(raw: bytes | str) -> Stage2Reply:
 
     z_read = _Z_READ_REPLY.match(text)
     if z_read:
+        losses = int(z_read.group(6)) if z_read.group(6) is not None else None
+        if losses is not None and losses > 0xFFFFFFFF:
+            raise Stage2ProtocolError("BAD_READZ", "电机电源事件计数无效")
         return Stage2Reply(
             "Z",
             text,
@@ -235,6 +266,8 @@ def parse_stage2_reply(raw: bytes | str) -> Stage2Reply:
             z_down=z_read.group(2) == "1",
             z_sent=int(z_read.group(3)),
             z_busy=z_read.group(4) == "1",
+            motor_power=None if losses is None else z_read.group(5) == "1",
+            power_loss_count=losses,
         )
 
     pulse = _PULSE_REPLY.match(text)

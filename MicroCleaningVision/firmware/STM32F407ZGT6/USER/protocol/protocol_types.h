@@ -28,6 +28,8 @@ typedef struct {
   bool mcv1;
   uint32_t count[2];
   MotionDirection_t direction[2];
+  bool software_down;
+  uint32_t z_before, z_floor, z_cap;
   char action_id[PROTOCOL_ID_CAP];
 } ProtocolRequest;
 

@@ -16,7 +16,7 @@ $sources = foreach ($file in @('Tests/protocol/test_protocol.c','Core/Src/gpio.c
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $exe
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-foreach ($scenario in @('--boot', '--arm-cycle')) {
+foreach ($scenario in @('--boot', '--arm-cycle', '--bounded-z', '--power')) {
   & $exe $scenario
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }

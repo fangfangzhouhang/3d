@@ -1,4 +1,4 @@
-import {button,escape as e} from './components.js';
+import {button,escape as e,motorPower} from './components.js';
 import {targetCropSVG} from './treatment.js';
 import {geometryFromTarget,geometryBounds} from './shape-geometry.js';
 import {latestTarget} from './target-shapes.js';
@@ -11,7 +11,8 @@ const evidenceIdentity=(t,s)=>JSON.stringify([t?.id,latestTarget(t,s),t?.shape,t
 // A preview is an unapproved destination, never another position ledger.
 export function movementReason(s,online=true){
  const a=s?.treatment||{};
- return !online?'桥未连接，操作暂停':a.invalidated?'参考已失效：请人工对位并重新归零':a.readonly?'只读目标：尚不可处理':s?.stopped?'已停止：须复位':s?.busy?'上一项操作尚未结束':!s?.position?.known?'位置未知：请人工对位并归零':!s?.armed?'未武装：请先点击「武装一次」':'';
+ const power=motorPower(s,online);
+ return !online?'桥未连接，操作暂停':power.blocked?power.label:a.invalidated?'参考已失效：请人工对位并重新归零':a.readonly?'只读目标：尚不可处理':s?.stopped?'已停止：须复位':s?.busy?'上一项操作尚未结束':!s?.position?.known?'位置未知：请人工对位并归零':!s?.armed?'未武装：请先点击「武装一次」':'';
 }
 export function segmentIntent(delta,maxSteps){
  if(!delta||!Number.isInteger(delta.x)||!Number.isInteger(delta.y)||!Number.isInteger(maxSteps)||maxSteps<1)throw Error('Invalid slide movement');
@@ -144,8 +145,9 @@ export class SlideAlign extends HTMLElement{
   if(preview){const x=preview.x*this.scale.x,y=preview.y*this.scale.y;spray.setAttribute('transform','translate('+x+' '+y+')');projection.setAttribute('d','M '+x+' '+(this.origin.y+6*this.scale.y)+' V '+y+' H '+(this.origin.x+6*this.scale.x));this.dataset.previewX=String(preview.x);this.dataset.previewY=String(preview.y)}
   for(const node of this.querySelectorAll('[data-action="target.spray"],[data-action="target.recheck"]')){const disabled=pending||s.busy||s.stopped||a.readonly||a.invalidated;node.disabled=!!disabled;node.title=pending?'位置未落账：请先处理待确认项':disabled?'当前目标不可处理':''}
   for(const node of this.querySelectorAll('[data-action="slide.close"],[data-action="adjust.exit"]')){node.disabled=pending||!!s.busy;node.title=pending?'位置未落账：请先确认或撤销':''}
-  const arm=this.querySelector('[data-action="arm"]');arm.hidden=!!this.pending||s.arm_scope==='workflow';arm.disabled=!!(s.armed||s.busy||s.stopped||a.readonly||a.invalidated||!s.position?.known||!this.online||this.drags.size);
-  const next=this.querySelector('.slide-next');next.hidden=this.pending?.phase!=='next';next.disabled=!!(this.continuing||s.busy||s.confirmation||s.stopped||!this.online);
+  const power=motorPower(s,this.online);
+  const arm=this.querySelector('[data-action="arm"]');arm.hidden=!!this.pending||s.arm_scope==='workflow';arm.disabled=!!(power.blocked||s.armed||s.busy||s.stopped||a.readonly||a.invalidated||!s.position?.known||!this.online||this.drags.size);
+  const next=this.querySelector('.slide-next');next.hidden=this.pending?.phase!=='next';next.disabled=!!(power.blocked||this.continuing||s.busy||s.confirmation||s.stopped||!this.online);
   next.textContent=s.arm_scope==='workflow'?'确认下一段':'重新武装并提交下一段';
   this.querySelector('.slide-cancel').hidden=this.pending?.phase!=='next';
   const submit=this.querySelector('.slide-submit');submit.hidden=!!this.pending;submit.disabled=!this.hasPreview||!!this.drags.size||!!movementReason(s,this.online)||!!s.confirmation;

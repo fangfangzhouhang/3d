@@ -1,0 +1,363 @@
+{
+  "scope": "Fully intercepted offline data. No physical device, real bridge, or actual motions.",
+  "cases": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "passed": true,
+      "panels": {
+        "power-off": {
+          "bad": [],
+          "power": "电机电源未接通",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "power-unknown": {
+          "bad": [],
+          "power": "电机电源未知",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "restored-disarmed": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "下行余量 300 步"
+        },
+        "soft-ready": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "over-cap": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步 · 单次最多 100 步"
+        },
+        "over-floor": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 40 步 · 请减小步长"
+        },
+        "upper-hit": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "lost-reference": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "位置未知 · 请重新归零"
+        }
+      },
+      "errors": [],
+      "unexpected": [],
+      "intercepted": [
+        {
+          "intent": "jog",
+          "args": {
+            "direction": "DOWN",
+            "steps": 10,
+            "source": "knob"
+          },
+          "status": 409
+        }
+      ],
+      "inputs": {
+        "index.html": "4ce4766830985b0805aa6daeefcaff23551ebaf45d7d78bd441a36d8bb8be67d",
+        "tokens.css": "005ba3e52fc2e378603148dec570f5cd4345b6656aa00ccccc1cf2ae7b6a2966",
+        "annotation.css": "aaa535d7a12fca28bdac60c4aa72e0395009ce3c321147fa15cd6b95cac04749",
+        "styles.css": "63ba642b4d763d7d524fc52c6c24288265687d175edbf4df2ceb8b837f1879e5",
+        "treatment.css": "e54f76c749fbf4c982778ed6c63e29a9e0015c54ef75593e3a94fab1d8e3b8ba",
+        "delta8.css": "8ac2dc42e5b753aca58e131f518d1c33252ea3a6e9faa12a96cb501a5cd822f7",
+        "slide-align.css": "d97f43156eab1ca947397d531ab80c5b129b3f8b2eec554fba0aaf4c8c3eb830",
+        "touch-knob.css": "dac84dae6500fb66ee375648cea454e449c7ddc778911992c8acaced50afdc4d",
+        "knob-test.css": "9d38adf62d77575bf1ebfcaa1d023bb2c8c21101920caa533f7760a405eab62e",
+        "manual-control.css": "43beaad87ce795751d219dcd8e62e2073bb9ce52199aec94659e011698bfe6dd",
+        "app.js": "ff61b64e7494454d6a961fd1de57ff5188738a5df81406ce228a804b7e1c8704",
+        "six-step.js": "cf032f84c414ecac3597a83b3d1accea343d5e4febd80d6de7a5f2e88155a779",
+        "components.js": "13ae61e60624d18000ee0b7558fe4c1569f3c4b4640f36f3fc4552014b30c8bf",
+        "pages.js": "428054384e8489edc032998db1a51fb9cb1ccbe5b779ba105c3051ba6784dd9f",
+        "treatment.js": "4f79f45994aeadb47f413e3b2b7835658453f5319aaf45367fa91ead579e101d",
+        "slide-align.js": "9f2a16214abc5f3eb6e0fc33287cacf0d0f5b64b2e79790b3e8743fa39561edc",
+        "loop.js": "6985b60eede7e27dbf190f40949f7b6a09bb5ec76b0cc4700951a11ba8c7c269",
+        "flow.js": "1f2159de50be14899b87dfdf251e48672b77a35d95e4b09a05adbd989f5a43d1",
+        "camera-view.js": "5100a6f30117e0208a389badc5e6ef9697976906321c3e6f78f391df51cd6634",
+        "live-view.js": "f07f298d8fe51470eca5ad733f6d333b78eebf6aca3f08ef295bf5c074c94310",
+        "xy-scale.js": "9d053fd76101250c462558671f7e1a2991bfe09512239f9301bb6279be0de3bd",
+        "motion.js": "8335e51f934fe58c24a9cdb8cf3b50abf85ec213df493447cd3ae0725be18720",
+        "annotation.js": "b2ea13381a607e3be3bd3bb81bc1933b3dbb1df2ba4318bc77d955a1a4cf4e7a",
+        "adjust.js": "70608807d52d6d27a9ed48563e7ca555080809814ceaa117c7354f17d974fdb2",
+        "target-shapes.js": "5b40ac303ac94e4b1283502c826fa42ee62daf6a62f1a52b5ec05df23fe9a9fb",
+        "shape-geometry.js": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+        "dataset-upload.js": "da869405181037e8b65d7e39f97167917eea68b0a20ab3653f277f406144529b",
+        "light-controls.js": "26cb5c7fadb686820b5479e9c6a183ab448c00e39745a86280a69c4630bdbc84",
+        "dataset-capture-panel.js": "367d04932f0c03624f6e7777fe3d04a2eb513230c6b96ee4e3739ab5e772c66f",
+        "manual-control.js": "b932f9fa977971024e580fd52b910f9ca31772efa8dc973b9db1c2bc99c22683",
+        "knob-controls.js": "5121dbf7b1878f99fd62b6a5abca79360e2ea4913631d93e6f0cd6931fa5affb",
+        "touch-knob.js": "9abefb473bf409119f4e4feb1c1ba3c6d364a5af499ec13caf3d4a812e0c89e2"
+      },
+      "screenshots": {
+        "800x480-power-off.png": "2677a90c6bb7ec5e315083fc686fe0e69c8e09d45b975f60506d0b9e71e88d41",
+        "800x480-power-unknown.png": "1ba77b53e294e8c8df1f3c050870f2e3915d1b4d116a950305ac15576cdd58d2",
+        "800x480-restored-disarmed.png": "aaa6be99c16cd9c2f1120ad94b6a88281ae09493a0744ea5ad2fd868ea3632cd",
+        "800x480-soft-ready.png": "5b5bc5562893acbc379d8cd42a2520c928b7c6ec7f8ed12372480af2e8239d5e",
+        "800x480-over-cap.png": "e7e18e993edb8a38659234656a1e9a934ee28802377b884c5d4a8b3c15bfff24",
+        "800x480-over-floor.png": "59a0310e07fa1211689a2131378457870ded4991fa7ad87640c7eb5d98fb80cf",
+        "800x480-upper-hit.png": "5e7911532fef3db02d5a63faf60ebdc62cd9625f895e27375b463b96424d84c7",
+        "800x480-lost-reference.png": "a4ce0403707752ebf985307c1431768036dc97c7717da3f727fc4ef951d9237d",
+        "800x480-rejected.png": "512afe48ef86eeffdbb77c1ca80913527306bfb5984cbf7d5f53c929b9ff985f",
+        "800x480-focus-first.png": "b3e596d4ed6a1dc0cdbd89e3942bee19193ee856d2a2e7a29ecd63aab1cd9c36",
+        "800x480-focus-power-off.png": "8085258b20aa73b52c4818a6b3156f5453beef63effe8b325a3c58ed2395cda4",
+        "800x480-focus-ready.png": "b8f4588a845657fc40f0d4803beff6dccaf91faaa0e98e2ff3c6489dc3a95d08",
+        "800x480-focus-blocked.png": "bf39310edff7728cb23dee69bfa44fd6e86a8a955851d7884e1d37f81c5fe2b9"
+      },
+      "activity": 1,
+      "header": [
+        {
+          "x": 8,
+          "right": 67.515625,
+          "top": 7,
+          "bottom": 51,
+          "name": "MCV"
+        },
+        {
+          "x": 72.515625,
+          "right": 276.640625,
+          "top": 6,
+          "bottom": 52,
+          "name": "1 / 6\n自动对焦"
+        },
+        {
+          "x": 339.609375,
+          "right": 428.609375,
+          "top": 10.484375,
+          "bottom": 47.484375,
+          "name": "电机电源已接通\nZ 上限位未触发"
+        },
+        {
+          "x": 454.796875,
+          "right": 542.796875,
+          "top": 6.546875,
+          "bottom": 27.4375,
+          "name": "流程已武装"
+        },
+        {
+          "x": 429.609375,
+          "right": 568,
+          "top": 28.4375,
+          "bottom": 51.4375,
+          "name": "物理急停待现场验收"
+        },
+        {
+          "x": 574,
+          "right": 642,
+          "top": 6,
+          "bottom": 52,
+          "name": "实机"
+        },
+        {
+          "x": 648,
+          "right": 716,
+          "top": 6,
+          "bottom": 52,
+          "name": "工具"
+        },
+        {
+          "x": 722,
+          "right": 792,
+          "top": 6,
+          "bottom": 52,
+          "name": "停止"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "passed": true,
+      "panels": {
+        "power-off": {
+          "bad": [],
+          "power": "电机电源未接通",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "power-unknown": {
+          "bad": [],
+          "power": "电机电源未知",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "restored-disarmed": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "下行余量 300 步"
+        },
+        "soft-ready": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "over-cap": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步 · 单次最多 100 步"
+        },
+        "over-floor": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 40 步 · 请减小步长"
+        },
+        "upper-hit": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "lost-reference": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "位置未知 · 请重新归零"
+        }
+      },
+      "errors": [],
+      "unexpected": [],
+      "intercepted": [
+        {
+          "intent": "jog",
+          "args": {
+            "direction": "DOWN",
+            "steps": 10,
+            "source": "knob"
+          },
+          "status": 409
+        }
+      ],
+      "inputs": {
+        "index.html": "4ce4766830985b0805aa6daeefcaff23551ebaf45d7d78bd441a36d8bb8be67d",
+        "tokens.css": "005ba3e52fc2e378603148dec570f5cd4345b6656aa00ccccc1cf2ae7b6a2966",
+        "styles.css": "63ba642b4d763d7d524fc52c6c24288265687d175edbf4df2ceb8b837f1879e5",
+        "annotation.css": "aaa535d7a12fca28bdac60c4aa72e0395009ce3c321147fa15cd6b95cac04749",
+        "treatment.css": "e54f76c749fbf4c982778ed6c63e29a9e0015c54ef75593e3a94fab1d8e3b8ba",
+        "delta8.css": "8ac2dc42e5b753aca58e131f518d1c33252ea3a6e9faa12a96cb501a5cd822f7",
+        "slide-align.css": "d97f43156eab1ca947397d531ab80c5b129b3f8b2eec554fba0aaf4c8c3eb830",
+        "touch-knob.css": "dac84dae6500fb66ee375648cea454e449c7ddc778911992c8acaced50afdc4d",
+        "knob-test.css": "9d38adf62d77575bf1ebfcaa1d023bb2c8c21101920caa533f7760a405eab62e",
+        "manual-control.css": "43beaad87ce795751d219dcd8e62e2073bb9ce52199aec94659e011698bfe6dd",
+        "app.js": "ff61b64e7494454d6a961fd1de57ff5188738a5df81406ce228a804b7e1c8704",
+        "six-step.js": "cf032f84c414ecac3597a83b3d1accea343d5e4febd80d6de7a5f2e88155a779",
+        "components.js": "13ae61e60624d18000ee0b7558fe4c1569f3c4b4640f36f3fc4552014b30c8bf",
+        "treatment.js": "4f79f45994aeadb47f413e3b2b7835658453f5319aaf45367fa91ead579e101d",
+        "pages.js": "428054384e8489edc032998db1a51fb9cb1ccbe5b779ba105c3051ba6784dd9f",
+        "slide-align.js": "9f2a16214abc5f3eb6e0fc33287cacf0d0f5b64b2e79790b3e8743fa39561edc",
+        "loop.js": "6985b60eede7e27dbf190f40949f7b6a09bb5ec76b0cc4700951a11ba8c7c269",
+        "flow.js": "1f2159de50be14899b87dfdf251e48672b77a35d95e4b09a05adbd989f5a43d1",
+        "live-view.js": "f07f298d8fe51470eca5ad733f6d333b78eebf6aca3f08ef295bf5c074c94310",
+        "camera-view.js": "5100a6f30117e0208a389badc5e6ef9697976906321c3e6f78f391df51cd6634",
+        "annotation.js": "b2ea13381a607e3be3bd3bb81bc1933b3dbb1df2ba4318bc77d955a1a4cf4e7a",
+        "xy-scale.js": "9d053fd76101250c462558671f7e1a2991bfe09512239f9301bb6279be0de3bd",
+        "motion.js": "8335e51f934fe58c24a9cdb8cf3b50abf85ec213df493447cd3ae0725be18720",
+        "target-shapes.js": "5b40ac303ac94e4b1283502c826fa42ee62daf6a62f1a52b5ec05df23fe9a9fb",
+        "shape-geometry.js": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+        "light-controls.js": "26cb5c7fadb686820b5479e9c6a183ab448c00e39745a86280a69c4630bdbc84",
+        "dataset-upload.js": "da869405181037e8b65d7e39f97167917eea68b0a20ab3653f277f406144529b",
+        "adjust.js": "70608807d52d6d27a9ed48563e7ca555080809814ceaa117c7354f17d974fdb2",
+        "dataset-capture-panel.js": "367d04932f0c03624f6e7777fe3d04a2eb513230c6b96ee4e3739ab5e772c66f",
+        "manual-control.js": "b932f9fa977971024e580fd52b910f9ca31772efa8dc973b9db1c2bc99c22683",
+        "knob-controls.js": "5121dbf7b1878f99fd62b6a5abca79360e2ea4913631d93e6f0cd6931fa5affb",
+        "touch-knob.js": "9abefb473bf409119f4e4feb1c1ba3c6d364a5af499ec13caf3d4a812e0c89e2"
+      },
+      "screenshots": {
+        "1920x1080-power-off.png": "031dca796e7f800438e52c0eebd3b3a010d367f60980990080c052cdc21a59e9",
+        "1920x1080-power-unknown.png": "59e04d0cc272d970cad455b88367a0d1be56cd3ee317d85e89a234433deadb12",
+        "1920x1080-restored-disarmed.png": "e16d329462dd498acd1eeea3cd70e2d13bd20c1888619d6586fe1e4ab5e5d21a",
+        "1920x1080-soft-ready.png": "966e81998792e0026389d4fc2210fe002b5b0dae70306b865aad88b132dcc1f4",
+        "1920x1080-over-cap.png": "ffdce062e84916424c5ec6cf782c4f99c537bf0c3e33ad64891c1babd9a3e6e6",
+        "1920x1080-over-floor.png": "e7ca2c05227f2d6b98a65cf35a678c49a068f3dee421d78d3fb1e413109d8cec",
+        "1920x1080-upper-hit.png": "c62e9b197c19a9026f25f0a1a9fb18e76c4861bccef44f60305cc71a7016632e",
+        "1920x1080-lost-reference.png": "eea033423a40a17ad0906195a44e4f294e3eb157122f228d32ff93052978c03f",
+        "1920x1080-rejected.png": "89481faa5eb8f834fac3e4889959b3889aaba342e10d63c47d6aaf35d2b8c4cc",
+        "1920x1080-focus-first.png": "dbdcbf8aedcf21c933c22d76023dca237ec5ec3be7783196953af4f7912365bd",
+        "1920x1080-focus-power-off.png": "36fcf557ccf1a66a2d852a3bf8b145160985890e536a79454248d9472f404db6",
+        "1920x1080-focus-ready.png": "766d730be9ec13fd32c04c212be997bc206bd16657f3e7e03d0656b122f065b7",
+        "1920x1080-focus-blocked.png": "4bd2ab18736ea0c6212476679c606c1b81f813219647978c40c335294de3ad93"
+      },
+      "activity": 1,
+      "header": [
+        {
+          "x": 12,
+          "right": 71.515625,
+          "top": 9,
+          "bottom": 53,
+          "name": "MCV"
+        },
+        {
+          "x": 81.515625,
+          "right": 431.921875,
+          "top": 8,
+          "bottom": 54,
+          "name": "1 / 6\n自动对焦"
+        },
+        {
+          "x": 1384.609375,
+          "right": 1488.609375,
+          "top": 10.5,
+          "bottom": 51.5,
+          "name": "电机电源已接通\nZ 上限位未触发"
+        },
+        {
+          "x": 1528.296875,
+          "right": 1616.296875,
+          "top": 10.515625,
+          "bottom": 31.40625,
+          "name": "流程已武装"
+        },
+        {
+          "x": 1494.609375,
+          "right": 1650,
+          "top": 32.46875,
+          "bottom": 51.46875,
+          "name": "物理急停待现场验收"
+        },
+        {
+          "x": 1658,
+          "right": 1736,
+          "top": 8,
+          "bottom": 54,
+          "name": "实机"
+        },
+        {
+          "x": 1744,
+          "right": 1822,
+          "top": 8,
+          "bottom": 54,
+          "name": "工具"
+        },
+        {
+          "x": 1830,
+          "right": 1908,
+          "top": 7,
+          "bottom": 55,
+          "name": "停止"
+        }
+      ]
+    }
+  ],
+  "test": "75d7192d5fc74c44bde0e132cd8f98cbbc0361dcc7bd8a7e9ea2ee3ce7afb4c1",
+  "passed": true
+}

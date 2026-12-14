@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 from demo.web_bridge import Bridge, IntentError, Server, VERSION
+from power_wire_fixture import PowerLoopback, action_frames, expected_motion
 
 F103_HANDSHAKE = [b"HELLO\r\n", b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n"]
 
@@ -837,12 +838,8 @@ class RealBridgeTests(unittest.TestCase):
         self.send("jog", {"dx": 1, "dy": -1, "steps": 32})
 
     def loopback(self, scenario="success"):
-        from demo.closed_loop_fixture import MockF103Serial
-
-        # These tests send only Stage 2 commands, which never use the frames.
-        raw = MockF103Serial(None, scenario)
-        self.open_serial.side_effect = None
-        self.open_serial.return_value = raw
+        raw = PowerLoopback(scenario)
+        self.open_serial.side_effect = raw.open
         return raw
 
     def test_real_requires_configured_port_before_runtime_creation(self):
@@ -853,6 +850,19 @@ class RealBridgeTests(unittest.TestCase):
             self.assertIn("serial_port", str(error.exception))
         self.assertFalse((self.root / "output").exists())
         self.open_serial.assert_not_called()
+
+    def test_legacy_f407_cannot_claim_power_or_arm(self):
+        from fake_f407 import FakeF407
+        raw = FakeF407()
+        self.open_serial.side_effect = raw.open
+        self.start(mode="real", serial_port=self.port)
+        self.assertIsNone(self.bridge.snapshot()["motor_power"])
+        for intent in ("zero", "arm"):
+            with self.assertRaises(IntentError) as error:
+                self.send(intent)
+            self.assertEqual(error.exception.code, "MOTOR_POWER_LOST")
+        self.assertFalse(action_frames(raw.writes))
+        self.assertFalse(self.bridge.snapshot()["armed"])
 
     def test_real_without_explicit_mode_flag_remains_mock(self):
         self.config.write_text(json.dumps({"serial_port": self.port}), encoding="utf-8")
@@ -867,7 +877,7 @@ class RealBridgeTests(unittest.TestCase):
         self.assertEqual((state["position"]["x_steps"], state["position"]["y_steps"]), (32, -32))
         self.open_serial.assert_not_called()
 
-    def test_real_port_factory_is_lazy_and_executes_stage2_round_trip(self):
+    def test_real_port_reads_power_but_defers_arm_and_motion_until_confirmation(self):
         self.config.write_text(json.dumps({"serial_port": self.port}), encoding="utf-8")
         raw = self.loopback()
         self.start(mode="real")
@@ -877,15 +887,18 @@ class RealBridgeTests(unittest.TestCase):
         self.assertFalse(initial["position"]["known"])
         self.arm_and_request_jog()
         pending = self.wait_for(lambda state: state["confirmation"] is not None)["confirmation"]
-        self.open_serial.assert_not_called()
+        self.assertTrue(initial["motor_power"])
+        self.assertFalse(action_frames(raw.writes))
         self.assertIn("实机点动", pending["lines"][0])
         self.assertIn(self.port, pending["lines"][0])
         self.confirm()
         state = self.wait_for(lambda state: not state["busy"])
 
-        self.open_serial.assert_called_once_with(port=self.port, baudrate=115200,
-            bytesize=8, parity="N", stopbits=1, timeout=2.0, write_timeout=2.0)
-        self.assertEqual(raw.writes, [*F103_HANDSHAKE, b"MOVEXY 32 FWD 32 REV\r\n", b"READXY\r\n"])
+        self.assertTrue(self.open_serial.called)
+        for call in self.open_serial.call_args_list:
+            self.assertEqual(call.kwargs, dict(port=self.port, baudrate=115200,
+                bytesize=8, parity="N", stopbits=1, timeout=2.0, write_timeout=2.0))
+        self.assertEqual(action_frames(raw.writes), expected_motion("MOVEXY 32 FWD 32 REV"))
         self.assertTrue(raw.closed)
         self.assertIsNone(state["error"])
         self.assertFalse(state["armed"])
@@ -908,17 +921,16 @@ class RealBridgeTests(unittest.TestCase):
         pending = self.wait_for(lambda state: state["confirmation"] is not None)["confirmation"]
         self.assertIn("实机点动", pending["lines"][0])
         self.assertIn("Z 轴上行 100 步（≈0.100 mm）", pending["lines"])
-        self.open_serial.assert_not_called()
+        self.assertFalse(action_frames(raw.writes))
         self.confirm()
         state = self.wait_for(lambda state: not state["busy"])
-        self.open_serial.assert_called_once()
-        self.assertEqual(raw.writes, [*F103_HANDSHAKE, b"PULSEZ 100 UP\r\n", b"READZ\r\n"])
+        self.assertEqual(action_frames(raw.writes), expected_motion("PULSEZ 100 UP"))
         self.assertEqual((state["position"]["z_steps"], state["position"]["z_mm"]), (100, .1))
         self.assertEqual(state["ledger_sequence"], 1)
         self.assertIsNone(state["error"])
         receipt_path, = (self.root / "output" / "jog").glob("*/stage2_receipt.json")
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-        self.assertIn("Z UP=0 DOWN=1 SENT=100 BUSY=0", receipt["replies"])
+        self.assertIn("Z UP=0 DOWN=1 SENT=100 BUSY=0 POWER=1 LOSS=0", receipt["replies"])
 
     def test_real_z_short_count_marks_position_unknown_and_does_not_count(self):
         raw = self.loopback()
@@ -941,22 +953,30 @@ class RealBridgeTests(unittest.TestCase):
     def test_real_open_failure_is_reported_without_mock_fallback(self):
         from serial import SerialException
 
-        self.open_serial.side_effect = SerialException("port is busy")
+        raw = self.loopback()
         self.start(mode="real", serial_port=self.port)
         self.arm_and_request_jog()
-        self.confirm()
+        pending = self.wait_for(lambda state: state["confirmation"] is not None)["confirmation"]
+        # Fail only the new execution connection, after positive power polls.
+        def busy_during_execution(**kwargs):
+            if threading.current_thread() is self.bridge.worker:
+                raise SerialException("port is busy")
+            return raw.open(**kwargs)
+
+        self.open_serial.side_effect = busy_during_execution
+        self.send("confirm", {"id": pending["id"], "answer": True})
         state = self.wait_for(lambda state: not state["busy"])
 
-        self.open_serial.assert_called_once()
+        self.assertFalse(action_frames(raw.writes))
         self.assertEqual(state["mode"], "real")
         self.assertEqual(state["phase"], "stopped")
         self.assertTrue(state["stopped"])
         self.assertFalse(state["armed"])
         self.assertFalse(state["pump"])
         self.assertIsNone(state["confirmation"])
-        self.assertIn(self.port, state["error"])
-        self.assertIn("port is busy", state["error"])
-        self.assertIn(state["error"], state["logs"][-1]["message"])
+        details = "\n".join([state["error"], *(x["message"] for x in state["logs"])])
+        self.assertIn(self.port, details)
+        self.assertIn("port is busy", details)
         self.assertIsNone(self.bridge.serial)
 
     def test_real_reply_timeout_stops_and_invalidates_position(self):
@@ -966,17 +986,22 @@ class RealBridgeTests(unittest.TestCase):
         self.confirm()
         state = self.wait_for(lambda state: not state["busy"])
 
-        self.assertEqual(raw.writes[-2:], [b"READXY\r\n", b"STOP\r\n"])
+        self.assertEqual(action_frames(raw.writes)[-2:], [b"READXY\r\n", b"STOP\r\n"])
         self.assertTrue(raw.closed)
         self.assertEqual(state["phase"], "stopped")
         self.assertFalse(state["position"]["known"])
         self.assertFalse(state["armed"])
         self.assertFalse(state["pump"])
-        self.assertIn("RESPONSE_TIMEOUT_OR_READ_LIMIT", state["error"])
-        self.assertIn(state["error"], state["logs"][-1]["message"])
+        details = "\n".join([state["error"], *(x["message"] for x in state["logs"])])
+        self.assertIn("RESPONSE_TIMEOUT_OR_READ_LIMIT", details)
+        before = action_frames(raw.writes)
         with self.assertRaises(IntentError) as error:
             self.send("arm")
-        self.assertEqual(error.exception.code, "STOPPED")
+        self.assertEqual(error.exception.code, "MOTOR_POWER_LOST")
+        self.assertIn("重新归零", str(error.exception))
+        self.assertTrue(self.bridge.snapshot()["stopped"])
+        self.assertFalse(self.bridge.snapshot()["armed"])
+        self.assertEqual(action_frames(raw.writes), before)
 
         self.send("zero")
         self.confirm()
@@ -984,7 +1009,8 @@ class RealBridgeTests(unittest.TestCase):
         self.assertEqual(recovered["phase"], "idle")
         self.assertIsNone(recovered["error"])
         self.assertTrue(recovered["position"]["known"])
-        self.open_serial.assert_called_once()
+        self.assertEqual(raw.writes.count(b"ARM\r\n"), 1)
+        self.assertFalse(recovered["armed"])
 
     def test_real_stop_reaches_raw_port_while_read_is_blocked(self):
         raw = self.loopback()
@@ -1009,7 +1035,7 @@ class RealBridgeTests(unittest.TestCase):
         finally:
             release_read.set()
         state = self.wait_for(lambda state: not state["busy"])
-        self.open_serial.assert_called_once()
+        self.assertEqual(raw.writes.count(b"ARM\r\n"), 1)
         self.assertEqual(state["phase"], "stopped")
         self.assertFalse(state["position"]["known"])
         self.assertFalse(state["armed"])
@@ -1020,7 +1046,7 @@ class RealBridgeTests(unittest.TestCase):
         read = raw.readline
 
         def block_on_z_read():
-            if raw.writes[-1] == b"READZ\r\n":
+            if raw.writes[-1] == b"READZ\r\n" and b"PULSEZ 10 UP\r\n" in raw.writes:
                 read_started.set()
                 if not release_read.wait(5):
                     raise TimeoutError("Test did not release the blocked Z read")
@@ -1046,13 +1072,14 @@ class RealBridgeTests(unittest.TestCase):
         finally:
             release_read.set()
         state = self.wait_for(lambda state: not state["busy"])
-        self.open_serial.assert_called_once()
+        self.assertEqual(raw.writes.count(b"ARM\r\n"), 1)
         self.assertEqual(raw.writes.count(b"STOP\r\n"), 1)
         self.assertEqual(state["phase"], "stopped")
         self.assertIsNone(state["position"]["z_steps"])
         self.assertEqual(state["ledger_sequence"], 0)
 
     def test_real_cannot_archive_mock_workflow_as_real_cleaning(self):
+        raw = self.loopback()
         self.enterContext(patch("demo.mv_camera.load_mvsdk", side_effect=FileNotFoundError("SDK unavailable in this test")))
         self.start(mode="real", serial_port=self.port)
         self.send("camera.open")
@@ -1068,7 +1095,7 @@ class RealBridgeTests(unittest.TestCase):
             self.send("clean")
         self.assertEqual(error.exception.code, "REAL_CLEAN_NOT_SUPPORTED")
         self.assertIsNone(self.bridge.snapshot()["report"])
-        self.open_serial.assert_not_called()
+        self.assertFalse(action_frames(raw.writes))
 
     def test_real_cli_passes_the_configured_port(self):
         from demo.web_bridge import main
@@ -1081,11 +1108,12 @@ class RealBridgeTests(unittest.TestCase):
         self.assertEqual(construct_bridge.call_args.kwargs["serial_port"], self.port)
         self.open_serial.assert_not_called()
 
-    def test_real_both_z_limits_false_rejects_home_z_with_zero_serial_traffic(self):
+    def test_real_uninstalled_limits_receive_only_read_only_power_queries(self):
         self.config.write_text(
             json.dumps({"serial_port": self.port, "z_upper_limit_fitted": False, "z_lower_limit_fitted": False}),
             encoding="utf-8",
         )
+        raw = self.loopback()
         self.start(mode="real")
         snapshot = self.bridge.snapshot()
         self.assertFalse(self.bridge.z_upper_limit_fitted)
@@ -1097,7 +1125,8 @@ class RealBridgeTests(unittest.TestCase):
         with self.assertRaises(IntentError) as arg_error:
             self.send("home_z", {"steps": 10})
         self.assertEqual(arg_error.exception.code, "INVALID_ARGS")
-        self.open_serial.assert_not_called()
+        self.assertTrue(snapshot["motor_power"])
+        self.assertFalse(action_frames(raw.writes))
 
     def test_real_upper_only_z_limit_polls_up_only_and_rejects_home_z(self):
         self.config.write_text(
@@ -1118,14 +1147,13 @@ class RealBridgeTests(unittest.TestCase):
         updated = self.wait_for(lambda state: state.get("z_limits") == {"up": True})
         self.assertEqual(updated["z_limits"], {"up": True})
 
-        calls_before_home = self.open_serial.call_count
         writes_before_home = list(raw.writes)
         with self.assertRaises(IntentError) as error:
             self.send("home_z")
         self.assertEqual(error.exception.code, "Z_HOME_NOT_ENABLED")
-        self.assertEqual(self.open_serial.call_count, calls_before_home)
+        self.assertFalse(action_frames(raw.writes))
         self.assertEqual(raw.writes[:len(writes_before_home)], writes_before_home)
-        # Ensure home_z itself did not trigger any extra open_serial_port or serial write.
+        # Concurrent PC3 polling may only produce read-only queries.
         self.assertNotIn("down", self.bridge.snapshot()["z_limits"])
 
         from serial import SerialException
@@ -1152,11 +1180,10 @@ class RealBridgeTests(unittest.TestCase):
         updated = self.wait_for(lambda state: state.get("z_limits") == {"down": True})
         self.assertEqual(updated["z_limits"], {"down": True})
 
-        calls_before_home = self.open_serial.call_count
         with self.assertRaises(IntentError) as error:
             self.send("home_z")
         self.assertEqual(error.exception.code, "Z_HOME_NOT_IMPLEMENTED")
-        self.assertEqual(self.open_serial.call_count, calls_before_home)
+        self.assertFalse(action_frames(raw.writes))
 
         from serial import SerialException
         self.open_serial.side_effect = SerialException("port unplugged")
@@ -1184,11 +1211,10 @@ class RealBridgeTests(unittest.TestCase):
         updated = self.wait_for(lambda state: state.get("z_limits") == {"up": True, "down": False})
         self.assertEqual(updated["z_limits"], {"up": True, "down": False})
 
-        calls_before_home = self.open_serial.call_count
         with self.assertRaises(IntentError) as error:
             self.send("home_z")
         self.assertEqual(error.exception.code, "Z_HOME_NOT_IMPLEMENTED")
-        self.assertEqual(self.open_serial.call_count, calls_before_home)
+        self.assertFalse(action_frames(raw.writes))
 
         from serial import SerialException
         self.open_serial.side_effect = SerialException("port unplugged")

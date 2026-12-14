@@ -74,9 +74,11 @@ class BridgeLightTests(unittest.TestCase):
             send(bridge, "light", {"enabled": True}, request_id=request_id)
         self.assertEqual(caught.exception.code, "REQUEST_ID_REUSED")
 
-    def test_real_open_failure_is_lazy_and_never_invokes_motion_serial(self):
+    def test_real_light_open_failure_is_lazy_and_cannot_authorize_motion(self):
         factory = Mock(side_effect=OSError("fake open failure"))
-        with patch("microcleaning.control_system.serial.serial_port.open_serial_port") as stage:
+        from fake_f407 import PoweredF407
+        board = PoweredF407()
+        with patch("microcleaning.control_system.serial.serial_port.open_serial_port", return_value=board) as stage:
             bridge = self.bridge(mode="real", serial_port="COM25", light_serial_factory=factory)
             self.assertFalse(bridge.snapshot()["light"]["available"])
             self.assertIsNone(bridge.snapshot()["light"]["enabled"])
@@ -87,16 +89,22 @@ class BridgeLightTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "LIGHT_UNAVAILABLE")
             self.assertEqual(bridge.snapshot()["phase"], "idle")
             self.assertFalse(bridge.snapshot()["busy"])
-            stage.assert_not_called()
+            # A read-only motor supply poll is required, even if the light is unavailable.
+            self.assertTrue(stage.called and board.writes)
+            self.assertTrue(all(line in board.READ_ONLY for line in board.writes))
 
-    def test_real_equal_port_is_disabled_before_either_factory_is_used(self):
+    def test_real_equal_port_disables_light_and_only_polls_stage(self):
         factory = Mock()
-        with patch("microcleaning.control_system.serial.serial_port.open_serial_port") as stage:
+        from fake_f407 import PoweredF407
+        board = PoweredF407()
+        with patch("microcleaning.control_system.serial.serial_port.open_serial_port", return_value=board) as stage:
             bridge = self.bridge(mode="real", serial_port=r"\\.\com21", light_serial_factory=factory)
             self.assertFalse(send(bridge, "light.probe")["available"])
             self.assertFalse(bridge.snapshot()["light"]["available"])
             factory.assert_not_called()
-            stage.assert_not_called()
+            # A read-only motor supply poll is required, even if the light is unavailable.
+            self.assertTrue(stage.called and board.writes)
+            self.assertTrue(all(line in board.READ_ONLY for line in board.writes))
 
     def test_stop_and_state_run_while_lighting_operation_is_waiting(self):
         bridge = self.bridge()

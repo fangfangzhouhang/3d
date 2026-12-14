@@ -1,11 +1,12 @@
-"""Knob-only authorization and Z clipping through a synthetic serial port."""
+"""Knob-only authorization and guarded Z requests through a synthetic PC3 port."""
+import json
 from pathlib import Path
 from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
 
-from demo.closed_loop_fixture import MockF103Serial
+from power_wire_fixture import PowerLoopback, action_frames, expected_motion
 from demo.reporting import _write_json
 from demo.web_bridge import Bridge, IntentError, VERSION
 
@@ -13,8 +14,12 @@ from demo.web_bridge import Bridge, IntentError, VERSION
 @pytest.fixture
 def station(tmp_path, monkeypatch):
     clock = [100.0]
-    raw = MockF103Serial(None)
-    opener = Mock(return_value=raw)
+    raw = PowerLoopback()
+    opener = Mock(side_effect=raw.open)
+    (tmp_path / "kiosk.json").write_text(json.dumps({
+        "z_upper_limit_fitted": True, "z_lower_limit_fitted": False,
+        "z_soft_limit": {"enabled": True, "floor_steps": 0, "max_down_steps": 1000},
+    }), encoding="utf8")
     monkeypatch.setattr("serial.Serial", opener)
     bridge = Bridge(tmp_path / "run", mode="real", serial_port="COM983",
                     config_path=tmp_path / "kiosk.json", timeout=2, arm_clock=lambda: clock[0])
@@ -73,7 +78,6 @@ def test_live_knob_session_moves_without_human_confirmation(
     assert_receipt(log, "full", steps, steps)
     assert f"{label} 点动 {steps} 步（1.00 mm）" in log["operator_message"]
     assert "会话内免确认" in log["operator_message"]
-    import json
     intent = json.loads((bridge.sink.last_result.run_dir / "stage2_intent.json").read_text(encoding="utf-8"))
     assert intent["human_confirmed"] is False
     assert intent["authorization"] == "knob_session"
@@ -89,14 +93,11 @@ def test_non_knob_or_one_shot_keeps_individual_confirmation(station, arm, args):
     send(bridge, "arm", arm)
     request_id = send(bridge, "jog", args)
     pending = wait(bridge, lambda state: state["confirmation"] is not None)["confirmation"]
-    assert opener.call_count == 0
+    assert opener.called and not action_frames(raw.writes)
     send(bridge, "confirm", {"id": pending["id"], "answer": True})
     state = idle(bridge)
-    motion = (
-        [b"PULSEZ 1000 UP\r\n", b"READZ\r\n"] if "direction" in args
-        else [b"MOVEXY 320 FWD 0 FWD\r\n", b"READXY\r\n"]
-    )
-    assert raw.writes == [b"HELLO\r\n", b"MCV1|INFO\r\n", b"MCV1|STATUS\r\n", *motion]
+    command = "PULSEZ 1000 UP" if "direction" in args else "MOVEXY 320 FWD 0 FWD"
+    assert action_frames(raw.writes) == expected_motion(command, guarded_z="direction" in args)
     assert "会话内免确认" not in state["logs"][-1]["operator_message"]
     if "source" in args:
         assert_receipt(receipt(state, request_id), "full", 320, 320)
@@ -111,7 +112,7 @@ def test_unarmed_knob_jog_cannot_bypass(station):
     assert_receipt(receipt(state, request_id), "rejected", 320, None)
     assert bridge.sink.last_result.reason_codes == ("JOG_NOT_ARMED",)
     assert state["confirmation"] is None
-    assert not raw.writes and not opener.called
+    assert not action_frames(raw.writes)
 
 
 @pytest.mark.parametrize("args", [dict(dx=1,dy=0,steps=320), dict(direction="UP",steps=1000)])
@@ -139,7 +140,7 @@ def test_accepted_knob_can_expire_before_worker_claim(station, monkeypatch, args
     assert_receipt(receipt(state, request_id), "rejected", args["steps"], None)
     assert bridge.sink.last_result.reason_codes == ("JOG_NOT_ARMED",)
     assert state["arm_mode"] is None and state["confirmation"] is None
-    assert not raw.writes and not opener.called
+    assert not action_frames(raw.writes)
 
 @pytest.mark.parametrize(("args", "module"), [
     (dict(dx=1,dy=0,steps=320), "demo.motion_mode"),
@@ -161,44 +162,61 @@ def test_prepared_knob_can_expire_before_opening_link(station, monkeypatch, args
     assert_receipt(receipt(state, request_id), "rejected", args["steps"], None)
     assert bridge.sink.last_result.reason_codes == ("JOG_NOT_ARMED",)
     assert state["arm_mode"] is None and state["confirmation"] is None
-    assert not raw.writes and not opener.called
+    assert not action_frames(raw.writes)
     assert state["position"]["known"]
 
 
-def test_z_clips_to_available_ledger_steps(station, monkeypatch):
-    bridge, _, raw, opener = station
+def test_upper_ledger_clipping_and_no_motion_do_not_bypass_the_session(station):
+    bridge, clock, raw, _ = station
+    send(bridge, "arm", {"mode": "session"})
+    send(bridge, "jog", {"source": "knob", "direction": "UP", "steps": 19950})
+    assert idle(bridge)["position"]["z_steps"] == 19950
+    command = {"source": "knob", "direction": "UP", "steps": 1000}
+    first = send(bridge, "jog", command)
+    state = idle(bridge)
+    log = receipt(state, first)
+    assert_receipt(log, "clipped", 1000, 50)
+    assert "削边：请求 1000 步，实际 50 步" in log["operator_message"]
+    assert state["position"]["z_steps"] == 20000
+    assert b"PULSEZ 50 UP\r\n" in raw.writes and b"PULSEZ 1000 UP\r\n" not in raw.writes
+    before = action_frames(raw.writes)
+    clock[0] += 10
+    second = send(bridge, "jog", command)
+    state = idle(bridge)
+    assert_receipt(receipt(state, second), "at_boundary", 1000, 0)
+    assert state["arm_mode"] == "session" and state["arm_idle_remaining_s"] == 5
+    assert action_frames(raw.writes) == before
+    clock[0] += 5
+    assert bridge.snapshot()["arm_mode"] is None
+
+
+def test_z_software_floor_refuses_whole_overrun_without_clipping(station, monkeypatch):
+    bridge, _, raw, _ = station
     monkeypatch.setattr(bridge.confirm, "_ask", Mock(return_value=False))
     send(bridge, "arm", {"mode":"session"})
     send(bridge, "jog", {"source":"knob", "direction":"UP", "steps":50})
     assert idle(bridge)["position"]["z_steps"] == 50
-    request_id = send(bridge, "jog", {"source":"knob", "direction":"DOWN", "steps":1000})
+    before = action_frames(raw.writes)
+    with pytest.raises(IntentError) as error:
+        send(bridge, "jog", {"source":"knob", "direction":"DOWN", "steps":1000})
+    assert error.value.code == "Z_SOFT_FLOOR" and "50 步" in str(error.value)
     state = idle(bridge)
-    assert state["position"]["z_steps"] == 0
-    assert state["arm_mode"] == "session"
-    assert opener.call_count == 2 and b"PULSEZ 50 DOWN\r\n" in raw.writes
-    assert b"PULSEZ 1000 DOWN\r\n" not in raw.writes
-    log = receipt(state, request_id)
-    assert_receipt(log, "clipped", 1000, 50)
-    assert "50 步（0.05 mm）" in log["operator_message"]
-    assert "削边：请求 1000 步，实际 50 步" in log["operator_message"]
+    assert state["position"]["z_steps"] == 50 and not state["armed"]
+    assert action_frames(raw.writes) == before
 
 
-def test_z_at_boundary_is_no_motion_and_does_not_refresh_session(station):
-    bridge, clock, raw, opener = station
+def test_z_at_boundary_refuses_motion_and_clears_session(station):
+    bridge, clock, raw, _ = station
     send(bridge, "arm", {"mode":"session"})
     before = bridge.snapshot()["ledger_sequence"], bridge.position_path.read_bytes()
     clock[0] += 10
-    request_id = send(bridge, "jog", {"source":"knob", "direction":"DOWN", "steps":1000})
+    with pytest.raises(IntentError) as error:
+        send(bridge, "jog", {"source":"knob", "direction":"DOWN", "steps":1000})
+    assert error.value.code == "Z_SOFT_FLOOR" and "余量0 步" in str(error.value)
     state = idle(bridge)
-    assert state["arm_mode"] == "session" and state["arm_idle_remaining_s"] == 5
     assert (state["ledger_sequence"], bridge.position_path.read_bytes()) == before
-    assert state["confirmation"] is None
-    assert not opener.called and not raw.writes
-    log = receipt(state, request_id)
-    assert_receipt(log, "at_boundary", 1000, 0)
-    assert "已到边，未执行" in log["operator_message"]
-    clock[0] += 5
-    assert bridge.snapshot()["arm_mode"] is None
+    assert state["confirmation"] is None and not state["armed"]
+    assert not action_frames(raw.writes)
 
 
 def test_z_knob_does_not_clip_away_firmware_overcap_failure(station):
@@ -208,10 +226,10 @@ def test_z_knob_does_not_clip_away_firmware_overcap_failure(station):
         send(bridge, "jog", {"source":"knob", "direction":"DOWN", "steps":20001})
     assert error.value.code == "JOG_STEPS_OVER_FIRMWARE_CAP"
     assert bridge.snapshot()["arm_mode"] is None
-    assert not opener.called and not raw.writes
+    assert not action_frames(raw.writes)
 
 
-def test_z_one_shot_clip_still_requires_its_confirmation(station, monkeypatch):
+def test_z_one_shot_exact_budget_still_requires_its_confirmation(station, monkeypatch):
     bridge, _, raw, opener = station
     with monkeypatch.context() as m:
         m.setattr(bridge.confirm, "_ask", Mock(return_value=False))
@@ -219,15 +237,16 @@ def test_z_one_shot_clip_still_requires_its_confirmation(station, monkeypatch):
         send(bridge, "jog", {"source":"knob", "direction":"UP", "steps":50})
         assert idle(bridge)["position"]["z_steps"] == 50
     send(bridge, "arm")
-    request_id = send(bridge, "jog", {"source":"knob", "direction":"DOWN", "steps":1000})
+    before = action_frames(raw.writes)
+    request_id = send(bridge, "jog", {"source":"knob", "direction":"DOWN", "steps":50})
     pending = wait(bridge, lambda state: state["confirmation"] is not None)["confirmation"]
     assert "50 步" in "\n".join(pending["lines"])
-    assert opener.call_count == 1
+    assert action_frames(raw.writes) == before
     send(bridge, "confirm", {"id":pending["id"], "answer":True})
     state = idle(bridge)
-    assert state["arm_mode"] is None
-    assert_receipt(receipt(state, request_id), "clipped", 1000, 50)
-    assert b"PULSEZ 50 DOWN\r\n" in raw.writes
+    assert state["arm_mode"] is None and state["position"]["z_steps"] == 0
+    assert_receipt(receipt(state, request_id), "full", 50, 50)
+    assert action_frames(raw.writes)[len(before):] == expected_motion("PULSEZ 50 DOWN 50 0 1000", guarded_z=True)
 
 
 @pytest.mark.parametrize("extras", [
@@ -242,4 +261,4 @@ def test_labeled_entry_rejects_other_sources_or_non_knob_movements(station, extr
         send(bridge, "jog", dict(dict(dx=1,dy=0,steps=320), **extras))
     assert error.value.code == "INVALID_JOG"
     assert bridge.snapshot()["arm_mode"] is None
-    assert not opener.called and not raw.writes
+    assert not action_frames(raw.writes)

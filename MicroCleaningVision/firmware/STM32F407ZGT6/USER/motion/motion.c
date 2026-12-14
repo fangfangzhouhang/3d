@@ -24,6 +24,10 @@ static StepperAxis_t axes[MOTION_AXIS_COUNT];
 static StepperTiming_t requested_timing;
 static MotionResult_t init_result = MOTION_NOT_INITIALIZED;
 
+/* A conservative pulse budget, not a measurement. Only a whole, successful
+ * ascent earns credit. Cold boot and interrupted Z motion leave none. */
+static volatile uint32_t z_credit;
+
 static uint32_t lock_motion(void)
 {
   uint32_t mask = __get_PRIMASK();
@@ -72,7 +76,8 @@ static void complete_if_idle(void)
     Safety_CompleteMotion();
   }
 }
-static void prepare_axis(MotionAxis_t axis, uint32_t pulses, MotionDirection_t direction)
+static void prepare_axis(MotionAxis_t axis, uint32_t pulses, MotionDirection_t direction,
+                         SafetyZLimit_t monitored_limit)
 {
   bool high;
   if (axis == MOTION_Z) {
@@ -82,8 +87,7 @@ static void prepare_axis(MotionAxis_t axis, uint32_t pulses, MotionDirection_t d
   } else {
     high = direction == MOTION_FWD ? BOARD_X_DIR_FWD_HIGH != 0u : BOARD_X_DIR_REV_HIGH != 0u;
   }
-  StepperAxis_Prepare(&axes[axis], pulses, direction, high, direction_limit(axis, direction),
-                      requested_timing);
+  StepperAxis_Prepare(&axes[axis], pulses, direction, high, monitored_limit, requested_timing);
 }
 
 MotionResult_t Motion_Init(void)
@@ -110,7 +114,8 @@ MotionResult_t Motion_Init(void)
   return init_result;
 }
 
-MotionResult_t Motion_StartAxis(MotionAxis_t axis, uint32_t pulses, MotionDirection_t direction)
+static MotionResult_t start_axis(MotionAxis_t axis, uint32_t pulses, MotionDirection_t direction,
+                                 bool bounded_down, uint32_t z_before, uint32_t z_floor, uint32_t z_cap)
 {
   uint32_t mask;
   SafetyZLimit_t limit;
@@ -123,20 +128,33 @@ MotionResult_t Motion_StartAxis(MotionAxis_t axis, uint32_t pulses, MotionDirect
     return MOTION_INVALID_ARGUMENT;
   }
 
-  limit = direction_limit(axis, direction);
+  /* Reuse the raw UP interlock at start and on BOTH timer edges, even
+   * during descent. Dual-sensor installations retain directional escape. */
+  limit = bounded_down ? SAFETY_Z_LIMIT_UP : direction_limit(axis, direction);
   mask = lock_motion();
   result = motion_permit_result();
   if (result == MOTION_OK) {
     if (axes[axis].status.busy) {
       result = MOTION_BUSY;
-    } else if (limit != SAFETY_Z_LIMIT_NONE &&
-               SafetyInputs_ZLimitInstallation(limit) != SAFETY_SENSOR_PRESENT) {
+    } else if ((limit != SAFETY_Z_LIMIT_NONE &&
+                SafetyInputs_ZLimitInstallation(limit) != SAFETY_SENSOR_PRESENT) ||
+               (bounded_down &&
+                SafetyInputs_ZLimitInstallation(SAFETY_Z_LIMIT_DOWN) != SAFETY_SENSOR_ABSENT)) {
       result = MOTION_LIMIT_UNAVAILABLE;
     } else if (SafetyInputs_ZLimitRawActive(limit)) {
       result = MOTION_LIMIT_TRIGGERED;
       SafetyInputs_ReportZLimitFault(limit);
+    } else if (bounded_down &&
+               (z_before > BOARD_MOTION_MAX_PULSES || z_floor > z_before ||
+                pulses > z_before - z_floor || z_cap > BOARD_MOTION_MAX_PULSES || pulses > z_cap)) {
+      result = MOTION_LIMIT_UNAVAILABLE;
+    } else if (bounded_down && z_before > z_credit) {
+      result = MOTION_Z_REFERENCE;
     } else if (Safety_BeginMotion()) {
-      prepare_axis(axis, pulses, direction);
+      /* Reserve before the first edge, discard any surplus over the bridge
+       * ledger, and never refund a partial or interrupted transaction. */
+      if (bounded_down) z_credit = z_before - pulses;
+      prepare_axis(axis, pulses, direction, limit);
       StepperAxis_Start(&axes[axis]);
     } else {
       result = MOTION_SAFETY_BLOCKED;
@@ -144,6 +162,17 @@ MotionResult_t Motion_StartAxis(MotionAxis_t axis, uint32_t pulses, MotionDirect
   }
   unlock_motion(mask);
   return result;
+}
+
+MotionResult_t Motion_StartAxis(MotionAxis_t axis, uint32_t pulses, MotionDirection_t direction)
+{
+  return start_axis(axis, pulses, direction, false, 0u, 0u, 0u);
+}
+
+MotionResult_t Motion_StartBoundedDown(uint32_t pulses, uint32_t z_before,
+                                       uint32_t z_floor, uint32_t z_cap)
+{
+  return start_axis(MOTION_Z, pulses, MOTION_DOWN, true, z_before, z_floor, z_cap);
 }
 
 MotionResult_t Motion_StartXY(uint32_t x_pulses, MotionDirection_t x_direction,
@@ -170,10 +199,10 @@ MotionResult_t Motion_StartXY(uint32_t x_pulses, MotionDirection_t x_direction,
   if (result == MOTION_OK && !Safety_BeginMotion()) result = MOTION_SAFETY_BLOCKED;
   if (result == MOTION_OK) {
     if (x_pulses != 0u) {
-      prepare_axis(MOTION_X, x_pulses, x_direction);
+      prepare_axis(MOTION_X, x_pulses, x_direction, SAFETY_Z_LIMIT_NONE);
     }
     if (y_pulses != 0u) {
-      prepare_axis(MOTION_Y, y_pulses, y_direction);
+      prepare_axis(MOTION_Y, y_pulses, y_direction, SAFETY_Z_LIMIT_NONE);
     }
     /* Both directions and counters are set before either counter runs. */
     if (x_pulses != 0u) {
@@ -194,6 +223,7 @@ void Motion_StopAxis(MotionAxis_t axis)
     return;
   }
   mask = lock_motion();
+  if (axis == MOTION_Z && axes[axis].status.busy) z_credit = 0u;
   StepperAxis_Stop(&axes[axis], MOTION_STOP_REQUEST);
   complete_if_idle();
   unlock_motion(mask);
@@ -208,6 +238,7 @@ static void stop_all(MotionStopReason_t reason)
   }
   mask = lock_motion();
   Safety_DisarmMotion();
+  if (axes[MOTION_Z].status.busy || reason == MOTION_STOP_SAFETY_FAULT) z_credit = 0u;
   for (i = 0; i < MOTION_AXIS_COUNT; ++i) {
     StepperAxis_Stop(&axes[i], reason);
   }
@@ -273,8 +304,21 @@ bool Motion_GetStatus(MotionAxis_t axis, MotionStatus_t *status)
 MotionLimits_t Motion_GetLimits(void)
 {
   MotionLimits_t limits;
+  StepperAxis_t *z = &axes[MOTION_Z];
+  uint32_t mask = lock_motion();
   limits.z_up = SafetyInputs_ZLimitRawActive(SAFETY_Z_LIMIT_UP);
   limits.z_down = SafetyInputs_ZLimitRawActive(SAFETY_Z_LIMIT_DOWN);
+  /* A foreground sample can see a limit excursion entirely between timer
+   * callbacks. Act on the same snapshot we publish, never wait for another
+   * edge. With two physical sensors, retain directional escape as before. */
+  if (z->status.busy &&
+      ((z->leading_limit == SAFETY_Z_LIMIT_UP && limits.z_up) ||
+       (z->leading_limit == SAFETY_Z_LIMIT_DOWN && limits.z_down))) {
+    SafetyInputs_RecordZLimitStop(z->leading_limit);
+    z_credit = 0u;
+    StepperAxis_Stop(z, MOTION_STOP_LIMIT);
+  }
+  unlock_motion(mask);
   return limits;
 }
 
@@ -297,10 +341,21 @@ void Motion_OnTimerElapsed(TIM_HandleTypeDef *timer)
     return;
   }
   /* Each timer honors a software fault latched by any axis or the foreground. */
-  if (!Safety_IsExecuting()) {
+  if (!Safety_MotorPower().present || !Safety_IsExecuting()) {
+    if (axis == &axes[MOTION_Z]) z_credit = 0u;
     StepperAxis_Stop(axis, MOTION_STOP_SAFETY_FAULT);
     return;
   }
   StepperAxis_OnTimerUpdate(axis);
-  if (!axis->status.busy) complete_if_idle();
+  if (!axis->status.busy) {
+    if (axis == &axes[MOTION_Z]) {
+      if (axis->status.stop_reason != MOTION_STOP_TARGET) {
+        z_credit = 0u;
+      } else if (axis->status.direction == MOTION_UP) {
+        uint32_t total = z_credit + axis->status.completed_pulses;
+        z_credit = total > BOARD_MOTION_MAX_PULSES ? BOARD_MOTION_MAX_PULSES : total;
+      }
+    }
+    complete_if_idle();
+  }
 }

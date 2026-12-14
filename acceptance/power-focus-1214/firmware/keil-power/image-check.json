@@ -1,0 +1,23 @@
+{
+  "file": "MicroCleaningVision_F407_Stage332A.hex",
+  "sha256": "c137d492a60bf147c1c752dae813fed95491759315eb9826b2cd4a754cad5d8c",
+  "size": 89082,
+  "records": 1982,
+  "flash_data_bytes": 31652,
+  "minimum_address": "0x8000000",
+  "maximum_address": "0x8007ba3",
+  "initial_SP": "0x20003318",
+  "reset_vector": "0x80002d5",
+  "checksums_ok": true,
+  "eof_ok": true,
+  "protocol_strings": [
+    "POWER=%u LOSS=%lu",
+    "POWER_OFF",
+    "Z_REFERENCE",
+    "MCV1|INFO",
+    "BOOT="
+  ],
+  "axf_sha256": "5a968285c9039b1d76045e478a449bd9271356c140eb8a11bf7c21ac1e683547",
+  "load_bytes_compared": 31652,
+  "inputs_verified": 136
+}

@@ -1,0 +1,76 @@
+{
+  "branch": "integration/kiosk-six-step-power-focus-20261214",
+  "base": "fee6c5640b15300e0282ed507fa43ebb9b9d968a",
+  "scope": "OFFLINE_TARGETED",
+  "release_commit": "git rev-parse HEAD at this delivery",
+  "source_sha256": "56fe17c1560a2cca337b47bca741480c334974861fe927f98722f26c607896a1",
+  "application_inputs": 798,
+  "python": {
+    "modules": 25,
+    "tests": 403,
+    "subtests": 116,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "baseline_retained": 391,
+    "expanded": 6,
+    "new": 6
+  },
+  "node": {
+    "suites_invoked": 7,
+    "tests": 48,
+    "passed": 48,
+    "earlier_attempt": "47/48, missing READY URL in simulated fixture, cause unresolved"
+  },
+  "browser_flows": [
+    "focus-first",
+    "legacy"
+  ],
+  "historical_probes": {
+    "races": 7,
+    "upper": 3
+  },
+  "independent": {
+    "scope": "offline component regression; excludes physical acceptance and release artifacts",
+    "checks": {
+      "input_copy": true,
+      "host": true,
+      "bridge": true,
+      "ui": true,
+      "busy": true,
+      "recovery": true,
+      "pending_upper": true,
+      "flat_focus": true,
+      "supplement": true,
+      "confirmation_baseline_observed": true
+    },
+    "counts": {
+      "host": 87,
+      "bridge": 37,
+      "ui": 18,
+      "supplement": 9
+    },
+    "input_sha256": "e3fe3a70295ad0bc5bb6ed452eb3972405c1b73b9a002ab972805b1bb32c4028",
+    "bridge_sha256": "139eb3492f4ad29807277e7bca84676cf311eb560a3a8b1270a9824cf72440db",
+    "passed": true
+  },
+  "firmware": {
+    "hex_sha256": "c137d492a60bf147c1c752dae813fed95491759315eb9826b2cd4a754cad5d8c",
+    "archive_sha256": "a778f2bbf7ced7eeaa20d267ca8e241c513742338a52e575c9bd9b7db1fdd542",
+    "load_bytes": 31652,
+    "keil_errors": 0,
+    "keil_warnings": 0,
+    "build_inputs": 136,
+    "host_inputs": 312,
+    "host_scenarios": 16,
+    "uart_config": "PASS"
+  },
+  "real_hardware": "NOT_PERFORMED",
+  "deployment": "NOT_PERFORMED",
+  "flashing": "NOT_PERFORMED",
+  "human_touch": "NOT_PERFORMED",
+  "muse_replay": "PENDING",
+  "algorithm_admission": "HOLD",
+  "soft_limit_template_enabled": false,
+  "lower_limit_fitted": false
+}

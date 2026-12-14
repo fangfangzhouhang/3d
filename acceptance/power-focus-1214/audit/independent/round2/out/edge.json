@@ -1,0 +1,151 @@
+{
+  "busy_at_restart": {
+    "zero": [
+      "Z_BUSY",
+      "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零"
+    ],
+    "after_zero": {
+      "armed": false,
+      "known": false,
+      "z": null,
+      "power": true,
+      "reason": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+      "error": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+      "up": false,
+      "margin": null
+    },
+    "arm": [
+      "Z_BUSY",
+      "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零"
+    ],
+    "after_arm": {
+      "armed": false,
+      "known": false,
+      "z": null,
+      "power": true,
+      "reason": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+      "error": "Z 轴仍在运动，禁止归零和武装，请停稳后核实位置并重新归零",
+      "up": false,
+      "margin": null
+    },
+    "unowned_busy_samples": 3,
+    "trace": [
+      "HELLO",
+      "MCV1|INFO",
+      "READZ",
+      "HELLO",
+      "MCV1|INFO",
+      "READZ",
+      "HELLO",
+      "MCV1|INFO",
+      "READZ"
+    ]
+  },
+  "transient_upper_during_confirmation": {
+    "reply": [
+      "CONFIRM_EXPIRED",
+      "确认已处理"
+    ],
+    "while_triggered": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": "Z 上限位已触发，本次确认已取消，请核实位置",
+      "up": true,
+      "margin": 158
+    },
+    "after": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": "Z 上限位已触发，本次确认已取消，请核实位置",
+      "up": false,
+      "margin": 158
+    },
+    "moves": [
+      "PULSEZ 175 UP"
+    ]
+  },
+  "persistent_upper_during_confirmation": {
+    "reply": [
+      "CONFIRM_EXPIRED",
+      "确认已处理"
+    ],
+    "after": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": "Z 上限位已触发，本次确认已取消，请核实位置",
+      "up": true,
+      "margin": 158
+    },
+    "moves": [
+      "PULSEZ 175 UP"
+    ]
+  },
+  "blank_focus": {
+    "prompts": [
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion"
+    ],
+    "after": {
+      "armed": true,
+      "known": true,
+      "z": 275,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 258
+    },
+    "moves": [
+      "PULSEZ 175 UP",
+      "PULSEZ 100 DOWN 175 17 113",
+      "PULSEZ 5 UP",
+      "PULSEZ 20 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP"
+    ],
+    "focus": {
+      "status": "low_confidence",
+      "Z_focus": null,
+      "reason": "coarse_flat_curve",
+      "message": "焦点置信度低，请重试或人工跳过",
+      "z_steps": 275
+    },
+    "skip": {
+      "status": "skipped",
+      "Z_focus": null,
+      "reason": "operator_skip",
+      "message": "已人工跳过对焦，扫描将保持当前 Z 高度",
+      "z_steps": 275,
+      "previous": {
+        "status": "low_confidence",
+        "reason": "coarse_flat_curve",
+        "message": "焦点置信度低，请重试或人工跳过",
+        "attempt_id": "65b9642662595ce6093a0ac7",
+        "record": "focus/65b9642662595ce6093a0ac7.json",
+        "record_sha256": "a87c71f53956497cb6d4db70ffb9ae14e43c4fad093535e96c9a59a6e5425eb0"
+      }
+    }
+  }
+}

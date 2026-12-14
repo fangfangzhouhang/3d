@@ -1,0 +1,33 @@
+{
+  "base": "fee6c5640b15300e0282ed507fa43ebb9b9d968a",
+  "source": "index",
+  "source_sha256": "56fe17c1560a2cca337b47bca741480c334974861fe927f98722f26c607896a1",
+  "started": "2026-12-14T09:26:21.022739+00:00",
+  "part": "browser",
+  "hardware": "NOT_PERFORMED",
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "guard_sha256": "46232b29477fa31f59a491837bab0ed72351c926b60c424f4279cf56967da44b",
+  "runs": [
+    {
+      "name": "browser.tap",
+      "argv": [
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "webui/qa/test-z-soft-limit.mjs",
+        "webui/qa/test-live-fullscreen.mjs",
+        "webui/qa/test-real-jog-console.mjs",
+        "webui/qa/test-ui-merge-live.mjs",
+        "webui/qa/test-scale-scan-nav.mjs",
+        "webui/qa/test-touch-knob.mjs",
+        "webui/qa/test-touch-knob-bridge.mjs"
+      ],
+      "status": "failed",
+      "exit_code": 1,
+      "sha256": "27a523de3c6993275cfacfe4e51080783c0b627e91fd4a71c8933432d05676fc"
+    }
+  ],
+  "node": "v24.15.0",
+  "playwright": "1.62.1",
+  "browser": "msedge.exe"
+}

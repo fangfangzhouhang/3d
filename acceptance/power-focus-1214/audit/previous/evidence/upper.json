@@ -1,0 +1,479 @@
+[
+  {
+    "mode": "on",
+    "wire": [
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "ARM",
+        "ARMED"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "PULSEZ 1 UP",
+        "STEPZ_START N=1 UP"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "MCV1|STATUS",
+        "MCV1|STATUS|ESTOP=UNKNOWN|PUMP=NOT_ENABLED|SAFETY=FAULT_LATCHED|FAULTS=00000008|VALVE=NOT_ENABLED|FLUID=IDLE|LAST=00000008"
+      ],
+      [
+        "STOP",
+        "STEP_STOPPED"
+      ]
+    ],
+    "final": {
+      "armed": false,
+      "arm_mode": null,
+      "busy": false,
+      "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障",
+      "position": {
+        "format": "stage2-position-v0",
+        "known": false,
+        "x_steps": null,
+        "y_steps": null,
+        "z_steps": null,
+        "zero_set_at": "2026-12-13T17:37:26.827632+00:00",
+        "updated_at": "2026-12-13T17:37:26.938324+00:00",
+        "last_run_id": "769379bcb3dcab5a21e9f25d",
+        "note": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+        "status": "POSITION_UNCERTAIN",
+        "pending_motion": {
+          "motion_id": "motion_71878bcc5415",
+          "run_id": "jog_9586d94f0ae542b28d1de8b892828d83",
+          "lines": [
+            "PULSEZ 1 UP"
+          ],
+          "before_steps": [
+            0,
+            0
+          ],
+          "expected_steps": [
+            0,
+            0
+          ],
+          "started_at": "2026-12-13T17:37:26.920123+00:00",
+          "reference_epoch": "ba25bad4102e4e20bd5c1b7d0c249a1e",
+          "before_z_steps": 0,
+          "expected_z_steps": 1
+        },
+        "reference_epoch": "ba25bad4102e4e20bd5c1b7d0c249a1e",
+        "coordinate_frame": "stage2_steps_from_human_zero",
+        "z_mm": null
+      },
+      "z_soft_limit": {
+        "enabled": true,
+        "ready": false,
+        "reason": "Z 位置未知，请核实最低点并重新人工归零；下行余量未知",
+        "remaining_steps": null,
+        "floor_steps": 0,
+        "max_down_steps": 100
+      },
+      "motor_power": null,
+      "motor_power_reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+      "z_limits": {
+        "up": null
+      },
+      "z_limit_fitted": {
+        "up": true,
+        "down": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "mode": "disabled",
+    "wire": [
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "ARM",
+        "ARMED"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "PULSEZ 1 UP",
+        "STEPZ_START N=1 UP"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "MCV1|STATUS",
+        "MCV1|STATUS|ESTOP=UNKNOWN|PUMP=NOT_ENABLED|SAFETY=FAULT_LATCHED|FAULTS=00000008|VALVE=NOT_ENABLED|FLUID=IDLE|LAST=00000008"
+      ],
+      [
+        "STOP",
+        "STEP_STOPPED"
+      ]
+    ],
+    "final": {
+      "armed": false,
+      "arm_mode": null,
+      "busy": false,
+      "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障",
+      "position": {
+        "format": "stage2-position-v0",
+        "known": false,
+        "x_steps": null,
+        "y_steps": null,
+        "z_steps": null,
+        "zero_set_at": "2026-12-13T17:37:27.059256+00:00",
+        "updated_at": "2026-12-13T17:37:27.173724+00:00",
+        "last_run_id": "3cad03352dadca79c9d75c28",
+        "note": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+        "status": "POSITION_UNCERTAIN",
+        "pending_motion": {
+          "motion_id": "motion_5c2ae9ffea53",
+          "run_id": "jog_5ba59c96cf714dcebd3f2e103e9f8515",
+          "lines": [
+            "PULSEZ 1 UP"
+          ],
+          "before_steps": [
+            0,
+            0
+          ],
+          "expected_steps": [
+            0,
+            0
+          ],
+          "started_at": "2026-12-13T17:37:27.153326+00:00",
+          "reference_epoch": "fa702ae8b11e475aa17614d1f2b76bc9",
+          "before_z_steps": 0,
+          "expected_z_steps": 1
+        },
+        "reference_epoch": "fa702ae8b11e475aa17614d1f2b76bc9",
+        "coordinate_frame": "stage2_steps_from_human_zero",
+        "z_mm": null
+      },
+      "z_soft_limit": {
+        "enabled": false,
+        "ready": false,
+        "reason": "Z 下限位未装，软件限位未启用；下行余量未知",
+        "remaining_steps": null,
+        "floor_steps": null,
+        "max_down_steps": null
+      },
+      "motor_power": null,
+      "motor_power_reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+      "z_limits": {
+        "up": null
+      },
+      "z_limit_fitted": {
+        "up": true,
+        "down": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "mode": "missing",
+    "wire": [
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "HELLO",
+        "STEP_OK v0.3"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "ARM",
+        "ARMED"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=0 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "PULSEZ 1 UP",
+        "STEPZ_START N=1 UP"
+      ],
+      [
+        "MCV1|INFO",
+        "MCV1|INFO|FW=3.3.3|BOOT=4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C4C|CAPS=XYZ,ARM1,DISARM,FLUID_OFF"
+      ],
+      [
+        "READZ",
+        "Z UP=0 DOWN=0 SENT=1 BUSY=0 POWER=1 LOSS=7"
+      ],
+      [
+        "MCV1|STATUS",
+        "MCV1|STATUS|ESTOP=UNKNOWN|PUMP=NOT_ENABLED|SAFETY=FAULT_LATCHED|FAULTS=00000008|VALVE=NOT_ENABLED|FLUID=IDLE|LAST=00000008"
+      ],
+      [
+        "STOP",
+        "STEP_STOPPED"
+      ]
+    ],
+    "final": {
+      "armed": false,
+      "arm_mode": null,
+      "busy": false,
+      "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障",
+      "position": {
+        "format": "stage2-position-v0",
+        "known": false,
+        "x_steps": null,
+        "y_steps": null,
+        "z_steps": null,
+        "zero_set_at": "2026-12-13T17:37:27.293830+00:00",
+        "updated_at": "2026-12-13T17:37:27.404092+00:00",
+        "last_run_id": "28c6e1155654eac1243a7486",
+        "note": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+        "status": "POSITION_UNCERTAIN",
+        "pending_motion": {
+          "motion_id": "motion_98f1c4f2ca0f",
+          "run_id": "jog_8a62de4e22ac4a4792482ea40d19b471",
+          "lines": [
+            "PULSEZ 1 UP"
+          ],
+          "before_steps": [
+            0,
+            0
+          ],
+          "expected_steps": [
+            0,
+            0
+          ],
+          "started_at": "2026-12-13T17:37:27.388090+00:00",
+          "reference_epoch": "7daa01d17da94a808d6623dfce79679d",
+          "before_z_steps": 0,
+          "expected_z_steps": 1
+        },
+        "reference_epoch": "7daa01d17da94a808d6623dfce79679d",
+        "coordinate_frame": "stage2_steps_from_human_zero",
+        "z_mm": null
+      },
+      "z_soft_limit": {
+        "enabled": false,
+        "ready": false,
+        "reason": "Z 下限位未装，软件限位未启用；下行余量未知",
+        "remaining_steps": null,
+        "floor_steps": null,
+        "max_down_steps": null
+      },
+      "motor_power": null,
+      "motor_power_reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+      "z_limits": {
+        "up": null
+      },
+      "z_limit_fitted": {
+        "up": true,
+        "down": false
+      }
+    },
+    "passed": true
+  }
+]

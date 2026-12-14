@@ -23,7 +23,7 @@
 #define BOARD_Z_DIR_UP_HIGH          SM_Z_DIR_INVERT
 #define BOARD_Z_DIR_DOWN_HIGH        (1u - SM_Z_DIR_INVERT)
 #define BOARD_Z_LIMIT_ACTIVE_HIGH    1u
-#define BOARD_ARM_ACTIVE_HIGH        0u
+#define BOARD_MOTOR_POWER_ACTIVE_HIGH 0u
 #define BOARD_LED_ACTIVE_HIGH        0u
 
 /* D4184 product specification, pending physical verification.

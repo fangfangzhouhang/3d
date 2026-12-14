@@ -1,4 +1,4 @@
-import { button, escape as e } from './components.js';
+import { button, escape as e, motorPower } from './components.js';
 import { KNOB_AXES, gearsForAxis } from './touch-knob.js';
 import { DEFAULT_XY_STEPS_PER_MM, Z_STEPS_PER_MM, validStepsPerMm } from './xy-scale.js';
 
@@ -125,7 +125,7 @@ export class KnobControls {
       this.cancelPending();
       this.knobJogReceipts.clear();
       this.zReferenceKnown = false;
-    } else if (this.embedded && (wentOffline || this.contextBlocked)) {
+    } else if (this.embedded && (wentOffline || this.contextBlocked || motorPower(nextState).blocked)) {
       this.cancelPending({ pause: this.jogSendPaused });
     }
     this.zReferenceKnown = Boolean(nextState.position?.known && (Number.isInteger(nextState.position.z_steps)
@@ -162,6 +162,8 @@ export class KnobControls {
     if (!this.online || !s || this.disposed || !['real', 'mock'].includes(s.mode)) return '桥未连接';
     if (s.stopped) return '已停止：请先复位或人工归零';
     if (this.contextBlocked) return '请先结束微调或退出处理台';
+    const power = motorPower(s);
+    if (power.blocked) return power.label;
     if (s.busy || s.confirmation || this.sending) return '正在执行操作，请稍候';
     if (!this._positionKnownForAxis(s, axis)) return axis === 'Z'
       ? 'Z 位置未知：请在最低点人工归零' : '位置未知：请先人工归零';
@@ -178,7 +180,7 @@ export class KnobControls {
   _syncKnobState() {
     const s = this.state;
     const online = this.online && Boolean(s) && !this.disposed;
-    const enabled = online && !this.contextBlocked;
+    const enabled = online && !this.contextBlocked && !motorPower(s).blocked;
     const mode = online ? s.mode : 'offline';
     const allowMock = online && s.mode === 'mock';
     this.knob.data = {
@@ -202,8 +204,10 @@ export class KnobControls {
 
   async send(intent, args = {}, { onFailure = null, jogRow = null } = {}) {
     if (this.disposed) return false;
-    if (!this.online || !this.state) {
-      this._notify('桥未连接，未发送操作');
+    const power = motorPower(this.state, this.online);
+    const blocked = power.blocked && (intent === 'arm' || intent === 'jog');
+    if (!this.online || !this.state || blocked) {
+      this._notify((this.online && blocked ? power.label : '桥未连接') + '，未发送操作');
       onFailure?.();
       this._syncKnobState();
       return false;
@@ -234,7 +238,9 @@ export class KnobControls {
       });
       const result = await response.json();
       if (!response.ok) {
-        throw new Error([result.error, result.message].filter(Boolean).join(' · ') || '请求失败');
+        const error = new Error([result.error, result.message].filter(Boolean).join(' · ') || '请求失败');
+        if (intent === 'jog' && args.direction === 'DOWN' && result.message) error.operatorMessage = result.message;
+        throw error;
       }
       if (intent === 'arm' && this.state?.session === session && this.cancelVersion === cancelVersion) {
         this.jogSendPaused = false;
@@ -245,7 +251,7 @@ export class KnobControls {
     } catch (error) {
       if (jogRequest?.settled) return true;
       this.knobJogReceipts.delete(requestId);
-      this._notify(error.message || '请求未完成');
+      this._notify(error.operatorMessage || error.message || '请求未完成');
       this._recordLog(`桥拒绝 (${intent})：${error.message || '未知错误'}`);
       // Restore before clearing sending, so settlement cannot flush another job
       // and replace the failed job's recovery identity.
@@ -266,6 +272,7 @@ export class KnobControls {
 
   _renderControls() {
     const s = this.state || {};
+    const power = motorPower(s, this.online);
     const snap = this.knob.data;
     const modeTag = this.root.querySelector('[data-mode-tag]');
     const connTag = this.root.querySelector('[data-conn-tag]');
@@ -314,8 +321,8 @@ export class KnobControls {
       const posKnown = Boolean(s.position?.known);
       this._setMarkup(actionsHost, [
         button('人工归零', 'zero', {}, '', blocked),
-        button('武装（持续）', 'arm', { mode: 'session' }, s.arm_mode === 'session' ? 'selected' : 'primary', blocked || stopped || !posKnown || s.armed),
-        button('一次性武装', 'arm', {}, s.arm_mode === 'once' ? 'selected' : '', blocked || stopped || !posKnown || s.armed),
+        button('武装（持续）', 'arm', { mode: 'session' }, s.arm_mode === 'session' ? 'selected' : 'primary', blocked || stopped || !posKnown || s.armed || power.blocked, power.blocked ? power.label : ''),
+        button('一次性武装', 'arm', {}, s.arm_mode === 'once' ? 'selected' : '', blocked || stopped || !posKnown || s.armed || power.blocked, power.blocked ? power.label : ''),
         button('解除武装', 'disarm', {}, '', offline || busy || !s.armed),
         button('复位', 'reset', {}, '', offline || busy || !stopped),
       ].join(''));
@@ -372,8 +379,8 @@ export class KnobControls {
         ['旋钮禁用态', snap.disabled ? snap.disabledReasonText : '可用 (就绪)'],
       ];
       const shown = this.embedded ? [
-        ['武装状态', s.armed ? (s.arm_mode === 'session' ? '持续武装' : '一次性武装') : '未武装'],
-        ...(s.arm_mode === 'session' ? [['空闲剩余', s.arm_idle_remaining_s + ' 秒']] : []),
+        ['武装状态', power.blocked ? '禁止武装' : s.armed ? (s.arm_mode === 'session' ? '持续武装' : '一次性武装') : '未武装'],
+        ...(!power.blocked && s.arm_mode === 'session' ? [['空闲剩余', s.arm_idle_remaining_s + ' 秒']] : []),
         ['累计丢格', this.droppedDetents + ' 格'],
         ['计数边界 / 吞格', boundary],
       ] : items;

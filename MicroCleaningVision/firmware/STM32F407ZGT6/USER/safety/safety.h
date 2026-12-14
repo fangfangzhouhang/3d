@@ -34,7 +34,8 @@ enum {
   SAFETY_FAULT_INVALID_ACTION = 1u << 6,
   SAFETY_FAULT_INPUT_CONFIG  = 1u << 7,
   SAFETY_FAULT_MOTION_INIT   = 1u << 8,
-  SAFETY_FAULT_FLUID         = 1u << 9
+  SAFETY_FAULT_FLUID         = 1u << 9,
+  SAFETY_FAULT_MOTOR_POWER   = 1u << 10
 };
 
 enum {
@@ -60,6 +61,15 @@ void Safety_Init(bool motion_ready);
 
 /** Stop axes and devices when pending; update diagnostics. Foreground only. */
 void Safety_Service(uint32_t now_ms);
+
+typedef struct {
+  bool present;
+  uint32_t losses;
+} SafetyMotorPower_t;
+
+/** Snapshot active-low isolated power sense and detected falling power events.
+ * Timer ISR or foreground. Recovery is debounced and never grants ARM. */
+SafetyMotorPower_t Safety_MotorPower(void);
 
 /** Check the unconsumed, unexpired ARM grant. */
 SafetyPermit_t Safety_CheckMotionPermit(void);

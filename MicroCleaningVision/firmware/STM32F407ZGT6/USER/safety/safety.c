@@ -4,6 +4,7 @@
  */
 #include "safety.h"
 
+#include "board_io.h"
 #include "devices.h"
 #include "motion.h"
 #include "main.h"
@@ -12,7 +13,13 @@
 #define CONTINUING_FAULTS (SAFETY_FAULT_DRIVER_ALARM | SAFETY_FAULT_MOTION | \
                            SAFETY_FAULT_SENSOR | SAFETY_FAULT_COMMUNICATION | SAFETY_FAULT_FLUID)
 #define RUNTIME_FAULTS (CONTINUING_FAULTS | SAFETY_FAULT_Z_LIMIT_UP | \
-                        SAFETY_FAULT_Z_LIMIT_DOWN | SAFETY_FAULT_INVALID_ACTION)
+                        SAFETY_FAULT_Z_LIMIT_DOWN | SAFETY_FAULT_INVALID_ACTION | \
+                        SAFETY_FAULT_MOTOR_POWER)
+
+#define MOTOR_POWER_SETTLE_MS 100u
+static SafetyMotorPower_t power;
+static bool power_candidate;
+static uint32_t power_since;
 
 static volatile SafetyState_t state = SAFETY_UNINITIALIZED;
 static uint32_t faults;
@@ -53,6 +60,56 @@ void Safety_Init(bool motion_ready)
   unlock_safety(mask);
 }
 
+/* All access is serialized with the motion timers. Loss has no debounce.
+ * A short open circuit sampled in an ISR remains visible after recovery.
+ * No GPIO writes to PC3; the existing pull-up represents off when open. */
+static bool check_power_locked(void)
+{
+  if (state == SAFETY_UNINITIALIZED ||
+      (faults & SAFETY_FAULT_INPUT_CONFIG) != 0u || !BoardIO_MotorPowerRaw()) {
+    power_candidate = false;
+    if (power.present) {
+      power.present = false;
+      ++power.losses;
+      if (state == SAFETY_EXECUTING || Motion_IsBusy(MOTION_X) ||
+          Motion_IsBusy(MOTION_Y) || Motion_IsBusy(MOTION_Z)) {
+        if (Motion_IsBusy(MOTION_Z)) {
+          if (SafetyInputs_ZLimitRawActive(SAFETY_Z_LIMIT_UP)) {
+            SafetyInputs_RecordZLimitStop(SAFETY_Z_LIMIT_UP);
+          }
+          if (SafetyInputs_ZLimitInstallation(SAFETY_Z_LIMIT_DOWN) == SAFETY_SENSOR_PRESENT &&
+              SafetyInputs_ZLimitRawActive(SAFETY_Z_LIMIT_DOWN)) {
+            SafetyInputs_RecordZLimitStop(SAFETY_Z_LIMIT_DOWN);
+          }
+        }
+        Safety_ReportFault(SAFETY_FAULT_MOTOR_POWER);
+      }
+      /* Withdraw an idle grant too. Clear Z credit even if no axis is moving.
+       * Stop both XY timers at the first observed edge, not on the next poll. */
+      Motion_StopAllForSafety();
+    }
+  } else if (!power.present) {
+    uint32_t now = HAL_GetTick();
+    if (!power_candidate) {
+      power_since = now;
+      power_candidate = true;
+    } else if ((uint32_t)(now - power_since) >= MOTOR_POWER_SETTLE_MS) {
+      power.present = true;
+    }
+  }
+  return power.present;
+}
+
+SafetyMotorPower_t Safety_MotorPower(void)
+{
+  uint32_t mask = lock_safety();
+  SafetyMotorPower_t result;
+  check_power_locked();
+  result = power;
+  unlock_safety(mask);
+  return result;
+}
+
 static void expire_authorization(uint32_t now_ms)
 {
   if (state == SAFETY_AUTHORIZED &&
@@ -64,7 +121,7 @@ SafetyPermit_t Safety_CheckMotionPermit(void)
   uint32_t mask = lock_safety();
   SafetyPermit_t permit;
   expire_authorization(HAL_GetTick());
-  permit = state == SAFETY_AUTHORIZED ? SAFETY_PERMIT_GRANTED : SAFETY_PERMIT_BLOCKED;
+  permit = check_power_locked() && state == SAFETY_AUTHORIZED ? SAFETY_PERMIT_GRANTED : SAFETY_PERMIT_BLOCKED;
   unlock_safety(mask);
   return permit;
 }
@@ -74,7 +131,7 @@ bool Safety_BeginMotion(void)
   uint32_t mask = lock_safety();
   bool granted;
   expire_authorization(HAL_GetTick());
-  granted = state == SAFETY_AUTHORIZED;
+  granted = check_power_locked() && state == SAFETY_AUTHORIZED;
   if (granted) state = SAFETY_EXECUTING;
   unlock_safety(mask);
   return granted;
@@ -124,6 +181,8 @@ void Safety_Service(uint32_t now_ms)
     unlock_safety(mask);
     return;
   }
+  check_power_locked();
+  (void)Motion_GetLimits(); /* Immediate foreground Z interlock between timer edges. */
   expire_authorization(now_ms);
   shutdown = safe_actions_pending;
   safe_actions_pending = false;
@@ -141,6 +200,9 @@ void Safety_Service(uint32_t now_ms)
 static uint32_t active_faults_locked(void)
 {
   uint32_t active = continuing_faults;
+  if ((faults & SAFETY_FAULT_MOTOR_POWER) != 0u && !check_power_locked()) {
+    active |= SAFETY_FAULT_MOTOR_POWER;
+  }
   if ((faults & SAFETY_FAULT_Z_LIMIT_UP) != 0u &&
       SafetyInputs_ZLimitRawActive(SAFETY_Z_LIMIT_UP)) {
     active |= SAFETY_FAULT_Z_LIMIT_UP;
@@ -212,7 +274,7 @@ bool Safety_AuthorizeMotion(void)
   uint32_t now_ms = HAL_GetTick();
   bool authorized;
   expire_authorization(now_ms);
-  authorized = state == SAFETY_DISARMED && !safe_actions_pending &&
+  authorized = check_power_locked() && state == SAFETY_DISARMED && !safe_actions_pending &&
                !Motion_IsBusy(MOTION_X) && !Motion_IsBusy(MOTION_Y) && !Motion_IsBusy(MOTION_Z);
   if (authorized) {
     authorized_at = now_ms;
@@ -236,6 +298,7 @@ SafetyStatus_t Safety_GetStatus(void)
   SafetyStatus_t status;
   uint32_t mask = lock_safety();
   expire_authorization(HAL_GetTick());
+  check_power_locked();
   status.state = state;
   status.faults = faults;
   status.active_faults = active_faults_locked();

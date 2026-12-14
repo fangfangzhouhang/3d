@@ -1,0 +1,611 @@
+{
+  "scope": "Isolated browser UI contract with intercepted requests and a labelled resolution chart. No physical camera, hardware, bridge or file-saving backend.",
+  "cases": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "deviceScaleFactor": 1,
+      "status": "passed",
+      "noSignal": [
+        "camera-closed",
+        "ordinary-mock",
+        "real-mode-fallback",
+        "mock-with-wrong-evidence",
+        "missing-frame",
+        "stream-replaced",
+        "undecodable-png",
+        "bridge-offline",
+        "manual-bridge-offline"
+      ],
+      "inputs": {
+        "index.html": "4ce4766830985b0805aa6daeefcaff23551ebaf45d7d78bd441a36d8bb8be67d",
+        "tokens.css": "005ba3e52fc2e378603148dec570f5cd4345b6656aa00ccccc1cf2ae7b6a2966",
+        "annotation.css": "aaa535d7a12fca28bdac60c4aa72e0395009ce3c321147fa15cd6b95cac04749",
+        "styles.css": "63ba642b4d763d7d524fc52c6c24288265687d175edbf4df2ceb8b837f1879e5",
+        "delta8.css": "8ac2dc42e5b753aca58e131f518d1c33252ea3a6e9faa12a96cb501a5cd822f7",
+        "treatment.css": "e54f76c749fbf4c982778ed6c63e29a9e0015c54ef75593e3a94fab1d8e3b8ba",
+        "slide-align.css": "d97f43156eab1ca947397d531ab80c5b129b3f8b2eec554fba0aaf4c8c3eb830",
+        "manual-control.css": "43beaad87ce795751d219dcd8e62e2073bb9ce52199aec94659e011698bfe6dd",
+        "touch-knob.css": "dac84dae6500fb66ee375648cea454e449c7ddc778911992c8acaced50afdc4d",
+        "knob-test.css": "9d38adf62d77575bf1ebfcaa1d023bb2c8c21101920caa533f7760a405eab62e",
+        "app.js": "ff61b64e7494454d6a961fd1de57ff5188738a5df81406ce228a804b7e1c8704",
+        "six-step.js": "cf032f84c414ecac3597a83b3d1accea343d5e4febd80d6de7a5f2e88155a779",
+        "components.js": "13ae61e60624d18000ee0b7558fe4c1569f3c4b4640f36f3fc4552014b30c8bf",
+        "pages.js": "428054384e8489edc032998db1a51fb9cb1ccbe5b779ba105c3051ba6784dd9f",
+        "loop.js": "6985b60eede7e27dbf190f40949f7b6a09bb5ec76b0cc4700951a11ba8c7c269",
+        "slide-align.js": "9f2a16214abc5f3eb6e0fc33287cacf0d0f5b64b2e79790b3e8743fa39561edc",
+        "treatment.js": "4f79f45994aeadb47f413e3b2b7835658453f5319aaf45367fa91ead579e101d",
+        "flow.js": "1f2159de50be14899b87dfdf251e48672b77a35d95e4b09a05adbd989f5a43d1",
+        "camera-view.js": "5100a6f30117e0208a389badc5e6ef9697976906321c3e6f78f391df51cd6634",
+        "live-view.js": "f07f298d8fe51470eca5ad733f6d333b78eebf6aca3f08ef295bf5c074c94310",
+        "annotation.js": "b2ea13381a607e3be3bd3bb81bc1933b3dbb1df2ba4318bc77d955a1a4cf4e7a",
+        "motion.js": "8335e51f934fe58c24a9cdb8cf3b50abf85ec213df493447cd3ae0725be18720",
+        "xy-scale.js": "9d053fd76101250c462558671f7e1a2991bfe09512239f9301bb6279be0de3bd",
+        "adjust.js": "70608807d52d6d27a9ed48563e7ca555080809814ceaa117c7354f17d974fdb2",
+        "generated/xy-scale-constants.js": "8af958ceb05ff78e5d859326b382f7be7ea7c9bb2478b27a8d30fe951f62261c",
+        "target-shapes.js": "5b40ac303ac94e4b1283502c826fa42ee62daf6a62f1a52b5ec05df23fe9a9fb",
+        "dataset-upload.js": "da869405181037e8b65d7e39f97167917eea68b0a20ab3653f277f406144529b",
+        "shape-geometry.js": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+        "light-controls.js": "26cb5c7fadb686820b5479e9c6a183ab448c00e39745a86280a69c4630bdbc84",
+        "dataset-capture-panel.js": "367d04932f0c03624f6e7777fe3d04a2eb513230c6b96ee4e3739ab5e772c66f",
+        "manual-control.js": "b932f9fa977971024e580fd52b910f9ca31772efa8dc973b9db1c2bc99c22683",
+        "knob-controls.js": "5121dbf7b1878f99fd62b6a5abca79360e2ea4913631d93e6f0cd6931fa5affb",
+        "touch-knob.js": "9abefb473bf409119f4e4feb1c1ba3c6d364a5af499ec13caf3d4a812e0c89e2"
+      },
+      "errors": [],
+      "rejected": [],
+      "requests": [
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 39
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 73
+          },
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 503
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 74
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 42
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 81
+          },
+          "status": 200
+        }
+      ],
+      "screenshots": {
+        "800x480-entry.png": "28e43b5994fe24bddeeee56dcaea46e848deb46503f40907b51976754002098f",
+        "800x480-no-signal.png": "a4ededd5bb2770d9a965a94079a21d9e612024b00226a30791cd55682ff5ab84",
+        "800x480-offline-chart-fixture.png": "c98b2f7a8ebc94b1d644d03f9554ffc1b71dcc29e12481d003480c9545063076",
+        "800x480-no-signal-after-loss.png": "35fe62f60df8626cfaef1be94fc3eef8d909dd5a68dd80b5cf7777e52d8b8322",
+        "800x480-manual-chart-fixture.png": "d69cbaa06cee66f2afdff8e177ff8df1a635854bc26eee9531db863c8161bf0a"
+      },
+      "capture": [
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 503,
+          "feedback": "保存失败"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        }
+      ],
+      "entryLabels": [
+        {
+          "text": "全屏",
+          "width": 62,
+          "height": 56,
+          "textWidth": 28,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "数据采集",
+          "width": 90,
+          "height": 56,
+          "textWidth": 56,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "controls": {
+        "modal": true,
+        "complete": true,
+        "controls": 3,
+        "allReachable": true,
+        "onlyExpected": true,
+        "headerBlocked": true
+      },
+      "fullscreenLabels": [
+        {
+          "text": "退出",
+          "width": 54,
+          "height": 54,
+          "textWidth": 28,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "亮度",
+          "width": 32,
+          "height": 23,
+          "textWidth": 32,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "拍照",
+          "width": 126,
+          "height": 44,
+          "textWidth": 36,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "tabInModal": true,
+      "chart": {
+        "fit": "contain",
+        "opacity": "1",
+        "width": 718.5964912280701,
+        "height": 480,
+        "x": 40.70175438596493,
+        "y": 0,
+        "scale": 0.7017543859649122,
+        "corners": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ]
+      },
+      "lightTail": 73,
+      "datasetToggleReachable": true,
+      "touchEntryExit": true,
+      "stateChangeReturns": [
+        "disarmed",
+        "upperLimit",
+        "busy",
+        "powerLost",
+        "powerUnknown"
+      ],
+      "workflowReturn": {
+        "route": "work",
+        "step": 1,
+        "origin": null,
+        "armed": false,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 73
+      },
+      "mouseDuringFrames": true,
+      "manualReturn": {
+        "route": "jog",
+        "step": 1,
+        "origin": {
+          "id": "work",
+          "mode": null,
+          "step": 1
+        },
+        "armed": true,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 74,
+        "gear": 100
+      },
+      "rapidExitLight": 81,
+      "brokenFrameCleared": true,
+      "manualFocusEntry": true,
+      "confirmationRestored": true,
+      "busyBlocked": true
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "deviceScaleFactor": 1,
+      "status": "passed",
+      "noSignal": [
+        "camera-closed",
+        "ordinary-mock",
+        "real-mode-fallback",
+        "mock-with-wrong-evidence",
+        "missing-frame",
+        "stream-replaced",
+        "undecodable-png",
+        "bridge-offline",
+        "manual-bridge-offline"
+      ],
+      "inputs": {
+        "index.html": "4ce4766830985b0805aa6daeefcaff23551ebaf45d7d78bd441a36d8bb8be67d",
+        "tokens.css": "005ba3e52fc2e378603148dec570f5cd4345b6656aa00ccccc1cf2ae7b6a2966",
+        "styles.css": "63ba642b4d763d7d524fc52c6c24288265687d175edbf4df2ceb8b837f1879e5",
+        "annotation.css": "aaa535d7a12fca28bdac60c4aa72e0395009ce3c321147fa15cd6b95cac04749",
+        "delta8.css": "8ac2dc42e5b753aca58e131f518d1c33252ea3a6e9faa12a96cb501a5cd822f7",
+        "treatment.css": "e54f76c749fbf4c982778ed6c63e29a9e0015c54ef75593e3a94fab1d8e3b8ba",
+        "touch-knob.css": "dac84dae6500fb66ee375648cea454e449c7ddc778911992c8acaced50afdc4d",
+        "slide-align.css": "d97f43156eab1ca947397d531ab80c5b129b3f8b2eec554fba0aaf4c8c3eb830",
+        "knob-test.css": "9d38adf62d77575bf1ebfcaa1d023bb2c8c21101920caa533f7760a405eab62e",
+        "manual-control.css": "43beaad87ce795751d219dcd8e62e2073bb9ce52199aec94659e011698bfe6dd",
+        "app.js": "ff61b64e7494454d6a961fd1de57ff5188738a5df81406ce228a804b7e1c8704",
+        "six-step.js": "cf032f84c414ecac3597a83b3d1accea343d5e4febd80d6de7a5f2e88155a779",
+        "components.js": "13ae61e60624d18000ee0b7558fe4c1569f3c4b4640f36f3fc4552014b30c8bf",
+        "pages.js": "428054384e8489edc032998db1a51fb9cb1ccbe5b779ba105c3051ba6784dd9f",
+        "treatment.js": "4f79f45994aeadb47f413e3b2b7835658453f5319aaf45367fa91ead579e101d",
+        "loop.js": "6985b60eede7e27dbf190f40949f7b6a09bb5ec76b0cc4700951a11ba8c7c269",
+        "slide-align.js": "9f2a16214abc5f3eb6e0fc33287cacf0d0f5b64b2e79790b3e8743fa39561edc",
+        "flow.js": "1f2159de50be14899b87dfdf251e48672b77a35d95e4b09a05adbd989f5a43d1",
+        "live-view.js": "f07f298d8fe51470eca5ad733f6d333b78eebf6aca3f08ef295bf5c074c94310",
+        "camera-view.js": "5100a6f30117e0208a389badc5e6ef9697976906321c3e6f78f391df51cd6634",
+        "annotation.js": "b2ea13381a607e3be3bd3bb81bc1933b3dbb1df2ba4318bc77d955a1a4cf4e7a",
+        "xy-scale.js": "9d053fd76101250c462558671f7e1a2991bfe09512239f9301bb6279be0de3bd",
+        "motion.js": "8335e51f934fe58c24a9cdb8cf3b50abf85ec213df493447cd3ae0725be18720",
+        "generated/xy-scale-constants.js": "8af958ceb05ff78e5d859326b382f7be7ea7c9bb2478b27a8d30fe951f62261c",
+        "adjust.js": "70608807d52d6d27a9ed48563e7ca555080809814ceaa117c7354f17d974fdb2",
+        "target-shapes.js": "5b40ac303ac94e4b1283502c826fa42ee62daf6a62f1a52b5ec05df23fe9a9fb",
+        "dataset-upload.js": "da869405181037e8b65d7e39f97167917eea68b0a20ab3653f277f406144529b",
+        "shape-geometry.js": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+        "light-controls.js": "26cb5c7fadb686820b5479e9c6a183ab448c00e39745a86280a69c4630bdbc84",
+        "dataset-capture-panel.js": "367d04932f0c03624f6e7777fe3d04a2eb513230c6b96ee4e3739ab5e772c66f",
+        "manual-control.js": "b932f9fa977971024e580fd52b910f9ca31772efa8dc973b9db1c2bc99c22683",
+        "knob-controls.js": "5121dbf7b1878f99fd62b6a5abca79360e2ea4913631d93e6f0cd6931fa5affb",
+        "touch-knob.js": "9abefb473bf409119f4e4feb1c1ba3c6d364a5af499ec13caf3d4a812e0c89e2"
+      },
+      "errors": [],
+      "rejected": [],
+      "requests": [
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 55
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 72
+          },
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 503
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 73
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 42
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 81
+          },
+          "status": 200
+        }
+      ],
+      "screenshots": {
+        "1920x1080-entry.png": "7af7d3465c6183abd95e4222657dcd46f3fdaa623d5309faa893da53a1b5744d",
+        "1920x1080-no-signal.png": "fb9f77d750506a780616d91600f2fe5af85eae6e7966fc3a4d06c3eeb1ae20fc",
+        "1920x1080-offline-chart-fixture.png": "8b9bfcb280d50cbfe993fcad360cf17f85ddbbaf723b42767e1f11ac31758580",
+        "1920x1080-no-signal-after-loss.png": "5786016aee9dace377d389a397d71b79b58f3057d2d972118ad4c881275c64c6",
+        "1920x1080-manual-chart-fixture.png": "f284b5f1d582b83d45ffbf40c26f086163a9e8e624c5953233f1c69f71f99fa2"
+      },
+      "capture": [
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 503,
+          "feedback": "保存失败"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        }
+      ],
+      "entryLabels": [
+        {
+          "text": "全屏",
+          "width": 62,
+          "height": 56,
+          "textWidth": 28,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "数据采集",
+          "width": 90,
+          "height": 56,
+          "textWidth": 56,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "controls": {
+        "modal": true,
+        "complete": true,
+        "controls": 3,
+        "allReachable": true,
+        "onlyExpected": true,
+        "headerBlocked": true
+      },
+      "fullscreenLabels": [
+        {
+          "text": "退出",
+          "width": 68,
+          "height": 68,
+          "textWidth": 38,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "亮度",
+          "width": 46,
+          "height": 33,
+          "textWidth": 46,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "拍照",
+          "width": 211,
+          "height": 60,
+          "textWidth": 52,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "tabInModal": true,
+      "chart": {
+        "fit": "contain",
+        "opacity": "1",
+        "width": 1616.842105263158,
+        "height": 1080,
+        "x": 151.57894736842104,
+        "y": 0,
+        "scale": 1.5789473684210527,
+        "corners": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ]
+      },
+      "lightTail": 72,
+      "datasetToggleReachable": true,
+      "touchEntryExit": true,
+      "stateChangeReturns": [
+        "disarmed",
+        "upperLimit",
+        "busy",
+        "powerLost",
+        "powerUnknown"
+      ],
+      "workflowReturn": {
+        "route": "work",
+        "step": 1,
+        "origin": null,
+        "armed": false,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 72
+      },
+      "mouseDuringFrames": true,
+      "manualReturn": {
+        "route": "jog",
+        "step": 1,
+        "origin": {
+          "id": "work",
+          "mode": null,
+          "step": 1
+        },
+        "armed": true,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 73,
+        "gear": 100
+      },
+      "rapidExitLight": 81,
+      "brokenFrameCleared": true,
+      "manualFocusEntry": true,
+      "confirmationRestored": true,
+      "busyBlocked": true
+    }
+  ],
+  "test": "56c4710b9d665c436cfd5dbe67443e9a3775d4583322f7b552eee60e933797e9",
+  "status": "passed"
+}

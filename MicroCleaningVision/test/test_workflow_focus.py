@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from demo.web_bridge import Bridge, IntentError
-from fake_f407 import FakeF407
+from fake_f407 import PoweredF407
 from test_scan_workflow import answer_until_idle, send
 
 
@@ -109,7 +109,7 @@ def test_target_focus_moves_to_annotated_target_and_records_confirmed_z(tmp_path
 
 
 def test_target_focus_reports_f407_z_limit_without_claiming_focus(tmp_path, monkeypatch):
-    board = FakeF407()
+    board = PoweredF407()
     monkeypatch.setattr("serial.Serial", board.open)
     config = tmp_path / "kiosk.json"
     config.write_text(json.dumps({"z_lower_limit_fitted": True}), encoding="utf-8")

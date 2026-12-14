@@ -1,0 +1,168 @@
+{
+  "busy_at_restart": {
+    "zero": [
+      "ACCEPTED",
+      ""
+    ],
+    "after_zero": {
+      "armed": false,
+      "known": true,
+      "z": 0,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 0
+    },
+    "arm": [
+      "ACCEPTED",
+      ""
+    ],
+    "after_arm": {
+      "armed": true,
+      "known": true,
+      "z": 0,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 0
+    },
+    "unowned_busy_samples": 4,
+    "trace": [
+      "HELLO",
+      "MCV1|INFO",
+      "READZ",
+      "HELLO",
+      "MCV1|INFO",
+      "READZ",
+      "HELLO",
+      "MCV1|INFO",
+      "READZ",
+      "HELLO",
+      "MCV1|INFO",
+      "READZ"
+    ],
+    "after_idle_jog": {
+      "armed": false,
+      "known": true,
+      "z": 23,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 6
+    },
+    "moves": [
+      "PULSEZ 23 UP"
+    ]
+  },
+  "transient_upper_during_confirmation": {
+    "reply": [
+      "ACCEPTED",
+      ""
+    ],
+    "while_triggered": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": true,
+      "margin": 158
+    },
+    "after": {
+      "armed": false,
+      "known": true,
+      "z": 116,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 99
+    },
+    "moves": [
+      "PULSEZ 175 UP",
+      "PULSEZ 59 DOWN 175 17 113"
+    ]
+  },
+  "persistent_upper_during_confirmation": {
+    "reply": [
+      "ACCEPTED",
+      ""
+    ],
+    "after": {
+      "armed": false,
+      "known": true,
+      "z": 175,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": true,
+      "margin": 158
+    },
+    "moves": [
+      "PULSEZ 175 UP"
+    ]
+  },
+  "blank_focus": {
+    "prompts": [
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion",
+      "motion"
+    ],
+    "after": {
+      "armed": true,
+      "known": true,
+      "z": 275,
+      "power": true,
+      "reason": "",
+      "error": null,
+      "up": false,
+      "margin": 258
+    },
+    "moves": [
+      "PULSEZ 175 UP",
+      "PULSEZ 100 DOWN 175 17 113",
+      "PULSEZ 5 UP",
+      "PULSEZ 20 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP",
+      "PULSEZ 25 UP"
+    ],
+    "focus": {
+      "status": "low_confidence",
+      "Z_focus": null,
+      "reason": "coarse_flat_curve",
+      "message": "焦点置信度低，请重试或人工跳过",
+      "z_steps": 275
+    },
+    "skip": {
+      "status": "skipped",
+      "Z_focus": null,
+      "reason": "operator_skip",
+      "message": "已人工跳过对焦，扫描将保持当前 Z 高度",
+      "z_steps": 275,
+      "previous": {
+        "status": "low_confidence",
+        "reason": "coarse_flat_curve",
+        "message": "焦点置信度低，请重试或人工跳过",
+        "attempt_id": "da1903c9171eb6aaeced3b4b",
+        "record": "focus/da1903c9171eb6aaeced3b4b.json",
+        "record_sha256": "f0f958b1f051c50c689657d9b7e763b7cd1aac8f7aefb75460662ace473e313b"
+      }
+    }
+  }
+}

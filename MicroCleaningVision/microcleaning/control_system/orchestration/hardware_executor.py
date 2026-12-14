@@ -23,6 +23,7 @@ from microcleaning.control_system.serial.stage2_link import (
 )
 from microcleaning.control_system.serial.stage2_protocol import (
     Stage2ProtocolError, encode_hello, encode_pulse_z, encode_read_z,
+    encode_firmware_info, encode_firmware_status, encode_guarded_down, f407_idle_without_fault,
 )
 from microcleaning.control_system.serial.stm32_serial import STM32SerialController
 from microcleaning.vision.contamination import ContaminationMeasurement
@@ -485,9 +486,14 @@ class ZJogExecution:
 class _ZJogLink(Stage2SerialLink):
     """Use the existing Stage 2 connection and cancellation for standalone Z."""
 
+    soft_guard: Callable[[], bool] | None = None
+
     def _write_payload(self, connection, payload: bytes, written: list[bytes]) -> None:
         motion = payload.startswith(b"PULSEZ ")
         if motion:
+            # Inside the controller's dispatch guard. Never replace that guard.
+            if self.soft_guard is not None and self.soft_guard() is not True:
+                raise Stage2ProtocolError("Z_GUARD_REVOKED", "授权或上限位状态变化，已取消下行")
             self._motion_attempted = True
         super()._write_payload(connection, payload, written)
         if motion and written[-1] != payload:
@@ -520,7 +526,9 @@ class _ZJogLink(Stage2SerialLink):
         progress_deadline = time.monotonic() + progress_interval
         last_sent = 0
         while time.monotonic() < min(deadline, progress_deadline):
-            reply = self._exchange(encode_read_z())
+            reply = self._check_motor_power(True, moving_z=True)
+            if reply is None:
+                reply = self._exchange(encode_read_z())
             if reply.kind != "Z":
                 raise Stage2ProtocolError("BAD_READZ", reply.raw)
             if not last_sent <= reply.z_sent <= steps:
@@ -549,6 +557,9 @@ def execute_z_jog(
     timeout: float,
     serial_factory: SerialFactory | None,
     on_link: Callable[[Stage2SerialLink | None], None],
+    soft_down: tuple[int, int] | None = None,
+    write_guard: Callable[[], bool] | None = None,
+    verify_upper: bool = False,
 ) -> ZJogExecution:
     """Execute one confirmed Z request while the caller owns the resource lease."""
     payload = encode_pulse_z(steps, direction)
@@ -558,7 +569,16 @@ def execute_z_jog(
     if not port and serial_factory is None:
         raise PermissionError("JOG_SERIAL_PORT_REQUIRED")
 
+    guarded = soft_down is not None
+    if guarded:
+        if direction != "DOWN" or not position_before.known or not callable(write_guard):
+            raise PermissionError("Z_GUARDED_REQUEST_INVALID")
+        payload = encode_guarded_down(steps, position_before.z_steps, *soft_down)
+        line = payload.decode("ascii").strip()
     link = _ZJogLink(port=port, baudrate=baudrate, timeout=timeout, armed=True, serial_factory=serial_factory)
+    link.verify_upper = guarded or verify_upper
+    if guarded:
+        link.soft_guard = write_guard
     replies: list[str] = []
 
     def record_reply(event: dict[str, str]) -> None:
@@ -583,9 +603,23 @@ def execute_z_jog(
         hello = link._exchange(encode_hello())
         if hello.kind != "STEP_OK":
             raise Stage2ProtocolError("NO_HELLO", hello.raw)
-        f407 = link._identify_firmware()
+        identity = []
+        f407 = link._identify_firmware(identity.append)
+        if link.verify_upper:
+            if not f407:
+                raise Stage2ProtocolError("Z_FIRMWARE_REQUIRED", "软件限位需要受支持的 F407 固件")
+            if guarded and link.motion_write_guard is None:
+                raise PermissionError("Z_DISPATCH_GUARD_MISSING")
         link._authorize_firmware(f407)
         start = link._exchange(payload)
+        if start.raw == "ERR: POWER_OFF":
+            raise Stage2ProtocolError("MOTOR_POWER_LOST", "电机电源未接通")
+        if guarded and start.raw in {"ERR: Z_LIMIT", "ERR: Z_REFERENCE"}:
+            raise Stage2ProtocolError("Z_REFERENCE", "固件拒绝下行，请核对软件限位并重新人工归零")
+        if guarded and start.raw in {"ERR: BAD_CMD", "ERR: BAD_PULSEZ"}:
+            raise Stage2ProtocolError("Z_FIRMWARE_REQUIRED", "固件不支持受限下行，未重发旧指令")
+        if verify_upper and start.raw == "ERR: Z_LIMIT":
+            raise Stage2ProtocolError("Z_UPPER_LIMIT", "上限位触发，位置需重新核对")
         if start.raw == "ERR: Z_LIMIT":
             firmware_rejected = True
             raise Stage2ProtocolError("Z_LIMIT", start.raw)
@@ -594,17 +628,33 @@ def execute_z_jog(
         if start.kind != "STEPZ_START" or start.z_steps != steps or start.z_direction != direction:
             raise Stage2ProtocolError("BAD_START", start.raw)
         link._wait_idle_z(steps)
+        if link.verify_upper:
+            # The last pulse can coincide with a latched fault, even at SENT=N.
+            status = link._exchange(encode_firmware_status())
+            if not f407_idle_without_fault(status.raw):
+                raise Stage2ProtocolError("Z_END_UNSAFE", "Z 轴结束状态异常，请检查上限位与故障")
+            if link._exchange(encode_firmware_info()).raw != identity[0]:
+                raise Stage2ProtocolError("Z_BOARD_RESTART", "控制板已重启，请核实位置并重新归零")
         link._check_stop()
         record_completed(position_path, request.lines, run_id=request.task_id, motion_id=request.request_id)
         link.close()
         link._check_stop()
-        sent_lines = request.lines
+        sent_lines = (line,)
     except (Exception, KeyboardInterrupt) as exc:
         reason = "OPERATOR_STOPPED" if link._stop_requested.is_set() else _reason_code(exc)
         firmware_rejected = firmware_rejected and reason != "OPERATOR_STOPPED"
         stopped = not firmware_rejected and link._stop_into(replies)
+        # The dispatch context rejects a revoked grant before _write_payload.
+        # Other PermissionErrors (including port failures) are I/O errors.
+        if (link.verify_upper and not link._motion_attempted and reason != "OPERATOR_STOPPED"
+                and isinstance(exc, PermissionError) and exc.args == ("JOG_AUTHORIZATION_REVOKED",)):
+            reason = "Z_GUARD_REVOKED"
+        link._invalidate_power_on_error(reason)
+        cancelled_before_write = reason == "Z_GUARD_REVOKED" and not link._motion_attempted and stopped
         try:
-            if reason in {"OPERATOR_STOPPED", "ESTOP", "FAULT"} or (link._motion_attempted and not firmware_rejected):
+            if (reason in {"OPERATOR_STOPPED", "ESTOP", "FAULT"}
+                    or (link._motion_attempted and not firmware_rejected)
+                    or (link.verify_upper and pending and not cancelled_before_write)):
                 mark_unknown(position_path, run_id=request.task_id, reason=f"Z 点动失败 {reason}；请重新人工归零")
             elif pending:
                 record_not_started(position_path, run_id=request.task_id, motion_id=request.request_id)

@@ -1,0 +1,24 @@
+{
+  "scope": "offline component regression; excludes physical acceptance and release artifacts",
+  "checks": {
+    "input_copy": true,
+    "host": true,
+    "bridge": true,
+    "ui": true,
+    "busy": true,
+    "recovery": true,
+    "pending_upper": true,
+    "flat_focus": true,
+    "supplement": true,
+    "confirmation_baseline_observed": true
+  },
+  "counts": {
+    "host": 87,
+    "bridge": 37,
+    "ui": 18,
+    "supplement": 9
+  },
+  "input_sha256": "e3fe3a70295ad0bc5bb6ed452eb3972405c1b73b9a002ab972805b1bb32c4028",
+  "bridge_sha256": "139eb3492f4ad29807277e7bca84676cf311eb560a3a8b1270a9824cf72440db",
+  "passed": true
+}

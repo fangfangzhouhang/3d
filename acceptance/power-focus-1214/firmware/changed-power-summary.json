@@ -1,0 +1,122 @@
+{
+  "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/motion/run-host-tests.ps1": {
+    "sha256": "39da4e739bd92ff45827e9dd64c6bc7586f24aad8a14c9b115e4c6a7cb865e6c",
+    "class": "test",
+    "add": 1,
+    "del": 1
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/motion/test_motion.c": {
+    "sha256": "42f24264a826058b273e5fd67cec38961f5628e7ea6048be427494033f4b17d8",
+    "class": "test",
+    "add": 23,
+    "del": 7
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/check-f103-wire.py": {
+    "sha256": "7c1cac2ed673f6d643af109a1c384efb7fab4e0dc75408b8b9075484db0b05fb",
+    "class": "test",
+    "add": 9,
+    "del": 4
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/run-host-tests.ps1": {
+    "sha256": "a0a670855f6971bbf1f8a7e3123e1e5da741baeea39dc0b461e963c35580ea9a",
+    "class": "test",
+    "add": 1,
+    "del": 1
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/test_protocol.c": {
+    "sha256": "102f4ab7a4a3d7a0d7eb63ed9d6ada224da4b750cd384c73e6507034d6cb4232",
+    "class": "test",
+    "add": 302,
+    "del": 6
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/app/app.c": {
+    "sha256": "a061fc6287c87435805e81239db2c7dbb7ecbbadd8377b37b6b4cfd9cfcec73a",
+    "class": "production",
+    "add": 10,
+    "del": 4
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_config.h": {
+    "sha256": "b2235f509472eb4409b88d626157583ab72cf3e67e066d55d1d0a419be82a059",
+    "class": "production",
+    "add": 1,
+    "del": 1
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_io.c": {
+    "sha256": "ad714b6b51b4ac5680451e74c1607bd07dc00c621b1994cb6096542e37ccf88c",
+    "class": "production",
+    "add": 3,
+    "del": 3
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_io.h": {
+    "sha256": "c2a474977700e26523fdf6d673e707aa962789b88522f314faf01bd4807f791c",
+    "class": "production",
+    "add": 2,
+    "del": 2
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_pins.h": {
+    "sha256": "496d32a290ba9ef211a7c113add65799ced18fcf0512b8a164b0c24ec3a81ef7",
+    "class": "production",
+    "add": 2,
+    "del": 1
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/motion/motion.c": {
+    "sha256": "93225a9947f61b43139e026a86a5a4762f9488954063497046300c65a2f7c884",
+    "class": "production",
+    "add": 67,
+    "del": 12
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/motion/motion.h": {
+    "sha256": "f5e3c1b2d5c21cd127d37ab4033a932a6b7b07e28c5715423373d8498f36ddf8",
+    "class": "production",
+    "add": 10,
+    "del": 3
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/motion/motion_types.h": {
+    "sha256": "b17baf2396c9aee7302216563ed455d04487ca0a9ef7d3e39084327dd61e5b72",
+    "class": "production",
+    "add": 2,
+    "del": 1
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/protocol/command_dispatch.c": {
+    "sha256": "1a9fa5496e3bace562e2cd00f89a376ef2c81e9b72633960647698f2cd862843",
+    "class": "production",
+    "add": 19,
+    "del": 4
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/protocol/command_parser.c": {
+    "sha256": "cfaf1f73f81a995e4003dfc5999c41865c3f0d5ef5076b96e570c824bfda9f90",
+    "class": "production",
+    "add": 11,
+    "del": 0
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/protocol/protocol_types.h": {
+    "sha256": "21efe4996be4ab4975ce6a345a15fc89b56e311234ccb7fa6d98b83114b5e1f2",
+    "class": "production",
+    "add": 2,
+    "del": 0
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety.c": {
+    "sha256": "72b92e77fce75808d82cfb9489e72c37043420be49683341df38bac96f9fab22",
+    "class": "production",
+    "add": 67,
+    "del": 4
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety.h": {
+    "sha256": "1b3721d615cc1a47eb30d0340b8cb48cfb48cee4c9d7f4f42a29fc5cd7eebec1",
+    "class": "production",
+    "add": 11,
+    "del": 1
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety_inputs.c": {
+    "sha256": "8364ca596bf5c3d1c66e5e333472f0b9ce80e5589f1df3ea43be85984570bfc8",
+    "class": "production",
+    "add": 2,
+    "del": 1
+  },
+  "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety_inputs.h": {
+    "sha256": "2c6265097aaab28d061ccc67f98137184693563376e035d76665bf6474bbe5b2",
+    "class": "production",
+    "add": 1,
+    "del": 1
+  }
+}

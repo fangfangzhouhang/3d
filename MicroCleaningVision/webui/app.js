@@ -1,5 +1,5 @@
 import {calibration,calibrationGuide,guide,guideHidden,stepOf} from './six-step.js';
-import {button,escape as e,mount} from './components.js';
+import {button,escape as e,mount,motorPower} from './components.js';
 import {pages,registerPage} from './pages.js';
 import './treatment.js';
 import './slide-align.js';
@@ -93,7 +93,11 @@ this.clockTimer=setInterval(()=>this.clock(),250);
 this.load();
 this.events=new EventSource('/api/events');
 this.events.addEventListener('state',event=>{try{this.accept(JSON.parse(event.data))}catch{this.notify('状态解析失败')}});
-this.events.onopen=()=>{this.online=true;this.network();this.renderHeader()};
+this.events.onopen=()=>{
+  // Reconnecting the stream alone does not refresh the power, limit or arm readings.
+  if(!this.online&&this.state?.mode==='real')return this.load();
+  this.online=true;this.network();this.renderHeader();
+};
 this.events.onerror=()=>{this.online=false;this.network();this.renderHeader()};
 this.renderPage();
 }
@@ -192,12 +196,13 @@ renderHeader(){
   this.workflowHTML=null;
   const toolItems=[...tools].map(([id,label])=>button(label,'tool.nav',{id},'tool-entry')).join('')+button('日志','logs');
   const status='<div class="topbar-status" role="status">'+(compact?'':'<span class="tag" data-bridge-mode></span>')+'<span class="muted" data-camera-status></span></div>';
+  const drive=state.mode==='real'?'<div class="header-drive" role="status"><span data-motor-power></span><span data-header-upper></span></div>':'';
   header.innerHTML='<header class="topbar'+(compact?' kiosk-header':'')+'">'+
   '<button type="button" class="logo" data-logo data-action="nav" data-args="{&quot;id&quot;:&quot;home&quot;}" aria-label="回主页" title="点按回主页 · 长按 4 秒进入维护">MCV</button>'+
   '<div class="topbar-workflow"></div><div class="topbar-controls">'+
-  (compact?'<div class="header-safety"><strong data-arm-status role="status"></strong>'+scanSafetyHTML(state,true)+'</div>'+
+  (compact?'<div class="header-safety">'+drive+'<strong data-arm-status role="status"></strong>'+scanSafetyHTML(state,true)+'</div>'+
     '<details class="kiosk-menu mode-menu"><summary><span data-bridge-mode></span></summary>'+
-    '<div class="menu-panel">'+status+'<p>'+(state.mode==='real'?'采像与运动使用实机。电源、硬件 ARM 和实际位置无信号。':'仅在本机演练，不驱动设备。')+'</p></div></details>'+
+    '<div class="menu-panel">'+status+'<p>'+(state.mode==='real'?'采像与运动使用实机。硬件武装和实际位置无反馈。':'仅在本机演练，不驱动设备。')+'</p></div></details>'+
     '<details class="kiosk-menu tools-menu"><summary>工具</summary><div class="menu-panel">'+toolItems+
     '<p>XY 标定请长按左上角 MCV 4 秒，输入维护 PIN。</p></div></details>':status+toolItems)+
   '<div class="emergency-group" role="group" aria-label="停止操作">'+
@@ -207,12 +212,24 @@ renderHeader(){
   header.querySelector('header').classList.toggle('kiosk-subpage',
     ['annotation','slide-align','detect','jog'].includes(this.route)||!!state.adjustment?.active);
   const mode=header.querySelector('[data-bridge-mode]');
+  const power=motorPower(state,this.online);
+  const drive=header.querySelector('[data-motor-power]');
+  if(drive){
+    const upper=header.querySelector('[data-header-upper]');
+    const fitted=state.z_limit_fitted?.up!==false;
+    const reading=this.online&&fitted?state.z_limits?.up:null;
+    const label='Z 上限位'+(!fitted?'未装':reading===true?'已触发':reading===false?'未触发':'未知');
+    if(drive.textContent!==power.label)drive.textContent=power.label;
+    if(upper.textContent!==label)upper.textContent=label;
+    upper.classList.toggle('triggered',reading===true);
+    drive.classList.toggle('power-fault',power.blocked);
+  }
   const authorization=header.querySelector('[data-arm-status]');
   if(authorization){
-    const label=!this.online?'武装状态未知':!state.armed?'未武装':state.arm_scope==='workflow'?'流程已武装':
+    const label=!this.online?'武装状态未知':power.blocked?'禁止武装':!state.armed?'未武装':state.arm_scope==='workflow'?'流程已武装':
       state.arm_mode==='session'?'持续武装中':'单次已武装';
     if(authorization.textContent!==label)authorization.textContent=label;
-    authorization.classList.toggle('is-armed',!!(this.online&&state.armed));
+    authorization.classList.toggle('is-armed',!!(this.online&&!power.blocked&&state.armed));
     authorization.title=state.arm_scope==='workflow'?'停止、退出流程或连续 10 分钟无操作后解除':'';
   }
   const modeLabel=state.mode==='real'?'实机':state.mode==='mock'?(compact?'模拟':'MOCK'):'待连接';
@@ -358,6 +375,10 @@ if(intent==='stop'||(intent==='confirm'&&args.answer===false)){
 }
 if(['target.spray','target.recheck'].includes(intent)&&this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return false}
 if(!this.online||!this.state){this.notify('桥未连接，未发送操作');return false}
+const power=motorPower(this.state,this.online);
+const motion=['arm','jog','scan.focus','detect','rescan','target.focus','target.position','workflow.visit','adjust.cancel'].includes(intent)
+  ||(intent==='confirm'&&args.answer===true&&this.state.confirmation?.kind==='motion');
+if(motion&&power.blocked){this.notify(power.label+'，未发送操作');return false}
 if(intent==='arm'&&args.mode==='session'&&this.route==='work'&&!this.state.workflow&&
    this.state.phase==='live'&&this.state.camera&&(this.mockWorkflowEntry||this.state.mode==='real')){
   args={mode:'session',scope:'workflow'};
@@ -579,7 +600,13 @@ showOverlay(html){const host=this.querySelector?.('#modal');if(!host)return;this
 maintenance(){this.overlay='maintenance';this.showOverlay('<section class="dialog stack" role="dialog" aria-modal="true" aria-label="维护菜单"><div class="dialog-head"><h2>维护菜单</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>仅影响本机 Kiosk；不重发任何运动命令。</p>'+button('XY 标定','calibration.open')+button('继续运行','maintenance.action',{command:'continue'},'primary')+button('重启界面','maintenance.action',{command:'restart_ui'})+button('退出到桌面','maintenance.action',{command:'exit'})+button('重启电脑','maintenance.action',{command:'reboot'},'danger')+'<h3>显示缩放</h3><div class="row">'+[.875,1,1.125].map(value=>button((value*100)+'%','scale',{value})).join('')+'</div>'+button('组件展示 · 内部','gallery')+'<h3>注册页面</h3><div class="row">'+[...pages.values()].filter(p=>p.navOrder===null&&!p.internal).map(p=>button(p.title,'nav',{id:p.id})).join('')+'</div>'+button('关闭','overlay.close')+'</section>')}
 renderConfirmation(){
 const pending=this.state?.confirmation;
-if(pending?.id===this.confirmId)return;
+if(pending?.id===this.confirmId){
+  if(pending?.kind==='motion'&&motorPower(this.state,this.online).blocked){
+    const accept=this.querySelector('mcv-confirm button.primary');
+    if(accept)accept.disabled=true;
+  }
+  return;
+}
 this.confirmId=pending?.id;
 if(pending){
   this.overlay='confirm';this.lastFocus=document.activeElement;
@@ -589,6 +616,7 @@ if(pending){
   confirm.data=simulated?{...pending,lines:(pending.lines||[]).map(line=>
     line.replace('确认后才会打开串口发送；','仅模拟位移，不向真机发送指令。'))}:pending;
   confirm.querySelector('.dialog').insertAdjacentHTML('afterbegin',scanSafetyHTML(this.state));
+  if(pending.kind==='motion'&&motorPower(this.state,this.online).blocked)confirm.querySelector('button.primary').disabled=true;
   confirm.querySelector('button')?.focus();
 }
 else if(this.overlay==='confirm'){this.overlay=null;this.closeModal()}

@@ -1,6 +1,25 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-12-13
+updated_at: 2026-12-14
+power_focus_20261214:
+  branch: integration/kiosk-six-step-power-focus-20261214
+  base_commit: fee6c5640b15300e0282ed507fa43ebb9b9d968a
+  firmware_sha256: c137d492a60bf147c1c752dae813fed95491759315eb9826b2cd4a754cad5d8c
+  scope: offline_only
+  field_validation: NOT_PERFORMED
+  lower_switch_installed: false
+  soft_limit_enabled_in_template: false
+  order: focus_first
+  offline_acceptance: passed_targeted
+  software_input_sha256: 56fe17c1560a2cca337b47bca741480c334974861fe927f98722f26c607896a1
+  python: {modules: 25, passed: 403, subtests: 116}
+  node: {passed: 48, total: 48, prior_fixture_startup_failure: true}
+  flow_replay: [focus_first, legacy]
+  independent_review: passed_offline_after_fix
+  muse_replay: pending
+  physical_safety_parameters: pending_site_measurement
+  evidence: ../acceptance/power-focus-1214/result.json
+  delivery: ../acceptance/power-focus-1214/DELIVERY.md
 ui_acceptance_20261213:
   branch: fix/kiosk-ux-1213
   base_commit: 5bcc9ced2bef430e72e96c87c440cc0d969dc691

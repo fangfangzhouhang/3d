@@ -30,7 +30,7 @@ static const BoardPin_t directions[MOTION_AXIS_COUNT] = {
   BOARD_X_DIRECTION, BOARD_Y_DIRECTION, BOARD_Z_DIRECTION
 };
 static const BoardPin_t up_limit = BOARD_Z_LIMIT_UP, down_limit = BOARD_Z_LIMIT_DOWN;
-static const BoardPin_t reserved = BOARD_PIN(GPIO_RESERVED), arm = BOARD_ARM;
+static const BoardPin_t reserved = BOARD_PIN(GPIO_RESERVED), power_sense = BOARD_MOTOR_POWER;
 static bool pending[MOTION_AXIS_COUNT];
 static uint32_t primask;
 static unsigned falling_edges[MOTION_AXIS_COUNT];
@@ -154,7 +154,8 @@ static void mx_fixture(void)
   }
   GPIOB->PUPDR = (GPIO_PULLDOWN << 20u) | (GPIO_PULLDOWN << 22u);
   GPIOB->MODER = 3u << 24u;
-  set_input(arm, true);
+  GPIOC->PUPDR = GPIO_PULLUP << 6u;
+  set_input(power_sense, false);
 }
 
 static void step_timer_irq(MotionAxis_t axis)
@@ -214,6 +215,7 @@ static void test_init(void)
   assert(Motion_SetSpeed(500) == MOTION_NOT_INITIALIZED);
   assert(!Motion_GetStatus(MOTION_X, &status));
   App_Init();
+  tick_ms += 100u;
   App_Service();
   assert(uart_init == 1u && uart_service == 1u);
   assert(Motion_Init() == MOTION_OK);
@@ -373,6 +375,8 @@ static void test_z_limits(void)
   set_input(up_limit, false);
   clear_and_arm();
   set_input(up_limit, true);
+  assert(Motion_StartBoundedDown(1u, 1u, 0u, 1u) == MOTION_LIMIT_UNAVAILABLE);
+  assert(Safety_GetStatus().faults == 0u);
   assert(Motion_StartAxis(MOTION_Z, 2u, MOTION_DOWN) == MOTION_OK);
   assert(!output_high(directions[MOTION_Z]));
   step_timer_irq(MOTION_Z);
@@ -452,11 +456,13 @@ static void test_bounds_and_arm(void)
   assert(snapshot(MOTION_X).completed_pulses == 1u);
   puts("PASS DIR precedes first PUL edge by a full 25-tick half-period in the model");
 
-  assert(!BoardIO_IsArmPressed());
-  set_input(arm, false);
-  assert(BoardIO_IsArmPressed());
-  set_input(arm, true);
-  puts("PASS ARM input polarity remains separate from motion authorization");
+  set_input(power_sense, true);
+  assert(!BoardIO_MotorPowerRaw() && !Safety_MotorPower().present);
+  set_input(power_sense, false);
+  assert(BoardIO_MotorPowerRaw() && !Safety_MotorPower().present);
+  tick_ms += 100u;
+  assert(Safety_MotorPower().present && Safety_GetStatus().state == SAFETY_DISARMED);
+  puts("PASS PC3 active-low power recovery alone never authorizes motion");
 }
 
 static void test_diagnostics(void)
@@ -576,6 +582,7 @@ static void test_site_limits(void)
 {
   SafetyZLimitStatus_t lower;
   App_Init();
+  tick_ms += 100u;
   assert(Safety_AuthorizeMotion());
   assert(SafetyInputs_GetZLimitStatus(SAFETY_Z_LIMIT_UP).installation == SAFETY_SENSOR_PRESENT);
   lower = SafetyInputs_GetZLimitStatus(SAFETY_Z_LIMIT_DOWN);
@@ -599,6 +606,7 @@ static void test_reserved_pin(void)
   unsigned safe_calls;
   set_input(reserved, true);
   App_Init();
+  tick_ms += 100u;
   assert(Safety_GetStatus().state == SAFETY_DISARMED);
   assert(Safety_AuthorizeMotion());
   safe_calls = devices_safe_calls;
@@ -673,6 +681,14 @@ int main(int argc, char *argv[])
       assert((Safety_CheckClear() & SAFETY_CLEAR_STARTUP_FAULT) != 0u);
       assert(!Safety_ConfirmFaults() && !Safety_ClearFaults());
       puts("PASS invalid Z input GPIO configuration latches a non-clearable startup failure");
+    } else if (strcmp(argv[1], "--bad-power") == 0) {
+      GPIOC->PUPDR &= ~(3u << 6u);
+      App_Init();
+      tick_ms += 100u;
+      assert(!Safety_MotorPower().present && !Safety_AuthorizeMotion());
+      assert(Safety_GetStatus().faults == SAFETY_FAULT_INPUT_CONFIG);
+      assert(Safety_CheckClear() & SAFETY_CLEAR_STARTUP_FAULT);
+      puts("PASS missing PC3 pull-up latches an input configuration fault");
     } else if (strcmp(argv[1], "--site-limits") == 0) {
       test_site_limits();
     } else if (strcmp(argv[1], "--reserved-pin") == 0) {

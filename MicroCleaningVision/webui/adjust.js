@@ -1,4 +1,4 @@
-import {button,escape as e,fill} from './components.js';
+import {button,escape as e,fill,motorPower} from './components.js';
 import {rollAttrs,rollSpan} from './loop.js';
 import {scanSafetyHTML} from './camera-view.js';
 
@@ -29,8 +29,9 @@ export function positionCard(s,{entry=false}={}) {
 
 export function adjustmentPadData(s) {
   const a=s.adjustment||{},p=a.base_position||{},busy=!!s.busy;
-  const reason=a.invalidated?'位置已失效：请人工对位并重新归零':s.stopped?'已停止：须重新归零':busy?'上一项操作尚未结束':!p.known?'位置未知：先人工对位并归零':!s.armed?'未武装：请先点击「武装一次」':'';
-  return {disabled:!!reason,reason,armed:!!s.armed&&!busy&&!s.stopped&&!a.invalidated,
+  const power=motorPower(s);
+  const reason=a.invalidated?'位置已失效：请人工对位并重新归零':s.stopped?'已停止：须重新归零':busy?'上一项操作尚未结束':power.blocked?power.label:!p.known?'位置未知：先人工对位并归零':!s.armed?'未武装：请先点击「武装一次」':'';
+  return {disabled:!!reason,reason,armed:!!s.armed&&!busy&&!s.stopped&&!a.invalidated&&!power.blocked,
     center:{label:'本次偏移',value:signed(a.delta_mm?.x,2)+' , '+signed(a.delta_mm?.y,2),unit:'mm'}};
 }
 
@@ -133,10 +134,10 @@ export function adjustmentHTML(s,{gearMm=.5,gearGroup='fine'}={}) {
       }
       return '<div class="adjust-comparison" data-axis="'+axis+'"><span class="axis">'+axis.toUpperCase()+' 轴</span><span class="from"'+rollAttrs('adjust-base-'+axis,p.known?base:null,{prefix:'账本 ',suffix:' 步'})+'>账本 '+e(p.known?base:'未知')+' 步</span><span class="arrow">→</span><strong class="to"'+rollAttrs('adjust-estimate-'+axis,p.known?base+delta:null,{suffix:' 步'})+'>'+e(p.known?base+delta:'未知')+' 步</strong><span class="offset '+(delta?'':'zero')+'"'+(delta?rollAttrs('adjust-offset-'+axis,a.delta_mm?.[axis],{decimals:2,prefix:'偏移 ',signed:true,suffix:' mm · '+signed(delta)+' 步'}):'')+'>'+(delta?'偏移 '+signed(a.delta_mm?.[axis],2)+' mm · '+signed(delta)+' 步':'无偏移')+'</span></div>';
     }).join('');
-    const actions=a.cancelling?'<div class="adjust-undo"><p>正在撤销移动 · 剩余 '+e(a.remaining_moves)+' 次反向移动。每步需武装、确认。</p><div class="adjust-confirm-buttons"><div id="adjust-arm"></div>'+button('撤销下一步','adjust.cancel',{},'',busy||!s.armed||s.stopped||a.invalidated)+'</div></div>':
+    const actions=a.cancelling?'<div class="adjust-undo"><p>正在撤销移动 · 剩余 '+e(a.remaining_moves)+' 次反向移动。每步需武装、确认。</p><div class="adjust-confirm-buttons"><div id="adjust-arm"></div>'+button('撤销下一步','adjust.cancel',{},'',busy||motorPower(s).blocked||!s.armed||s.stopped||a.invalidated)+'</div></div>':
       (real&&a.rollback_blocked?'':'<p class="muted adjust-confirm-note">确认后记录新位置并继续。<br>撤销会反向回到原位，保留原账本。</p>')+
       '<div class="adjust-confirm-buttons">'+button('确认修正','adjust.commit',{},'primary',busy||!p.known||s.stopped||!hasDelta||a.invalidated)+
-      (real&&a.rollback_blocked?'':button('撤销移动并返回','adjust.cancel',{},'',busy||s.stopped||a.invalidated))+'</div>';
+      (real&&a.rollback_blocked?'':button('撤销移动并返回','adjust.cancel',{},'',busy||motorPower(s).blocked||s.stopped||a.invalidated))+'</div>';
     const compact=Array.isArray(s.workflow?.visits);
     return '<section class="loop-view adjust-view" data-adjust-step="confirm">'+modeBar(true,real,compact)+'<div class="adjust-confirm-wrap">'+(compact?'':'<div class="adjust-confirm-safety">'+scanSafetyHTML(s)+'</div>')+'<section class="card adjust-confirm-card">'+
       button('← 返回对位','adjust.back',{},'text-button',busy||a.cancelling||a.invalidated)+'<h1>确认修正</h1>'+rows+recovery+(real?(a.rollback_blocked?rollbackNotice(a):lastMove(a)):'')+actions+'</section></div></section>';
@@ -158,5 +159,5 @@ export function adjustmentHTML(s,{gearMm=.5,gearGroup='fine'}={}) {
 export function renderAdjustment(root,data) {
   const s=data.state||{},a=s.adjustment||{},pad=adjustmentPadData(s);
   root.innerHTML=adjustmentHTML(s,data);
-  if(s.arm_scope!=='workflow')fill(root,'#adjust-arm','mcv-arm',{armed:s.armed&&!a.invalidated,disabled:!!s.busy||!a.base_position?.known||s.stopped||a.invalidated,reason:pad.reason});
+  if(s.arm_scope!=='workflow')fill(root,'#adjust-arm','mcv-arm',{armed:pad.armed,disabled:motorPower(s,data.online).blocked||!!s.busy||!a.base_position?.known||s.stopped||a.invalidated,reason:pad.reason});
 }

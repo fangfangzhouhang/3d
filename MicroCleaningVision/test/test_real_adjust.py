@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from demo.web_bridge import Bridge, IntentError, VERSION
-from fake_f407 import FakeF407
+from fake_f407 import PoweredF407
 
 
 class AdjustmentRig:
@@ -43,20 +43,23 @@ class AdjustmentRig:
         offset = len(self.board.writes)
         self.send("zero")
         assert _xyz(self.confirm()["position"]) == (0, 0, 0)
-        assert len(self.board.writes) == offset
+        assert all(cmd in self.board.READ_ONLY for cmd in self.board.writes[offset:])
 
     def move(self, args):
         offset = len(self.board.writes)
         self.send("arm")
         self.send("jog", args)
         self.wait_for(lambda state: state["confirmation"] is not None)
-        assert len(self.board.writes) == offset
+        assert all(cmd in self.board.READ_ONLY for cmd in self.board.writes[offset:])
         return self.confirm(), _commands(self.board.writes[offset:])
 
 
 @pytest.fixture
 def adjustment_rig(tmp_path, monkeypatch):
-    board = FakeF407()
+    # This legacy branch exercises an installed switch rejecting a descent.
+    # No field configuration is changed by this simulated board.
+    (tmp_path / "kiosk.json").write_text(json.dumps({"z_lower_limit_fitted": True}))
+    board = PoweredF407()
     monkeypatch.setattr("serial.Serial", board.open)
     bridge = Bridge(
         tmp_path / "bridge",
@@ -105,7 +108,7 @@ def _xyz(position):
 
 
 def _commands(writes):
-    return [data.decode("ascii").strip() for data in writes]
+    return [data.decode("ascii").strip() for data in writes if data not in PoweredF407.READ_ONLY]
 
 
 def test_real_adjust_commits_confirmed_xyz_ledger_to_selected_annotation(adjustment_rig):
@@ -116,7 +119,7 @@ def test_real_adjust_commits_confirmed_xyz_ledger_to_selected_annotation(adjustm
     before = rig.bridge.snapshot()
     assert before["adjustment"]["target_id"] == "T1"
     assert _xyz(before["adjustment"]["provisional_position"]) == (0, 0, 0)
-    assert rig.board.writes == []
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes)
 
     moves = (
         ({"dx": 1, "dy": 0, "steps": 40}, (40, 0, 0), "MOVEXY 40 FWD 0 FWD", "READXY"),
@@ -139,7 +142,7 @@ def test_real_adjust_commits_confirmed_xyz_ledger_to_selected_annotation(adjustm
         assert adjustment["delta_steps"] == dict(zip(("x", "y", "z"), expected))
         assert adjustment["last_move"]["status"] == "sent"
         assert adjustment["last_move"]["actual_steps"] == args["steps"]
-        assert wire == ["HELLO", "MCV1|INFO", "ARM", move, readback]
+        assert wire == ["ARM", move]
         trace.append({"sequence": sequence, "position_steps": expected, "wire": wire})
 
     last_good = json.loads(rig.bridge.adjust_position_path.read_text(encoding="utf-8"))
@@ -157,7 +160,7 @@ def test_real_adjust_commits_confirmed_xyz_ledger_to_selected_annotation(adjustm
     assert not denied["stopped"] and denied["error"] is None
     assert denied["ledger_sequence"] == 5
     assert _xyz(adjustment["provisional_position"]) == (32, 24, 80)
-    assert wire == ["HELLO", "MCV1|INFO", "ARM", "PULSEZ 25 DOWN"]
+    assert wire == ["ARM", "PULSEZ 25 DOWN"]
 
     offset = len(rig.board.writes)
     rig.send("adjust.next")
@@ -168,7 +171,7 @@ def test_real_adjust_commits_confirmed_xyz_ledger_to_selected_annotation(adjustm
     assert committed["ledger_sequence"] == 5
     assert _xyz(committed["position"]) == (32, 24, 80)
     assert json.loads(rig.bridge.position_path.read_text(encoding="utf-8")) == provisional
-    assert len(rig.board.writes) == offset
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes[offset:])
 
     target, other = committed["targets"]
     assert target["source"] == "manual" and target["shape"] == "polygon"
@@ -192,23 +195,23 @@ def test_real_adjust_unknown_unarmed_and_stop_emit_no_motion(adjustment_rig):
     with pytest.raises(IntentError) as no_reference:
         rig.send("arm")
     assert no_reference.value.code == "POSITION_UNKNOWN"
-    assert rig.board.writes == []
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes)
 
     rig.zero()
     rig.send("jog", {"dx": 1, "dy": 0, "steps": 16})
     unarmed = rig.idle()
     assert unarmed["adjustment"]["last_move"]["reason_code"] == "JOG_NOT_ARMED"
     assert unarmed["ledger_sequence"] == 0
-    assert rig.board.writes == []
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes)
     with pytest.raises(IntentError) as unarmed_z:
         rig.send("jog", {"direction": "UP", "steps": 16})
     assert unarmed_z.value.code == "JOG_NOT_ARMED"
-    assert rig.board.writes == []
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes)
 
     rig.send("arm")
     rig.send("jog", {"dx": 1, "dy": 0, "steps": 16})
     pending = rig.wait_for(lambda state: state["confirmation"] is not None)["confirmation"]
-    assert rig.board.writes == []
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes)
     rig.send("stop")
     stopped = rig.idle()
     assert stopped["stopped"] and not stopped["armed"]
@@ -222,7 +225,7 @@ def test_real_adjust_unknown_unarmed_and_stop_emit_no_motion(adjustment_rig):
     with pytest.raises(IntentError) as stale_confirmation:
         rig.send("confirm", {"id": pending["id"], "answer": True})
     assert stale_confirmation.value.code == "CONFIRM_EXPIRED"
-    assert rig.board.writes == []
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes)
 
 
 def test_real_adjust_z_limit_undo_preserves_known_delta_for_explicit_commit(adjustment_rig):
@@ -242,7 +245,7 @@ def test_real_adjust_z_limit_undo_preserves_known_delta_for_explicit_commit(adju
     rig.send("arm")
     rig.send("adjust.cancel")
     rig.wait_for(lambda state: state["confirmation"] is not None)
-    assert len(rig.board.writes) == offset
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes[offset:])
     denied = rig.confirm()
     adjustment = denied["adjustment"]
     assert adjustment["last_move"]["reason_code"] == "Z_LIMIT"
@@ -254,7 +257,7 @@ def test_real_adjust_z_limit_undo_preserves_known_delta_for_explicit_commit(adju
     assert _xyz(adjustment["provisional_position"]) == (0, 0, 45)
     assert rig.bridge.position_path.read_bytes() == original
     assert denied["ledger_sequence"] == 1
-    assert _commands(rig.board.writes[offset:]) == ["HELLO", "MCV1|INFO", "ARM", "PULSEZ 45 DOWN"]
+    assert _commands(rig.board.writes[offset:]) == ["ARM", "PULSEZ 45 DOWN"]
 
     offset = len(rig.board.writes)
     rig.send("adjust.commit")
@@ -263,7 +266,7 @@ def test_real_adjust_z_limit_undo_preserves_known_delta_for_explicit_commit(adju
     assert committed["ledger_sequence"] == 1
     assert _xyz(committed["position"]) == (0, 0, 45)
     assert committed["adjustment_history"][-1]["delta_steps"] == {"x": 0, "y": 0, "z": 45}
-    assert len(rig.board.writes) == offset
+    assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes[offset:])
 
 
 def test_real_adjust_does_not_open_existing_treatment_and_recheck_capabilities(adjustment_rig):
@@ -281,4 +284,4 @@ def test_real_adjust_does_not_open_existing_treatment_and_recheck_capabilities(a
         assert blocked.value.code == reason
         assert rig.bridge.snapshot()["phase"] == "review"
         assert not rig.bridge.snapshot()["pump"]
-        assert rig.board.writes == []
+        assert all(cmd in rig.board.READ_ONLY for cmd in rig.board.writes)

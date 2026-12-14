@@ -1,4 +1,4 @@
-import { button, escape as e } from './components.js';
+import { button, escape as e, motorPower } from './components.js';
 import { KnobControls } from './knob-controls.js';
 import './live-view.js';
 
@@ -26,10 +26,6 @@ function sensorText(key, label, sensor, suffix = '') {
     label + '：' + sensor.text + e(suffix) + '</span>';
 }
 
-function powerBlocked(s) {
-  return s.mode === 'real' && (s.motor_power === false || (s.motor_power_required && s.motor_power !== true));
-}
-
 function zGuard(s, online, steps) {
   const upper = sensor(s, 'up', online), lower = sensor(s, 'down', online);
   const soft = s.z_soft_limit;
@@ -39,18 +35,27 @@ function zGuard(s, online, steps) {
   const cap = soft?.max_down_steps;
   let reason = '';
   if (needsSoft) {
-    if (!soft?.enabled) reason = '软件限位未启用';
+    if (soft?.enabled !== true) reason = soft?.reason || '软件限位未启用';
     else if (upper.value !== 'clear') reason = '请检查上限位';
     else if (!known || remaining === null) reason = '位置未知，请人工归零';
-    else if (!soft.ready) reason = soft.reason || '软件限位尚未就绪';
+    else if (soft.ready !== true) reason = soft.reason || '软件限位尚未就绪';
     else if (!Number.isInteger(cap) || cap <= 0) reason = '单次上限未配置';
     else if (steps > cap) reason = '单次最多 ' + cap + ' 步';
     else if (steps > remaining) reason = '步长超出余量';
   }
-  const suffix = needsSoft ? (soft?.enabled ? '（软件限位）' : '（软件限位未启用）') : '';
-  const detail = needsSoft && soft?.enabled
-    ? (remaining === null ? '余量未知' : '余 ' + remaining + ' 步') + (reason ? ' · ' + reason : '') : '';
-  return {upper, lower, reason, suffix, detail};
+  const active = soft?.ready === true && known && upper.value === 'clear' && remaining > 0
+    && Number.isInteger(cap) && cap > 0 && !motorPower(s, online).blocked;
+  const suffix = !needsSoft ? '' : soft?.enabled !== true ? '（软件限位未启用）'
+    : active ? '（软件限位保护中）' : '（软件限位待机）';
+  const margin = remaining === null ? '下行余量未知' : '下行余量 ' + remaining + ' 步';
+  // The two switch readings below the pad already name the failed sensor.
+  // Keep the independent budget or shorter remedy above the controls.
+  const summary = !needsSoft ? '' : !reason ? margin
+    : upper.value !== 'clear' ? margin
+    : soft?.enabled === false && reason.includes('未启用') ? margin
+    : reason === '步长超出余量' ? margin + ' · 请减小步长'
+    : /余量\s*(?:\d+|未知)/.test(reason) ? reason : margin + ' · ' + reason;
+  return {upper, lower, reason, suffix, detail:summary};
 }
 
 export class ManualControlPage extends KnobControls {
@@ -76,7 +81,7 @@ export class ManualControlPage extends KnobControls {
           <div><h1>手动控制</h1><span data-bridge-mode></span></div>
           <strong data-arm-status role="status"></strong>
           <div data-readings aria-label="三轴位置（步）"></div>
-          <div class="manual-sensors"><strong data-manual-upper></strong><span data-motor-power></span></div>
+          <span class="manual-sensors" data-motor-power role="status"></span>
           ${button('停止', 'stop', {}, 'danger global-stop')}
           ${button('退出', 'tool.back', {}, 'manual-exit')}
         </header>
@@ -84,7 +89,6 @@ export class ManualControlPage extends KnobControls {
           <section class="manual-preview" aria-label="相机画面"><mcv-live-view compact></mcv-live-view></section>
           <section class="manual-axes" aria-label="三轴控制">
             <div class="manual-axis-heading">
-              <h2>三轴控制</h2>
               <span role="status" data-manual-reason></span>
               <details class="manual-menu">
                 <summary>更多</summary>
@@ -104,13 +108,12 @@ export class ManualControlPage extends KnobControls {
               </div>
             </div>
             <div class="manual-limits">
-              <div><span>X 限位：未装（占位）</span><span>Y 限位：未装（占位）</span></div>
               <div class="jog-console-z-limits" data-z-limit-indicators role="group" aria-label="Z 轴限位状态"></div>
             </div>
           </section>
         </div>
         <footer class="manual-foot">
-          <div class="manual-presets"><h2>步长</h2><div data-gears role="group" aria-label="步长档位"></div></div>
+          <div class="manual-presets"><div data-gears role="group" aria-label="步长档位"></div></div>
           ${button('自动对焦', 'open-prefocus', {}, 'manual-focus')}
           <div data-arm-action></div>
         </footer>
@@ -183,7 +186,6 @@ export class ManualControlPage extends KnobControls {
   _directionReason({ axis, sign }, guard) {
     const reason = this.jogBlockedReason(axis);
     if (reason) return reason;
-    if (powerBlocked(this.state)) return '电机电源未接通或未知';
     if (axis !== 'Z') return '';
     const z = this.state.position.z_steps;
     if (guard.upper.value === 'triggered') return 'Z 上限位已触发';
@@ -222,26 +224,24 @@ export class ManualControlPage extends KnobControls {
     const offline = !this.online || !this.state;
     const locked = offline || s.busy || s.confirmation || this.sending;
     const blocked = locked || this.contextBlocked;
-    const canArm = !blocked && !s.stopped && s.position?.known && !powerBlocked(s);
+    const power = motorPower(s, this.online);
+    const canArm = !blocked && !s.stopped && s.position?.known && !power.blocked;
     text('[data-bridge-mode]', s.mode === 'real' ? '实机 · 急停待验' : s.mode === 'mock' ? '模拟' : '离线');
-    text('[data-arm-status]', offline ? '武装未知' : s.stopped ? '已停止' : !s.armed ? '未武装'
+    text('[data-arm-status]', offline ? '武装未知' : s.stopped ? '已停止' : !s.armed ? '未武装' : power.blocked ? '武装已失效'
       : s.arm_scope === 'workflow' ? '流程已武装' : s.arm_mode === 'session' ? '持续已武装' : '单次已武装');
-    get('[data-arm-status]').classList.toggle('is-armed', !!(!offline && s.armed));
+    get('[data-arm-status]').classList.toggle('is-armed', !!(!offline && !power.blocked && s.armed));
     const p = s.position || {};
     this._setMarkup(get('[data-readings]'), ['X','Y','Z'].map(axis => {
       const value = p[axis.toLowerCase() + '_steps'];
       const reading = !offline && p.known && Number.isInteger(value) ? value : '—';
       return '<span data-axis-reading="' + axis + '">' + axis + ' ' + reading + '</span>';
     }).join('') + ' 步');
-    text('[data-manual-upper]', 'Z 上限位：' + guard.upper.text);
-    get('[data-manual-upper]').classList.toggle('triggered', guard.upper.value === 'triggered');
-    text('[data-motor-power]', s.mode !== 'real' || !('motor_power' in s || s.motor_power_required) ? ''
-      : !offline && s.motor_power === true ? '电机电源已接通'
-      : !offline && s.motor_power === false ? '电机电源未接通' : '电机电源未知');
+    text('[data-motor-power]', power.label);
+    get('[data-motor-power]').classList.toggle('power-fault', power.blocked);
     this._setMarkup(get('[data-z-limit-indicators]'), sensorText('up','Z 上限位',guard.upper)
       + sensorText('down','Z 下限位',guard.lower,guard.suffix));
     this._setMarkup(get('[data-bridge-actions]'), [
-      button('人工归零','zero',{},'',blocked),
+      button('人工归零','zero',{},'',blocked || power.blocked),
       button('持续武装','arm',{mode:'session'},'',!canArm || s.armed),
       button('复位','reset',{},'',locked || !s.stopped),
       s.mode === 'mock' ? button('滑动微调','slide.open',{id:null},'',blocked || s.stopped) : '',
@@ -263,8 +263,8 @@ export class ManualControlPage extends KnobControls {
       node.setAttribute('aria-pressed', String(selected));
       node.disabled = !!(s.busy || s.confirmation || this.sending);
     }
-    const reason = offline ? '桥未连接' : s.stopped ? '更多 → 复位' : powerBlocked(s) ? '请检查电源'
-      : this.contextBlocked ? '请先结束微调' : !p.known ? '更多 → 人工归零'
+    const reason = offline || power.blocked ? '' : s.stopped ? '更多 → 复位'
+      : this.contextBlocked ? '请先结束微调' : !p.known ? '位置未知 · 请重新归零'
       : this.jogSendPaused && s.armed ? '请先解除武装' : guard.detail || (scanned ? '本轮已扫描' : '');
     text('[data-manual-reason]', reason);
     this._renderLogs();

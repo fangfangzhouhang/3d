@@ -1,20 +1,19 @@
-# STATUS — 2026-12-14 手动控制与前置对焦
+# STATUS — 2026-12-14 · 供电、受限下行与前置对焦离线专项通过
 
-**这份记录属于手动控制子分支。只做离线验收，没有连接硬件、部署、烧录或合并 main。**
+工作树 `D:/翻墙ai/codex/worktrees/mcv-power-1214/3d`，指定分支 `integration/kiosk-six-step-power-focus-20261214`。本页与交付在同一提交，父版 `fee6c5640b15300e0282ed507fa43ebb9b9d968a` 是手动三轴和前置对焦版。交付 HEAD 以该分支中包含本页和 [SHA256SUMS](../acceptance/power-focus-1214/SHA256SUMS) 的提交为准，用 `git rev-parse HEAD` 和远端分支回读核对，不将父版当作本次交付。
 
-## 当前任务与来源
+## 目前能力与证据
 
-- [施工单](大创-施工单-手动控制改版与对焦前置-20261214.md) 与[设计原图](../acceptance/manual-focus-1214/reference.png)。基线 `f1751901c8a606ad055c72b252f159440be9a532`，分支 `integration/kiosk-six-step-manual-focus-20261214`。实际交付提交以该分支 HEAD 和 [校验清单](../acceptance/manual-focus-1214/SHA256SUMS) 为准。
-- 根据 ark 12 月 14 日新单，新建六步流程先在扫描起点自动对焦，再扫描、标点、微调、模拟喷洗复检和保存报告。旧会话继续按原编号。GOAL 保持负责人原文，本分支顺序以本次明确指令为准。
-- 手动控制一屏内使用三轴键。手动页、实时画面和工作台真实相机画面可双击全屏，退出不重置流程。全屏只提供亮度、拍照、退出。证据和复现命令见 [DELIVERY](../acceptance/manual-focus-1214/DELIVERY.md)。
+- [开发交付](../acceptance/power-focus-1214/DELIVERY.md) · [施工单 1–13 与隐患逐项处理](../acceptance/power-focus-1214/CLAIMS.md) · [独立报告](../acceptance/power-focus-1214/audit/independent/REVIEW.md) · [现场清单](../acceptance/power-focus-1214/FIELD.md)。
+- 新会话起点对焦、固定高度扫描、标点、微调、模拟喷洗复检、保存报告。手动三轴一屏，电源和 Z 限位各显示一次。全屏仅亮度、拍照和退出。保留基线手动持续武装点动免逐笔弹窗行为。授权、停止、上限位和发令瞬间复查仍有效。
+- F407 只读 PC3。电源缺失或不明禁止武装与运动。检测中断、控制板重启或旧 Z 动作未结束时废弃参考。停稳后重新人工归零与武装。下限位未安装，软件保护模板默认关闭，实际参数须现场核定。唯一 HEX 的 SHA-256 为 `c137d492a60bf147c1c752dae813fed95491759315eb9826b2cd4a754cad5d8c`，不接受同名或其他旧镜像。
+- 最终应用及测试输入摘要 `56fe17c1560a2cca337b47bca741480c334974861fe927f98722f26c607896a1`。Python 403 主项和 116 子项、七套 Node 测试 48/48、新旧流程和原审核 7+3 反例均通过。固件 16 个主机场景与 UART 配置复跑通过。本轮原始 Keil 0 错误 0 警告，HEX 与 AXF 的 31,652 个加载字节一致。
+- 首轮独审发现未停稳误归零和上限位触发后旧确认仍可用。桥修复后独立二版及其复跑均通过。见 [初版在途反例](../acceptance/power-focus-1214/audit/independent/out/recovery.json) 和 [二版](../acceptance/power-focus-1214/audit/independent/round2/out/recovery.json)。
 
-## 交给 Muse 的边界
+## 下一步和限制
 
-- 本单没有新固件。独立的 `integration/kiosk-six-step-z-soft-limit-20261214` 工作树仍有未提交的 Z 轴软件限位及 PC3 电源感知工作，详见该工作树 STATUS。不得用本单替代其固件交付，也不得使用旧 HEX。两单均改到桥及页面，集成时逐项复核，不整文件互相覆盖。
-- 按施工单现场仅上限位 PB11 实测，Z 下限位和 XY 限位未装。本基线未提供有效下行放行信号，自动对焦会被拦下。可人工确认跳过，报告不写假焦点。自动复检走位仍要求下限位。现场接线、急停、焦点质量、调光、实际步数和真机闭环均未在本轮验收。
-- 下一步由 Muse 独立复跑，核对另一单版本、备份和现场许可后再安排编译、烧录和部署。正式合并由 ark 裁决。四模块反例和外部归档仍未闭环。仍缺实物标定、显影质量与结构保护验证。
+由 Muse 在同一交付提交拉回独立复验，ark 裁决后续。现场备份、接线、烧录和部署、实际急停、Z 净空、失电惯性、定位精度、真人触屏与实物显影均未验。泵未接，四模块算法盲审仍暂缓准入，外部归档未闭环。不得仅凭软件通过安排实机运动或合 main。新会话依 HANDOFF 先复述再等 ark 确认。
 
-## 历史索引
+## 历史定位
 
-- 触摸屏基线 `8e8cb0de`、六步会话授权 `226c9095`、全屏页 `f1751901` 已在集成分支，证据见 [授权](../acceptance/workflow-arm-final-1213/README.md) 与 [盲审](../acceptance/blind-audit/INDEPENDENT_AUDIT.md)。
-- 完整旧状态用 `git show f1751901:context/STATUS.md` 回看。继续遵循 [HANDOFF](HANDOFF.md) 的恢复流程、[DECISIONS](DECISIONS.md) 中的裁决及证据保留规则。
+2026-12-14 ark 在只读交接复述后确认恢复。原 392+116 和暂停中断的日志都不代表终版。恢复后初次 397+116 属独审修复前。修复后有一次浏览器模拟桥未报告启动地址，47/48，同版单独串行复跑完整通过，初次失败根因未定。本机原始材料在 `D:/ShareCache/孙佳俊/mcv-power-focus-1214/`。其中 `resume-ark/py02`、`web03`、`flow02` 对应终验，`reaudit-ark/portable` 是独立包，旧 `mcv-kiosk-1213` 不用于本次交付。历史现场只报告过 PB11 上限位翻转，未验证本次固件。

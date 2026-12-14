@@ -1,0 +1,641 @@
+{
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "cv2": "4.13.0",
+  "blocked": [],
+  "rows": [
+    {
+      "case": "grid-invariants",
+      "pass": true,
+      "observed": {
+        "total": 5184,
+        "mismatches": []
+      }
+    },
+    {
+      "case": "damaged-wire-frames",
+      "pass": true,
+      "observed": {
+        "total": 6,
+        "bad": []
+      }
+    },
+    {
+      "case": "cold-start",
+      "pass": true,
+      "observed": {
+        "armed": false,
+        "known": false,
+        "z": null,
+        "power": true,
+        "reason": "",
+        "error": null,
+        "up": false,
+        "margin": null
+      }
+    },
+    {
+      "case": "both-floor-and-cap",
+      "pass": true,
+      "observed": [
+        "Z_SOFT_FLOOR",
+        "下行 114 步将越过软件下界，请核对零点或减小步数；下行余量113 步"
+      ]
+    },
+    {
+      "case": "exact-floor-cap",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": true,
+          "z": 17,
+          "power": true,
+          "reason": "",
+          "error": null,
+          "up": false,
+          "margin": 0
+        },
+        "wire": [
+          "PULSEZ 130 UP",
+          "PULSEZ 113 DOWN 130 17 113"
+        ]
+      }
+    },
+    {
+      "case": "one-past-floor",
+      "pass": true,
+      "observed": [
+        "Z_SOFT_FLOOR",
+        "下行 1 步将越过软件下界，请核对零点或减小步数；下行余量0 步"
+      ]
+    },
+    {
+      "case": "one-past-cap",
+      "pass": true,
+      "observed": [
+        "Z_SOFT_CAP",
+        "请求下行 114 步，单次最多 113 步；下行余量199 步"
+      ]
+    },
+    {
+      "case": "restart-after-success",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "",
+          "error": null,
+          "up": false,
+          "margin": null
+        },
+        "reply": [
+          "POSITION_UNKNOWN",
+          "位置未知：先人工对位并归零"
+        ]
+      }
+    },
+    {
+      "case": "during-confirm-power-off",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": false,
+          "reason": "电机电源未接通，请检查供电和感知线，恢复后重新归零并武装",
+          "error": "电机电源未接通，请检查供电和感知线，恢复后重新归零并武装",
+          "up": false,
+          "margin": null
+        },
+        "confirm": [
+          "CONFIRM_EXPIRED",
+          "确认已处理"
+        ],
+        "arm": [
+          "MOTOR_POWER_LOST",
+          "电机电源曾中断或控制板已重启，请重新归零并武装"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ]
+      }
+    },
+    {
+      "case": "recovered-power-off",
+      "pass": true,
+      "observed": {
+        "armed": false,
+        "known": true,
+        "z": 0,
+        "power": true,
+        "reason": "",
+        "error": null,
+        "up": false,
+        "margin": 0
+      }
+    },
+    {
+      "case": "during-confirm-legacy-no-signal",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": null,
+          "reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+          "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+          "up": false,
+          "margin": null
+        },
+        "confirm": [
+          "CONFIRM_EXPIRED",
+          "确认已处理"
+        ],
+        "arm": [
+          "MOTOR_POWER_LOST",
+          "电机电源曾中断或控制板已重启，请重新归零并武装"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ]
+      }
+    },
+    {
+      "case": "recovered-legacy-no-signal",
+      "pass": true,
+      "observed": {
+        "armed": false,
+        "known": true,
+        "z": 0,
+        "power": true,
+        "reason": "",
+        "error": null,
+        "up": false,
+        "margin": 0
+      }
+    },
+    {
+      "case": "during-confirm-changed-loss",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "error": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "up": false,
+          "margin": null
+        },
+        "confirm": [
+          "CONFIRM_EXPIRED",
+          "确认已处理"
+        ],
+        "arm": [
+          "MOTOR_POWER_LOST",
+          "电机电源曾中断或控制板已重启，请重新归零并武装"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ]
+      }
+    },
+    {
+      "case": "recovered-changed-loss",
+      "pass": true,
+      "observed": {
+        "armed": false,
+        "known": true,
+        "z": 0,
+        "power": true,
+        "reason": "",
+        "error": null,
+        "up": false,
+        "margin": 0
+      }
+    },
+    {
+      "case": "during-confirm-changed-boot",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "error": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "up": false,
+          "margin": null
+        },
+        "confirm": [
+          "CONFIRM_EXPIRED",
+          "确认已处理"
+        ],
+        "arm": [
+          "MOTOR_POWER_LOST",
+          "电机电源曾中断或控制板已重启，请重新归零并武装"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ]
+      }
+    },
+    {
+      "case": "recovered-changed-boot",
+      "pass": true,
+      "observed": {
+        "armed": false,
+        "known": true,
+        "z": 0,
+        "power": true,
+        "reason": "",
+        "error": null,
+        "up": false,
+        "margin": 0
+      }
+    },
+    {
+      "case": "during-confirm-changed-loss-and-boot",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "error": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "up": false,
+          "margin": null
+        },
+        "confirm": [
+          "CONFIRM_EXPIRED",
+          "确认已处理"
+        ],
+        "arm": [
+          "MOTOR_POWER_LOST",
+          "电机电源曾中断或控制板已重启，请重新归零并武装"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ]
+      }
+    },
+    {
+      "case": "recovered-changed-loss-and-boot",
+      "pass": true,
+      "observed": {
+        "armed": false,
+        "known": true,
+        "z": 0,
+        "power": true,
+        "reason": "",
+        "error": null,
+        "up": false,
+        "margin": 0
+      }
+    },
+    {
+      "case": "during-confirm-wire-error",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": null,
+          "reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+          "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+          "up": null,
+          "margin": null
+        },
+        "confirm": [
+          "CONFIRM_EXPIRED",
+          "确认已处理"
+        ],
+        "arm": [
+          "MOTOR_POWER_LOST",
+          "电机电源曾中断或控制板已重启，请重新归零并武装"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ]
+      }
+    },
+    {
+      "case": "recovered-wire-error",
+      "pass": true,
+      "observed": {
+        "armed": false,
+        "known": true,
+        "z": 0,
+        "power": true,
+        "reason": "",
+        "error": null,
+        "up": false,
+        "margin": 0
+      }
+    },
+    {
+      "case": "after-arm-loss",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "error": "电机电源曾中断或控制板已重启，请重新归零并武装。MOTOR_POWER_LOST: MOTOR_POWER_LOST: 电机电源未接通或供电已中断，请核实位置并重新归零",
+          "up": false,
+          "margin": null
+        },
+        "wire": [
+          "PULSEZ 175 UP"
+        ],
+        "stop": 1
+      }
+    },
+    {
+      "case": "after-arm-up",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "",
+          "error": "Z_UPPER_LIMIT: Z_UPPER_LIMIT: Z 上限位触发，停止并重新核实位置",
+          "up": true,
+          "margin": null
+        },
+        "wire": [
+          "PULSEZ 175 UP"
+        ],
+        "stop": 1
+      }
+    },
+    {
+      "case": "after-arm-disarm",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": true,
+          "z": 175,
+          "power": true,
+          "reason": "",
+          "error": "Z_GUARD_REVOKED: JOG_AUTHORIZATION_REVOKED",
+          "up": false,
+          "margin": 158
+        },
+        "wire": [
+          "PULSEZ 175 UP"
+        ],
+        "stop": 1
+      }
+    },
+    {
+      "case": "during-down-loss",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "电机电源曾中断或控制板已重启，请重新归零并武装",
+          "error": "电机电源曾中断或控制板已重启，请重新归零并武装。MOTOR_POWER_LOST: MOTOR_POWER_LOST: 电机电源未接通或供电已中断，请核实位置并重新归零",
+          "up": false,
+          "margin": null
+        },
+        "wire": [
+          "PULSEZ 175 UP",
+          "PULSEZ 33 DOWN 175 17 113"
+        ],
+        "stop": 1
+      }
+    },
+    {
+      "case": "during-down-wire-error",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": null,
+          "reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+          "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。TIMEOUT: synthetic wire loss",
+          "up": null,
+          "margin": null
+        },
+        "wire": [
+          "PULSEZ 175 UP",
+          "PULSEZ 33 DOWN 175 17 113"
+        ],
+        "stop": 1
+      }
+    },
+    {
+      "case": "last-edge-fault",
+      "pass": true,
+      "observed": {
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": null,
+          "reason": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装",
+          "error": "电机电源信号未知，请检查通信和固件，恢复后重新归零并武装。Z_END_UNSAFE: Z_END_UNSAFE: Z 轴结束状态异常，请检查上限位与故障",
+          "up": null,
+          "margin": null
+        },
+        "wire": [
+          "PULSEZ 175 UP",
+          "PULSEZ 33 DOWN 175 17 113"
+        ],
+        "stop": 1
+      }
+    },
+    {
+      "case": "explicit-revoke-one-shot",
+      "pass": true,
+      "observed": {
+        "revoke": [
+          "BUSY",
+          "操作尚未结束；可随时停止"
+        ],
+        "confirm": [
+          "CONFIRM_EXPIRED",
+          "确认已处理"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ]
+      }
+    },
+    {
+      "case": "stop-beats-confirm",
+      "pass": true,
+      "observed": {
+        "reply": [
+          "CONFIRM_EXPIRED",
+          "确认已过期或编号不匹配"
+        ],
+        "wire": [
+          "PULSEZ 175 UP"
+        ],
+        "state": {
+          "armed": false,
+          "known": false,
+          "z": null,
+          "power": true,
+          "reason": "",
+          "error": null,
+          "up": false,
+          "margin": null
+        }
+      }
+    },
+    {
+      "case": "window-116-113",
+      "pass": true,
+      "observed": {
+        "reply": [
+          "SCAN_FOCUS_BLOCKED",
+          "对焦至少需向下 100 步，当前余量 99 步，请核对最低点和高度"
+        ],
+        "preflight": {
+          "down_ready": false,
+          "down_reason": "对焦至少需向下 100 步，当前余量 99 步，请核对最低点和高度",
+          "scan_ready": false,
+          "camera_ready": true,
+          "lower_limit_fitted": false,
+          "z_window_ready": false,
+          "min_z_um": 117.0,
+          "max_z_um": 19900.0,
+          "armed_session": true,
+          "preflight_reason": "对焦至少需向下 100 步，当前余量 99 步，请核对最低点和高度",
+          "strategy": "frozen",
+          "score": "laplacian_variance",
+          "coarse": 25.0,
+          "fine": 5.0,
+          "half": 100.0
+        }
+      }
+    },
+    {
+      "case": "skip-record-116-113",
+      "pass": true,
+      "observed": {
+        "status": "skipped",
+        "reason": "operator_skip",
+        "z_steps": 116,
+        "Z_focus": null,
+        "preflight_reason": "对焦至少需向下 100 步，当前余量 99 步，请核对最低点和高度"
+      }
+    },
+    {
+      "case": "origin-shift-116-113",
+      "pass": true,
+      "observed": {
+        "reply": [
+          "STALE_SCAN_FOCUS",
+          "请在当前起点重新对焦或人工确认跳过"
+        ],
+        "z": 117
+      }
+    },
+    {
+      "case": "window-117-99",
+      "pass": true,
+      "observed": {
+        "reply": [
+          "SCAN_FOCUS_BLOCKED",
+          "对焦单次最多需要 100 步，软件上限 99 步，当前下行余量 100 步"
+        ],
+        "preflight": {
+          "down_ready": false,
+          "down_reason": "对焦单次最多需要 100 步，软件上限 99 步，当前下行余量 100 步",
+          "scan_ready": false,
+          "camera_ready": true,
+          "lower_limit_fitted": false,
+          "z_window_ready": true,
+          "min_z_um": 117.0,
+          "max_z_um": 19900.0,
+          "armed_session": true,
+          "preflight_reason": "对焦单次最多需要 100 步，软件上限 99 步，当前下行余量 100 步",
+          "strategy": "frozen",
+          "score": "laplacian_variance",
+          "coarse": 25.0,
+          "fine": 5.0,
+          "half": 100.0
+        }
+      }
+    },
+    {
+      "case": "skip-record-117-99",
+      "pass": true,
+      "observed": {
+        "status": "skipped",
+        "reason": "operator_skip",
+        "z_steps": 117,
+        "Z_focus": null,
+        "preflight_reason": "对焦单次最多需要 100 步，软件上限 99 步，当前下行余量 100 步"
+      }
+    },
+    {
+      "case": "origin-shift-117-99",
+      "pass": true,
+      "observed": {
+        "reply": [
+          "STALE_SCAN_FOCUS",
+          "请在当前起点重新对焦或人工确认跳过"
+        ],
+        "z": 118
+      }
+    },
+    {
+      "case": "window-exact-user-cancel",
+      "pass": true,
+      "observed": {
+        "kind": "motion",
+        "result": "failed",
+        "wire": [
+          "PULSEZ 117 UP"
+        ]
+      }
+    },
+    {
+      "case": "skip-record-117-100",
+      "pass": true,
+      "observed": {
+        "status": "skipped",
+        "reason": "operator_skip",
+        "z_steps": 117,
+        "Z_focus": null,
+        "preflight_reason": ""
+      }
+    },
+    {
+      "case": "origin-shift-117-100",
+      "pass": true,
+      "observed": {
+        "reply": [
+          "STALE_SCAN_FOCUS",
+          "请在当前起点重新对焦或人工确认跳过"
+        ],
+        "z": 118
+      }
+    }
+  ]
+}

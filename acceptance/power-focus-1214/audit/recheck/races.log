@@ -1,0 +1,14 @@
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+busy_z_then_xy True 
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+busy_xy_then_z True 
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+busy_then_disarm True 
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+busy_then_loss True 
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+disconnect_no_stop True 
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+xy_revoked True 
+WARNING: maintenance PIN local configuration missing or invalid; maintenance unlock disabled
+xy_loss_on_final True 

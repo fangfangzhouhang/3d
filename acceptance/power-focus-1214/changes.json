@@ -1,0 +1,1538 @@
+{
+  "base": "fee6c5640b15300e0282ed507fa43ebb9b9d968a",
+  "comparison": "git diff --numstat --no-renames",
+  "totals": {
+    "production": {
+      "files": 33,
+      "added": 941,
+      "deleted": 181,
+      "binary": 0
+    },
+    "tests": {
+      "files": 23,
+      "added": 1906,
+      "deleted": 195,
+      "binary": 0
+    },
+    "documentation": {
+      "files": 19,
+      "added": 381,
+      "deleted": 14,
+      "binary": 0
+    },
+    "git_rules": {
+      "files": 1,
+      "added": 7,
+      "deleted": 0,
+      "binary": 0
+    },
+    "evidence": {
+      "files": 149,
+      "added": 18554,
+      "deleted": 0,
+      "binary": 80
+    },
+    "acceptance_tools": {
+      "files": 24,
+      "added": 1769,
+      "deleted": 0,
+      "binary": 0
+    }
+  },
+  "files": [
+    {
+      "path": "MicroCleaningVision/demo/manual_jog.py",
+      "category": "production",
+      "added": 49,
+      "deleted": 4
+    },
+    {
+      "path": "MicroCleaningVision/demo/web_bridge.py",
+      "category": "production",
+      "added": 213,
+      "deleted": 15
+    },
+    {
+      "path": "MicroCleaningVision/demo/z_soft_limit.py",
+      "category": "production",
+      "added": 78,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/motion/run-host-tests.ps1",
+      "category": "tests",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/motion/test_motion.c",
+      "category": "tests",
+      "added": 23,
+      "deleted": 7
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/check-f103-wire.py",
+      "category": "tests",
+      "added": 9,
+      "deleted": 4
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/run-host-tests.ps1",
+      "category": "tests",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/Tests/protocol/test_protocol.c",
+      "category": "tests",
+      "added": 302,
+      "deleted": 6
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/app/app.c",
+      "category": "production",
+      "added": 10,
+      "deleted": 4
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_config.h",
+      "category": "production",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_io.c",
+      "category": "production",
+      "added": 3,
+      "deleted": 3
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_io.h",
+      "category": "production",
+      "added": 2,
+      "deleted": 2
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/bsp/board_pins.h",
+      "category": "production",
+      "added": 2,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/motion/motion.c",
+      "category": "production",
+      "added": 67,
+      "deleted": 12
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/motion/motion.h",
+      "category": "production",
+      "added": 10,
+      "deleted": 3
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/motion/motion_types.h",
+      "category": "production",
+      "added": 2,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/protocol/command_dispatch.c",
+      "category": "production",
+      "added": 19,
+      "deleted": 4
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/protocol/command_parser.c",
+      "category": "production",
+      "added": 11,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/protocol/protocol_types.h",
+      "category": "production",
+      "added": 2,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety.c",
+      "category": "production",
+      "added": 68,
+      "deleted": 5
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety.h",
+      "category": "production",
+      "added": 12,
+      "deleted": 2
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety_inputs.c",
+      "category": "production",
+      "added": 2,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/firmware/STM32F407ZGT6/USER/safety/safety_inputs.h",
+      "category": "production",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/firmware/protocol/F407/PC3_Z_20261214.md",
+      "category": "documentation",
+      "added": 12,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/orchestration/hardware_executor.py",
+      "category": "production",
+      "added": 54,
+      "deleted": 4
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/stage2_link.py",
+      "category": "production",
+      "added": 87,
+      "deleted": 5
+    },
+    {
+      "path": "MicroCleaningVision/microcleaning/control_system/serial/stage2_protocol.py",
+      "category": "production",
+      "added": 36,
+      "deleted": 3
+    },
+    {
+      "path": "MicroCleaningVision/project_state.yaml",
+      "category": "documentation",
+      "added": 20,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/test/fake_f407.py",
+      "category": "tests",
+      "added": 17,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/test/power_wire_fixture.py",
+      "category": "tests",
+      "added": 72,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/test/test_f407_arm.py",
+      "category": "tests",
+      "added": 20,
+      "deleted": 21
+    },
+    {
+      "path": "MicroCleaningVision/test/test_f407_arm_supplement.py",
+      "category": "tests",
+      "added": 17,
+      "deleted": 15
+    },
+    {
+      "path": "MicroCleaningVision/test/test_motor_supply_integration.py",
+      "category": "tests",
+      "added": 274,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/test/test_real_adjust.py",
+      "category": "tests",
+      "added": 21,
+      "deleted": 18
+    },
+    {
+      "path": "MicroCleaningVision/test/test_scan_coverage.py",
+      "category": "tests",
+      "added": 2,
+      "deleted": 2
+    },
+    {
+      "path": "MicroCleaningVision/test/test_scan_workflow.py",
+      "category": "tests",
+      "added": 5,
+      "deleted": 5
+    },
+    {
+      "path": "MicroCleaningVision/test/test_web_bridge.py",
+      "category": "tests",
+      "added": 65,
+      "deleted": 39
+    },
+    {
+      "path": "MicroCleaningVision/test/test_web_bridge_knob_fix.py",
+      "category": "tests",
+      "added": 63,
+      "deleted": 44
+    },
+    {
+      "path": "MicroCleaningVision/test/test_web_bridge_light.py",
+      "category": "tests",
+      "added": 14,
+      "deleted": 6
+    },
+    {
+      "path": "MicroCleaningVision/test/test_workflow_focus.py",
+      "category": "tests",
+      "added": 2,
+      "deleted": 2
+    },
+    {
+      "path": "MicroCleaningVision/test/test_z_guarded_wire.py",
+      "category": "tests",
+      "added": 265,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/test/test_z_soft_limit.py",
+      "category": "tests",
+      "added": 361,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/tools/kiosk/kiosk.json",
+      "category": "production",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "MicroCleaningVision/webui/adjust.js",
+      "category": "production",
+      "added": 7,
+      "deleted": 6
+    },
+    {
+      "path": "MicroCleaningVision/webui/app.js",
+      "category": "production",
+      "added": 35,
+      "deleted": 7
+    },
+    {
+      "path": "MicroCleaningVision/webui/components.js",
+      "category": "production",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/webui/knob-controls.js",
+      "category": "production",
+      "added": 18,
+      "deleted": 11
+    },
+    {
+      "path": "MicroCleaningVision/webui/loop.js",
+      "category": "production",
+      "added": 19,
+      "deleted": 8
+    },
+    {
+      "path": "MicroCleaningVision/webui/manual-control.css",
+      "category": "production",
+      "added": 66,
+      "deleted": 37
+    },
+    {
+      "path": "MicroCleaningVision/webui/manual-control.js",
+      "category": "production",
+      "added": 27,
+      "deleted": 27
+    },
+    {
+      "path": "MicroCleaningVision/webui/pages.js",
+      "category": "production",
+      "added": 12,
+      "deleted": 5
+    },
+    {
+      "path": "MicroCleaningVision/webui/qa/test-live-fullscreen.mjs",
+      "category": "tests",
+      "added": 11,
+      "deleted": 3
+    },
+    {
+      "path": "MicroCleaningVision/webui/qa/test-real-jog-console.mjs",
+      "category": "tests",
+      "added": 81,
+      "deleted": 16
+    },
+    {
+      "path": "MicroCleaningVision/webui/qa/test-touch-knob-bridge.mjs",
+      "category": "tests",
+      "added": 7,
+      "deleted": 5
+    },
+    {
+      "path": "MicroCleaningVision/webui/qa/test-z-soft-limit.mjs",
+      "category": "tests",
+      "added": 273,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/webui/six-step.js",
+      "category": "production",
+      "added": 5,
+      "deleted": 4
+    },
+    {
+      "path": "MicroCleaningVision/webui/slide-align.js",
+      "category": "production",
+      "added": 6,
+      "deleted": 4
+    },
+    {
+      "path": "MicroCleaningVision/webui/styles.css",
+      "category": "production",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/硬件组/串口协议与参数.md",
+      "category": "documentation",
+      "added": 4,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/进度记录/实时进度记录.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/进度记录/提交与拉取日志.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/ARCHITECTURE.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/DECISIONS.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/EXPERIMENTS.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/INTERFACES.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/PROJECT.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "MicroCleaningVision/说明文档/项目记忆/ROADMAP.md",
+      "category": "documentation",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/.gitattributes",
+      "category": "git_rules",
+      "added": 7,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/CLAIMS.md",
+      "category": "documentation",
+      "added": 25,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/DELIVERY.md",
+      "category": "documentation",
+      "added": 57,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/FIELD.md",
+      "category": "documentation",
+      "added": 58,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/SHA256SUMS",
+      "category": "evidence",
+      "added": 248,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/REVIEW.md",
+      "category": "documentation",
+      "added": 57,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/SHA256SUMS",
+      "category": "evidence",
+      "added": 39,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/bridge_probe.py",
+      "category": "acceptance_tools",
+      "added": 225,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/confirm_paths.py",
+      "category": "acceptance_tools",
+      "added": 26,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/counter.c",
+      "category": "acceptance_tools",
+      "added": 69,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/edge_probe.py",
+      "category": "acceptance_tools",
+      "added": 52,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/host.sh",
+      "category": "acceptance_tools",
+      "added": 21,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/bridge.json",
+      "category": "evidence",
+      "added": 641,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/confirm_paths.json",
+      "category": "evidence",
+      "added": 102,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/edge.json",
+      "category": "evidence",
+      "added": 168,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/floor-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/floor-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/gcc.txt",
+      "category": "evidence",
+      "added": 5,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/host.jsonl",
+      "category": "evidence",
+      "added": 87,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/manual-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/manual-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/production.json",
+      "category": "evidence",
+      "added": 301,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/recovery.json",
+      "category": "evidence",
+      "added": 63,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/out/ui.json",
+      "category": "evidence",
+      "added": 384,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/proof/out/verdict.json",
+      "category": "evidence",
+      "added": 24,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/recovery.py",
+      "category": "acceptance_tools",
+      "added": 37,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/replay.ps1",
+      "category": "acceptance_tools",
+      "added": 35,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/bridge.json",
+      "category": "evidence",
+      "added": 641,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/confirm_paths.json",
+      "category": "evidence",
+      "added": 102,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/edge.json",
+      "category": "evidence",
+      "added": 151,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/floor-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/floor-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/gcc.txt",
+      "category": "evidence",
+      "added": 5,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/host.jsonl",
+      "category": "evidence",
+      "added": 87,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/manual-1920.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/manual-800.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/production.json",
+      "category": "evidence",
+      "added": 301,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/recovery.json",
+      "category": "evidence",
+      "added": 59,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/supplement.json",
+      "category": "evidence",
+      "added": 149,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/ui.json",
+      "category": "evidence",
+      "added": 384,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/round2/out/verdict.json",
+      "category": "evidence",
+      "added": 24,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/snapshot.py",
+      "category": "acceptance_tools",
+      "added": 27,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/supplement.py",
+      "category": "acceptance_tools",
+      "added": 85,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/ui.cjs",
+      "category": "acceptance_tools",
+      "added": 76,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/independent/verdict.py",
+      "category": "acceptance_tools",
+      "added": 32,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/before-input.json",
+      "category": "evidence",
+      "added": 632,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/before-upper-input.json",
+      "category": "evidence",
+      "added": 632,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/evidence/before-races.json",
+      "category": "evidence",
+      "added": 1557,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/evidence/before-upper.json",
+      "category": "evidence",
+      "added": 427,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/evidence/firmware.log",
+      "category": "evidence",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/evidence/image.json",
+      "category": "evidence",
+      "added": 13,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/evidence/races.json",
+      "category": "evidence",
+      "added": 1556,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/evidence/upper.json",
+      "category": "evidence",
+      "added": 479,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/final-input.json",
+      "category": "evidence",
+      "added": 632,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/origin.py",
+      "category": "acceptance_tools",
+      "added": 109,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/probes.py",
+      "category": "acceptance_tools",
+      "added": 310,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/races.py",
+      "category": "acceptance_tools",
+      "added": 78,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/previous/upper.py",
+      "category": "acceptance_tools",
+      "added": 32,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/recheck/races.json",
+      "category": "evidence",
+      "added": 1556,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/recheck/races.log",
+      "category": "evidence",
+      "added": 14,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/recheck/upper.json",
+      "category": "evidence",
+      "added": 479,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/audit/recheck/upper.log",
+      "category": "evidence",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/baseline-ids.txt",
+      "category": "evidence",
+      "added": 392,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/changes.json",
+      "category": "evidence",
+      "added": 1538,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/counterexamples.py",
+      "category": "acceptance_tools",
+      "added": 28,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/F407-PC3-Z-c137d492.zip",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/FW-REPLAY.md",
+      "category": "documentation",
+      "added": 30,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/changed-power-files.txt",
+      "category": "evidence",
+      "added": 20,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/changed-power-summary.json",
+      "category": "evidence",
+      "added": 122,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/check-hex.py",
+      "category": "acceptance_tools",
+      "added": 83,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/evidence-power-sha256.txt",
+      "category": "evidence",
+      "added": 15,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/host-input-sha256.txt",
+      "category": "evidence",
+      "added": 312,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/host-power-replay.sh",
+      "category": "acceptance_tools",
+      "added": 45,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/host-power.log",
+      "category": "evidence",
+      "added": 199,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/keil-power-replay.ps1",
+      "category": "acceptance_tools",
+      "added": 35,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/keil-power/build-record.txt",
+      "category": "evidence",
+      "added": 2,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/keil-power/build.log",
+      "category": "evidence",
+      "added": 53,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/keil-power/image-check.json",
+      "category": "evidence",
+      "added": 23,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/keil-power/input-sha256.txt",
+      "category": "evidence",
+      "added": 136,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/firmware/short-limit-before.log",
+      "category": "evidence",
+      "added": 102,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/inventory.py",
+      "category": "acceptance_tools",
+      "added": 49,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/browser/browser.tap",
+      "category": "evidence",
+      "added": 313,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/browser/run.json",
+      "category": "evidence",
+      "added": 41,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/flow/focus-first.log",
+      "category": "evidence",
+      "added": 19,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/flow/legacy.log",
+      "category": "evidence",
+      "added": 18,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/flow/run.json",
+      "category": "evidence",
+      "added": 36,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/prior-candidate.patch",
+      "category": "evidence",
+      "added": 201,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/py01/python.log",
+      "category": "evidence",
+      "added": 6,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/py01/python.xml",
+      "category": "evidence",
+      "added": 1,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/py01/run.json",
+      "category": "evidence",
+      "added": 56,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/web02/browser.tap",
+      "category": "evidence",
+      "added": 326,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/history/web02/run.json",
+      "category": "evidence",
+      "added": 33,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/host-replay.log",
+      "category": "evidence",
+      "added": 199,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/inputs.json",
+      "category": "evidence",
+      "added": 803,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/python/python.log",
+      "category": "evidence",
+      "added": 7,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/python/python.xml",
+      "category": "evidence",
+      "added": 1,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/python/run.json",
+      "category": "evidence",
+      "added": 70,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/logs/source-comparison.json",
+      "category": "evidence",
+      "added": 464,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/python-targets.txt",
+      "category": "evidence",
+      "added": 25,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/replay.ps1",
+      "category": "acceptance_tools",
+      "added": 44,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/replay.py",
+      "category": "acceptance_tools",
+      "added": 129,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/result.json",
+      "category": "evidence",
+      "added": 76,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/01-compare.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/01-low-confidence.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/01-origin-flat.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/01-origin-normal.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/01-restart-after-restore.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/01-scan-failed-restored.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/01-scan-failed.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/02-draw.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/02-targets.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/04-adjust.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/04-checked.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/05-review.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/06-force.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/06-html.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/06-restored.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/06-skip.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/focus-force.json",
+      "category": "evidence",
+      "added": 7,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/focus-skip.json",
+      "category": "evidence",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/maintenance-faint.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/focus-first/maintenance-normal.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/1920x1080-entry.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/1920x1080-manual-chart-fixture.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/1920x1080-no-signal-after-loss.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/1920x1080-no-signal.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/1920x1080-offline-chart-fixture.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/800x480-entry.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/800x480-manual-chart-fixture.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/800x480-no-signal-after-loss.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/800x480-no-signal.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/800x480-offline-chart-fixture.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/fullscreen/summary.json",
+      "category": "evidence",
+      "added": 611,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/01-compare.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/01-restart-after-restore.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/01-scan-failed-restored.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/01-scan-failed.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/02-draw.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/02-targets.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/03-adaptive.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/03-low-confidence.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/04-adjust.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/04-checked.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/05-review.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/06-force.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/06-html.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/06-restored.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/06-skip.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/maintenance-faint.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/legacy/maintenance-normal.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-focus-blocked.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-focus-first.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-focus-power-off.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-focus-ready.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-lost-reference.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-over-cap.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-over-floor.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-power-off.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-power-unknown.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-rejected.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-restored-disarmed.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-soft-ready.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/1920x1080-upper-hit.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-focus-blocked.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-focus-first.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-focus-power-off.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-focus-ready.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-lost-reference.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-over-cap.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-over-floor.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-power-off.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-power-unknown.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-rejected.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-restored-disarmed.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-soft-ready.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/800x480-upper-hit.png",
+      "category": "evidence",
+      "added": null,
+      "deleted": null
+    },
+    {
+      "path": "acceptance/power-focus-1214/screens/manual/summary.json",
+      "category": "evidence",
+      "added": 363,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/sitecustomize.py",
+      "category": "acceptance_tools",
+      "added": 12,
+      "deleted": 0
+    },
+    {
+      "path": "acceptance/power-focus-1214/verify.py",
+      "category": "acceptance_tools",
+      "added": 130,
+      "deleted": 0
+    },
+    {
+      "path": "context/DECISIONS.md",
+      "category": "documentation",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "path": "context/STATUS.md",
+      "category": "documentation",
+      "added": 12,
+      "deleted": 13
+    },
+    {
+      "path": "context/大创-施工单-Z轴下行放行与软件限位-20261214.md",
+      "category": "documentation",
+      "added": 50,
+      "deleted": 0
+    }
+  ]
+}

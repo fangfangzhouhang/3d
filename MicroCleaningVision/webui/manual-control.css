@@ -4,9 +4,15 @@ mcv-shell:has(mcv-jog .manual-control) #content { padding: 0; }
 mcv-jog .page.manual-control {
   --manual-gap: clamp(8px, 1.8vh, 22px);
   --manual-inset: clamp(10px, 1.35vw, 30px);
-  --manual-card: #202126;
-  --manual-line: #575961;
-  --manual-accent: #ffdc81;
+  --bg: #101010;
+  --card: #1b1b1b;
+  --card2: #292929;
+  --manual-card: var(--card);
+  --manual-line: #484848;
+  --ink: #f5f5f5;
+  --muted: #bcbcbc;
+  --line: #383838;
+  --paper: #fff;
   --manual-text: clamp(15px, 1.48vw, 32px);
   --manual-small: clamp(13px, 1.21vw, 25px);
   --manual-hit: clamp(44px, 5.4vh, 70px);
@@ -15,9 +21,10 @@ mcv-jog .page.manual-control {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--manual-gap);
   padding: var(--manual-gap) var(--manual-inset);
-  background: #101113;
+  background: var(--bg);
   color: var(--ink);
   font-size: var(--manual-text);
+  font-variant-numeric: tabular-nums;
   overflow: visible;
 }
 .manual-control :is(.manual-control-heading, .manual-preview, .manual-axes, .manual-foot) {
@@ -34,7 +41,8 @@ mcv-jog .page.manual-control {
   padding: 0 .5em;
   border-radius: calc(var(--manual-radius) * .82);
   border: 1px solid var(--manual-line);
-  background: #303137;
+  background: var(--card2);
+  color: var(--ink);
   touch-action: manipulation;
   white-space: nowrap;
 }
@@ -47,11 +55,19 @@ mcv-jog .page.manual-control {
   padding: clamp(4px, .86vh, 10px) var(--manual-inset);
   white-space: nowrap;
 }
-.manual-control-heading > :first-child,
-.manual-control-heading [data-arm-status],
-.manual-control-heading .manual-sensors { margin-right: auto; }
-.manual-control-heading :is([data-bridge-mode],[data-motor-power]) {
+.manual-control-heading > :first-child { margin-right: clamp(4px, 1.6vw, 34px); }
+.manual-control-heading [data-bridge-mode] {
   display: block; color: var(--muted); font-size: clamp(12px, 1vw, 20px);
+}
+.manual-control-heading [data-arm-status] {
+  padding: .32em .6em;
+  border: 1px solid var(--manual-line);
+  border-radius: calc(var(--manual-radius) * .65);
+  font-size: var(--manual-small);
+  color: var(--muted);
+}
+.manual-control-heading [data-arm-status].is-armed {
+  color: var(--bg); background: var(--ink); border-color: var(--ink);
 }
 .manual-control-heading [data-readings] {
   flex: 1;
@@ -60,9 +76,14 @@ mcv-jog .page.manual-control {
   justify-content: center;
   font-size: clamp(15px, 1.6vw, 34px);
 }
-.manual-control-heading .manual-sensors { flex: 1; text-align: center; }
-.manual-control-heading [data-manual-upper] { color: var(--manual-accent); }
-.manual-control-heading [data-arm-status].is-armed { color: #84e39f; }
+.manual-control-heading .manual-sensors {
+  margin-right: clamp(4px, 1.2vw, 24px);
+  color: var(--muted);
+  font-size: var(--manual-small);
+  text-align: center;
+}
+.manual-control-heading .manual-sensors:empty { display: none; }
+.manual-control-heading [data-motor-power].power-fault { color: var(--paper); font-weight: bold; }
 .manual-control-heading .btn { min-width: clamp(60px, 6vw, 130px); font-weight: 650; }
 .manual-control-heading .manual-exit { background: transparent; }
 .manual-control-heading .global-stop {
@@ -72,7 +93,7 @@ mcv-jog .page.manual-control {
   border-color: #ee9896;
   color: white;
 }
-mcv-shell:has(#modal .overlay) .manual-control-heading [data-arm-status] {
+mcv-shell:has(#modal .overlay) .manual-control-heading :is([data-arm-status],.manual-sensors) {
   position: relative; z-index: 310; pointer-events: none;
 }
 .manual-control-grid {
@@ -95,10 +116,12 @@ mcv-shell:has(#modal .overlay) .manual-control-heading [data-arm-status] {
   gap: .35em;
 }
 .manual-axis-heading [data-manual-reason] {
-  color: #d2d4dc;
+  color: var(--muted);
+  padding: .15em .3em;
+  text-wrap: balance;
   font-size: var(--manual-small);
-  line-height: 1.25;
-  text-align: center;
+  line-height: 1.45;
+  text-align: left;
 }
 .manual-menu { position: relative; }
 .manual-axes summary {
@@ -107,7 +130,7 @@ mcv-shell:has(#modal .overlay) .manual-control-heading [data-arm-status] {
   display: flex; align-items: center; justify-content: center;
   padding: 0 .55em;
   font-size: var(--manual-small);
-  color: #d2d4dc;
+  color: var(--muted);
   white-space: nowrap;
   touch-action: manipulation;
 }
@@ -135,7 +158,7 @@ mcv-shell:has(#modal .overlay) .manual-control-heading [data-arm-status] {
   justify-content: space-between;
   gap: 6%;
   min-height: 0;
-  padding: 0 4% 0 0;
+  padding-inline: 3%;
 }
 .manual-axes :is(.jog-console-pad,.manual-z-pad) {
   display: grid;
@@ -151,10 +174,8 @@ mcv-shell:has(#modal .overlay) .manual-control-heading [data-arm-status] {
 .manual-direction-grid span {
   display: grid;
   place-items: center;
-  background: #1b1c20;
-  border: 1px solid #494b53;
-  border-radius: var(--manual-radius);
-  color: #a6a8b0;
+  color: var(--muted);
+  font-size: var(--manual-small);
 }
 .manual-control .manual-axes .btn.jog-console-direction {
   font-size: clamp(23px, 2.1vw, 48px);
@@ -163,42 +184,50 @@ mcv-shell:has(#modal .overlay) .manual-control-heading [data-arm-status] {
   min-height: 44px;
   min-width: 44px;
 }
-.manual-limits { padding-block: 3px; font-size: var(--manual-small); line-height: 1.4; color: #b0b1ba; }
-.manual-limits > div { display: flex; flex-wrap: wrap; gap: .2em .7em; align-items: center; }
-.manual-limits .jog-console-z-limits { margin-top: .35em; color: var(--manual-accent); }
+.manual-limits {
+  padding: clamp(6px, 1.5vh, 16px) 0 2px;
+  border-top: 1px solid var(--line);
+  font-size: var(--manual-small);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.manual-limits .jog-console-z-limits {
+  display: flex; flex-wrap: wrap; gap: .25em .65em;
+  align-items: center; justify-content: space-evenly;
+}
 .manual-limits .jog-console-z-limit {
   display: inline; font: inherit; padding: 0; border: 0; background: transparent;
 }
-.manual-control :is(.manual-limits, .manual-control-heading) .triggered {
-  color: var(--emergency); font-weight: 700;
+.manual-limits .jog-console-z-limit.triggered {
+  color: var(--bg); background: var(--paper); font-weight: bold;
+  border-radius: .25em; padding-inline: .35em;
 }
 .manual-foot {
   display: grid;
   grid-template-columns: minmax(0, 3.25fr) 1fr 1fr;
-  align-items: end;
+  align-items: stretch;
   gap: calc(var(--manual-gap) * 1.4);
   padding: clamp(7px, 1.65vh, 18px) var(--manual-inset);
 }
-.manual-presets h2 { margin-bottom: .25em; font-size: .92em; }
 .manual-presets [data-gears] {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--manual-gap);
+  display: grid; height: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--manual-gap);
 }
-.manual-presets [data-gears] .btn { padding: 0; font-weight: 600; min-height: max(44px, 6vh); }
-.manual-presets [data-gears] .selected { background: #f0f0f2; color: #141518; border-color: white; }
+.manual-presets [data-gears] .btn { padding: 0; font-weight: 600; min-height: max(50px, 7.1vh); }
+.manual-presets [data-gears] .selected { background: var(--paper); color: var(--bg); border-color: var(--paper); }
 .manual-foot > :is(.manual-focus,[data-arm-action]), .manual-foot [data-arm-action] button {
   height: 100%; width: 100%;
 }
 .manual-foot .btn:is(.manual-focus,.manual-arm,.manual-disarm) { font-size: 1.1em; font-weight: bold; }
-.manual-foot .manual-focus { background: #493e1d; color: #fff5d9; border-color: #e4c460; }
-.manual-foot .manual-arm { background: #205738; color: #eaffef; border-color: #73cd8e; }
-.manual-foot .manual-disarm { background: #183528; color: #b2f9c8; border-color: #73cd8e; }
+.manual-foot .manual-focus { background: transparent; border-color: #787878; }
+.manual-foot .manual-arm:enabled { background: var(--paper); color: var(--bg); border-color: var(--paper); }
+.manual-foot .manual-disarm { background: #393939; border-color: #787878; }
 @media (max-width: 970px) {
   .manual-control .manual-limits { font-size: 12.5px; }
-  .manual-control .manual-limits > div { gap: .15em .48em; }
+  .manual-control .manual-limits > div { gap: .15em .4em; }
   .manual-control .manual-control-heading [data-readings] { gap: .4em; font-size: 14px; }
   .manual-control .manual-axes { padding-inline: 8px; }
   .manual-control .manual-axes summary { padding: 0 .3em; }
-  .manual-control .manual-direction-grid { padding-right: 2%; }
+  .manual-control .manual-direction-grid { padding-inline: 1%; }
   .manual-control .manual-axis-heading [data-manual-reason] { font-size: 12px; }
 }
 @media (orientation: portrait), (max-width: 719px), (max-height: 420px) {

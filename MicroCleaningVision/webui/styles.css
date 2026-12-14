@@ -754,6 +754,11 @@ mcv-shell:has(#modal .overlay) #content .safety-pill{z-index:100}
 mcv-shell:has(.kiosk-menu[open]):not(:has(#modal .overlay)) #header::after{content:"";position:fixed;inset:var(--kiosk-header-size,60px) 0 0;z-index:298;background:#0003;touch-action:none}
 .kiosk-header .header-safety{flex:none;display:grid;justify-items:center;gap:1px}
 .kiosk-header .header-safety .safety-pill{padding-block:0}
+.kiosk-header .header-safety:has(.header-drive){grid-template-columns:auto auto;align-items:center}
+.kiosk-header .header-drive{grid-row:1/3;grid-column:1;display:grid;align-content:center;gap:3px;white-space:nowrap;font-size:13px;padding-right:12px;margin-right:5px;border-right:1px solid var(--line)}
+.kiosk-header .header-drive .triggered{color:var(--emergency);font-weight:700}
+.kiosk-header .header-drive .power-fault{color:var(--near);font-weight:700}
+mcv-shell:has(#modal .overlay) .kiosk-header .header-drive{position:relative;z-index:310;pointer-events:none;background:var(--bg)}
 .kiosk-header [data-arm-status]{color:var(--ink);font-size:14px;line-height:1.35;padding:1px 9px;border-radius:5px;white-space:nowrap}
 .kiosk-header [data-arm-status].is-armed{background:var(--paper);color:var(--bg)}
 mcv-shell:has(#modal .overlay) .kiosk-header [data-arm-status]{position:relative;z-index:310;pointer-events:none}
@@ -837,6 +842,7 @@ mcv-shell:has(#modal .overlay) .kiosk-menu .menu-panel{z-index:100}
 @media(max-width:980px){
   .topbar.kiosk-header{padding:6px 8px;gap:5px}
   .kiosk-header .topbar-controls{gap:6px}
+  .kiosk-header .header-drive{font-size:12px;padding-right:4px;margin-right:0}
   .kiosk-header .global-stop{min-height:46px;min-width:70px}
   .kiosk-header .header-safety .safety-pill{font-size:12px;padding:3px 6px}
   .kiosk-menu summary{padding-inline:10px;gap:8px}
@@ -848,6 +854,8 @@ mcv-shell:has(#modal .overlay) .kiosk-menu .menu-panel{z-index:100}
 }
 @media(max-width:740px){
   .step-menu progress{display:none}
+  .topbar.kiosk-header:has(.header-drive){grid-template-areas:"logo flow" "controls controls";grid-template-columns:auto minmax(0,1fr)}
+  .kiosk-header .topbar-controls:has(.header-drive){justify-content:space-between;gap:2px}
   .kiosk-header .header-safety .safety-pill{max-width:150px;white-space:normal}
   .kiosk-header .logo{padding-inline:4px}
 }

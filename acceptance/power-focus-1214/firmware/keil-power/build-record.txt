@@ -1,0 +1,2 @@
+Mirror C:\Users\ASUS\AppData\Local\Temp\mcvz-fw-19499ac0d2 | original D:\ShareCache\孙佳俊\mcv-power-focus-1214\fw\MicroCleaningVision\firmware\STM32F407ZGT6 | files 136
+UV4 exit 0

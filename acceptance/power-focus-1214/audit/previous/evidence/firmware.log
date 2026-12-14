@@ -1,0 +1,8 @@
+gcc 15.2.0
+PASS bounce at 99 ms; new low spans timer rollover, no earlier ARM; cold-off blocks XYZ
+PASS no stale grant, no stale Z credit, 101 high samples count once
+PASS one X ISR stops X and Y on loss
+PASS last UP pulse: SENT=1 BUSY=0 UP=0 with latched limit; checking just READZ cannot prove success
+PASS irq-both: no further falling edges, latched=0x00000401
+PASS irq-limit: no further falling edges, latched=0x00000001
+PASS foreground-limit: no further falling edges, latched=0x00000001
