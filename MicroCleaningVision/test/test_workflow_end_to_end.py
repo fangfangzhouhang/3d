@@ -146,7 +146,8 @@ def test_mock_workflow_scans_focuses_adjusts_simulates_and_archives(tmp_path, mo
         focused, confirmations = answer_until_idle(bridge, timeout=45)
         focus_wire = bridge.serial.writes[before_focus:]
         assert _assert_xy_precedes_z(focus_wire)
-        assert len(confirmations) == sum(line.startswith((b"MOVEXY ", b"PULSEZ ")) for line in focus_wire)
+        assert len(confirmations) == 1
+        assert sum(line.startswith((b"MOVEXY ", b"PULSEZ ")) for line in focus_wire) > 1
         focused_target = focused["targets"][0]
         assert focused_target["focus"]["status"] == "focused"
         assert focused_target["focus"]["evidence"] == "mock_focus"

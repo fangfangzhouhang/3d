@@ -989,3 +989,25 @@ mcv-live-view[compact]:not([floating]){
   position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:.25em .75em;
   max-width:100%;width:max-content;background:var(--card);border-radius:8px;
 }
+
+/* Phase counts come from the autofocus planner. Keep the safety controls outside this panel. */
+.focus-run,.focus-result{font-variant-numeric:lining-nums tabular-nums}
+.focus-run .focus-readings,.focus-result .focus-readings{display:grid;gap:6px}
+.focus-readings>div,.focus-plot>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.focus-readings .focus-stage{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+.focus-readings strong{color:var(--paper)}
+.focus-plot{margin:12px 0 0;color:var(--muted);font-size:var(--small)}
+.focus-plot svg{width:100%;display:block;height:auto;margin:4px 0}
+.focus-result summary{padding:10px 0;min-height:44px;cursor:pointer}
+.six-chart.focus-run .focus-plot svg{max-height:42vh}
+#modal .autofocus-dialog .row{position:sticky;bottom:0;background:var(--card);flex-wrap:nowrap}
+#modal .autofocus-dialog .row .btn{white-space:nowrap}
+@media(orientation:landscape) and (max-height:680px){
+  .focus-readings,.focus-plot{font-size:15px}
+  .focus-plot{margin-top:6px}
+  .focus-readings .focus-stage{padding-bottom:4px;margin-bottom:0}
+  #modal .autofocus-dialog .row .btn{padding-inline:10px}
+}
+/* Status overlays must leave both stop controls operable during reconnect. */
+#network .offline{pointer-events:none}
+#toast .toast{z-index:410}

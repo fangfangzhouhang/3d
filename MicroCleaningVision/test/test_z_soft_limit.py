@@ -260,7 +260,7 @@ def test_real_route_focus_uses_budget_without_claiming_a_lower_switch(rig):
     send(bridge, "target.focus", {"id": target})
     state, answered = answer_until_idle(bridge)
     moves = board.motions()[1:]
-    assert len(answered) == len(moves)
+    assert len(answered) == 1 and len(moves) > 1
     assert any(m.startswith("MOVEXY ") for m in moves)
     down = [m.split() for m in moves if " DOWN" in m]
     assert down and all(len(m) == 6 and int(m[1]) <= min(100, int(m[3]) - 20) for m in down)

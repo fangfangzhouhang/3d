@@ -118,6 +118,8 @@ def _stage2_move(
     plan["path_overlay"] = str(run_dir / "path_overlay.png")
     gate_decision = evaluate_motion(request)
     decision = gate_decision
+    from demo.focus_run import active_focus
+    focus = active_focus()
     human_confirmed = False
     if gate_decision.outcome is SafetyOutcome.DENY:
         status = "denied"
@@ -138,6 +140,9 @@ def _stage2_move(
         if human_confirmed:
             decision = approve_motion_gate(request, gate_decision, confirmed=True)
             status = "approved" if decision.outcome is SafetyOutcome.ALLOW else "denied"
+            if focus and status == "approved":
+                human_confirmed = focus.count == 1
+                decision = replace(decision, reason_codes=("FOCUS_RUN_AUTHORIZED",) + decision.reason_codes[1:])
         else:
             status = "human_declined"
 
@@ -151,6 +156,7 @@ def _stage2_move(
             "gate_decision": asdict(gate_decision),
             "final_decision": asdict(decision),
             "human_confirmed": human_confirmed,
+            **(focus.audit() if focus else {}),
             **({"authorization": "knob_session"} if knob_session_check is not None and status == "approved" else {}),
             "armed": arm_stage2_xy,
             "serial_port": serial_port,

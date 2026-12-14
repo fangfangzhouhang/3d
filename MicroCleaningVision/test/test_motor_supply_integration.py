@@ -175,7 +175,7 @@ def test_new_focus_order_real_route_soft_floor_then_fixed_z_scan(rig, monkeypatc
     s, asked = answer_until_idle(b, timeout=45)
     f = s["scan_focus"]
     assert f["status"] == "focused", f
-    assert len(asked) == len(board.motions()) - 1
+    assert len(asked) == 1 and len(board.motions()) - 1 > 1
     assert all(m.startswith("PULSEZ ") for m in board.motions())
     downs = [m.split() for m in board.motions() if " DOWN" in m]
     assert downs and all(len(a) == 6 and 0 < int(a[1]) <= min(100, int(a[3])-20) for a in downs)

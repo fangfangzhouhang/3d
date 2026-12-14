@@ -20,7 +20,7 @@ export function fixedHeight(s){
 const hints=[
  ['放平样品，核对零点和行程后再扫描。','打开相机，归零并武装后选择范围。每段位移单独确认，按蛇形路径取图。','M12 16H80V37H12V58H80 M71 50L80 58L71 66'],
  ['圈出未固化区域，再点选要处理的目标。','只在原图标点，避开已固化结构。对齐图只作复查。','M16 18H63V54H16Z M43 32L75 44L62 49L70 61L64 65L56 52L47 62Z'],
- ['选中目标，留足 Z 轴行程再对焦。','每段移动都需确认。纵轴是清晰度，横轴是高度。出现双峰或曲线过平，请调光再试。','M10 54H82 M11 51Q25 50 34 28T53 30T81 51 M43 8V62'],
+ ['选中目标，留足 Z 轴行程再对焦。','对焦只确认一次。横轴是高度，纵轴是清晰度。出现双峰或曲线过平，请调光再试。','M10 54H82 M11 51Q25 50 34 28T53 30T81 51 M43 8V62'],
  ['对照十字检查位置，无需修正可直接退出。','修正前核对方向与步数。每个目标单独对焦和微调。','M46 7V65 M15 36H77 M28 18H64V54H28Z M62 13L73 13L73 24 M73 13L57 29'],
  ['核对高度后回位，也可直接保存。','回到微调终点后采两帧。缺少相同位置的金标准件时，只记为需复核。','M10 20H28L37 30H56 M48 22L56 30L48 38 M67 14A16 16 0 1 0 67 46A16 16 0 1 0 67 14 M11 57H80'],
  ['如何查看报告','点「打开 HTML」看图文报告，点「打开 JSON」查原始记录。共享盘暂不可达时，本机仍保留副本。','M20 8H58L72 22V63H20Z M56 9V24H70 M31 41L40 50L59 32']
@@ -53,7 +53,7 @@ export function guide(n,s,visible=!guideHidden(s,n)){
   const [original,detail,d]=hints[n-1];
   const first=focusFirst(s);
   const action=first&&n===3?'在扫描起点调好清晰度。':original;
-  const why=first&&n===3?'每段移动都需确认。对焦成功后，扫描期间高度固定。跳过则记录当前高度，不记为焦点。':
+  const why=first&&n===3?'确认一次，自动粗扫、精扫并回到最佳焦点。每阶段按峰位规划段数。对焦成功后按固定高度扫描。跳过仅记录当前高度。':
     first&&n===4?'按标点移到目标，核对十字后逐个微调。':detail;
   const toggle=btn(visible?'收起':'操作指引','guide.toggle',{topic:n,visible:!visible},'guide-toggle');
   return '<section class="six-guide" data-guide="'+n+'">'+(visible?
@@ -62,7 +62,50 @@ export function guide(n,s,visible=!guideHidden(s,n)){
     '<div class="row">'+toggle+(guideHidden(s,n)?'':btn('本步不再提示','guide.hide',{topic:n},'guide-hide'))+'</div></details>':toggle)+'</section>';
 }
 
+// The server plans a new set of movements after each peak. A sample is not
+// a segment, and the highest sample is not an accepted final focus plane.
+const stageNames={positioning:'定位',coarse:'粗扫',fine:'精扫',return:'回到最佳焦点'};
+const heightText=z=>Number.isFinite(z)?Number(z.toFixed(3))+' µm':'—';
+function focusReadings(f){
+  const stage=stageNames[f.stage]||(/^refine_\d+$/.test(f.stage)?'精扫 '+f.stage.split('_')[1]:'对焦准备');
+  const counted=Number.isInteger(f.total_segments)&&f.total_segments>0&&Number.isInteger(f.segment);
+  const progress=counted?'第 '+f.segment+' / '+f.total_segments+' 段':'规划中';
+  const done=f.status==='focused';
+  const best=done?f.Z_focus:f.best_z_um;
+  return '<div class="focus-readings">'+
+    (done?'':'<div class="focus-stage" role="status"><strong>'+stage+'</strong><span>'+progress+'</span></div>')+
+    '<div><span>当前高度</span><strong>'+heightText(f.current_z_um)+'</strong></div>'+
+    '<div><span>'+(done?'最佳焦点':f.stage==='return'?'回焦目标':'峰值采样')+'</span><strong>'+heightText(best)+'</strong></div></div>';
+}
+
+export function focusPlot(f){
+  const rows=(f.samples||[]).filter(r=>Number.isFinite(r.z_um)&&Number.isFinite(r.score));
+  const readings=focusReadings(f);
+  if(!rows.length)return readings+'<p class="muted">正在等待清晰度采样</p>';
+  const x0=Math.min(...rows.map(r=>r.z_um)), x1=Math.max(...rows.map(r=>r.z_um));
+  const top=Math.max(...rows.map(r=>r.score))||1;
+  const x=z=>x0===x1?150:6+288*(z-x0)/(x1-x0);
+  const y=v=>91-82*v/top;
+  const curves=[...new Set(rows.map(r=>r.phase))].map(phase=>{
+    const series=rows.filter(r=>r.phase===phase);
+    return '<g stroke="'+(phase==='coarse'?'var(--muted)':'var(--paper)')+'">'+
+      '<polyline fill="none" stroke-width="2" '+(phase==='coarse'?'stroke-dasharray="5 4" ':'')+
+      'points="'+series.map(r=>x(r.z_um)+','+y(r.score)).join(' ')+'"/>'+
+      series.map(r=>'<circle cx="'+x(r.z_um)+'" cy="'+y(r.score)+'" r="2" fill="var(--card)"/>').join('')+'</g>';
+  }).join('');
+  const best=f.status==='focused'?f.Z_focus:f.best_z_um;
+  const mark=Number.isFinite(best)&&best>=x0&&best<=x1?
+    '<path data-focus-peak d="M'+x(best)+' 2V96" stroke="var(--paper)" stroke-dasharray="3 3"/>':'';
+  return readings+'<figure class="focus-plot"><figcaption>清晰度</figcaption>'+
+    '<svg role="img" aria-label="Z 高度与清晰度曲线" viewBox="0 0 300 100">'+
+    '<path d="M4 9H296M4 50H296M4 91H296" stroke="var(--line)"/>'+curves+mark+'</svg>'+
+    '<div><span>'+heightText(x0)+'</span><span>'+(x0===x1?'':heightText(x1))+'</span></div></figure>';
+}
+
 function curve(t){
+  if(['positioning','focusing'].includes(t?.focus?.status)&&t.focus.stage){
+    return '<section class="six-chart focus-run" aria-label="自动对焦进度">'+focusPlot(t.focus)+'</section>';
+  }
   const f=t?.focus||{},rows=f.samples||[];
   const status=f.status==='low_confidence'?'低置信 · 调光或换个目标再试':f.status==='focused'?'已对焦 · '+e(f.Z_focus)+' µm':f.message||'等待采集';
   const title='<h2>'+e(t?.id)+'　'+e(status)+'</h2>';
@@ -207,7 +250,7 @@ export function workspace(s,{online,deviceControls,views}){
     left+=views.focus+'<section class="card six-strategy">'+
       btn(adaptive?'自适应已开启 · 切回固定':'开启自适应','workflow.adaptive',{enabled:!adaptive},'',lock)+
       '<details data-remember="strategy"><summary>对焦参数</summary><p>'+e(req.score)+' · ±'+e(req.half)+' µm</p><p>粗扫 '+e(req.coarse)+' µm　精扫起点 '+e(req.fine)+' µm</p></details></section>'+targets+deviceControls;
-    right=curve(t);
+    right=curve(t&&s.target_focus?.target_id===t.id?{...t,focus:s.target_focus}:t);
     actions=step('← 人工标点',2)+step('检查微调 →',4,true,!t?.included||t.Z_focus==null);
   }else if(n===4&&first){
     const ready=w.ready&&included.every(checked);

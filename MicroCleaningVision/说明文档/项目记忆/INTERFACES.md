@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-15 · 自动对焦整次授权
+
+对焦确认沿用 motion 请求及其编号，另标 scope=autofocus。scan_focus 和 target_focus 提供 stage、segment、total_segments、current_z_um、best_z_um、samples。段数按当前阶段的非零移动计。回焦前显示峰值采样，回焦时显示算法选点，只有完成才显示正式焦点。供电参考失效时对焦记录另存 motion_reason，区分保护原因与底层停止结果。
+
 ## 2026-12-14 · 手动点动距离
 
 手动页读取 steps_per_mm、z_steps_per_mm 和 xy_scale_warning。用 knob_jog.request_id 匹配本页请求，full、clipped 使用 actual_steps，at_boundary 明示未执行，拒绝或不完整回执不报告完成距离。

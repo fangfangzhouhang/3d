@@ -1,6 +1,20 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-12-14
+updated_at: 2026-12-15
+autofocus_run_20261215:
+  branch: feat/autofocus-run-authorization-20261215
+  base_commit: 4d4da3623d7668d1587b06564af96a61ea4d3b57
+  consent: one_per_autofocus_attempt
+  safety_recheck: every_segment
+  progress: current_stage_moves
+  evidence: acceptance/autofocus-1215/DELIVERY.md
+  offline_python: {modules: 28, passed: 521, subtests: 85}
+  browser: {node_entries: 17, mock_workflows: 2}
+  firmware_changed: false
+  independent_offline_review: passed
+  muse_acceptance: pending
+  field_validation: NOT_PERFORMED
+  deployment: NOT_PERFORMED
 power_focus_20261214:
   branch: integration/kiosk-six-step-power-focus-20261214
   base_commit: fee6c5640b15300e0282ed507fa43ebb9b9d968a

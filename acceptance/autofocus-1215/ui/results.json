@@ -1,0 +1,115 @@
+{
+  "scope": "仅离线模拟，界面请求拦截或本机模拟桥。无实机串口、相机或运动。",
+  "runtime": {
+    "platform": "Windows",
+    "node": "24.15.0",
+    "playwright": "1.62.1",
+    "chrome": "158.0.8127.108",
+    "python": "3.12.4",
+    "cv2": "4.13.0",
+    "numpy": "2.5.5",
+    "pyserial": "3.5"
+  },
+  "six_steps": {
+    "first": {
+      "command": "node webui/qa/six-step.mjs",
+      "exit_code": 0,
+      "autofocus_confirm_clicks": 2,
+      "checkpoints": [
+        "01-origin-normal",
+        "one operator confirmation for autofocus",
+        "01-compare",
+        "02-draw",
+        "02-targets",
+        "04-adjust",
+        "04-checked",
+        "05-review",
+        "06-force",
+        "06-restored",
+        "maintenance-faint",
+        "maintenance-normal",
+        "01-restart-after-restore",
+        "01-origin-flat",
+        "one operator confirmation for autofocus",
+        "01-low-confidence",
+        "02-draw",
+        "06-skip",
+        "01-scan-failed",
+        "01-scan-failed-restored"
+      ]
+    },
+    "legacy": {
+      "command": "node webui/qa/six-step.mjs --legacy",
+      "exit_code": 0,
+      "autofocus_confirm_clicks": 2,
+      "checkpoints": [
+        "01-compare",
+        "02-draw",
+        "02-targets",
+        "one operator confirmation for autofocus",
+        "03-adaptive",
+        "04-adjust",
+        "04-checked",
+        "05-review",
+        "06-force",
+        "06-restored",
+        "maintenance-faint",
+        "maintenance-normal",
+        "01-restart-after-restore",
+        "02-draw",
+        "one operator confirmation for autofocus",
+        "03-low-confidence",
+        "06-skip",
+        "01-scan-failed",
+        "01-scan-failed-restored"
+      ]
+    }
+  },
+  "node_test": [
+    {
+      "scripts": [
+        "webui/qa/test-autofocus-run.mjs",
+        "webui/qa/test-z-soft-limit.mjs"
+      ],
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "test_cases": [
+        "ok 1 - 800x480",
+        "ok 2 - 1920x1080",
+        "ok 1 - 整次对焦的确认、曲线、停止、取消与离页（全请求拦截）",
+        "ok 1 - 800x480",
+        "ok 2 - 1920x1080",
+        "ok 2 - Z protection display and focus conditions in an isolated touchscreen"
+      ]
+    },
+    {
+      "scripts": [
+        "webui/qa/test-real-jog-console.mjs",
+        "webui/qa/test-scale-scan-nav.mjs"
+      ],
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "test_cases": [
+        "ok 1 - Real console uses explicit one-shot confirmation, ledger and same-connection STOP",
+        "ok 2 - Mock console keeps its slide entry and a failed or interrupted arm cannot dispatch a jog",
+        "ok 3 - Real Z uses sustained arm and the one-screen buttons, with confirmation, clipping and limits",
+        "ok 4 - Real console Z limit indicators show only fitted axis independently",
+        "ok 5 - Real console Z limit indicators appear and highlight when both switches are true",
+        "ok 6 - One-screen manual console at 800 × 480",
+        "ok 7 - One-screen manual console at 1920 × 1080",
+        "ok 8 - Power interruptions revoke grants and require a new reference in the live bridge fixture",
+        "ok 9 - S1: calibrated XY scale drives scan previews while manual buttons send explicit pulses",
+        "ok 10 - S2: UI displays backend scan footprint disclosure and rejects out-of-range preset before serial writes",
+        "ok 11 - S3: adjustment navigation interception, slide-align/report exit controls, modal scrim rules, and archive report back button"
+      ]
+    }
+  ]
+}

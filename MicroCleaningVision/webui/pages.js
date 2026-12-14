@@ -1,4 +1,4 @@
-import {guide,focusFirst,fixedHeight,stepOf} from './six-step.js';
+import {guide,focusPlot,focusFirst,fixedHeight,stepOf} from './six-step.js';
 import './live-view.js';
 import {View,button,escape as e,fill,mount,setNavigation,portraitStatus,motorPower} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
@@ -43,7 +43,7 @@ function focusControls(s,online){
 function focusReason(s,online){
   if(!online)return '等待桥连接';
   if(s.stopped)return '已停止，请复位后重新归零';
-  if(s.confirmation)return '请核对本次移动';
+  if(s.confirmation)return s.confirmation.scope==='autofocus'?'请确认本次自动对焦':'请核对本次移动';
   if(s.busy)return '正在处理，请等待';
   const power=motorPower(s,online);
   if(power.blocked)return power.label;
@@ -59,6 +59,9 @@ function focusReason(s,online){
 }
 function focusAudit(s,online){
   const f=s.scan_focus,req=s.focus_requirements||{},reason=focusReason(s,online);
+  if(online&&!s.stopped&&s.busy&&f?.status==='focusing'&&!s.confirmation){
+    return '<section class="focus-run" aria-label="自动对焦进度">'+focusPlot(f)+'</section>';
+  }
   const stale=['skipped','focused'].includes(f?.status)&&!fixedHeight(s);
   const message=stale?'起点已变，请重新对焦或确认跳过。':f?.message;
   const problem=s.scan?.failure_message||s.error;
@@ -68,9 +71,9 @@ function focusAudit(s,online){
     (message?'<p role="status">'+e(message)+'</p>':'')+
     (problem&&problem!==message?'<p role="alert">'+e(problem)+'</p>':'')+
     (reason&&reason!==message&&reason!==problem?'<p role="status">'+e(reason)+'</p>':'')+
-    (!reason&&!message?'<p>逐段确认 Z 移动，找到清晰高度。</p>':'')+
+    (!reason&&!message?'<p>确认一次，自动完成对焦。</p>':'')+
     (recover&&!req.z_window_ready?button('手动调 Z','tool.nav',{id:'jog'}):'')+
-    '<p class="muted">跳过将按当前高度扫描，报告记为未对焦。</p>';
+    (f?.samples?.length&&!stale?'<details class="focus-result"><summary>查看清晰度曲线</summary>'+focusPlot(f)+'</details>':'');
 }
 
 function workControlsHTML(s, phase, active, online, explicitMock) {
@@ -79,6 +82,11 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
     s.report?'reset':'nav',s.report?{}:{id:'review'},'primary',
     active||(!s.report&&!partial&&!['review','recheck_decision'].includes(phase)));
   const stop = button('停止','stop',{},'danger') + (s.stopped?button('复位重开','reset',{},'',active):'');
+  // After a stop, remove inert controls instead of crowding the reset exit
+  // into a second, clipped row on the landscape console.
+  if(s.stopped&&!partial&&(s.mode==='real'||explicitMock)){
+    return '<div class="card controls work-scanning-controls"><div class="row">'+stop+'</div></div>';
+  }
   const camera = button('打开摄像头','camera.open',{},(s.mode==='real'||explicitMock)&&!s.camera?'primary':'',active||s.camera||s.stopped||(s.mode==='real'&&!online));
   const sessionArmed=s.armed&&s.arm_mode==='session';
   const manualGrant=focusFirst(s)&&s.armed&&s.arm_scope!=='workflow';
@@ -224,6 +232,9 @@ if(real||explicitMock){
   const audit=this.querySelector('.audit');
   const height=focusFirst(s)&&fixedHeight(s)?'<p data-fixed-height>'+
     (s.scan_focus.status==='skipped'?'已跳过对焦':'对焦完成')+' · 固定 Z '+e(s.scan_focus.z_steps)+' 步</p>'+
+    (s.scan_focus.status==='focused'&&s.scan_focus.samples?.length?
+      '<details class="focus-result"><summary>最佳焦点 '+e(s.scan_focus.Z_focus)+' µm · 曲线</summary>'+
+      focusPlot(s.scan_focus)+'</details>':'')+
     (phase==='live'?button('重新对焦','scan.focus',{},'',!!focusReason(s,online)):''):'';
   audit.innerHTML=focusing?focusAudit(s,online):'<h3>扫描准备</h3>'+height+'<p '+(problem?'role="alert"':'role="status"')+'>'+
     e(problem||reason||'请选择扫描范围')+'</p>'+(problem&&reason?'<p>'+e(reason)+'</p>':'')+

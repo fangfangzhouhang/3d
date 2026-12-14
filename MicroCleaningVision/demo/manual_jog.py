@@ -24,6 +24,7 @@ from demo import motion_mode
 from demo import xy_scale as _xy_scale
 from demo.reporting import _write_json
 from demo.z_soft_limit import ZSoftLimit
+from demo.focus_run import active_focus
 from microcleaning.control_system.orchestration.hardware_executor import ZJogExecution, execute_z_jog
 from microcleaning.control_system.planning import stage2_position
 from microcleaning.control_system.planning.stage2_axes import MAX_PULSE_STEPS, single_move_dispatch
@@ -135,6 +136,7 @@ class JogController:
         self._motor_power_guard = motor_power_guard
         self._busy = False
         self._active_link: Stage2SerialLink | None = None
+        self._focus_link = None
         self._stop_requested = False
 
     @property
@@ -168,6 +170,14 @@ class JogController:
     def workflow_armed(self):
         with self._lock:
             return self._workflow_arm
+
+    @property
+    def session_grant(self):
+        with self._lock:
+            if (self._arm_mode == "session" and self._armed
+                    and self._arm_clock() - self._arm_last_started < self._idle_limit()):
+                return self._grant
+            return None
 
     def workflow_activity(self, *, begin=False):
         """Only accepted human input, never snapshots or automated motion."""
@@ -236,6 +246,9 @@ class JogController:
             if self._busy and self._attempt_grant == self._grant:
                 # Explicit revocation also cancels a consumed once grant.
                 self._grant += 1
+            focus_link = self._focus_link
+        if focus_link is not None:
+            focus_link.request_stop()
         self._notify_session_disarm(was_session, reason)
 
     def _expire_arm_locked(self) -> bool:
@@ -251,6 +264,9 @@ class JogController:
         """Expire lazily without a timer or an extra device worker."""
         with self._dispatch_lock, self._lock:
             expired = self._expire_arm_locked()
+            focus_link = self._focus_link if expired else None
+        if focus_link is not None:
+            focus_link.request_stop()
         self._notify_session_disarm(expired, "ARM_IDLE_TIMEOUT")
         return expired
 
@@ -473,7 +489,8 @@ class JogController:
             "written_at": datetime.now(timezone.utc).isoformat(),
             "request": asdict(request),
             "plan": plan,
-            "human_confirmed": confirmed,
+            "human_confirmed": confirmed and (not active_focus() or active_focus().count == 1),
+            **(active_focus().audit() if active_focus() else {}),
             **({"authorization": "knob_session"} if knob_session else {}),
             "armed": True,
             "serial_port": self._serial_port,
@@ -544,7 +561,7 @@ class JogController:
             was_session = False
             if self._arm_mode != "session" or busy:
                 was_session = self._clear_arm_locked()
-            elif was_armed and not knob_session and not self._workflow_arm:
+            elif was_armed and not knob_session and not self._workflow_arm and active_focus() is None:
                 # A refused/failed attempt clears this session before returning;
                 # only an accepted start can leave the refreshed clock alive.
                 self._arm_last_started = self._arm_clock()
@@ -597,6 +614,9 @@ class JogController:
         with self._lock:
             if not self._authorized_locked():
                 return False
+        focus = active_focus()
+        if focus and (focus.controller is not self or not focus.valid()):
+            return False
         confirmed = self._confirm(request, plan) is True
         with self._lock:
             return confirmed and self._authorized_locked()
@@ -605,7 +625,9 @@ class JogController:
         with self._lock:
             self._active_link = link
             stopping = self._stop_requested
-            if link is not None and (self._attempt_workflow or self._motor_power_guard):
+            focus = active_focus()
+            self._focus_link = link if focus else None
+            if link is not None and (self._attempt_workflow or self._motor_power_guard or focus):
                 link.motion_write_guard = self.motion_authorization
                 link.motor_power_guard = self._motor_power_guard
         # stop() may have happened after confirmation but before registration.
@@ -626,4 +648,5 @@ class JogController:
             self._attempt_workflow = False
             self._busy = False
             self._active_link = None
+            self._focus_link = None
         self._notify_session_disarm(was_session, reason)

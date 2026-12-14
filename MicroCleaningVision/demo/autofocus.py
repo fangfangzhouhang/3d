@@ -164,7 +164,10 @@ class _Cancelled(Exception):
 
 
 class _FocusRun:
-    def __init__(self, source, config, cancelled, report):
+    def __init__(self, source, config, cancelled, report, progress=None):
+        self.progress = progress
+        self.segment = self.total = 0
+        self.stage = self.return_z_um = None
         self.source = source
         self.config = config
         self.cancelled = cancelled
@@ -179,6 +182,11 @@ class _FocusRun:
         if not _Z_MIN_UM <= self.lower < self.upper <= _Z_MAX_UM:
             raise FocusSourceError("invalid_search_window")
         report.update(start_z_um=self.origin, search_window_um=[self.lower, self.upper])
+
+    def publish(self):
+        if self.progress is not None:
+            self.progress(self.stage, self.segment, self.total, self.position, self.report["samples"],
+                          self.return_z_um)
 
     def check_running(self):
         if self.cancelled():
@@ -230,6 +238,9 @@ class _FocusRun:
         self.report["moves"].append(record)
         # Preserve attempted travel in a failed report if position is unknown after an I/O failure.
         self.report["travel_um"] = travel_before + distance
+        self.segment += 1
+        self.publish()
+        self.check_running()
         actual = self.source.move_to(target)
         if not _numeric(actual):
             raise FocusSourceError("invalid_z_readback")
@@ -238,6 +249,7 @@ class _FocusRun:
         traveled = abs(actual - before)
         self.report["travel_um"] = travel_before + traveled
         self.position = actual
+        self.publish()
         if traveled > self.config.max_move_um:
             raise FocusSourceError("single_step_limit", "Z readback exceeded the step limit")
         if self.report["travel_um"] > self.config.max_travel_um:
@@ -246,16 +258,26 @@ class _FocusRun:
             raise FocusSourceError("unexpected_z_readback", "Z readback differs from the guarded target")
         self.check_running()
 
-    def reposition(self, target, phase):
+    def reposition(self, target, phase, following):
         origin = self.position
         distance = abs(target - origin)
         if self.report["travel_um"] + distance > self.config.max_travel_um:
             raise FocusSourceError("total_travel_limit", "the reposition would exceed the cumulative travel limit")
         # A reposition is planned as multiple legal commands. Each rounded command is checked again.
         count = math.ceil(distance / self.config.max_move_um)
-        for index in range(1, count):
-            self.move(self.quantize(origin + (target - origin) * index / count), phase)
-        self.move(target, phase)
+        setup = [self.quantize(origin + (target - origin) * index / count) for index in range(1, count)]
+        setup.append(target)
+        # Later sweeps depend on this peak. Count real segments within the
+        # current stage, including setup splits but excluding zero-distance moves.
+        self.stage = "return" if phase == "focus_setup" else phase.removesuffix("_setup")
+        self.segment = self.total = 0
+        previous = origin
+        for point in (*setup, *following):
+            if abs(point - previous) > self.tolerance:
+                self.total += 1
+                previous = point
+        for point in setup:
+            self.move(point, phase)
 
     def _points(self, lower, upper, step):
         span = upper - lower
@@ -285,7 +307,7 @@ class _FocusRun:
         if (len(positions) < _MIN_PEAK_SAMPLES or self.sign * (positions[0] - start) <= self.tolerance
                 or any(self.sign * (b - a) <= self.tolerance for a, b in zip(positions, positions[1:]))):
             raise FocusSourceError("insufficient_z_resolution", "not enough distinct Z samples in the approach direction")
-        self.reposition(start, f"{phase}_setup")
+        self.reposition(start, f"{phase}_setup", positions)
         samples = []
         for target in positions:
             self.move(target, phase)
@@ -302,13 +324,15 @@ class _FocusRun:
             raise FocusSourceError("z_position_changed", "Z changed while sampling the frame")
         row = {"phase": phase, "z_um": position, "score": score_gray(gray, self.config)}
         self.report["samples"].append(row)
+        self.publish()
         return row
 
     def final_approach(self, z_um):
         start = self.quantize(min(self.upper, max(self.lower, z_um - self.sign * self.config.takeup_um)))
         if self.sign * (z_um - start) <= self.tolerance:
             raise FocusSourceError("approach_unavailable", "the selected plane cannot be approached within the search window")
-        self.reposition(start, "focus_setup")
+        self.return_z_um = z_um
+        self.reposition(start, "focus_setup", [z_um])
         self.move(z_um, "focus_approach")
         return self.position
 
@@ -384,7 +408,7 @@ def _refine(run, coarse, z_coarse):
     return None
 
 
-def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: False, target_id=None):
+def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: False, target_id=None, progress=None):
     """Run ordered sweeps and report a Z only after a guarded final approach."""
     report = {"status": "failed", "z_focus_um": None, "peak_score": None, "confidence": None, "reason": None,
               "samples": [], "moves": [], "travel_um": 0.0, "settings": asdict(config)}
@@ -395,7 +419,7 @@ def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: Fal
     try:
         if cancelled():
             raise _Cancelled
-        run = _FocusRun(source, config, cancelled, report)
+        run = _FocusRun(source, config, cancelled, report, progress)
         coarse = run.sweep("coarse", run.lower, run.upper, config.coarse_step_um)
         z_coarse, score, confidence, reason = _peak(coarse, config)
         report.update(peak_score=score, confidence=confidence)

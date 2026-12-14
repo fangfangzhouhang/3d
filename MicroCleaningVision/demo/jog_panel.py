@@ -292,7 +292,7 @@ class JogConfirmBridge:
             lines.append("同时请确认 Z 已在最低点，此处作为 Z = 0。")
         return self._ask("zero", lines)
 
-    def _ask(self, kind: str, lines: list[str]) -> bool:
+    def _ask(self, kind: str, lines: list[str], *, scope=None) -> bool:
         if self.cancel_event.is_set():
             return False
         event = threading.Event()
@@ -301,6 +301,8 @@ class JogConfirmBridge:
                 return False
             self._current = {"id": uuid4().hex, "kind": kind, "lines": list(lines),
                              "deadline": time.monotonic() + self.timeout}
+            if scope is not None:
+                self._current["scope"] = scope
             self._answer_event, self._answer, self._answered = event, False, False
         self._incoming.put(self._current)
         try:

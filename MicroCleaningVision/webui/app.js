@@ -15,6 +15,11 @@ registerPage('slide-align','滑动微调','mcv-slide-align',null,true);
 export const DOUBLE_TAP_WINDOW_MS=360, DOUBLE_TAP_DISTANCE_PX=24, TAP_MAX_DURATION_MS=280, TAP_MOVE_PX=12;
 const tools = new Map([['jog','手动控制'],['detect','实时画面']]);
 
+function activeAutofocus(state){
+  return state?.confirmation?.scope==='autofocus'||(state?.busy&&
+    [state.scan_focus,state.target_focus].some(f=>f?.scope==='autofocus'&&['positioning','focusing'].includes(f.status)));
+}
+
 function flowDestination(step){
   if(step===2)return {id:'review',mode:'review',step};
   if(step===4)return {id:'review',mode:'recheck',step};
@@ -58,7 +63,10 @@ const activity=event=>{
   this.workflowSignal('workflow.activity');
 };
 for(const event of ['pointerdown','keydown','wheel'])this.addEventListener(event,activity,{capture:true,passive:true});
-this.leavePage=()=>{if(this.state?.arm_scope==='workflow')this.workflowSignal('disarm',true)};
+this.leavePage=()=>{
+  if(activeAutofocus(this.state))this.workflowSignal('stop',true);
+  else if(this.state?.arm_scope==='workflow')this.workflowSignal('disarm',true);
+};
 window.addEventListener('pagehide',this.leavePage);
 this.addEventListener('annotation-save',event=>this.saveAnnotation(event));
 this.addEventListener('annotation-cancel',()=>this.cancelAnnotation());
@@ -107,7 +115,7 @@ workflowSignal(intent,keepalive=false){
     body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent,args:{}})})
     .then(r=>{if(!r.ok&&!keepalive)this.load()}).catch(()=>{if(!keepalive)this.load()});
 }
-async load(){try{const r=await fetch('/api/state');if(!r.ok)throw Error();this.accept(await r.json())}catch{this.online=false;this.network();this.renderHeader()}}
+async load(signal){try{const r=await fetch('/api/state',{signal});if(!r.ok)throw Error();this.accept(await r.json())}catch{this.online=false;this.network();this.renderHeader()}}
 accept(s){
   const previous=this.state;
   if(previous?.session===s.session&&previous.revision>s.revision)return;
@@ -155,6 +163,7 @@ accept(s){
   if(s.phase!=='review')this.markMode=false;
   if(this.overlay==='calibration'&&(s.calibration?.status!==this.state?.calibration?.status||s.busy!==this.state?.busy))this.showOverlay(calibration(s,this.calGuideIndex));
   this.state=s;
+  if(s.stopped)this.querySelector('#toast [data-stop-unconfirmed]')?.remove();
   if(route==='gallery'&&!s.maintenance)route='work';
   if(route!==this.route){this.route=route;history.replaceState(null,'','#'+route)}
   this.online=true;this.network();this.renderPage();this.renderConfirmation();
@@ -269,6 +278,10 @@ const requestedId=id;
 if(['review','report'].includes(id)&&usesWorkflowWorkspace(this.state))id='work';
 const destination={id,mode,...(step===null?{}:{step})};
 if(this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return}
+if(id!==this.route&&activeAutofocus(this.state)){
+  const origin=this.route,session=this.state.session;
+  if(!await this.send('stop')||this.route!==origin||this.state.session!==session)return;
+}
 if(tools.has(id)&&!tools.has(this.route))this.rememberToolOrigin();
 if(this.annotationDraft&&this.route==='annotation'&&id!=='annotation'){this.pendingNavigation=destination;this.cancelAnnotation();return}
 const leavingAdjustment=Boolean(this.state?.adjustment?.active)&&(!['work','slide-align'].includes(id)||(['review','report'].includes(requestedId)&&usesWorkflowWorkspace(this.state)));
@@ -334,15 +347,17 @@ const openGuide=sameStep&&previousSix?.querySelector('.six-guide details[open]')
 const priorGuide=this.querySelector('.six-guide');
 const scanScroll=this.querySelector('.work .rail')?.scrollTop;
 const auditScroll=this.querySelector('.work .audit')?.scrollTop;
-const openFootprint=this.querySelector('.work .audit details[open]')&&this.querySelector('mcv-work')?.data.state?.session===s.session;
+const openDetail=this.querySelector('mcv-work')?.data.state?.session===s.session&&this.querySelector('.work .audit details[open]');
 const retainedDetails=sameStep?[...previousSix.querySelectorAll('details[open][data-remember]')].map(el=>el.dataset.remember):[];
 const workReviewScroll=usesWorkflowWorkspace(s)&&sameStep?this.querySelector('.real-review-workspace .panorama-rail')?.scrollTop:undefined;
 const content=this.querySelector('#content');content.replaceChildren();mount(content,page.component,{state:s,gear:this.gear,gearMm:this.adjustGearMm,gearGroup:this.gearGroup,markMode:this.markMode,reviewMode:this.reviewMode,workspaceFrame:this.workspaceFrame,mockWorkflowEntry:this.mockWorkflowEntry,editor:this.annotationDraft,treatmentGearMm:this.treatmentGearMm,treatmentSource:this.treatmentSource,treatmentHistory:this.treatmentHistory,id:page.id,online:this.online,send:(...args)=>this.send(...args)});if(adjustScroll!==undefined&&this.querySelector('.adjust-console'))this.querySelector('.adjust-console').scrollTop=adjustScroll;
 const nextGuide=this.querySelector('.six-guide');
 if(!routeChanged&&priorGuide&&nextGuide?.dataset.guide===priorGuide.dataset.guide){
   nextGuide.replaceWith(priorGuide);
-  const footprint=this.querySelector('.work .audit details');
-  if(openFootprint&&footprint)footprint.open=true;
+  if(openDetail){
+    const selector=openDetail.matches('.focus-result')?'.focus-result':'details:not(.focus-result)';
+    this.querySelector('.work .audit '+selector)?.setAttribute('open','');
+  }
   if(scanScroll)this.querySelector('.work .rail')?.scrollTo(0,scanScroll);
   if(auditScroll)this.querySelector('.work .audit')?.scrollTo(0,auditScroll);
 }
@@ -374,7 +389,8 @@ if(intent==='stop'||(intent==='confirm'&&args.answer===false)){
   this.querySelector?.('mcv-jog')?.cancelMotion({pause:intent==='stop'});
 }
 if(['target.spray','target.recheck'].includes(intent)&&this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return false}
-if(!this.online||!this.state){this.notify('桥未连接，未发送操作');return false}
+// Losing the event stream does not imply the command endpoint is lost.
+if(!this.state||(!this.online&&intent!=='stop')){this.notify('桥未连接，未发送操作');return false}
 const power=motorPower(this.state,this.online);
 const motion=['arm','jog','scan.focus','detect','rescan','target.focus','target.position','workflow.visit','adjust.cancel'].includes(intent)
   ||(intent==='confirm'&&args.answer===true&&this.state.confirmation?.kind==='motion');
@@ -392,7 +408,24 @@ if(['slide-align','treatment'].includes(this.route)){
 }
 const key=this.actionKey(source);if(key&&this.pendingActions.has(key))return false;
 if(key){this.pendingActions.add(key);this.renderPending()}
-try{const r=await fetch('/api/intents',{method:'POST',headers:{'Content-Type':'application/json','X-MCV-Token':this.state.csrf_token},body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent,args})});const result=await r.json();if(!r.ok)throw Error(result.message||result.error);await this.load();return true}catch(err){this.notify(err.message||'请求未完成，请核对状态后再操作');return false}finally{if(key){this.pendingActions.delete(key);this.renderPending()}}}
+try{
+  const signal=intent==='stop'?AbortSignal.timeout(3500):undefined;
+  const r=await fetch('/api/intents',{method:'POST',headers:{'Content-Type':'application/json','X-MCV-Token':this.state.csrf_token},
+    signal,body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent,args})});
+  const result=await r.json();
+  if(!r.ok)throw Error(result.message||result.error);
+  await this.load(signal);
+  return true;
+}catch(err){
+  if(intent==='stop'){
+    this.notify('停止未确认，请立即核对现场并重试停止');
+    this.querySelector('#toast mcv-toast')?.setAttribute('data-stop-unconfirmed','');
+  }else this.notify(err.message||'请求未完成，请核对状态后再操作');
+  return false;
+}finally{
+  if(key){this.pendingActions.delete(key);this.renderPending()}
+}}
+
 async treatmentRequest(action,args,source=null){
 const key=this.actionKey(source);if(key&&this.pendingActions.has(key))return false;
 if(key){this.pendingActions.add(key);this.renderPending()}
@@ -557,7 +590,10 @@ if(action==='gallery'){this.overlay=null;this.closeModal(false);this.navigate('g
 if(action==='maintenance.action'){
 if(args.command==='reboot'&&!args.confirmed){this.overlay='reboot-confirm';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="reboot-confirm-title"><div class="dialog-head"><h2 id="reboot-confirm-title">重启这台电脑？</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>会关闭当前桌面应用；请先保存其他工作。</p><div class="row">'+button('取消','overlay.close')+button('确认重启','maintenance.action',{command:'reboot',confirmed:true},'danger')+'</div></section>');return}
 if(await this.send(action,{command:args.command},actionNode)){this.overlay=null;this.closeModal(false);this.notify(args.command==='continue'?'已返回运行':'维护指令已提交给本机 launcher')}return}
-if(action==='stop'){await this.send('stop',{},actionNode);this.overlay=null;this.closeModal(false);return}
+if(action==='stop'){
+  if(await this.send('stop',{},actionNode)){this.overlay=null;this.closeModal(false)}
+  return;
+}
 await this.send(action,args,actionNode);
 }
 openAnnotation(id=null){
@@ -617,12 +653,13 @@ if(pending){
     line.replace('确认后才会打开串口发送；','仅模拟位移，不向真机发送指令。'))}:pending;
   confirm.querySelector('.dialog').insertAdjacentHTML('afterbegin',scanSafetyHTML(this.state));
   if(pending.kind==='motion'&&motorPower(this.state,this.online).blocked)confirm.querySelector('button.primary').disabled=true;
+  this.clock();
   confirm.querySelector('button')?.focus();
 }
 else if(this.overlay==='confirm'){this.overlay=null;this.closeModal()}
 }
 renderLogs(){const drawer=this.querySelector('#drawer');drawer.innerHTML=this.logOpen?'<aside class="drawer" aria-label="运行日志"><div class="row"><h2>运行日志</h2>'+button('关闭','logs')+'</div><div id="log-list"></div></aside>':'';if(this.logOpen)(this.state?.logs||[]).slice().reverse().forEach(log=>mount(drawer.querySelector('#log-list'),'mcv-log',{...log,details:true}))}
-clock(){this.querySelectorAll('[data-deadline]').forEach(node=>{const remaining=Math.max(0,Math.ceil(Number(node.dataset.deadline)-Date.now()/1000));node.textContent=remaining;if(!remaining)node.closest('mcv-confirm')?.querySelectorAll('button').forEach(b=>b.disabled=true)})}
+clock(){this.querySelectorAll('[data-deadline]').forEach(node=>{const remaining=Math.max(0,Math.ceil(Number(node.dataset.deadline)-Date.now()/1000));node.textContent=remaining;if(!remaining)node.closest('mcv-confirm')?.querySelectorAll('button.primary').forEach(b=>b.disabled=true)})}
 key(event){
 if(event.key==='Escape'&&this.overlay==='confirm'){this.send('confirm',{id:this.confirmId,answer:false});return}
 if(event.key==='Escape'&&this.overlay){this.pendingNavigation=null;this.overlay=null;this.closeModal(false);return}

@@ -1,0 +1,639 @@
+{
+  "scope": "fake board and synthetic frames",
+  "single_consent": [
+    {
+      "authorization": "autofocus_run",
+      "run_approved": true,
+      "confirmation_count": 1,
+      "segments_attempted": 25,
+      "status": "focused",
+      "reason": null,
+      "start_z_um": 300.0,
+      "z_focus_um": 315.0,
+      "moves": [
+        {
+          "phase": "coarse_setup",
+          "from_z_um": 300.0,
+          "requested_z_um": 200.0,
+          "z_um": 200.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 200.0,
+          "requested_z_um": 205.0,
+          "z_um": 205.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 205.0,
+          "requested_z_um": 225.0,
+          "z_um": 225.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 225.0,
+          "requested_z_um": 250.0,
+          "z_um": 250.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 250.0,
+          "requested_z_um": 275.0,
+          "z_um": 275.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 275.0,
+          "requested_z_um": 300.0,
+          "z_um": 300.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 300.0,
+          "requested_z_um": 325.0,
+          "z_um": 325.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 325.0,
+          "requested_z_um": 350.0,
+          "z_um": 350.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 350.0,
+          "requested_z_um": 375.0,
+          "z_um": 375.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 375.0,
+          "requested_z_um": 400.0,
+          "z_um": 400.0
+        },
+        {
+          "phase": "fine_setup",
+          "from_z_um": 400.0,
+          "requested_z_um": 348.0,
+          "z_um": 348.0
+        },
+        {
+          "phase": "fine_setup",
+          "from_z_um": 348.0,
+          "requested_z_um": 295.0,
+          "z_um": 295.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 295.0,
+          "requested_z_um": 300.0,
+          "z_um": 300.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 300.0,
+          "requested_z_um": 305.0,
+          "z_um": 305.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 305.0,
+          "requested_z_um": 310.0,
+          "z_um": 310.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 310.0,
+          "requested_z_um": 315.0,
+          "z_um": 315.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 315.0,
+          "requested_z_um": 320.0,
+          "z_um": 320.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 320.0,
+          "requested_z_um": 325.0,
+          "z_um": 325.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 325.0,
+          "requested_z_um": 330.0,
+          "z_um": 330.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 330.0,
+          "requested_z_um": 335.0,
+          "z_um": 335.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 335.0,
+          "requested_z_um": 340.0,
+          "z_um": 340.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 340.0,
+          "requested_z_um": 345.0,
+          "z_um": 345.0
+        },
+        {
+          "phase": "fine",
+          "from_z_um": 345.0,
+          "requested_z_um": 350.0,
+          "z_um": 350.0
+        },
+        {
+          "phase": "focus_setup",
+          "from_z_um": 350.0,
+          "requested_z_um": 310.0,
+          "z_um": 310.0
+        },
+        {
+          "phase": "focus_approach",
+          "from_z_um": 310.0,
+          "requested_z_um": 315.0,
+          "z_um": 315.0
+        }
+      ],
+      "samples": [
+        {
+          "phase": "coarse",
+          "z_um": 205.0,
+          "score": 1.5
+        },
+        {
+          "phase": "coarse",
+          "z_um": 225.0,
+          "score": 3.2
+        },
+        {
+          "phase": "coarse",
+          "z_um": 250.0,
+          "score": 19.8
+        },
+        {
+          "phase": "coarse",
+          "z_um": 275.0,
+          "score": 124.4
+        },
+        {
+          "phase": "coarse",
+          "z_um": 300.0,
+          "score": 1895.8
+        },
+        {
+          "phase": "coarse",
+          "z_um": 325.0,
+          "score": 6740.3
+        },
+        {
+          "phase": "coarse",
+          "z_um": 350.0,
+          "score": 171.8
+        },
+        {
+          "phase": "coarse",
+          "z_um": 375.0,
+          "score": 30.7
+        },
+        {
+          "phase": "coarse",
+          "z_um": 400.0,
+          "score": 3.9
+        },
+        {
+          "phase": "fine",
+          "z_um": 300.0,
+          "score": 1895.8
+        },
+        {
+          "phase": "fine",
+          "z_um": 305.0,
+          "score": 6740.3
+        },
+        {
+          "phase": "fine",
+          "z_um": 310.0,
+          "score": 21208.3
+        },
+        {
+          "phase": "fine",
+          "z_um": 315.0,
+          "score": 21208.3
+        },
+        {
+          "phase": "fine",
+          "z_um": 320.0,
+          "score": 21208.3
+        },
+        {
+          "phase": "fine",
+          "z_um": 325.0,
+          "score": 6740.3
+        },
+        {
+          "phase": "fine",
+          "z_um": 330.0,
+          "score": 1895.8
+        },
+        {
+          "phase": "fine",
+          "z_um": 335.0,
+          "score": 842.6
+        },
+        {
+          "phase": "fine",
+          "z_um": 340.0,
+          "score": 454.7
+        },
+        {
+          "phase": "fine",
+          "z_um": 345.0,
+          "score": 270.1
+        },
+        {
+          "phase": "fine",
+          "z_um": 350.0,
+          "score": 171.8
+        }
+      ],
+      "physical_effect_verified": false,
+      "completed": 25,
+      "intents": [
+        {
+          "segment": 1,
+          "human_confirmed": true
+        },
+        {
+          "segment": 2,
+          "human_confirmed": false
+        },
+        {
+          "segment": 3,
+          "human_confirmed": false
+        },
+        {
+          "segment": 4,
+          "human_confirmed": false
+        },
+        {
+          "segment": 5,
+          "human_confirmed": false
+        },
+        {
+          "segment": 6,
+          "human_confirmed": false
+        },
+        {
+          "segment": 7,
+          "human_confirmed": false
+        },
+        {
+          "segment": 8,
+          "human_confirmed": false
+        },
+        {
+          "segment": 9,
+          "human_confirmed": false
+        },
+        {
+          "segment": 10,
+          "human_confirmed": false
+        },
+        {
+          "segment": 11,
+          "human_confirmed": false
+        },
+        {
+          "segment": 12,
+          "human_confirmed": false
+        },
+        {
+          "segment": 13,
+          "human_confirmed": false
+        },
+        {
+          "segment": 14,
+          "human_confirmed": false
+        },
+        {
+          "segment": 15,
+          "human_confirmed": false
+        },
+        {
+          "segment": 16,
+          "human_confirmed": false
+        },
+        {
+          "segment": 17,
+          "human_confirmed": false
+        },
+        {
+          "segment": 18,
+          "human_confirmed": false
+        },
+        {
+          "segment": 19,
+          "human_confirmed": false
+        },
+        {
+          "segment": 20,
+          "human_confirmed": false
+        },
+        {
+          "segment": 21,
+          "human_confirmed": false
+        },
+        {
+          "segment": 22,
+          "human_confirmed": false
+        },
+        {
+          "segment": 23,
+          "human_confirmed": false
+        },
+        {
+          "segment": 24,
+          "human_confirmed": false
+        },
+        {
+          "segment": 25,
+          "human_confirmed": false
+        }
+      ]
+    },
+    {
+      "authorization": "autofocus_run",
+      "run_approved": false,
+      "confirmation_count": 1,
+      "segments_attempted": 1,
+      "status": "failed",
+      "reason": "JOG_HUMAN_DECLINED",
+      "start_z_um": 315.0,
+      "z_focus_um": null,
+      "moves": [
+        {
+          "phase": "coarse_setup",
+          "from_z_um": 315.0,
+          "requested_z_um": 215.0,
+          "z_um": null
+        }
+      ],
+      "samples": [],
+      "physical_effect_verified": false,
+      "completed": 0,
+      "intents": [
+        {
+          "segment": 1,
+          "human_confirmed": false
+        }
+      ]
+    }
+  ],
+  "fifth_arm": [
+    {
+      "authorization": "autofocus_run",
+      "run_approved": true,
+      "confirmation_count": 1,
+      "segments_attempted": 5,
+      "status": "failed",
+      "reason": "Z_UPPER_LIMIT",
+      "start_z_um": 300.0,
+      "z_focus_um": null,
+      "moves": [
+        {
+          "phase": "coarse_setup",
+          "from_z_um": 300.0,
+          "requested_z_um": 200.0,
+          "z_um": 200.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 200.0,
+          "requested_z_um": 205.0,
+          "z_um": 205.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 205.0,
+          "requested_z_um": 225.0,
+          "z_um": 225.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 225.0,
+          "requested_z_um": 250.0,
+          "z_um": 250.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 250.0,
+          "requested_z_um": 275.0,
+          "z_um": null
+        }
+      ],
+      "samples": [
+        {
+          "phase": "coarse",
+          "z_um": 205.0,
+          "score": 1.5
+        },
+        {
+          "phase": "coarse",
+          "z_um": 225.0,
+          "score": 3.2
+        },
+        {
+          "phase": "coarse",
+          "z_um": 250.0,
+          "score": 19.8
+        }
+      ],
+      "physical_effect_verified": false,
+      "completed": 4,
+      "intents": [
+        {
+          "segment": 1,
+          "human_confirmed": true
+        },
+        {
+          "segment": 2,
+          "human_confirmed": false
+        },
+        {
+          "segment": 3,
+          "human_confirmed": false
+        },
+        {
+          "segment": 4,
+          "human_confirmed": false
+        },
+        {
+          "segment": 5,
+          "human_confirmed": false
+        }
+      ]
+    }
+  ],
+  "guard_change": [
+    {
+      "authorization": "autofocus_run",
+      "run_approved": true,
+      "confirmation_count": 1,
+      "segments_attempted": 2,
+      "status": "failed",
+      "reason": "MOTOR_POWER_REFERENCE_LOST",
+      "motion_reason": "OPERATOR_STOPPED",
+      "start_z_um": 300.0,
+      "z_focus_um": null,
+      "moves": [
+        {
+          "phase": "coarse_setup",
+          "from_z_um": 300.0,
+          "requested_z_um": 200.0,
+          "z_um": 200.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 200.0,
+          "requested_z_um": 205.0,
+          "z_um": null
+        }
+      ],
+      "samples": [],
+      "physical_effect_verified": false,
+      "completed": 1,
+      "intents": [
+        {
+          "segment": 1,
+          "human_confirmed": true
+        },
+        {
+          "segment": 2,
+          "human_confirmed": false,
+          "detail": "MOTOR_POWER_LOST"
+        }
+      ]
+    },
+    {
+      "authorization": "autofocus_run",
+      "run_approved": true,
+      "confirmation_count": 1,
+      "segments_attempted": 2,
+      "status": "failed",
+      "reason": "MOTOR_POWER_REFERENCE_LOST",
+      "motion_reason": "OPERATOR_STOPPED",
+      "start_z_um": 300.0,
+      "z_focus_um": null,
+      "moves": [
+        {
+          "phase": "coarse_setup",
+          "from_z_um": 300.0,
+          "requested_z_um": 200.0,
+          "z_um": 200.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 200.0,
+          "requested_z_um": 205.0,
+          "z_um": null
+        }
+      ],
+      "samples": [],
+      "physical_effect_verified": false,
+      "completed": 1,
+      "intents": [
+        {
+          "segment": 1,
+          "human_confirmed": true
+        },
+        {
+          "segment": 2,
+          "human_confirmed": false,
+          "detail": "MOTOR_BOARD_RESTART"
+        }
+      ]
+    },
+    {
+      "authorization": "autofocus_run",
+      "run_approved": true,
+      "confirmation_count": 1,
+      "segments_attempted": 2,
+      "status": "failed",
+      "reason": "Z_UPPER_LIMIT",
+      "start_z_um": 300.0,
+      "z_focus_um": null,
+      "moves": [
+        {
+          "phase": "coarse_setup",
+          "from_z_um": 300.0,
+          "requested_z_um": 200.0,
+          "z_um": 200.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 200.0,
+          "requested_z_um": 205.0,
+          "z_um": null
+        }
+      ],
+      "samples": [],
+      "physical_effect_verified": false,
+      "completed": 1,
+      "intents": [
+        {
+          "segment": 1,
+          "human_confirmed": true
+        },
+        {
+          "segment": 2,
+          "human_confirmed": false
+        }
+      ]
+    },
+    {
+      "authorization": "autofocus_run",
+      "run_approved": true,
+      "confirmation_count": 1,
+      "segments_attempted": 2,
+      "status": "failed",
+      "reason": "Z_GUARD_REVOKED",
+      "start_z_um": 300.0,
+      "z_focus_um": null,
+      "moves": [
+        {
+          "phase": "coarse_setup",
+          "from_z_um": 300.0,
+          "requested_z_um": 200.0,
+          "z_um": 200.0
+        },
+        {
+          "phase": "coarse",
+          "from_z_um": 200.0,
+          "requested_z_um": 205.0,
+          "z_um": null
+        }
+      ],
+      "samples": [],
+      "physical_effect_verified": false,
+      "completed": 1,
+      "intents": [
+        {
+          "segment": 1,
+          "human_confirmed": true
+        },
+        {
+          "segment": 2,
+          "human_confirmed": false
+        }
+      ]
+    }
+  ]
+}

@@ -22,7 +22,7 @@ await writeFile(join(root, 'kiosk.local.json'), JSON.stringify({pin,port:0}));
 console.log('MOCK · temporary evidence', root, 'screens', screens);
 
 // Keep tile count / motion protocol intact, only downsample the Mock sensor.
-// Replies to motion confirmations are sent by the fixture, never the application.
+// The browser approves the whole focus run. The fixture answers unrelated movement prompts.
 const fixture = `
 import json, sys, threading
 from pathlib import Path
@@ -34,6 +34,9 @@ from test_scan_workflow import send
 from vision.test_xy_registration import sweeps
 
 root = Path(sys.argv[1])
+# The fake COM name is shared across test runners. Keep all leases inside this Mock process's sandbox.
+from microcleaning.control_system.serial import resource_lease
+resource_lease.DEFAULT_LOCK_DIR = root / 'hardware_locks'
 plan = xy_scan.plan_scan
 xy_scan.plan_scan = lambda width,height,**kwargs: plan(width,height,frame_width_px=64,frame_height_px=43,pixel_pitch_mm=.01375)
 original = xy_scan.execute_scan
@@ -71,7 +74,10 @@ def reply():
     with bridge.changed:
         while not bridge.closed.is_set():
             request=bridge.confirm.poll_request()
-            if request and request['kind']=='motion' and request['id'] not in seen:
+            active = any((bridge.state.get(key) or {}).get('scope') == 'autofocus'
+                         and bridge.state[key].get('status') in ('positioning','focusing')
+                         for key in ('scan_focus', 'target_focus'))
+            if request and request['kind']=='motion' and not active and request.get('scope')!='autofocus' and request['id'] not in seen:
                 seen.add(request['id'])
                 send(bridge,'confirm',{'id':request['id'],'answer':True})
             bridge.changed.wait(.01)
@@ -170,6 +176,16 @@ async function arm() {
     await wait(()=>document.querySelector('mcv-shell').state.focus_requirements.armed_session);
   }
 }
+async function authorizeFocus(){
+  const modal=page.getByRole('dialog',{name:'授权本次自动对焦？'});
+  await modal.waitFor();
+  const pending=(await state()).confirmation;
+  assert.equal(pending.scope,'autofocus');
+  assert.ok(await modal.getByRole('button',{name:'停止',exact:true}).isEnabled());
+  await modal.getByRole('button',{name:'确认本次对焦',exact:true}).click();
+  await modal.waitFor({state:'hidden'});
+  console.log('OK one operator confirmation for autofocus');
+}
 async function originFocus(low) {
   const menu=page.locator('#header .step-menu summary');
   assert.match(await menu.innerText(),/自动对焦/);
@@ -180,6 +196,7 @@ async function originFocus(low) {
   if(low)await writeFile(join(root,'flat'),'yes');
   await shot('01-origin-'+(low?'flat':'normal'));
   await field('scan.focus').click();
+  await authorizeFocus();
   await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.scan_focus&&s.scan_focus.status!=='focusing'});
   const f=(await state()).scan_focus;
   assert.equal(f.status,low?'low_confidence':'focused',JSON.stringify([f.message,f.reason]));
@@ -202,7 +219,9 @@ async function scan(fail=false,low=false) {
   }
   await click('人工归零');
   await page.locator('#modal mcv-confirm button',{hasText:'确认'}).click();
-  await wait(()=>document.querySelector('mcv-shell').state.position.known&&!document.querySelector('mcv-shell').state.busy);
+  await wait(()=>!document.querySelector('mcv-shell').state.busy);
+  const zeroed=await state();
+  assert.equal(zeroed.position.known,true,JSON.stringify([zeroed.error,zeroed.position.status,zeroed.logs.slice(-2)]));
   await arm();
   if(legacy){
     // An existing direct-scan client intentionally has no focus_first field.
@@ -253,6 +272,7 @@ async function focus(low=false) {
   }
   if (low) await writeFile(join(root,'flat'),'yes');
   await click('移到目标并对焦');
+  await authorizeFocus();
   await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.target_focus});
   const f=(await state()).target_focus;
   assert.equal(f.status,low?'low_confidence':'focused',JSON.stringify([f.reason,f.message]));

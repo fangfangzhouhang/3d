@@ -32,7 +32,7 @@ def focus_start(b):
     send(b, "scan.focus")
     state, confirmations = answer_until_idle(b, timeout=45)
     wires = b.serial.writes[before:]
-    assert len(confirmations) == sum(line.startswith(b"PULSEZ ") for line in wires) > 0
+    assert len(confirmations) == 1 and sum(line.startswith(b"PULSEZ ") for line in wires) > 1
     assert not any(line.startswith(b"MOVEXY ") for line in wires)
     return state["scan_focus"]
 

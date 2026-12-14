@@ -86,7 +86,7 @@ def test_target_focus_moves_to_annotated_target_and_records_confirmed_z(tmp_path
         wires = bridge.serial.writes[before:]
         z_moves = _assert_xy_precedes_z(wires)
         xy_count = sum(line.startswith(b"MOVEXY ") for line in wires)
-        assert len(confirmations) == xy_count + len(z_moves)
+        assert len(confirmations) == 1 and xy_count + len(z_moves) > 1
         assert state["phase"] == "review"
         assert state["position"]["known"]
         assert (state["position"]["x_steps"], state["position"]["y_steps"]) == TARGET_XY
@@ -136,7 +136,7 @@ def test_target_focus_reports_f407_z_limit_without_claiming_focus(tmp_path, monk
         assert len(z_moves) == 1  # The target stays selected without any retry.
         assert wires[z_moves[0]].endswith(b" DOWN\r\n")
         assert board.replies[before + z_moves[0]] == b"ERR: Z_LIMIT\r\n"
-        assert len(confirmations) == sum(line.startswith(b"MOVEXY ") for line in wires) + 1
+        assert len(confirmations) == 1 and any(line.startswith(b"MOVEXY ") for line in wires)
         assert not any(b"PUMP" in line for line in wires)
 
         assert state["phase"] == "review"

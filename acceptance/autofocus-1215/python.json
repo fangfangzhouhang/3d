@@ -1,0 +1,2618 @@
+{
+  "mode": "isolated offline",
+  "modules": 28,
+  "passed": 521,
+  "seconds": 410.297,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_single_consent_retains_board_checks_and_does_not_carry_to_next_run",
+      "seconds": 0.781
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_stop_before_approval_revokes_prompt_and_allows_exit",
+      "seconds": 0.31
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_stop_is_written_on_inflight_port_before_busy_read_returns[stop]",
+      "seconds": 0.328
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_stop_is_written_on_inflight_port_before_busy_read_returns[disarm]",
+      "seconds": 0.319
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_stop_is_written_on_inflight_port_before_busy_read_returns[idle]",
+      "seconds": 0.31
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_guard_changes_after_second_board_arm_before_write[loss]",
+      "seconds": 0.343
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_guard_changes_after_second_board_arm_before_write[reboot]",
+      "seconds": 0.341
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_guard_changes_after_second_board_arm_before_write[upper]",
+      "seconds": 0.334
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_guard_changes_after_second_board_arm_before_write[expired]",
+      "seconds": 0.331
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_capture_gap_cannot_authorize_the_next_move[stop]",
+      "seconds": 0.329
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_capture_gap_cannot_authorize_the_next_move[disarm]",
+      "seconds": 0.32
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_capture_gap_cannot_authorize_the_next_move[idle]",
+      "seconds": 0.351
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_capture_gap_cannot_authorize_the_next_move[camera]",
+      "seconds": 0.321
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_legacy_target_session_expiring_during_prompt_cannot_start_xy_or_z",
+      "seconds": 0.417
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_soft_cap_tightened_after_prompt_rejects_first_descent",
+      "seconds": 0.3
+    },
+    {
+      "class": "test.test_focus_run_authorization",
+      "test": "test_fifth_arm_limit_preserves_four_completed_legs_and_partial_curve",
+      "seconds": 0.381
+    },
+    {
+      "class": "test.test_workflow_focus",
+      "test": "test_target_focus_moves_to_annotated_target_and_records_confirmed_z",
+      "seconds": 4.184
+    },
+    {
+      "class": "test.test_workflow_focus",
+      "test": "test_target_focus_reports_f407_z_limit_without_claiming_focus",
+      "seconds": 0.359
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[floor_steps--1]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[floor_steps-20000]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[floor_steps-False]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[floor_steps-2.0]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[max_down_steps-None]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[max_down_steps-True]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[max_down_steps-10]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[max_down_steps-0]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[max_down_steps-20001]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_malformed_config_fails_closed[enabled-1]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_sensor_claim_cannot_be_derived_from_software[False-False]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_sensor_claim_cannot_be_derived_from_software[True-True]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_sensor_claim_cannot_be_derived_from_software[1-False]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_sensor_claim_cannot_be_derived_from_software[True-0]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_no_guess_and_no_synthetic_lower_sensor",
+      "seconds": 0.206
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_inclusive_floor_and_confirm_then_no_more_descent",
+      "seconds": 0.316
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_reject_request_without_clipping_or_splitting[True-75-56-Z_SOFT_FLOOR]",
+      "seconds": 0.2
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_reject_request_without_clipping_or_splitting[True-200-101-Z_SOFT_CAP]",
+      "seconds": 0.206
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_reject_request_without_clipping_or_splitting[False-75-56-Z_SOFT_FLOOR]",
+      "seconds": 0.215
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_reject_request_without_clipping_or_splitting[False-200-101-Z_SOFT_CAP]",
+      "seconds": 0.234
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_unknown_and_negative_margin_and_restart",
+      "seconds": 0.307
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_knob_session_and_adjustment_inverse_both_guarded",
+      "seconds": 0.398
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_undo_cannot_bypass_cap_or_trap_operator",
+      "seconds": 0.308
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_upper_unknown_or_triggered_never_moves[None]",
+      "seconds": 0.212
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_upper_unknown_or_triggered_never_moves[True]",
+      "seconds": 0.218
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_focus_preflight_rejects_before_xy[201-100-\\u5f53\\u524d\\u4f59\\u91cf 99 \\u6b65]",
+      "seconds": 0.21
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_focus_preflight_rejects_before_xy[20-99-\\u8f6f\\u4ef6\\u4e0a\\u9650 99 \\u6b65]",
+      "seconds": 0.216
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_real_route_focus_uses_budget_without_claiming_a_lower_switch",
+      "seconds": 0.735
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_interrupted_down_invalidates_reference[upper_at_final_count]",
+      "seconds": 0.31
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_interrupted_down_invalidates_reference[disconnect]",
+      "seconds": 0.322
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_interrupted_down_invalidates_reference[board_reset]",
+      "seconds": 0.31
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_up_limit_on_last_pulse_is_not_recorded_as_success[False-on]",
+      "seconds": 0.205
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_up_limit_on_last_pulse_is_not_recorded_as_success[False-disabled]",
+      "seconds": 0.201
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_up_limit_on_last_pulse_is_not_recorded_as_success[False-missing]",
+      "seconds": 0.219
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_up_limit_on_last_pulse_is_not_recorded_as_success[True-on]",
+      "seconds": 0.207
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_up_limit_on_last_pulse_is_not_recorded_as_success[True-disabled]",
+      "seconds": 0.222
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_up_limit_on_last_pulse_is_not_recorded_as_success[True-missing]",
+      "seconds": 0.219
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_stop_before_confirmation_never_dispatches_down",
+      "seconds": 0.318
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_revoked_after_confirm_before_write_never_dispatches_down[arm_args0]",
+      "seconds": 0.313
+    },
+    {
+      "class": "test.test_z_soft_limit",
+      "test": "test_revoked_after_confirm_before_write_never_dispatches_down[arm_args1]",
+      "seconds": 0.31
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_prefocus_xy_scan_adjust_visit_and_saved_report",
+      "seconds": 8.145
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_low_confidence_requires_explicit_skip_then_saved_report",
+      "seconds": 6.01
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_down_unavailable_does_not_issue_a_pulse_or_fake_focus",
+      "seconds": 0.136
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_origin_changes_require_new_choice_even_for_legacy_retry[xy]",
+      "seconds": 0.229
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_origin_changes_require_new_choice_even_for_legacy_retry[z]",
+      "seconds": 0.222
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_origin_changes_require_new_choice_even_for_legacy_retry[reference]",
+      "seconds": 0.205
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_focus_first_cannot_implicitly_skip_or_accept_client_coordinates",
+      "seconds": 0.11
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_deauthorization_during_origin_confirmation_blocks_motion_and_retry",
+      "seconds": 0.42
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_unknown_position_cannot_be_skipped_and_rezero_is_explicit",
+      "seconds": 0.208
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_scan_aborts_if_ledger_changes_z_during_capture",
+      "seconds": 0.151
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_prefocus_origin_record_mismatch_is_not_certified",
+      "seconds": 3.375
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_manual_session_cannot_be_promoted_by_new_order",
+      "seconds": 0.235
+    },
+    {
+      "class": "test.test_scan_origin_focus",
+      "test": "test_decline_stops_this_scan_without_requesting_the_next_tile",
+      "seconds": 3.547
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_cannot_arm_without_verified_supply[off]",
+      "seconds": 0.016
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_cannot_arm_without_verified_supply[old]",
+      "seconds": 0.015
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_cannot_arm_without_verified_supply[unknown-boot]",
+      "seconds": 0.017
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_cannot_arm_without_verified_supply[bad-loss]",
+      "seconds": 0.018
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_idle_poll_drops_every_grant_and_both_coordinates[off]",
+      "seconds": 0.415
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_idle_poll_drops_every_grant_and_both_coordinates[blink]",
+      "seconds": 0.408
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_idle_poll_drops_every_grant_and_both_coordinates[reboot]",
+      "seconds": 0.398
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_idle_poll_drops_every_grant_and_both_coordinates[lost_serial]",
+      "seconds": 0.42
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_waiting_confirmation_loses_supply_no_motion_and_stale_reply",
+      "seconds": 0.62
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_inflight_loss_invalidates_ledger_and_requires_new_zero_then_arm[False-DOWN]",
+      "seconds": 0.401
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_inflight_loss_invalidates_ledger_and_requires_new_zero_then_arm[False-UP]",
+      "seconds": 0.414
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_inflight_loss_invalidates_ledger_and_requires_new_zero_then_arm[False-XY]",
+      "seconds": 0.388
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_inflight_loss_invalidates_ledger_and_requires_new_zero_then_arm[True-DOWN]",
+      "seconds": 0.407
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_inflight_loss_invalidates_ledger_and_requires_new_zero_then_arm[True-UP]",
+      "seconds": 0.403
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_inflight_loss_invalidates_ledger_and_requires_new_zero_then_arm[True-XY]",
+      "seconds": 0.411
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_recheck_at_arm_rejects_drop_before_next_background_poll",
+      "seconds": 0.241
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_new_focus_order_real_route_soft_floor_then_fixed_z_scan",
+      "seconds": 3.871
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_origin_denial_has_human_reason_and_no_xy_or_down[limits0-\\u4f59\\u91cf]",
+      "seconds": 0.207
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_origin_denial_has_human_reason_and_no_xy_or_down[limits1-\\u4e0a\\u9650]",
+      "seconds": 0.221
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_origin_denial_has_human_reason_and_no_xy_or_down[limits2-\\u672a\\u542f\\u7528]",
+      "seconds": 0.225
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_unowned_z_motion_requires_new_stationary_zero[startup]",
+      "seconds": 0.13
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_unowned_z_motion_requires_new_stationary_zero[zero-confirm]",
+      "seconds": 0.211
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_unowned_z_motion_requires_new_stationary_zero[armed]",
+      "seconds": 0.304
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_unowned_z_motion_requires_new_stationary_zero[motion-confirm]",
+      "seconds": 0.401
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_sampled_upper_cancels_waiting_z_confirmation_even_after_release[DOWN]",
+      "seconds": 0.337
+    },
+    {
+      "class": "test.test_motor_supply_integration",
+      "test": "test_sampled_upper_cancels_waiting_z_confirmation_even_after_release[UP]",
+      "seconds": 0.311
+    },
+    {
+      "class": "test.test_workflow_end_to_end",
+      "test": "test_mock_workflow_scans_focuses_adjusts_simulates_and_archives",
+      "seconds": 7.882
+    },
+    {
+      "class": "test.test_workflow_end_to_end",
+      "test": "test_mock_workflow_finish_early_archives_report_with_missing_stages",
+      "seconds": 3.518
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_offline_replay_reads_pngs_and_writes_complete_curve[sharp-focused]",
+      "seconds": 0.041
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_offline_replay_reads_pngs_and_writes_complete_curve[broad-focused]",
+      "seconds": 0.041
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_offline_replay_reads_pngs_and_writes_complete_curve[flat-low_confidence]",
+      "seconds": 0.032
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_configuration_controls_roi_direction_window_and_sampling",
+      "seconds": 0.046
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides0]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides1]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides2]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides3]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides4]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides5]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides6]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides7]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_invalid_configuration_is_rejected[overrides8]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_out_of_window_quantization_stops_before_motion",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_post_quantization_step_limit_refuses_the_command",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_total_travel_limit_keeps_partial_curve_without_another_move",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_stop_during_sampling_retains_prior_samples_and_never_claims_focus",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_replay_missing_plane_is_reported_rather_than_inferred",
+      "seconds": 0.052
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_replay_quantization_uses_actual_planes_under_nonintegral_pulse_calibration",
+      "seconds": 0.043
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_replay_rejects_search_range_outside_recorded_stack",
+      "seconds": 0.033
+    },
+    {
+      "class": "test.test_autofocus_frozen",
+      "test": "test_mismatched_readback_is_not_used_as_a_focus_sample",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_blur_monotonicity[laplacian_variance]",
+      "seconds": 0.005
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_blur_monotonicity[tenengrad]",
+      "seconds": 0.006
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_noise_sensitivity",
+      "seconds": 0.101
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_search_accuracy[laplacian_variance]",
+      "seconds": 1.922
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_search_accuracy[tenengrad]",
+      "seconds": 1.919
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_peak_width_changes_pitch_and_success_is_saved_atomically",
+      "seconds": 0.011
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_phase_and_width_sweep",
+      "seconds": 1.509
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_narrow_peak_between_frozen_steps",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_unsuitable_curves_withhold_focus",
+      "seconds": 0.013
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_last_frame_loss_and_refinement_budget",
+      "seconds": 0.007
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_edge_of_legal_window[up-60]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_edge_of_legal_window[up-19940]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_edge_of_legal_window[down-60]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_edge_of_legal_window[down-19940]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_sparse_replay_cannot_pass_as_fine_sweep",
+      "seconds": 0.062
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[0]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[59]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[19941]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[20000]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[20001]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[-1]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[None]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[inf]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[nan]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_invalid_adaptive_readback[100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters0]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters1]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters2]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters3]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters4]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters5]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters6]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters7]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters8]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters9]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_autofocus_scoring",
+      "test": "test_bad_settings[parameters10]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_coarse_sampling_phase_cannot_select_wide_secondary_peak[up-tenengrad]",
+      "seconds": 0.034
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_coarse_sampling_phase_cannot_select_wide_secondary_peak[up-laplacian_variance]",
+      "seconds": 0.036
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_coarse_sampling_phase_cannot_select_wide_secondary_peak[down-tenengrad]",
+      "seconds": 0.04
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_coarse_sampling_phase_cannot_select_wide_secondary_peak[down-laplacian_variance]",
+      "seconds": 0.039
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_save_rejects_inconsistent_final_evidence[drop]",
+      "seconds": 0.007
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_save_rejects_inconsistent_final_evidence[wrong_z]",
+      "seconds": 0.008
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_save_rejects_inconsistent_final_evidence[weak]",
+      "seconds": 0.006
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_save_rejects_inconsistent_final_evidence[duplicate]",
+      "seconds": 0.009
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_save_rejects_inconsistent_final_evidence[rebind]",
+      "seconds": 0.006
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_save_rejects_inconsistent_final_evidence[missing_fine]",
+      "seconds": 0.006
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_bound_target_must_match_first_save",
+      "seconds": 0.005
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_two_adjacent_shoulder_samples_can_hide_main_plane[2.55-60]",
+      "seconds": 0.007
+    },
+    {
+      "class": "test.test_focus_competition",
+      "test": "test_two_adjacent_shoulder_samples_can_hide_main_plane[2.1-50]",
+      "seconds": 0.011
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_require_full_absolute_search_window_before_first_move[-1]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_require_full_absolute_search_window_before_first_move[0]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_require_full_absolute_search_window_before_first_move[99]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_require_full_absolute_search_window_before_first_move[19901]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_require_full_absolute_search_window_before_first_move[20000]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_require_full_absolute_search_window_before_first_move[20001]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_inclusive_boundaries[100]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_inclusive_boundaries[19900]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_out_of_range_readback_is_not_a_position",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_focus_guardrails",
+      "test": "test_mock_target_focus_write_failure_cannot_publish_usable_z",
+      "seconds": 4.046
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_scope_activity_and_idle_boundary",
+      "seconds": 0.125
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_reset_cannot_transfer_arm_to_another_workflow",
+      "seconds": 0.209
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_real_20_second_dialog_expires_without_revoking_workflow",
+      "seconds": 20.169
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_exit_while_confirming_does_not_keep_or_restore_grant",
+      "seconds": 0.327
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_no_implicit_grant_before_scan_or_on_adjustment_exit",
+      "seconds": 3.447
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_still_active_after_old_15s_timer_and_late_in_session",
+      "seconds": 32.527
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_revoked_visit_never_reaches_board_or_approved_reply[idle]",
+      "seconds": 15.728
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_revoked_visit_never_reaches_board_or_approved_reply[disarm]",
+      "seconds": 15.759
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_revoked_visit_never_reaches_board_or_approved_reply[stop]",
+      "seconds": 16.072
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_partial_return_reports_already_sent_leg",
+      "seconds": 16.899
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_revoke_after_confirm_before_actual_write[xy]",
+      "seconds": 0.274
+    },
+    {
+      "class": "test.test_kiosk_workflow_arm",
+      "test": "test_revoke_after_confirm_before_actual_write[z]",
+      "seconds": 0.22
+    },
+    {
+      "class": "test.test_jog_panel.JogModeTests",
+      "test": "test_block_reason_priority",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_panel.JogModeTests",
+      "test": "test_mode_from_args",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_panel.JogModeTests",
+      "test": "test_plan_display_lines",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_panel.JogModeTests",
+      "test": "test_position_text",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_panel.JogModeTests",
+      "test": "test_z_position_and_confirmation_use_z_nominal_scale",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_panel.JogConfirmBridgeTests",
+      "test": "test_cancel_all_declines_pending",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_jog_panel.JogConfirmBridgeTests",
+      "test": "test_reply_true_reaches_worker",
+      "seconds": 0.012
+    },
+    {
+      "class": "test.test_jog_panel.JogConfirmBridgeTests",
+      "test": "test_timeout_auto_declines_and_late_reply_invalid",
+      "seconds": 0.255
+    },
+    {
+      "class": "test.test_jog_panel.JogConfirmBridgeTests",
+      "test": "test_zero_request_kind_and_lines",
+      "seconds": 0.012
+    },
+    {
+      "class": "test.test_jog_panel.BuildControllerTests",
+      "test": "test_connect_only_builds_nothing",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_panel.BuildControllerTests",
+      "test": "test_mock_controller_jogs_with_bridge_confirm",
+      "seconds": 0.117
+    },
+    {
+      "class": "test.test_jog_panel.BuildControllerTests",
+      "test": "test_stop_single_entry_cancels_pending_confirm_and_disarms",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_canceller_error_does_not_skip_serial_stop",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_closed_link_stop_does_not_reconnect_or_write",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_controller_lock_is_free_during_serial_stop_write",
+      "seconds": 0.023
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_failed_stop_ack_does_not_replace_operator_reason",
+      "seconds": 0.022
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_failed_stop_flush_preserves_operator_reason",
+      "seconds": 0.023
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_failed_stop_write_preserves_operator_reason",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_foreign_reply_flood_hits_read_limit_without_motion",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_handshake_stop_restores_reference_without_attempting_motion",
+      "seconds": 0.029
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_idle_stop_never_opens_port_or_zeros",
+      "seconds": 0.01
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_link_registration_is_cleared_after_success_and_failure",
+      "seconds": 0.035
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_link_stop_before_transmit_latches_without_opening",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_mcv1_interleaving_is_tolerated_in_link_but_not_parser",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_repeated_stops_have_one_immediate_write_and_one_cleanup",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_serial_error_without_operator_stop_keeps_original_code",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_serial_read_error_after_stop_keeps_operator_reason",
+      "seconds": 0.023
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_before_link_registration_prevents_open",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_before_movexy_write_does_not_mark_motion_attempted",
+      "seconds": 0.002
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_between_segments_suppresses_later_movexy",
+      "seconds": 0.002
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_cancels_pending_confirm_even_if_callback_returns_true",
+      "seconds": 0.015
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_confirmation_read_limit_keeps_operator_reason",
+      "seconds": 0.022
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_confirmation_tolerates_mcv1_and_queued_step_replies",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_during_factory_open_is_latched_and_no_movexy_follows",
+      "seconds": 0.133
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_preempts_blocked_move_ack_before_reader_returns",
+      "seconds": 0.128
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_stop_preempts_readxy_and_full_counts_do_not_commit",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_unknown_blocks_retry_until_explicit_zero_then_new_link_succeeds",
+      "seconds": 0.043
+    },
+    {
+      "class": "test.test_jog_stop.JogStopTests",
+      "test": "test_write_flush_pairs_are_serialized_with_stop",
+      "seconds": 0.004
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_all_single_axis_directions_and_diagonals_update_same_ledger",
+      "seconds": 0.13
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_arbitrary_steps_above_old_panel_cap_are_sent",
+      "seconds": 0.039
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_arm_allows_only_one_jog_and_explicit_disarm_blocks",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_bad_serial_parameters_and_calibration_use_existing_validation",
+      "seconds": 0.004
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_callback_cannot_reenter_jog_rearm_or_zero",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_callback_error_and_interrupt_disarm_without_opening_port",
+      "seconds": 0.011
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_constructor_has_no_zero_arm_or_serial_side_effect",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_decline_never_opens_port_and_next_rearmed_jog_succeeds",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_existing_gate_denies_missing_or_warned_calibration",
+      "seconds": 0.018
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_import_and_constructor_work_when_gui_imports_are_blocked",
+      "seconds": 0.178
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_incomplete_motion_stops_invalidates_ledger_and_disarms",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_invalid_presets_axes_and_injection_consume_arm",
+      "seconds": 0.016
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_missing_callback_never_self_approves",
+      "seconds": 0.012
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_missing_serial_configuration_is_denied_without_scanning",
+      "seconds": 0.012
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_non_boolean_confirmation_is_not_approval",
+      "seconds": 0.017
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_over_firmware_cap_is_rejected_whole_without_dispatch_or_confirmation",
+      "seconds": 0.013
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_preset_1600_steps_5_mm",
+      "seconds": 0.023
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_preset_160_steps_05_mm",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_preset_3200_steps_10_mm",
+      "seconds": 0.019
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_preset_320_steps_1_mm",
+      "seconds": 0.025
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_preset_32_steps_01_mm",
+      "seconds": 0.022
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_preset_6400_steps_20_mm",
+      "seconds": 0.022
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_resource_busy_blocks_jog_and_zero_without_port",
+      "seconds": 0.039
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_set_zero_requires_explicit_boolean_human_confirmation",
+      "seconds": 0.013
+    },
+    {
+      "class": "test.test_manual_jog.JogControllerTests",
+      "test": "test_unknown_corrupt_and_pending_position_are_denied",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_commits_full_segment_only_and_keeps_xy",
+      "seconds": 0.043
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_short_segment_is_never_recorded",
+      "seconds": 0.021
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_rejects_entire_move_beyond_either_boundary",
+      "seconds": 0.022
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_requires_arming_and_a_known_z_reference",
+      "seconds": 0.011
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_rejects_over_cap_without_opening_port",
+      "seconds": 0.008
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_declined_confirmation_never_opens_port",
+      "seconds": 0.014
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_firmware_limit_is_recorded_without_repeating_the_command",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_firmware_estop_invalidates_shared_reference",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_manual_jog_z",
+      "test": "test_z_stop_uses_same_connection_while_reading_and_blocks_xy",
+      "seconds": 0.021
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_arm_rejects_all_noncontract_arguments",
+      "seconds": 0.025
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_busy_reset_clears_before_existing_busy_rejection",
+      "seconds": 0.03
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_busy_snapshot_uses_cache_and_explicit_disarm_is_immediate",
+      "seconds": 0.029
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_countdown_snapshot_publishes_revision_for_existing_sse",
+      "seconds": 0.017
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_duplicate_arm_does_not_refresh_expired_session",
+      "seconds": 0.022
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_execution_failure_clears_and_logs_original_reason",
+      "seconds": 0.031
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_expiry_is_checked_before_intent_without_snapshot",
+      "seconds": 0.018
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_idle_boundary_floor_and_snapshot_expiry",
+      "seconds": 0.023
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_invalid_jog_arguments_clear_session",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_jog_start_refreshes_idle_clock_for_xy_and_z",
+      "seconds": 0.059
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_omitted_arm_args_still_arms_once",
+      "seconds": 0.015
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_once_mode_keeps_both_legacy_consumption_paths",
+      "seconds": 0.059
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_outer_worker_exception_clears_session",
+      "seconds": 0.019
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_position_becoming_unknown_clears_session",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_position_precondition_and_unarmed_state_types",
+      "seconds": 0.019
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_session_does_not_cross_adjustment_controllers",
+      "seconds": 0.029
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_session_runs_two_xy_jogs_without_rearm",
+      "seconds": 0.05
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_session_runs_two_z_jogs_without_rearm",
+      "seconds": 0.046
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_stop_disarm_and_reset_each_clear_and_log",
+      "seconds": 0.032
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_stopped_state_clears_session_on_snapshot",
+      "seconds": 0.018
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_unrelated_and_invalid_intents_do_not_refresh_idle_clock",
+      "seconds": 0.017
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_unrelated_worker_failure_preserves_legacy_one_shot_arm",
+      "seconds": 0.017
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_xy_jog_returns_timeout_rejection_to_the_request",
+      "seconds": 0.021
+    },
+    {
+      "class": "test.test_web_bridge_arm_session.ArmSessionTests",
+      "test": "test_z_range_and_both_firmware_caps_clear_and_log",
+      "seconds": 0.029
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_live_knob_session_moves_without_human_confirmation[args0-MOVEXY 320 FWD 0 FWD\\r\\n-x_steps-320-\\u5411 +X]",
+      "seconds": 0.034
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_live_knob_session_moves_without_human_confirmation[args1-PULSEZ 1000 UP\\r\\n-z_steps-1000-Z+ \\u4e0a]",
+      "seconds": 0.039
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_non_knob_or_one_shot_keeps_individual_confirmation[arm0-args0]",
+      "seconds": 0.128
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_non_knob_or_one_shot_keeps_individual_confirmation[arm1-args1]",
+      "seconds": 0.134
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_non_knob_or_one_shot_keeps_individual_confirmation[arm2-args2]",
+      "seconds": 0.124
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_unarmed_knob_jog_cannot_bypass",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_accepted_knob_can_expire_before_worker_claim[args0]",
+      "seconds": 0.023
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_accepted_knob_can_expire_before_worker_claim[args1]",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_prepared_knob_can_expire_before_opening_link[args0-demo.motion_mode]",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_prepared_knob_can_expire_before_opening_link[args1-demo.manual_jog]",
+      "seconds": 0.034
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_upper_ledger_clipping_and_no_motion_do_not_bypass_the_session",
+      "seconds": 0.059
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_z_software_floor_refuses_whole_overrun_without_clipping",
+      "seconds": 0.042
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_z_at_boundary_refuses_motion_and_clears_session",
+      "seconds": 0.018
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_z_knob_does_not_clip_away_firmware_overcap_failure",
+      "seconds": 0.018
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_z_one_shot_exact_budget_still_requires_its_confirmation",
+      "seconds": 0.117
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_labeled_entry_rejects_other_sources_or_non_knob_movements[extras0]",
+      "seconds": 0.021
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_labeled_entry_rejects_other_sources_or_non_knob_movements[extras1]",
+      "seconds": 0.022
+    },
+    {
+      "class": "test.test_web_bridge_knob_fix",
+      "test": "test_labeled_entry_rejects_other_sources_or_non_knob_movements[extras2]",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_kiosk_interruption",
+      "test": "test_reboot_after_arrival_before_capture_is_incomplete",
+      "seconds": 15.648
+    },
+    {
+      "class": "test.test_kiosk_interruption",
+      "test": "test_lost_ledger_with_previous_pass_is_unknown_on_screen_and_after_restart",
+      "seconds": 15.789
+    },
+    {
+      "class": "test.test_kiosk_six",
+      "test": "test_scan_to_force_continue_seals_history",
+      "seconds": 16.311
+    },
+    {
+      "class": "test.test_kiosk_six",
+      "test": "test_low_confidence_can_skip_and_report",
+      "seconds": 7.764
+    },
+    {
+      "class": "test.test_kiosk_six",
+      "test": "test_mismatched_visit_metadata_cannot_reuse_a_pass[id]",
+      "seconds": 0.025
+    },
+    {
+      "class": "test.test_kiosk_six",
+      "test": "test_mismatched_visit_metadata_cannot_reuse_a_pass[settings]",
+      "seconds": 0.047
+    },
+    {
+      "class": "test.test_kiosk_six",
+      "test": "test_mismatched_visit_metadata_cannot_reuse_a_pass[attempt_id]",
+      "seconds": 0.021
+    },
+    {
+      "class": "test.test_kiosk_six",
+      "test": "test_mismatched_visit_metadata_cannot_reuse_a_pass[destination]",
+      "seconds": 0.02
+    },
+    {
+      "class": "test.test_kiosk_six",
+      "test": "test_mismatched_visit_metadata_cannot_reuse_a_pass[round]",
+      "seconds": 0.025
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_changed_endpoint_must_not_borrow_original_image",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_fifth_page_rejects_scripted_mock_even_before_first_visit",
+      "seconds": 15.281
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_camera_failure_force_reboot_and_save",
+      "seconds": 15.968
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_previous_visit_cannot_complete_changed_target[shape]",
+      "seconds": 16.709
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_previous_visit_cannot_complete_changed_target[focus]",
+      "seconds": 28.621
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_mismatched_focus_file_not_accepted_as_report_evidence",
+      "seconds": 15.612
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_scan_damage_cannot_replace_original_or_block_report[lost]",
+      "seconds": 3.396
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_scan_damage_cannot_replace_original_or_block_report[changed]",
+      "seconds": 3.397
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_reopen_must_not_publish_links_to_missing_report",
+      "seconds": 3.425
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_finish_checkpoint_fault_does_not_disable_retry",
+      "seconds": 3.422
+    },
+    {
+      "class": "test.test_kiosk_integrity",
+      "test": "test_mismatched_scan_in_mock_session_never_becomes_current_run",
+      "seconds": 3.405
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_cross_round_settings_change",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_no_spray_control_history_and_duplicate_capture",
+      "seconds": 0.037
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed0]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed1]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed2]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed3]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed4]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed5]",
+      "seconds": 0.002
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed6]",
+      "seconds": 0.004
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_unbound_gold_cannot_supply_a_pass[changed7]",
+      "seconds": 0.004
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_pin_locked_and_synthetic_candidate_never_approved",
+      "seconds": 0.057
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_candidate_version_hardware_and_byte_tamper",
+      "seconds": 0.06
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_confirmed_measurements_bind_operator_and_previous_value",
+      "seconds": 0.063
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_registered_no_spray_visit_explicit_skip_report",
+      "seconds": 7.914
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_candidate_cannot_confirm_an_unseen_previous_scale",
+      "seconds": 0.068
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_damaged_measurement_history_remains_intact[None]",
+      "seconds": 0.041
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_damaged_measurement_history_remains_intact[damaged1]",
+      "seconds": 0.043
+    },
+    {
+      "class": "test.test_kiosk_evidence",
+      "test": "test_damaged_measurement_history_remains_intact[damaged2]",
+      "seconds": 0.041
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_cancel_requires_each_explicit_arm_and_preserves_rejected_move",
+      "seconds": 0.517
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_commit_keeps_main_ledger_frozen_until_explicit_commit",
+      "seconds": 0.35
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_commit_rejects_changed_main_reference",
+      "seconds": 0.348
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_freezes_workflow_and_restores_review_position",
+      "seconds": 0.064
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_maintenance_exit_disarms_active_controller",
+      "seconds": 0.23
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_reference_reuses_zero_and_does_not_discard_pending_delta",
+      "seconds": 0.226
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_reverse_stack_handles_mixed_diagonal_and_axis_steps",
+      "seconds": 0.623
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_stop_invalidates_both_ledgers_and_requires_new_reference",
+      "seconds": 0.512
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_adjustment_zero_net_exit_and_nonzero_exit_never_silently_drop_delta",
+      "seconds": 0.436
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_area_verdict_threshold_uses_raw_rate_and_half_up_display",
+      "seconds": 0.011
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_busy_rejects_second_operation_but_stop_remains_available",
+      "seconds": 0.03
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_busy_snapshots_do_not_read_either_ledger_and_stop_publishes_unknown",
+      "seconds": 0.285
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_cancel_clean_keeps_review_and_does_not_archive",
+      "seconds": 0.128
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_cancelled_jog_log_cannot_claim_completion",
+      "seconds": 0.229
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_confirmation_requires_exact_id_and_boolean",
+      "seconds": 0.118
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_default_confirmation_deadline_is_twenty_seconds",
+      "seconds": 0.019
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_end_to_end_diagonal_confirmation_and_one_shot_arm",
+      "seconds": 0.253
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_jog_log_adds_operator_action_without_changing_detail",
+      "seconds": 0.227
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_legacy_mock_archive_keeps_xy_reference_without_knowing_z",
+      "seconds": 0.146
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_maintenance_command_is_session_bound",
+      "seconds": 0.013
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_manual_distance_scale_and_warning",
+      "seconds": 0.224
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_manual_distance_single_pulses",
+      "seconds": 0.322
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_manual_marks_validate_coordinates_and_deduplicate_the_bridge_intent",
+      "seconds": 0.074
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_mock_z_round_trip_preserves_xy_and_rejects_range_whole",
+      "seconds": 0.412
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_modes_rejected_before_runtime_creation",
+      "seconds": 0.011
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_panorama_metadata_and_caption_are_explicit_synthetic_evidence",
+      "seconds": 0.059
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_phase_validation_and_strict_review_boolean",
+      "seconds": 0.049
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_pin_limit_and_launcher_required",
+      "seconds": 0.012
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_recheck_adjustment_returns_to_same_decision_and_report_keeps_correction",
+      "seconds": 2.746
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_report_counts_only_included_targets_and_passed_can_retain_area",
+      "seconds": 2.445
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_request_id_dedup_and_reuse_mismatch",
+      "seconds": 0.014
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_rescan_discards_review_edits_and_recreates_script_targets",
+      "seconds": 0.286
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_restart_invalidates_position_and_session",
+      "seconds": 0.147
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_review_none_selected_and_conflicting_boolean_values_cannot_clean",
+      "seconds": 0.077
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_rewash_cancel_keeps_decision_and_zero_residual_cannot_start_another_round",
+      "seconds": 0.471
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_round_mean_preserves_raw_precision_before_rounding",
+      "seconds": 0.385
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_steps_rejected_without_clipping_and_arm_consumed",
+      "seconds": 0.151
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_stop_before_worker_started_cannot_resurrect_state",
+      "seconds": 0.034
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_stop_cancels_confirmation_and_requires_reference",
+      "seconds": 0.229
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_stop_during_cleaning_does_not_archive_or_restart_pump",
+      "seconds": 0.562
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_stop_during_z_confirmation_blocks_late_confirm_and_xy",
+      "seconds": 0.645
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_timeout_and_late_reply_never_move",
+      "seconds": 0.523
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_two_round_lifecycle_uses_fixed_ids_coordinates_and_archives_page_readback",
+      "seconds": 2.669
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_unknown_position_requires_zero_and_arm",
+      "seconds": 0.139
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_unreviewed_scan_uses_same_area_rules_and_rewashes_only_below",
+      "seconds": 2.916
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_workflow_uses_reviewed_targets_and_archives_mock_evidence",
+      "seconds": 2.611
+    },
+    {
+      "class": "test.test_web_bridge.BridgeTests",
+      "test": "test_z_refuses_active_manual_adjustment",
+      "seconds": 0.155
+    },
+    {
+      "class": "test.test_web_bridge.HttpTests",
+      "test": "test_bad_host_traversal_and_protocol_rejected",
+      "seconds": 0.576
+    },
+    {
+      "class": "test.test_web_bridge.HttpTests",
+      "test": "test_external_bind_is_forbidden",
+      "seconds": 0.539
+    },
+    {
+      "class": "test.test_web_bridge.HttpTests",
+      "test": "test_health_state_and_static_are_versioned_local",
+      "seconds": 0.567
+    },
+    {
+      "class": "test.test_web_bridge.HttpTests",
+      "test": "test_sse_initial_snapshot_and_reconnect",
+      "seconds": 0.548
+    },
+    {
+      "class": "test.test_web_bridge.HttpTests",
+      "test": "test_write_requires_session_token_and_same_origin",
+      "seconds": 0.565
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_legacy_f407_cannot_claim_power_or_arm",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_both_z_limits_true_polls_readz_and_reports_degraded_on_error",
+      "seconds": 0.591
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_cannot_archive_mock_workflow_as_real_cleaning",
+      "seconds": 0.13
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_cli_passes_the_configured_port",
+      "seconds": 0.002
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_lower_only_z_limit_polls_down_only_and_allows_home_z_gate",
+      "seconds": 0.614
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_open_failure_is_reported_without_mock_fallback",
+      "seconds": 0.242
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_port_reads_power_but_defers_arm_and_motion_until_confirmation",
+      "seconds": 0.219
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_reply_timeout_stops_and_invalidates_position",
+      "seconds": 0.301
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_requires_configured_port_before_runtime_creation",
+      "seconds": 0.002
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_stop_reaches_raw_port_while_read_is_blocked",
+      "seconds": 0.223
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_stop_reaches_same_port_during_z_read_and_prevents_commit",
+      "seconds": 0.238
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_uninstalled_limits_receive_only_read_only_power_queries",
+      "seconds": 0.013
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_upper_only_z_limit_polls_up_only_and_rejects_home_z",
+      "seconds": 0.575
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_without_explicit_mode_flag_remains_mock",
+      "seconds": 0.232
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_z_short_count_marks_position_unknown_and_does_not_count",
+      "seconds": 0.309
+    },
+    {
+      "class": "test.test_web_bridge.RealBridgeTests",
+      "test": "test_real_z_uses_only_confirmed_stage2_commands_and_reports_position",
+      "seconds": 0.24
+    },
+    {
+      "class": "test.test_web_bridge.ZLimitsReserveMockTests",
+      "test": "test_both_false_omits_z_limits_rejects_home_z_and_keeps_jog_chain_unchanged",
+      "seconds": 0.8
+    },
+    {
+      "class": "test.test_web_bridge.ZLimitsReserveMockTests",
+      "test": "test_both_true_exposes_live_readz_state_in_http_api",
+      "seconds": 0.526
+    },
+    {
+      "class": "test.test_web_bridge.ZLimitsReserveMockTests",
+      "test": "test_lower_only_shows_down_only_and_allows_home_z_gate",
+      "seconds": 0.535
+    },
+    {
+      "class": "test.test_web_bridge.ZLimitsReserveMockTests",
+      "test": "test_upper_only_shows_up_only_and_rejects_home_z_with_zero_serial_writes",
+      "seconds": 0.529
+    },
+    {
+      "class": "test.test_scan_workflow",
+      "test": "test_scan_real_bridge_then_shape_review",
+      "seconds": 3.358
+    },
+    {
+      "class": "test.test_scan_workflow",
+      "test": "test_scan_stop_saves_first_tile_and_never_sends_unconfirmed_move",
+      "seconds": 0.217
+    },
+    {
+      "class": "test.test_scan_workflow",
+      "test": "test_open_capture_close_with_optional_identifiers",
+      "seconds": 0.135
+    },
+    {
+      "class": "test.test_focus_progress",
+      "test": "test_focus_progress_includes_setup_return_and_real_selected_plane[config0]",
+      "seconds": 0.002
+    },
+    {
+      "class": "test.test_focus_progress",
+      "test": "test_focus_progress_includes_setup_return_and_real_selected_plane[config1]",
+      "seconds": 0.003
+    },
+    {
+      "class": "test.test_focus_progress",
+      "test": "test_focus_progress_includes_setup_return_and_real_selected_plane[config2]",
+      "seconds": 0.002
+    },
+    {
+      "class": "test.test_focus_progress",
+      "test": "test_wide_peak_return_display_uses_selected_plane",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_exact_budget_and_floor",
+      "seconds": 0.029
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args0]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args1]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args2]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args3]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args4]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args5]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args6]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args7]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_invalid_wire_budget_never_encodes[args8]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[revoked]",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[before]",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[legacy]",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[no-lock]",
+      "seconds": 0.025
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[off]",
+      "seconds": 0.03
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[no-signal]",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[arm-off]",
+      "seconds": 0.023
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[arm-loss]",
+      "seconds": 0.024
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_motion_after_revocation_unsafe_limit_or_missing_guard[after-arm]",
+      "seconds": 0.032
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[upper]",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[lost]",
+      "seconds": 0.025
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[last-edge]",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[bad-status]",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[credit]",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[rc2]",
+      "seconds": 0.029
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[reboot]",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[brownout]",
+      "seconds": 0.031
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[power-loss]",
+      "seconds": 0.026
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_no_success_or_legacy_retry_on_inconsistent_completion[write-off]",
+      "seconds": 0.027
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_malformed_power_never_implies_on[ POWER=1]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_malformed_power_never_implies_on[ POWER=1 LOSS=-1]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_malformed_power_never_implies_on[ POWER=0 LOSS=4294967296]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_malformed_power_never_implies_on[ POWER=2 LOSS=4]",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_read_power_is_read_only_and_binds_complete_identity",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_failure_invokes_unknown_observer_without_overwriting_ledger[arm-off]",
+      "seconds": 0.028
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_failure_invokes_unknown_observer_without_overwriting_ledger[write-off]",
+      "seconds": 0.03
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_failure_invokes_unknown_observer_without_overwriting_ledger[lost]",
+      "seconds": 0.029
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[off-False-False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[no-signal-False-False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[unidentified-False-False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[arm-off-True-False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[after-arm-True-False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[arm-loss-True-False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[after-arm-reset-True-False]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[write-off-True-True]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[disconnect-True-True]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[busy-drop-True-True]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[brownout-True-True]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_halts_at_first_untrusted_power_or_reboot[reset-True-True]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_dispatch_cancelled_before_arm_or_move[arm]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_dispatch_cancelled_before_arm_or_move[move]",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_z_guarded_wire",
+      "test": "test_xy_checks_power_between_segments",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_consumes_authorization_on_motion_but_not_z_limit_rejection",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_xy_arms_each_segment_after_identifying_board",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_duplicate_arm_continues_only_after_readonly_status",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_executing_arm_rejection_sends_no_motion",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_hard_arm_rejection_sends_no_motion",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_nonready_f407_identity_sends_neither_arm_nor_motion",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_identified_legacy_f103_sends_no_arm",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_does_not_reuse_grant_after_ambiguous_status",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_operator_stop_during_arm_cancels_motion_on_same_port",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.test_f407_arm",
+      "test": "test_f407_real_bridge_five_confirmed_jogs_and_clean_z_limit",
+      "seconds": 0.593
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2DispatchTests",
+      "test": "test_budget_keeps_later_moves_off_the_list",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2DispatchTests",
+      "test": "test_budget_stops_instead_of_skipping_to_a_later_short_leg",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2DispatchTests",
+      "test": "test_mcv1_ping_is_not_a_pulse_line",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2DispatchTests",
+      "test": "test_unwired_slot_still_rejected",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2DispatchTests",
+      "test": "test_xy_both_planned_and_present_on_wire",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2DispatchTests",
+      "test": "test_y_slot_is_wired_and_transmit_allowed",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_approval_token_cannot_be_replayed",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_armed_link_refuses_human_decision_before_opening_com",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_boot_banner_is_cleared_before_hello",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_ctrl_c_during_move_still_sends_stop",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_idle_wait_follows_firmware_speed",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_idle_with_short_count_is_not_completed_motion",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_lines_changed_after_approval_are_refused",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_movexy_commands_are_written",
+      "seconds": 0.051
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_timeout_mid_move_sends_stop_and_keeps_partial_record",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_unarmed_does_not_construct_serial",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_wrong_hello_sends_no_movexy",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LinkTests",
+      "test": "test_zero_axis_may_retain_previous_count",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LineHelperTests",
+      "test": "test_parse_movexy_line_signs",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.serial.test_stage2_link.Stage2LineHelperTests",
+      "test": "test_single_move_dispatch_shares_budget_rule",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_allow_for_one_request_cannot_cover_another",
+      "seconds": 0.001
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_deny_cannot_be_rewritten_by_human",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_empty_motion_is_denied",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_expired_or_replayed_allow_is_refused",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_intermediate_excursion_is_not_denied_by_a_step_fence",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_limits_cannot_be_raised_above_code_cap",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_missing_or_warned_calibration_is_denied",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_old_step_fence_does_not_block_a_move",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_pump_text_or_malformed_line_is_denied",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_separate_moves_are_not_added_together",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_single_leg_over_cap_is_denied",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_truncated_path_is_flagged_for_human",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_unconfirmed_stays_human_and_confirmed_issues_bound_allow",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_unknown_position_block_does_not_invent_a_margin",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_unknown_position_is_denied",
+      "seconds": 0.0
+    },
+    {
+      "class": "test.control_system.safety.test_motion_gate.MotionGateTests",
+      "test": "test_valid_motion_is_human_never_allow",
+      "seconds": 0.001
+    }
+  ],
+  "subtests_passed": 85,
+  "pytest_summary": "521 passed, 85 subtests passed in 410.59s (0:06:50)"
+}
