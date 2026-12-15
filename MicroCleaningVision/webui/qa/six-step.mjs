@@ -310,8 +310,24 @@ async function draw(x,y) {
 async function focus(low=false) {
   await click('去对焦 →');
   await step(3);
-  if ((await state()).focus_requirements.strategy!=='adaptive') await click('开启自适应');
+  assert.equal((await state()).mode,'mock');
+  assert.equal(await field('workflow.adaptive').count(),1);
+  // Render a copy of the old workflow in isolation. Never change the Mock bridge mode.
+  const variants=await page.evaluate(async()=>{
+    const {workspace}=await import('./six-step.js');
+    const state=document.querySelector('mcv-shell').state;
+    return ['real',undefined].map(mode=>{
+      const root=document.createElement('template');
+      root.innerHTML=workspace({...state,mode},{online:true,deviceControls:'',views:{focus:''}});
+      return {label:root.content.querySelector('.six-strategy strong')?.textContent,
+        switch:!!root.content.querySelector('[data-action="workflow.adaptive"]')};
+    });
+  });
+  for(const variant of variants)assert.deepEqual(variant,{label:'稳健对焦',switch:false});
+  if ((await state()).focus_requirements.strategy!=='adaptive') await click('旧版自适应对照');
   await wait(()=>document.querySelector('mcv-shell').state.focus_requirements.strategy==='adaptive');
+  assert.equal(await field('workflow.adaptive').innerText(),'旧版自适应对照 · 切回稳健');
+  console.log('OK legacy strategy · Mock only, real and unknown modes have no switch');
   await arm();
   if (!(await state()).focus_requirements.z_window_ready) {
     await click('Z+500');

@@ -278,7 +278,8 @@ export function workspace(s,{online,deviceControls,views}){
   }else if(n===3){
     const adaptive=req.strategy==='adaptive';
     left+=views.focus+'<section class="card six-strategy">'+
-      btn(adaptive?'自适应已开启 · 切回稳健':'开启自适应','workflow.adaptive',{enabled:!adaptive},'',lock)+
+      (s.mode==='mock'?btn(adaptive?'旧版自适应对照 · 切回稳健':'旧版自适应对照','workflow.adaptive',{enabled:!adaptive},'',lock):
+        '<strong>稳健对焦</strong>')+
       '<details data-remember="strategy"><summary>对焦参数</summary><p>'+e(req.score)+' · ±'+e(req.half)+' µm</p><p>粗扫 '+e(req.coarse)+' µm　精扫起点 '+e(req.fine)+' µm</p></details></section>'+targets+deviceControls;
     right=curve(t&&s.target_focus?.target_id===t.id?{...t,focus:s.target_focus}:t);
     actions=step('← 人工标点',2)+step('检查微调 →',4,true,!t?.included||t.Z_focus==null);
