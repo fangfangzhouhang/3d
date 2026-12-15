@@ -182,7 +182,7 @@ test('S2: UI displays backend scan footprint disclosure and rejects out-of-range
       const p=document.querySelector('mcv-shell').state.scan_previews[size];
       return [size+'×'+size,p.x_dir_label+' '+p.x_span_mm.toFixed(2),p.y_dir_label+' '+p.y_span_mm.toFixed(2),String(p.tile_count)];
     })));
-  await footprint.locator('details summary').click();
+  await footprint.locator('details.scan-tools > summary').click();
   const disclosure = await footprint.innerText();
   assert.match(disclosure, /3×3 mm：将从起点往 \+X 约/);
   assert.match(disclosure, /5×5 mm：将从起点往 \+X 约/);
@@ -300,7 +300,15 @@ test('S3: adjustment navigation interception, slide-align/report exit controls, 
   await page.evaluate(() => document.querySelector('mcv-shell').navigate('work'));
   await page.waitForFunction(() => document.querySelector('mcv-shell').route === 'work');
   assert.equal((await intent('workflow.finish')).ok, true);
-  await page.waitForFunction(() => Boolean(document.querySelector('mcv-shell').state?.workflow?.report?.links?.html));
+  await page.waitForFunction(() => {
+    const s = document.querySelector('mcv-shell').state;
+    return s.workflow?.report?.links?.html || s.workflow?.error || s.error;
+  });
+  const reportStatus = await page.evaluate(() => {
+    const s = document.querySelector('mcv-shell').state;
+    return {html:s.workflow?.report?.links?.html,stage:s.workflow?.stage,error:s.workflow?.error || s.error};
+  });
+  assert.ok(reportStatus.html, JSON.stringify(reportStatus));
 
   const reportHref = await page.locator('a', { hasText: '打开 HTML' }).getAttribute('href');
   const [reportPage] = await Promise.all([
