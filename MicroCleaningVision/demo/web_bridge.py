@@ -32,6 +32,7 @@ from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_thres
 from demo.light_controller import LightController
 from demo.z_soft_limit import ZSoftLimit
 from demo.focus_run import FocusRun, active_focus, failure_message
+from demo.focus_observation import FocusFrames, activity, low_confidence_message
 from demo.run_package import DatasetError, RunPackageStore, export_image
 from demo.workflow_archive import WorkflowArchive, scan_inventory
 from tools.kiosk.config import load_config
@@ -179,7 +180,7 @@ class Bridge(CalibrationWizard):
         self._awaiting_motion = False
         self._awaiting_z = False
         self.target_provider = target_provider if target_provider is not None else EmptyTargetProvider()
-        self._focus_config = FocusConfig.from_config()
+        self._focus_config = FocusConfig.from_config({"search_mode": "robust"})
         self.confirm = JogConfirmBridge(timeout=timeout)
         self.frames = MockFrames("success")
         self.segmenter = FrozenSegmenter(use_tuned_policy=False)
@@ -247,6 +248,7 @@ class Bridge(CalibrationWizard):
         self.control_path = Path(control_path).resolve() if control_path else None
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
         self.pin = cfg["pin"]
+        self._save_focus_stack = cfg.get("focus_save_stack") is True
         self._top_xy_steps_per_mm = cfg.get("xy_steps_per_mm")
         self._scan_config = cfg.get("scan", {})
         try:
@@ -2323,17 +2325,43 @@ class Bridge(CalibrationWizard):
         origin = scan_origin or self.sink.position()
         run = None
         progress = {}
+        mode, power = self.mode, self._power_identity
+        deadline = self.maintenance_until if self._cal_focus_in_progress else None
+        blocked = None
+
+        def permitted():
+            # Re-evaluated inside the motion dispatch guard. Cache reads only.
+            nonlocal blocked
+            if blocked:
+                return False
+            if deadline is not None and (self.maintenance_until != deadline or time.monotonic() >= deadline):
+                blocked = ("FOCUS_PIN_EXPIRED", "维护授权过期，请重新输入 PIN 并核实位置")
+            elif self.mode != mode or self._camera_provider is not camera:
+                blocked = ("FOCUS_CAMERA_CHANGED", "相机或运行模式已变化，请重新核实画面")
+            elif self._power_identity != power or self._power_reason():
+                blocked = ("MOTOR_POWER_REFERENCE_LOST", self._power_reason() or "供电参考变化，请重新核实位置")
+            elif mode == "real":
+                try:
+                    if camera is None or camera.preview() is None:
+                        blocked = ("FOCUS_CAPTURE", "相机信号中断，请检查连接")
+                    elif sample_settings is not None and hasattr(camera, "capture_settings"):
+                        if camera.capture_settings() != sample_settings:
+                            blocked = ("FOCUS_SETTINGS_CHANGED", "对焦期间曝光或增益已变化，请重试")
+                except (RuntimeError, OSError, ValueError):
+                    blocked = ("FOCUS_CAPTURE", "相机状态未知，请检查连接")
+            return not blocked
+
         if not fixed:
             z_start = origin.z_steps * 1000 / Z_STEPS_PER_MM if origin.z_steps is not None else None
             xy = "保持扫描起点 XY 不动" if scan_origin else f"先移到目标 XY {destination[0]}、{destination[1]} 步"
             run = FocusRun(self.controller, origin, [
                 ("实机" if self.mode == "real" else "模拟") + " · 仅授权本次自动对焦",
-                f"{xy}，再粗扫、精扫并返回最佳焦点。",
+                f"{xy}，可在范围内折返补采、回焦复拍或退回起点。",
                 f"起始 Z {z_start} µm，搜索范围 ±{config.search_half_window_um:g} µm。",
                 "确认后连续移动，每段仍检查安全条件。可随时停止。",
-            ], permit=(lambda deadline=self.maintenance_until:
-                       self.maintenance_until == deadline and deadline > time.monotonic())
-                      if self._cal_focus_in_progress else None)
+            ], permit=permitted)
+        observations = FocusFrames(self.root / "focus-stacks" / run.run_id
+                                   if run and mode == "real" and self._save_focus_stack else None)
 
         def cancelled():
             with self.lock:
@@ -2347,10 +2375,14 @@ class Bridge(CalibrationWizard):
                 if not self._alive(generation):
                     return
                 progress.update(stage=stage, segment=segment, total_segments=total,
+                                activity=activity(stage, samples), peak_z_um=best["z_um"] if best else None,
                                 current_z_um=z_um, best_z_um=return_z_um if return_z_um is not None else
                                 (best["z_um"] if best else None))
                 current = self.state["scan_focus" if scan_origin else "target_focus"]
-                current.update(**progress, samples=list(samples), scope="autofocus")
+                # Keep native-tile signatures in the final evidence, out of repeated chart updates.
+                chart = [{k: row[k] for k in ("phase", "z_um", "score", "action") if k in row}
+                         for row in samples]
+                current.update(**progress, samples=chart, scope="autofocus")
                 if run.approved:
                     current["message"] = "正在自动对焦，可随时停止"
                 self._publish()
@@ -2363,6 +2395,8 @@ class Bridge(CalibrationWizard):
             if self._power_reason():
                 raise FocusSourceError("MOTOR_POWER_LOST", self._power_reason())
             if not run.valid():
+                if blocked:
+                    raise FocusSourceError(*blocked)
                 raise FocusSourceError("JOG_NOT_ARMED")
             if self.sink.position() != run.expected:
                 raise FocusSourceError("POSITION_CHANGED")
@@ -2375,6 +2409,8 @@ class Bridge(CalibrationWizard):
                 self._jog(generation, intent)
             result = self.sink.last_result
             if result is None or result.status != "sent":
+                if blocked:
+                    raise FocusSourceError(*blocked)
                 reason = result.reason_codes[0] if result is not None and result.reason_codes else "FOCUS_MOVE_FAILED"
                 raise FocusSourceError(reason, result.message if result is not None else "没有运动回执")
             if run:
@@ -2388,7 +2424,8 @@ class Bridge(CalibrationWizard):
             nonlocal sample_settings
             check_run()
             try:
-                shot = camera.refresh_capture_frame(timeout=config.frame_timeout_seconds)
+                shot = camera.refresh_capture_frame(timeout=config.frame_timeout_seconds,
+                                                    full_resolution=config.search_mode == "robust")
             except Exception as exc:
                 raise FocusSourceError("FOCUS_CAPTURE", "相机取帧失败或超时，请检查连接后重试") from exc
             check_run()
@@ -2398,6 +2435,8 @@ class Bridge(CalibrationWizard):
             if ((shot.exposure_us, shot.gain) != sample_settings
                     or (light["enabled"], light["percent"]) != start_light):
                 raise FocusSourceError("FOCUS_SETTINGS_CHANGED", "对焦期间曝光、增益或照明已变化，请重试")
+            observations.observe(shot, run.expected.z_steps)
+            check_run()
             return shot.frame
 
         def jog_z(direction, steps):
@@ -2483,7 +2522,8 @@ class Bridge(CalibrationWizard):
             if power_issue and result["status"] != "focused":
                 result.update(motion_reason=result.get("reason"), reason="MOTOR_POWER_REFERENCE_LOST",
                               detail=power_issue)
-            result.update(authorization="autofocus_run", run_approved=run.approved,
+            result.update(observations=observations.summary(),
+                          authorization="autofocus_run", run_approved=run.approved,
                           confirmation_count=int(run.prompted), segments_attempted=run.count)
             if progress:
                 result.update(progress)
@@ -2522,6 +2562,9 @@ class Bridge(CalibrationWizard):
                 settings=result.get("settings", {}))
             if run:
                 details.update(**progress, scope="autofocus")
+                if status == "low_confidence" and not cancelled() and self.position_cache.get("known"):
+                    for key in ("recovery_z_um", "recovery_target", "recovery_verified"):
+                        details[key] = result.get(key)
                 if cancelled():
                     status, details["z_focus_um"] = "cancelled", None
                     message = "对焦已停止，请核实位置后重试"
@@ -2530,7 +2573,7 @@ class Bridge(CalibrationWizard):
                     if self.state["stopped"]:
                         self.state["error"] = message
                 elif status == "low_confidence":
-                    message = "焦点置信度低，请检查画面和起始高度后重试"
+                    message = low_confidence_message(result, calibration=self._cal_focus_in_progress)
                 if status != "focused":
                     details["best_z_um"] = None
                 if not self.position_cache.get("known"):
@@ -2539,7 +2582,6 @@ class Bridge(CalibrationWizard):
                 if cancelled():
                     status, details["z_focus_um"] = "cancelled", None
                 message = {"focused": "起点对焦完成，扫描将保持此 Z 高度",
-                           "low_confidence": "焦点置信度低，请重试或人工跳过",
                            "cancelled": "对焦已取消，请核对位置后重试或人工跳过"}.get(
                            status, message)
                 self.state["scan_focus"] = dict(status=status, message=message, Z_focus=details["z_focus_um"],
@@ -2617,7 +2659,7 @@ class Bridge(CalibrationWizard):
             w["page"] = step
         elif action == "workflow.adaptive" and set(args) == {"enabled"} and type(args["enabled"]) is bool:
             enabled = args["enabled"]
-            self._focus_config = FocusConfig.from_config({"search_mode": "adaptive"} if enabled else {})
+            self._focus_config = FocusConfig.from_config({"search_mode": "adaptive" if enabled else "robust"})
             w["adaptive"] = enabled
         elif action == "workflow.align" and not args:
             def rebuild(_):
@@ -3523,6 +3565,9 @@ class Bridge(CalibrationWizard):
                 elif action == "reset":
                     self.generation += 1
                     self.sink.disarm("RESET")
+                    if self._focus_config.search_mode != "robust":
+                        from demo.autofocus import FocusConfig
+                        self._focus_config = FocusConfig.from_config({"search_mode": "robust"})
                     self._clear_calibration()
                     from demo.closed_loop_fixture import MockFrames
                     self.frames = MockFrames("success")

@@ -250,6 +250,10 @@ def test_capture_gap_cannot_authorize_the_next_move(focused_rig, interrupt):
     original = b._camera_provider.refresh_capture_frame
 
     def hold_frame(**kw):
+        # Robust mode takes a stationary baseline before the first consent.
+        # Keep injecting this fault in the original inter-move gap.
+        if not _pulses(board):
+            return original(**kw)
         captured.set()
         if not resume.wait(6):
             raise TimeoutError("test did not release simulated frame")
