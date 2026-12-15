@@ -141,7 +141,7 @@ def test_observation_is_optional_and_cannot_reuse_a_stale_frame(tmp_path, monkey
 def test_low_score_never_claims_focus_or_unverified_hardware():
     note = low_confidence_message(dict(reason="coarse_peak_at_sweep_edge",
         recovery_target="candidate", recovery_z_um=125, recovery_verified=False))
-    assert "候选" in note and "边界" in note and "已对焦" not in note
+    assert "候选" in note and "边界" in note and "未核实" in note and "已对焦" not in note
 
 
 @pytest.mark.parametrize("fault", ["stop", "capture"])
@@ -199,3 +199,49 @@ def test_stop_during_optical_retreat_must_not_send_followup(focused_rig):
     assert cut == [len(_pulses(board))] and cut[0] > 0
     _failed(state)
     assert not state["armed"] and state["stopped"] and not state["scan_focus"].get("recovery_target")
+
+
+@pytest.mark.parametrize("event", ["stop", "disarm", "timeout", "lost_preview"])
+def test_recheck_before_focus_record_is_published(focused_rig, monkeypatch, event):
+    from demo import web_bridge as wb
+
+    b, board, now = focused_rig
+    digest = wb.evidence_store.digest
+    seen = []
+
+    def interrupt(path):
+        if path.parent == b.root / "focus" and not seen:
+            assert not list(path.parent.glob("*.json"))
+            seen.append(len(_pulses(board)))
+            if event == "timeout":
+                now[0] += 3600
+            elif event == "lost_preview":
+                b._camera_provider.preview = lambda: None
+            else:
+                send(b, event)
+        return digest(path)
+
+    monkeypatch.setattr(wb.evidence_store, "digest", interrupt)
+    _reply(b, _request(b))
+    state = _finish(b)
+    _failed(state)
+    f = state["scan_focus"]
+    path = b.root / f["record"]
+    disk = json.loads(path.read_bytes())
+    assert f["record_sha256"] == digest(path)
+    assert seen == [len(_pulses(board))]
+    assert disk["status"] == f["status"] and disk["reason"] == f["reason"]
+    assert disk["z_focus_um"] is None and not b._same_scan_origin(b.sink.position(), f)
+
+
+def test_real_workflow_refuses_legacy_adaptive_override(rig):
+    from test_focus_run_authorization import FocusBoard
+    from test_z_soft_limit import _focus_target
+
+    b, board = rig(board=FocusBoard())
+    _focus_target(b)
+    with b.lock:
+        b.state["workflow"] = dict(stage="ready", page=3, run_id="c"*24, visits=[], decisions=[])
+    with pytest.raises(IntentError) as err:
+        send(b, "workflow.adaptive", {"enabled": True})
+    assert err.value.code == "FOCUS_STRATEGY" and b._focus_config.search_mode == "robust"

@@ -38,7 +38,7 @@ def low_confidence_message(report, *, calibration=False):
     z = report.get("recovery_z_um")
     if z is not None:
         label = "起点" if report.get("recovery_target") == "origin" else "候选位"
-        location = f"已回到{label} {z:g} µm"
+        location = f"已回到{label} {z:g} µm" if report.get("recovery_verified") else f"{label} {z:g} µm，回位图像未核实"
     else:
         location = "请核对当前位置"
     return "置信度低，" + location + "。" + cause + ("，标定需重新对焦" if calibration else "")

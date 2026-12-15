@@ -407,7 +407,7 @@ class Bridge(CalibrationWizard):
             self.state["scan_focus"] = copy.deepcopy(previous.get("scan_focus"))
             previous.setdefault("visits", [])
             previous.setdefault("decisions", [])
-            if previous.get("adaptive"):
+            if mode == "mock" and previous.get("adaptive"):
                 self._focus_config = FocusConfig.from_config({"search_mode": "adaptive"})
             for item in self.state["targets"]:
                 focus = item.get("focus") or {}
@@ -2538,20 +2538,42 @@ class Bridge(CalibrationWizard):
                       gain=sample_settings[1] if sample_settings else None,
                       physical_effect_verified=False)
         record = self.root / "focus" / f"{attempt_id}.json"
-        try:
-            record.parent.mkdir(parents=True, exist_ok=True)
-            temporary = record.with_suffix(".tmp")
+        temporary = record.with_suffix(".tmp")
+
+        def prepare_record():
             temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-            temporary.replace(record)
-            record_hash = evidence_store.digest(record)
-            record_path = record.relative_to(self.root).as_posix()
-        except (OSError, TypeError, ValueError) as exc:
-            record_path = None
+            return evidence_store.digest(temporary)
+
+        def record_error(exc):
             result["record_error"] = str(exc)
             if result["status"] in ("focused", "skipped"):
                 result.update(status="failed", reason="focus_record_failed", z_focus_um=None,
                               detail="对焦记录保存失败，请检查存储路径和可用空间后重试")
+
+        record_path = record_hash = None
+        try:
+            record.parent.mkdir(parents=True, exist_ok=True)
+            record_hash = prepare_record()
+        except (OSError, TypeError, ValueError) as exc:
+            record_error(exc)
         with self.lock:
+            # STOP or disarm can arrive while the trace is being serialized.
+            # Revalidate before atomically publishing either the file or the UI.
+            if record_hash is not None:
+                try:
+                    if run and result["status"] in ("focused", "low_confidence"):
+                        try:
+                            check_run()
+                        except Exception as exc:
+                            result.update(status="cancelled" if cancelled() else "failed",
+                                          reason=getattr(exc, "reason", "source_error"), detail=str(exc),
+                                          z_focus_um=None, best_z_um=None, recovery_z_um=None,
+                                          recovery_target=None, recovery_verified=False)
+                            record_hash = prepare_record()
+                    temporary.replace(record)
+                    record_path = record.relative_to(self.root).as_posix()
+                except (OSError, TypeError, ValueError) as exc:
+                    record_error(exc)
             status = result["status"]
             message = ("已对焦" if status == "focused"
                        else result.get("detail") or result.get("reason") or "未取得有效焦点")
@@ -2659,6 +2681,8 @@ class Bridge(CalibrationWizard):
             w["page"] = step
         elif action == "workflow.adaptive" and set(args) == {"enabled"} and type(args["enabled"]) is bool:
             enabled = args["enabled"]
+            if enabled and self.mode != "mock":
+                raise IntentError("FOCUS_STRATEGY", "旧版自适应只用于模拟对照，实机使用稳健对焦")
             self._focus_config = FocusConfig.from_config({"search_mode": "adaptive" if enabled else "robust"})
             w["adaptive"] = enabled
         elif action == "workflow.align" and not args:
