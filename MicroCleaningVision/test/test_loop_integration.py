@@ -123,7 +123,8 @@ def test_scan_live_preview_and_abort_on_second_arm(focused_rig, monkeypatch):
     assert record["confirmation_count"] == 1 and record["segments_attempted"] == 2
 
 
-@pytest.mark.parametrize("case", ["first_capture", "camera_lost", "travel_box", "arm_revoked"])
+@pytest.mark.parametrize("case", ["first_capture", "camera_lost", "travel_box", "arm_revoked",
+                                  "arm_camera", "arm_box", "mode_changed"])
 def test_scan_preconditions_still_required_after_consent(focused_rig, monkeypatch, case):
     b, board, now = focused_rig
     fixture_scan_plan(monkeypatch)
@@ -149,6 +150,12 @@ def test_scan_preconditions_still_required_after_consent(focused_rig, monkeypatc
                 b._camera_provider.preview = lambda: None
             if case == "travel_box":
                 b._scan_config["xy_travel_box_steps"] = [0, 1, 0, 1]
+            if case == "mode_changed":
+                monkeypatch.setattr(b, "mode", "mock")
+            if case == "arm_camera":
+                board.on_arm = lambda: setattr(b._camera_provider, "preview", lambda: None)
+            if case == "arm_box":
+                board.on_arm = lambda: b._scan_config.update(xy_travel_box_steps=[0, 1, 0, 1])
             if case == "arm_revoked":
                 # The callback is inside the simulated serial write. Advance
                 # the clock here; the controller checks it before XY dispatch.
@@ -156,4 +163,8 @@ def test_scan_preconditions_still_required_after_consent(focused_rig, monkeypatc
             send(b, "confirm", {"id": prompt["id"], "answer": True})
         assert b.changed.wait_for(lambda: not b.worker_busy, timeout=8)
     assert len(captures) == 1 and b.snapshot()["phase"] != "review"
+    if case in ("arm_camera", "arm_box", "mode_changed"):
+        error = b.snapshot()["error"] or ""
+        assert ("相机" if case == "arm_camera" else "行程") in error, error
+        assert "JOG_AUTHORIZATION_REVOKED" not in error
     assert not [x for _, x in board.transfers if x.startswith("MOVEXY")]

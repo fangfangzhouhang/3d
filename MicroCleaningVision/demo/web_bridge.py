@@ -1981,11 +1981,19 @@ class Bridge(CalibrationWizard):
         footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
 
         # Bind the preflight, including the arm generation, before handing off to the worker.
+        frozen_scan = copy.deepcopy(config)
+        mode, camera, power = self.mode, self._camera_provider, self._power_identity
+
         def run_scan(generation):
+            if (mode != self.mode or camera is not self._camera_provider
+                    or frozen_scan != self._scan_config or power != self._power_identity):
+                self.controller.disarm("SCAN_PREFLIGHT_CHANGED")
+                raise IntentError("SCAN_STALE", "扫描配置、相机或供电已变化，请核实位置并重新武装")
             if self.sink.position() != position or grant != self.controller.session_grant:
                 raise IntentError("SCAN_STALE", "扫描起点或武装已变化，请重新确认")
             try:
-                self._scan(generation, plan, signs, footprint=footprint, scan_focus=scan_focus)
+                self._scan(generation, plan, signs, frozen_scan=frozen_scan, mode=mode, camera=camera,
+                           power=power, footprint=footprint, scan_focus=scan_focus)
             except Exception as exc:
                 # Only roll back an unfinished scan view. A concurrent stop
                 # owns its own phase. Keep any partial files for diagnosis.
@@ -2009,7 +2017,8 @@ class Bridge(CalibrationWizard):
         grant = self.controller.session_grant
         self._launch(run_scan)
 
-    def _scan(self, generation, plan, signs, *, footprint=None, scan_focus=None):
+    def _scan(self, generation, plan, signs, *, frozen_scan, mode, camera, power,
+              footprint=None, scan_focus=None):
         import cv2
 
         from demo.jog_panel import JogIntent
@@ -2018,9 +2027,8 @@ class Bridge(CalibrationWizard):
 
         scan_id = secrets.token_hex(12)
         directory = self.root / "scans" / scan_id
-        evidence = "real_scan" if self.mode == "real" else "mock_scan"
-        camera = self._camera_provider
-        mock_camera = MockScanCamera(plan) if self.mode == "mock" else None
+        evidence = "real_scan" if mode == "real" else "mock_scan"
+        mock_camera = MockScanCamera(plan) if mode == "mock" else None
         initial = self.sink.position()
         origin = initial.xy()
         if footprint is None and origin is not None:
@@ -2049,15 +2057,18 @@ class Bridge(CalibrationWizard):
             self._save_scan_checkpoint(scan_id)
             self._publish()
 
-        frozen_scan = copy.deepcopy(self._scan_config)
         abort_message = ""
 
         def permit():
             # Called again inside the dispatch guard. Cached preview only, no SDK or bridge lock.
             nonlocal abort_message
-            if self._scan_config != frozen_scan:
-                abort_message = "扫描方向或行程配置已变化，请重新核对范围"
-            elif self.mode == "real" and (camera is not self._camera_provider or camera.preview() is None):
+            if abort_message:
+                return False
+            if self.mode != mode or self._scan_config != frozen_scan:
+                abort_message = "扫描模式、方向或行程配置已变化，请重新核对范围"
+            elif self._power_identity != power or self._power_reason():
+                abort_message = self._power_reason() or "供电记录变化，请核实位置并重新归零"
+            elif camera is not self._camera_provider or (mode == "real" and camera.preview() is None):
                 abort_message = "扫描相机信号中断，请检查相机后重新开始"
             return not abort_message
 
@@ -2103,6 +2114,13 @@ class Bridge(CalibrationWizard):
                     abort_message = "Z 限位触发或未知，扫描已停止，请检查限位状态"
                 elif not abort_message and result and result.status == "declined":
                     abort_message = "扫描已中断，本次未获确认或已超时，请重新核对起点"
+                # A rejected post-ARM dispatch already put the UI into stopped.
+                # Preserve the protocol error in the log and translate only this refusal.
+                with self.lock:
+                    if (generation == self.generation and self.state["stopped"]
+                            and "JOG_AUTHORIZATION_REVOKED" in str(self.state.get("error"))):
+                        abort_message = abort_message or "本次扫描授权已撤销，请核实位置后重新武装"
+                        self.state["error"] = abort_message
                 return False
             run.expected = after
             return not cancelled()
