@@ -12,6 +12,10 @@ from demo.autofocus import FocusSourceError, _numeric, _peak
 
 
 _SIDE = 112
+_SIGNATURE_BITS = 12 * 12
+# One reproducible native sample per cell if a periodic pattern averages to zero.
+_JITTER = np.random.default_rng(0).random((2, 12, 12))
+_NATIVE_Y, _NATIVE_X = (np.indices((12, 12)) + _JITTER) / 12
 
 
 def anchor_tiles(gray):
@@ -59,6 +63,32 @@ def _gradient(tile):
                for dx, dy in ((1, 0), (0, 1))) / tile.size
 
 
+def _structure(centered):
+    """Keep sub-gray-level differences. Uniform tiles contribute no bits."""
+    reduced = cv2.resize(centered, (12, 12), interpolation=cv2.INTER_AREA)
+    if reduced.min() < 0 < reduced.max():
+        return reduced > 0
+    h, w = centered.shape
+    native = centered[(_NATIVE_Y * h).astype(int), (_NATIVE_X * w).astype(int)]
+    return native > 0
+
+
+def _same_structure(a, b):
+    """A constant code cannot confirm structure. Sparse bits earn less tolerance."""
+    if len(a) != len(b):
+        return False
+    def informative_bits(code):
+        total = 0
+        for i in range(0, len(code), _SIGNATURE_BITS // 4):
+            ones = int(code[i:i + _SIGNATURE_BITS // 4], 16).bit_count()
+            total += min(ones, _SIGNATURE_BITS - ones)
+        return total
+    shared = min(informative_bits(a), informative_bits(b))
+    # The old 25% limit still applies for a balanced pattern. For sparse
+    # subjects compare against minority bits, never the empty background.
+    return shared > 0 and (int(a, 16) ^ int(b, 16)).bit_count() <= shared / 2
+
+
 def measure(gray, config, boxes=()):
     """Cross-check raw contrast with a lightly smoothed gradient at the same Z."""
     raw, smooth, signs = [], [], []
@@ -73,9 +103,10 @@ def measure(gray, config, boxes=()):
             raw.append(_gradient(tile))
         else:
             raw.append(float(cv2.meanStdDev(cv2.Laplacian(tile, cv2.CV_16S))[1][0, 0]) ** 2)
-        smooth.append(_gradient(cv2.GaussianBlur(tile.astype(np.float32), (3, 3), 0)))
-        reduced = cv2.resize(tile, (12, 12), interpolation=cv2.INTER_AREA)
-        signs.append(reduced > reduced.mean())
+        native = tile.astype(np.float32)
+        smooth.append(_gradient(cv2.GaussianBlur(native, (3, 3), 0)))
+        native -= cv2.mean(tile)[0]
+        signs.append(_structure(native))
     return dict(score=sum(raw) / len(raw), support=sum(smooth) / len(smooth),
                 signature=np.packbits(signs).tobytes().hex())
 
@@ -279,10 +310,7 @@ def _verify(rows, winner, peak, c):
     for row in rows:
         if row["score"] < c.min_final_score_fraction * peak:
             return "final_score_drop"
-        a, b = row["signature"], winner["signature"]
-        # Do not let empty background tiles dilute changes on one small subject.
-        active = sum(int(b[i:i+36], 16) != 0 for i in range(0, len(b), 36))
-        if len(a) != len(b) or (int(a, 16) ^ int(b, 16)).bit_count() > .25 * 144 * max(active, 1):
+        if not _same_structure(row["signature"], winner["signature"]):
             return "final_score_unstable"
         for key in ("score", "support"):
             a, b = row[key], winner[key]
