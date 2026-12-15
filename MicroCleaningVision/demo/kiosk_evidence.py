@@ -45,6 +45,16 @@ def hardware(root):
     return path.read_text(encoding="utf8").strip() if path.is_file() else ""
 
 
+def candidate_hardware(root, candidate):
+    """Do not overwrite a pending offline import when running the local wizard."""
+    capture = candidate.get("capture_id")
+    if not capture:
+        return hardware(root)
+    if not isinstance(capture, str) or len(capture) != 24 or any(c not in "0123456789abcdef" for c in capture):
+        raise ValueError("标定批次编号无效")
+    return (root / "calibration" / "captures" / capture / "hardware.txt").read_text(encoding="utf8").strip()
+
+
 def summarize(path):
     from microcleaning.vision.xy_calibration import load_candidate
 
@@ -104,7 +114,7 @@ def approve(root, candidate, args, initial, expected_old):
     operator = args["operator"]
     if not isinstance(operator, str) or not 1 <= len(operator.strip()) <= 64:
         raise ValueError("请填写确认人")
-    identity = hardware(root)
+    identity = candidate_hardware(root, candidate)
     if not identity or identity != candidate["hardware"] or len(identity) > 200:
         raise ValueError("请核对 hardware.txt，硬件必须与量测时一致")
     path = root / "calibration" / (candidate["version"] + ".xy-candidate.json")

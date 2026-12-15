@@ -329,6 +329,48 @@ def _metadata(source, ruler_id, pitch_um, method):
 Series = Iterable[Sequence[tuple[int, np.ndarray]]]
 
 
+def measure_sweep(axis, frames, *, source, pitch_um, selected):
+    """One recorded axis sweep, shared by offline and live batch capture."""
+    if (not all(isinstance(image, np.ndarray) for _, image in frames)
+            or len({image.shape for _, image in frames}) != 1):
+        raise ValueError("inconsistent frame dimensions")
+    pulses = [p for p, _ in frames]
+    if any(type(p) is not int for p in pulses) or len(set(pulses)) != len(pulses):
+        raise ValueError("need distinct integer pulse positions")
+    if selected == "texture":
+        readings = _texture_readings(frames, axis)
+    else:
+        features = [_tick_features(image, axis) for _, image in frames]
+        if selected is None:
+            # Preserve historical indexed synthetic experiments only.
+            selected = ("indexed" if source == "synthetic" and all(f[2] for f in features)
+                        else "ruler")
+        if selected == "indexed":
+            if not all(f[2] for f in features):
+                raise ValueError("ambiguous indexed fixture")
+            readings = [f[0] for f in features]
+            for r in readings:
+                _check_optics(pitch_um / r.pitch_px)
+        else:
+            readings = _ruler_readings(features, _gray(frames[0][1], axis).shape[1],
+                                       pulses, pitch_um)
+    return _sweep(pulses, readings, pitch_um), selected
+
+
+def verify_sweeps(sweeps):
+    """Fit the first two. Check a disjoint third without including it in the fit."""
+    if len(sweeps) != 3:
+        raise ValueError("需要两遍独立量测和一遍验证")
+    fitted = _axis(sweeps[:2])
+    _check_stage([_axis(sweeps)])
+    holdout = sweeps[-1]
+    deviation = abs(holdout.steps_per_mm / fitted.steps_per_mm - 1)
+    if deviation > .01:
+        raise ValueError("独立验证偏差超过 1%，请检查参照物和传动后重测")
+    return fitted, dict(steps_per_mm=holdout.steps_per_mm, relative_error=deviation,
+                        direction=fitted.direction)
+
+
 def calibrate(*, x: Series, y: Series, ruler_id: str, pitch_um: float | None,
               source: str = "synthetic", method: str | None = None) -> Candidate | RejectedSimulation:
     """Register independent sweeps of (relative pulse position, grayscale image)."""
@@ -340,30 +382,9 @@ def calibrate(*, x: Series, y: Series, ruler_id: str, pitch_um: float | None,
     for axis, series in (("x", x), ("y", y)):
         sweeps = []
         for frames in series:
-            if (not all(isinstance(image, np.ndarray) for _, image in frames)
-                    or len({image.shape for _, image in frames}) != 1):
-                raise ValueError("inconsistent frame dimensions")
-            pulses = [p for p, _ in frames]
-            if any(type(p) is not int for p in pulses) or len(set(pulses)) != len(pulses):
-                raise ValueError("need distinct integer pulse positions")
-            if selected == "texture":
-                readings = _texture_readings(frames, axis)
-            else:
-                features = [_tick_features(image, axis) for _, image in frames]
-                if selected is None:
-                    # Preserve historical indexed synthetic experiments only.
-                    selected = ("indexed" if source == "synthetic" and all(f[2] for f in features)
-                                else "ruler")
-                if selected == "indexed":
-                    if not all(f[2] for f in features):
-                        raise ValueError("ambiguous indexed fixture")
-                    readings = [f[0] for f in features]
-                    for r in readings:
-                        _check_optics(meta[2] / r.pitch_px)
-                else:
-                    readings = _ruler_readings(features, _gray(frames[0][1], axis).shape[1],
-                                               pulses, meta[2])
-            sweeps.append(_sweep(pulses, readings, meta[2]))
+            sweep, selected = measure_sweep(axis, frames, source=source, pitch_um=meta[2],
+                                              selected=selected)
+            sweeps.append(sweep)
         axes.append(_axis(sweeps))
     try:
         _check_stage(axes)
