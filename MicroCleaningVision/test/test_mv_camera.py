@@ -257,6 +257,9 @@ def _offline_bridge(monkeypatch, tmp_path):
     monkeypatch.setenv("MCV_DATA_DIR", str(tmp_path / "dataset"))
     serial = Mock(side_effect=AssertionError("camera tests must not open a serial port"))
     monkeypatch.setattr("serial.Serial", serial)
+    # Real mode now polls power at startup and while idle. Isolate only
+    # these unrelated reads. Arm/zero calls with keywords must still fail.
+    monkeypatch.setattr(Bridge, "refresh_z_limits", lambda self: None)
     bridges = []
 
     def start(mode, config=None):
