@@ -201,6 +201,7 @@ def test_supervised_exit_waits_for_drain_without_killing(supervisor, monkeypatch
     def closed():
         assert s.exit_flag.read_text() == "exit"
         assert s.bridge.wait.call_count == (2 if lag else 1)
+        return True
     s.close_browser.side_effect = closed
     assert not s.step() and not s.step()
     s.close_browser.assert_called_once()
@@ -305,3 +306,80 @@ def test_exit_submitted_while_reading_an_older_command_survives(supervisor, monk
         assert s.consume_control() == "restart_ui"
     assert s.consume_control() == "exit"
     assert not s.control.exists()
+
+
+@pytest.fixture
+def managed_browser(supervisor, monkeypatch):
+    """Exercise the Windows branch without executing any system command."""
+    s = supervisor
+    monkeypatch.setattr(launcher, "health", lambda _: _child(s))
+    s.start_bridge()
+    s.close_browser = launcher.Supervisor.close_browser.__get__(s)
+    s.browser = Mock(pid=4321)
+    s.browser.poll.return_value = None
+    monkeypatch.setattr(launcher, "os", Mock(name="fake_os", environ={}))
+    launcher.os.name = "nt"
+    run = Mock(return_value=subprocess.CompletedProcess(["fake"], 0))
+    monkeypatch.setattr(launcher.subprocess, "run", run)
+    return s, s.browser, run
+
+
+@pytest.mark.parametrize("case", [
+    "taskkill_error", "taskkill_timeout", "launch_error", "wait_timeout", "still_alive",
+    "poll_error", "restart_ui", "reboot",
+])
+def test_close_unconfirmed_preserves_handle_and_never_claims_success(managed_browser, case):
+    s, browser, run = managed_browser
+    command = case if case in ("restart_ui", "reboot") else "exit"
+    s.control.write_text(_signed_command(s, command), encoding="utf8")
+    if case in ("taskkill_error", "restart_ui", "reboot"):
+        run.return_value = subprocess.CompletedProcess(["fake"], 1, stderr=b"private-details")
+    elif case == "taskkill_timeout":
+        run.side_effect = subprocess.TimeoutExpired("fake", 4)
+    elif case == "launch_error":
+        run.side_effect = OSError("private-details")
+    elif case == "wait_timeout":
+        browser.wait.side_effect = subprocess.TimeoutExpired("fake", 2)
+    elif case == "poll_error":
+        browser.poll.side_effect = OSError("private-details")
+    else:
+        browser.wait.return_value = 0  # An inconsistent double still reports a live process.
+    assert s.step() is (command == "restart_ui")
+    assert s.browser is browser
+    log = (s.root / "launcher.log").read_text(encoding="utf8")
+    assert "WARNING" in log and "manually" in log and "Maintenance exit:" not in log
+    assert "private-details" not in log
+    if case == "taskkill_error":
+        assert "taskkill exit 1" in log
+    if command == "restart_ui":
+        assert not s.exit_flag.exists()
+        s.bridge.wait.assert_not_called()
+    else:
+        s.bridge.wait.assert_called_once_with(timeout=15)
+        assert s.exit_flag.read_text() == command and not s.step()
+    if case == "poll_error":
+        run.assert_not_called()
+    else:
+        run.assert_called_once()
+        assert run.call_args.args[0] == ["taskkill", "/PID", str(browser.pid), "/T", "/F"]
+    s.start_browser.assert_not_called()
+    s.popen.assert_called_once()
+    for proc in (browser, s.bridge):
+        proc.kill.assert_not_called()
+        proc.terminate.assert_not_called()
+
+
+@pytest.mark.parametrize("already_exited", [False, True])
+def test_close_only_acknowledges_own_exited_browser(managed_browser, already_exited):
+    s, browser, run = managed_browser
+    browser.poll.side_effect = [0] if already_exited else [None, 1]
+    browser.wait.return_value = 1  # Forced child exit may be nonzero.
+    s.control.write_text(_signed_command(s, "exit"), encoding="utf8")
+    assert not s.step() and s.browser is None
+    if already_exited:
+        run.assert_not_called()
+        browser.wait.assert_not_called()
+    else:
+        run.assert_called_once()
+        browser.wait.assert_called_once_with(timeout=2)
+    assert "Maintenance exit: exit" in (s.root / "launcher.log").read_text(encoding="utf8")

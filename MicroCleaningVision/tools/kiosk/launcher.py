@@ -127,13 +127,35 @@ class Supervisor:
                 process.wait(timeout=2)
 
     def close_browser(self):
-        # Dedicated profile; terminate only descendants of the process we launched.
-        if self.browser is not None and self.browser.poll() is None and os.name == "nt":
-            subprocess.run(["taskkill", "/PID", str(self.browser.pid), "/T", "/F"],
-                capture_output=True, timeout=4, creationflags=subprocess.CREATE_NO_WINDOW)
-        else:
-            self.stop_process(self.browser)
+        """Only acknowledge closure after the dedicated child's own exit receipt."""
+        process = self.browser
+        if process is None:
+            return True
+        reason = None
+        try:
+            if process.poll() is None:
+                if os.name == "nt":
+                    # Never rediscover a browser by name or retry a saved PID.
+                    result = subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                        capture_output=True, timeout=4, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                    if result.returncode:
+                        reason = f"taskkill exit {result.returncode}"
+                    else:
+                        process.wait(timeout=2)  # Forced browser exits may be nonzero.
+                else:
+                    self.stop_process(process)
+                if process.poll() is None and not reason:
+                    reason = "process still active"
+        except subprocess.TimeoutExpired:
+            reason = "timeout"
+        except OSError:
+            reason = "OS error"
+        if reason:
+            self.note(f"WARNING: browser closure unconfirmed ({reason}). "
+                      "If still visible, manually close only the dedicated kiosk window.")
+            return False
         self.browser = None
+        return True
 
     def consume_control(self):
         if not self.control.is_file():
@@ -185,7 +207,9 @@ class Supervisor:
                 if status:
                     self.note("Bridge did not exit cleanly; reboot cancelled")
                     return False
-            self.close_browser()
+            if not self.close_browser():
+                self.note("Maintenance window closure incomplete; no automatic restart or reboot")
+                return False
             self.note("Maintenance exit: " + command)
             if command == "reboot":
                 subprocess.run(["shutdown", "/r", "/t", "10"], check=True,
@@ -198,8 +222,8 @@ class Supervisor:
                     self.note("UI restart refused; bridge unavailable or replaced")
                     return True
                 self.check_identity(info)
-            self.close_browser()
-            self.start_browser()
+            if self.close_browser():
+                self.start_browser()
             return True
         if self.exit_flag.exists():
             self.exiting = True
@@ -248,7 +272,8 @@ class Supervisor:
                 time.sleep(min(2, max(.2, float(self.config.get("heartbeat_seconds", 2)))))
         finally:
             if self.mode == "mock":
-                self.close_browser()
+                if not self.exiting:
+                    self.close_browser()
                 self.stop_process(self.bridge)
             elif not self.exiting:
                 # Leave the disconnection warning visible. An operator must
