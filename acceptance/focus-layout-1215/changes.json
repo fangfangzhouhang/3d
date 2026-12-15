@@ -3,7 +3,7 @@
   "counts": {
     "production": {
       "files": 12,
-      "added": 1207,
+      "added": 1235,
       "deleted": 81,
       "paths": [
         "MicroCleaningVision/demo/autofocus.py",
@@ -22,7 +22,7 @@
     },
     "documentation": {
       "files": 20,
-      "added": 446,
+      "added": 490,
       "deleted": 12,
       "paths": [
         "MicroCleaningVision/project_state.yaml",
@@ -48,13 +48,14 @@
       ]
     },
     "tests": {
-      "files": 10,
-      "added": 824,
+      "files": 11,
+      "added": 913,
       "deleted": 7,
       "paths": [
         "MicroCleaningVision/test/test_focus_kiosk_robust.py",
         "MicroCleaningVision/test/test_focus_recovery.py",
         "MicroCleaningVision/test/test_focus_run_authorization.py",
+        "MicroCleaningVision/test/test_focus_stack_capacity.py",
         "MicroCleaningVision/test/test_mv_camera.py",
         "MicroCleaningVision/webui/qa/layout-audit.mjs",
         "MicroCleaningVision/webui/qa/six-step.mjs",
@@ -65,8 +66,8 @@
       ]
     },
     "results": {
-      "files": 174,
-      "added": 32137,
+      "files": 175,
+      "added": 32274,
       "deleted": 0,
       "paths": [
         "acceptance/focus-layout-1215/audit/baseline.json",
@@ -77,6 +78,7 @@
         "acceptance/focus-layout-1215/audit/precheck-2.json",
         "acceptance/focus-layout-1215/audit/precheck.json",
         "acceptance/focus-layout-1215/browser.json",
+        "acceptance/focus-layout-1215/capacity.json",
         "acceptance/focus-layout-1215/field-scores.json",
         "acceptance/focus-layout-1215/python-targets.json",
         "acceptance/focus-layout-1215/python.json",
@@ -247,7 +249,7 @@
     },
     "replay_and_audit": {
       "files": 8,
-      "added": 1008,
+      "added": 1017,
       "deleted": 0,
       "paths": [
         "acceptance/focus-layout-1215/audit/bridge/bridge_counterexamples.py",

@@ -1,8 +1,12 @@
 # STATUS — 2026-12-16 · 稳健对焦与触屏布局
 
-## 当前交付
+## 当前补丁 · Muse 复验反馈
 
-ark 直接指派，[要求与边界](FOCUS-LAYOUT-1215.md)。总控树 `D:/翻墙ai/codex/worktrees/mcv-focus-integration-1215/3d`，分支 `integration/kiosk-focus-layout-20261215`，集成应用 `5100f995a73d6db53ea6df0d26d2407519be3d69`。在该应用之后只收录上下文与验收材料，最终提交以分支回读为准。[交付、清单与复验](../acceptance/focus-layout-1215/DELIVERY.md) · [双尺寸逐页图](../acceptance/focus-layout-1215/ui/index.html) · [Muse 现场交接](../acceptance/focus-layout-1215/MUSE.md)。
+`integration/kiosk-focus-layout-20261215` 从 7177e79 修复焦栈保存用例对临时盘可用空间的依赖。应用 `b7f13faa0603858e86068e927865861a9bb94ddf`，保留 1 GiB 预留与每次 256 MiB 限制，新增写入前 PNG 复查和容量原因。原 215 个 focus 用例及新增 7 个均通过，另 19 个子项通过。[交付说明及复跑](../acceptance/focus-layout-1215/DELIVERY.md)。未改固件，未接硬件，待 Muse 在原环境复验。
+
+## 上一版集成
+
+ark 直接指派，[要求与边界](FOCUS-LAYOUT-1215.md)。总控树 `D:/翻墙ai/codex/worktrees/mcv-focus-integration-1215/3d`，分支 `integration/kiosk-focus-layout-20261215`，集成应用 `5100f995a73d6db53ea6df0d26d2407519be3d69`。首版交付 7177e79，当前版本以本页顶部及分支回读为准。[交付、清单与复验](../acceptance/focus-layout-1215/DELIVERY.md) · [双尺寸逐页图](../acceptance/focus-layout-1215/ui/index.html) · [Muse 现场交接](../acceptance/focus-layout-1215/MUSE.md)。
 
 ## 高频现场事实
 

@@ -1,6 +1,16 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
 updated_at: 2026-12-16
+focus_stack_capacity_20261216:
+  branch: integration/kiosk-focus-layout-20261215
+  base_commit: 7177e7957b64f5ebef34ee4bec3041ef5cd90e75
+  application_commit: b7f13faa0603858e86068e927865861a9bb94ddf
+  disk_reserve_bytes: 1073741824
+  per_attempt_bytes: 268435456
+  evidence: acceptance/focus-layout-1215/capacity.json
+  offline_focus: {original: 215, added: 7, passed: 222, subtests: 19}
+  firmware_changed: false
+  field_validation: NOT_PERFORMED
 kiosk_focus_layout_20261215:
   branch: integration/kiosk-focus-layout-20261215
   base_commit: 4d4bae31555ceaa540dc0451566ad62359694a12

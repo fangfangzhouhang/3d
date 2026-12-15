@@ -1,0 +1,137 @@
+{
+  "baseline": "7177e7957b64f5ebef34ee4bec3041ef5cd90e75",
+  "hardware": "NOT_PERFORMED",
+  "python": "3.12.4",
+  "simulation": "Offline camera frames. Disk availability injected only in threshold cases. Absolute filesystem paths removed.",
+  "original_test": "test.test_focus_kiosk_robust::test_first_frame_precedes_movement_and_final_height_is_verified[True]",
+  "before": [
+    {
+      "name": "actual",
+      "free": null,
+      "first_checked_free": 88493211648,
+      "capacity_checks": 27,
+      "exit": 0,
+      "status": "focused",
+      "frames": 27,
+      "size": [
+        320,
+        240
+      ],
+      "pngs": 27,
+      "saved_bytes": 74035,
+      "max_png": 6385,
+      "warning": null
+    },
+    {
+      "name": "one_byte_short",
+      "free": 1073972223,
+      "first_checked_free": 1073972223,
+      "capacity_checks": 1,
+      "exit": 1,
+      "status": "focused",
+      "frames": 27,
+      "size": [
+        320,
+        240
+      ],
+      "pngs": 0,
+      "saved_bytes": 0,
+      "max_png": 0,
+      "warning": "焦栈诊断已达容量保护线，后续仅记录读数"
+    },
+    {
+      "name": "exact_reserve",
+      "free": 1073972224,
+      "first_checked_free": 1073972224,
+      "capacity_checks": 27,
+      "exit": 0,
+      "status": "focused",
+      "frames": 27,
+      "size": [
+        320,
+        240
+      ],
+      "pngs": 27,
+      "saved_bytes": 74035,
+      "max_png": 6385,
+      "warning": null
+    }
+  ],
+  "after_frame_replay": [
+    {
+      "case": "unmodified_volume",
+      "readings": 27,
+      "pngs": 27,
+      "total_bytes": 74035,
+      "all_saved_hashes_match": true,
+      "warning": null,
+      "capacity_stop": null
+    },
+    {
+      "case": "one_byte_short",
+      "readings": 27,
+      "pngs": 0,
+      "total_bytes": 0,
+      "all_saved_hashes_match": true,
+      "warning": "焦栈诊断磁盘预留空间不足，后续仅记录读数",
+      "capacity_stop": {
+        "reason": "disk_reserve",
+        "stage": "frame",
+        "required_bytes": 230400,
+        "free_bytes": 1073972223,
+        "reserve_bytes": 1073741824
+      }
+    },
+    {
+      "case": "exact_reserve",
+      "readings": 27,
+      "pngs": 27,
+      "total_bytes": 74035,
+      "all_saved_hashes_match": true,
+      "warning": null,
+      "capacity_stop": null
+    },
+    {
+      "case": "drops_at_third",
+      "readings": 27,
+      "pngs": 2,
+      "total_bytes": 10038,
+      "all_saved_hashes_match": true,
+      "warning": "焦栈诊断磁盘预留空间不足，后续仅记录读数",
+      "capacity_stop": {
+        "reason": "disk_reserve",
+        "stage": "frame",
+        "required_bytes": 230400,
+        "free_bytes": 1073972223,
+        "reserve_bytes": 1073741824
+      }
+    }
+  ],
+  "tests": {
+    "selection": "-k focus test",
+    "original": 215,
+    "all_original_node_ids_matched": true,
+    "focus": 222,
+    "capacity": 7,
+    "added_cases": [
+      "test.test_focus_stack_capacity::test_budget_charges_saved_png_once_and_resets_per_attempt",
+      "test.test_focus_stack_capacity::test_disk_threshold_covers_both_raw_and_encoded_sizes[-1-4-png]",
+      "test.test_focus_stack_capacity::test_disk_threshold_covers_both_raw_and_encoded_sizes[-1-96-frame]",
+      "test.test_focus_stack_capacity::test_disk_threshold_covers_both_raw_and_encoded_sizes[0-4-png]",
+      "test.test_focus_stack_capacity::test_disk_threshold_covers_both_raw_and_encoded_sizes[0-96-frame]",
+      "test.test_focus_stack_capacity::test_existing_attempt_is_neither_overwritten_nor_cleaned",
+      "test.test_focus_stack_capacity::test_space_loss_during_encoding_preserves_previous_data_and_continues_trace"
+    ],
+    "errors": 0,
+    "failed": 0,
+    "skipped": 0,
+    "subtests": 19,
+    "seconds": 124.42
+  },
+  "sources": {
+    "demo/focus_observation.py": "402ca0a571d29b44609455b1b3561c48ea79c9115d904c90522a21301f3f8ddc",
+    "test/test_focus_kiosk_robust.py": "e84e4f3e5bb8ba18ae0055e37b52c3895db4e76cee904f71a09da13a3752295c",
+    "test/test_focus_stack_capacity.py": "f7ed5ca6bdb0f0557c70f0bba8093f96463bd39bd1f789bfc284d48ef9fece92"
+  },
+  "application": "b7f13faa0603858e86068e927865861a9bb94ddf"
+}

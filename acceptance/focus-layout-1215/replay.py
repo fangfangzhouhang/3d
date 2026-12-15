@@ -51,10 +51,15 @@ def verify(index):
     print("Verified", len(actual), "Git blobs against", BASE, flush=True)
 
 
-def python_tests(env, folder, core):
+def python_tests(env, folder, part):
     groups = json.loads((HERE / "python-targets.json").read_bytes())
-    if core:
-        groups = {"core": ["test/test_focus_recovery.py", "test/test_focus_kiosk_robust.py"]}
+    capacity = "test/test_focus_stack_capacity.py"
+    if part == "focus":
+        groups = {"focus": ["-k", "focus", "test"]}
+    elif part == "core":
+        groups = {"core": ["test/test_focus_recovery.py", "test/test_focus_kiosk_robust.py", capacity]}
+    else:
+        groups["capacity"] = [capacity]
     runner = """
 import sys, pytest
 from pathlib import Path
@@ -74,17 +79,21 @@ raise SystemExit(pytest.main(sys.argv[2:]))
         if (not suite.findall("testcase")
                 or any(int(suite.get(key)) for key in ("skipped", "errors", "failures"))):
             raise SystemExit("Missing or incomplete test results: " + group)
-        if not core:
-            saved = json.loads((HERE / "python.json").read_bytes())
-            if len(suite.findall("testcase")) != saved["groups"][group]["passed"]:
-                raise SystemExit("Test selection differs from the delivery: " + group)
+        if group in ("focus", "capacity"):
+            expected = json.loads((HERE / "capacity.json").read_bytes())["tests"][group]
+        elif group == "core":
+            continue
+        else:
+            expected = json.loads((HERE / "python.json").read_bytes())["groups"][group]["passed"]
+        if len(suite.findall("testcase")) != expected:
+            raise SystemExit("Test selection differs from the delivery: " + group)
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--index", action="store_true", help="only verify the staged Git snapshot")
     parser.add_argument("--verify-only", action="store_true")
-    parser.add_argument("--part", choices=("all", "python", "ui", "audit", "core"), default="all")
+    parser.add_argument("--part", choices=("all", "python", "ui", "audit", "core", "focus"), default="all")
     args = parser.parse_args()
     verify(args.index)
     if args.verify_only or args.index:
@@ -101,8 +110,8 @@ def main():
     guard = ("import serial, serial.tools.list_ports as ports, sitecustomize as g; "
              "assert serial.Serial.open is g.blocked and ports.comports is g.empty")
     sp.run([*py, "-c", guard], cwd=APP, env=env, check=True)
-    if args.part in ("all", "python", "core"):
-        python_tests(env, folder, args.part == "core")
+    if args.part in ("all", "python", "core", "focus"):
+        python_tests(env, folder, args.part)
     if args.part in ("all", "ui"):
         sp.run(["pwsh", "-NoProfile", "-File", str(HERE / "ui/replay.ps1"),
                 "-Out", str(folder / "ui")],

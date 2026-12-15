@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-16 · 焦栈容量警告
+
+保存触发保护时 observations.capacity_stop 记录原因 disk_reserve 或 stack_budget、阶段 frame 或 png，以及所需和可用字节数。无容量警告时该键省略。warning 仍用于提示，读数继续。原有 256 MiB 单次上限与 1 GiB 磁盘预留不变。 [复验记录](../../../acceptance/focus-layout-1215/capacity.json)
+
 ## 2026-12-16 · 稳健对焦与触屏排版
 
 实机拒绝 workflow.adaptive=true，旧版对照只在模拟模式可选。对焦增加 activity、peak_z_um、recovery_target、recovery_z_um、recovery_verified 与 observations。峰值、回位图像复核、有效焦点分别读取。focus_save_stack 仅显式 true 时为实机保留原图，默认关。 [本轮交付与证据](../../../acceptance/focus-layout-1215/DELIVERY.md)
