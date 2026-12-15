@@ -117,7 +117,8 @@ def test_sparse_field_numbers_are_a_controller_probe_not_a_camera_replay(monkeyp
     result = execute(stack)
     print("score interpolation", result["reason"], stack.z, result["travel_um"], stack.captures)
     assert result["status"] == "low_confidence" and result["z_focus_um"] is None
-    assert result["recovery_target"] == "candidate" and result["recovery_verified"]
+    assert result["recovery_target"] == "candidate"
+    assert not result["recovery_verified"]  # Scalar interpolation has no image structure.
     assert stack.z == result["recovery_z_um"] == 125
     assert max(stack.moves) == 212 and min(stack.moves) >= 100
 
@@ -264,6 +265,50 @@ def test_invisible_at_origin_distant_off_grid_detail_can_still_be_found(peak):
     assert all(r["score"] == 0 for r in result["samples"][:10])
     assert result["status"] == "focused", result["reason"]
     assert abs(stack.z - peak) <= 1
+
+
+@pytest.mark.parametrize("span", [2, 3, 5, 7, 10])
+def test_independent_quantized_noise_with_smooth_z_response_is_not_a_target(span):
+    # Changing blur creates a plausible *energy* peak in fresh white noise.
+    # A new draw per capture has no reproducible spatial structure.
+    from collections import Counter
+    refusals = Counter()
+    for seed in range(20):
+        rng = np.random.default_rng(seed)
+        def pixels(z):
+            noise = rng.integers(127, 128 + span, size=(96, 128), dtype=np.uint8)
+            return cv2.GaussianBlur(noise, (0, 0), max(.1, abs(z-403)/5))
+        result = execute(SyntheticStack(pixels))
+        assert result["status"] == "low_confidence" and result["z_focus_um"] is None, seed
+        refusals[result["reason"]] += 1
+    print("noise span", span, dict(refusals))
+    assert refusals["final_score_unstable"] > 0
+
+
+@pytest.mark.parametrize("pattern", ["weak", "periodic"])
+def test_persistent_detail_survives_a_flat_thumbnail_but_empty_proof_cannot_be_saved(tmp_path, pattern):
+    if pattern == "weak":
+        pixels = np.random.default_rng(1234).integers(127, 130, size=(96, 128), dtype=np.uint8)
+    else:
+        yy, xx = np.indices((96, 96))
+        pixels = np.uint8(118 + ((xx//2 + yy//2) % 2) * 20)
+        # Even full-precision area averaging erases all cycles of this texture.
+        assert np.ptp(cv2.resize(pixels.astype(np.float32), (12, 12), interpolation=cv2.INTER_AREA)) == 0
+    assert np.ptp(cv2.resize(pixels, (12, 12), interpolation=cv2.INTER_AREA)) == 0
+    frame = lambda z: cv2.GaussianBlur(pixels, (0, 0), max(.1, abs(z-403)/5))
+    result = execute(SyntheticStack(frame))
+    assert result["z_focus_um"] == 403
+    assert 0 < int(result["samples"][-1]["signature"], 16).bit_count() < 144
+    path = tmp_path / "focus.json"
+    save_focus(path, "T", result, evidence="synthetic")
+    saved = path.read_bytes()
+    for bit in ("0", "f"):
+        damaged = deepcopy(result)
+        for row in damaged["samples"]:
+            row["signature"] = bit * 36
+        with pytest.raises(ValueError):
+            save_focus(path, "T", damaged, evidence="synthetic")
+        assert path.read_bytes() == saved
 
 
 def compare():
