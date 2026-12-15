@@ -14,6 +14,17 @@ from test_kiosk_integrity import action
 from test_scan_workflow import send, answer_until_idle, fixture_scan_plan
 
 
+@pytest.mark.parametrize("sx,sy", [(1, -1), (1, 1), (-1, 1), (-1, -1)])
+def test_measured_signs_are_checked_for_both_axes(sx, sy):
+    axes = {"x": {"direction": -sx}, "y": {"direction": -sy}}
+    config = {"x_direction": sx, "y_direction": sy}
+    xy_profile._check_directions(axes, config)
+    for axis in "xy":
+        bad = dict(axes, **{axis: {"direction": -axes[axis]["direction"]}})
+        with pytest.raises(ValueError, match=axis.upper() + " 轴画面位移"):
+            xy_profile._check_directions(bad, config)
+
+
 def test_nonuniform_pitch_and_stage_scale_are_distinct(tmp_path):
     plan = xy_scan.plan_scan(1, 1, steps_per_mm=300, y_steps_per_mm=350,
                              field_width_mm=.5, field_height_mm=.4, frame_width_px=100,
@@ -65,10 +76,23 @@ def test_profile_lifecycle_simulated_not_hardware(ready, monkeypatch):
             send(b, "calibration.apply", apply)
         assert not xy_profile._path(b).is_file()
         asset.write_bytes(original)
+    config_bytes = b.config_path.read_bytes()
+    for key, value in (("camera_gain", 101), ("camera_exposure_us", 54321),
+                       ("camera_sdk_dir", "offline-other-sdk")):
+        b.config_path.write_text(json.dumps(dict(json.loads(config_bytes), **{key: value})), encoding="utf8")
+        assert xy_profile._configuration(b) != b.xy_startup_digest
+        with pytest.raises(IntentError, match="配置"):
+            send(b, "calibration.apply", apply)
+        assert not xy_profile._path(b).exists()
+        b.config_path.write_bytes(config_bytes)
     state = action(b, "calibration.apply", **apply)
     assert not state["armed"] and not state["position"]["known"]
     assert state["xy_profile"]["version"] == version and not state["scan_focus"]
     assert state["y_steps_per_mm"] == cal["candidate"]["axes"]["y"]["steps_per_mm"]
+    b.config_path.write_text(json.dumps(dict(json.loads(config_bytes), camera_gain=101)), encoding="utf8")
+    xy_profile.restore(b)
+    assert b.xy_profile is None and b.xy_profile_error
+    b.config_path.write_bytes(config_bytes)
     old = b._scan_config
     b._scan_config = dict(old, x_direction=-1)
     xy_profile.restore(b)

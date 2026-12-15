@@ -20,17 +20,39 @@ def _key(value):
     return value
 
 
-def _configuration(bridge):
-    # Only motion/camera settings. Never persist or hash a maintenance PIN.
-    from tools.kiosk.config import load_config
-    cfg, _ = load_config(bridge.config_path)
-    values = {k: cfg.get(k) for k in ("scan", "xy_steps_per_mm", "camera", "serial_port",
-                                        "z_soft_limit", "z_upper_limit_fitted", "z_lower_limit_fitted")}
-    values["effective_scan"] = bridge._scan_config
+def configuration_digest(bridge, cfg):
+    # Include the actual camera keys read at startup, never a maintenance PIN.
+    fields = ("scan", "xy_steps_per_mm", "camera", "camera_sdk_dir", "camera_exposure_us",
+              "camera_gain", "serial_port", "z_soft_limit", "z_upper_limit_fitted", "z_lower_limit_fitted")
+    values = {key: cfg.get(key) for key in fields}
+    values.update(effective_scan=bridge._scan_config, effective_camera=bridge._camera_settings,
+                  effective_port=bridge._serial_port, config_path=str(bridge.config_path.resolve()))
     return hashlib.sha256(json.dumps(values, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
-def _record(root, entry):
+def _configuration(bridge):
+    from tools.kiosk.config import load_config
+    cfg, _ = load_config(bridge.config_path)
+    return configuration_digest(bridge, cfg)
+
+
+def _check_directions(axes, config):
+    # Canvas coordinates increase right/down. A stationary feature must drift
+    # left/up as the viewport advances, regardless of motor wiring.
+    for axis, default in (("x", 1), ("y", -1)):
+        sign = config.get(axis + "_direction", default)
+        observed = axes[axis]["direction"]
+        if (type(sign) is not int or sign not in (-1, 1)
+                or type(observed) is not int or observed != -sign):
+            raise ValueError(axis.upper() + " 轴画面位移与扫描方向不符，请核对方向配置并重新标定")
+
+
+def _record(bridge, entry):
+    root = bridge.root
+    if (entry["configuration"] != bridge.xy_startup_digest
+            or entry["port"] != bridge._serial_port
+            or entry["config"] != str(bridge.config_path.resolve())):
+        raise ValueError("定位版本与当前设备配置不符")
     version = _key(entry["version"])
     folder = root / "calibration"
     capture = folder / "captures" / _key(entry["capture_id"])
@@ -59,6 +81,7 @@ def _record(root, entry):
         if (proof["source"] != "bench" or proof["result"] != entry["verification"][axis]
                 or proof["focus_id"] != entry["focus_id"] or not proof["result"]):
             raise ValueError("标定独立复测记录不符")
+    _check_directions(measured["axes"], bridge._scan_config)
     fields = {}
     for axis, data in measured["axes"].items():
         fields[axis + "_steps_per_mm"] = validate_steps_per_mm(data["steps_per_mm"])
@@ -99,7 +122,7 @@ def restore(bridge):
         try:
             _, stack = _load(bridge)
             if stack:
-                bridge.xy_profile = _record(bridge.root, stack[-1])
+                bridge.xy_profile = _record(bridge, stack[-1])
         except (KeyError, IndexError, TypeError, ValueError, OSError, ArithmeticError) as exc:
             bridge.xy_profile_error = "定位标定记录损坏或设备配置不符，请核实后恢复记录，禁止武装"
             bridge.confirm.xy_scale_warning = bridge.xy_profile_error
@@ -127,7 +150,7 @@ def change(bridge, action, args, error):
         raise error("PROFILE_CONFIRM", "请核对版本并填写确认人后明确确认")
     try:
         events, stack = _load(bridge)
-        current = _record(bridge.root, stack[-1]) if stack else None
+        current = _record(bridge, stack[-1]) if stack else None
         if current != bridge.xy_profile:
             raise ValueError("当前定位版本已改变，请重新核实")
         version = _key(args["version"])
@@ -152,14 +175,16 @@ def change(bridge, action, args, error):
                          asset_hashes=c["asset_hashes"], configuration=_configuration(bridge),
                          capture_id=c["capture_id"], verification=w["verification"], focus_id=batch.focus_id,
                          port=bridge._serial_port, config=str(bridge.config_path.resolve()))
-            result = _record(bridge.root, event)
+            result = _record(bridge, event)
         else:
             if not current or current["version"] != version:
                 raise ValueError("回退版本不匹配")
             if len(stack) > 1 and stack[-2]["configuration"] != _configuration(bridge):
                 raise ValueError("上一版本配置与当前设备不符")
             event.update(action="rollback")
-            result = _record(bridge.root, stack[-2]) if len(stack) > 1 else None
+            result = _record(bridge, stack[-2]) if len(stack) > 1 else None
+        if _configuration(bridge) != bridge.xy_startup_digest:
+            raise ValueError("相机或运动配置已变化，请重新启动并核实配置")
         if bridge.maintenance_until <= time.monotonic():
             raise ValueError("授权已过期")
         # Retire coordinates before replacing the single atomic source of truth.
@@ -168,7 +193,10 @@ def change(bridge, action, args, error):
         bridge._refresh_positions()
         _write_json(_path(bridge), events + [event])
     except (KeyError, IndexError, TypeError, ValueError, OSError, ArithmeticError) as exc:
-        raise error("PROFILE_INVALID", "定位标定未切换，请核对设备、版本与复测文件") from exc
+        detail = str(exc) if isinstance(exc, ValueError) else ""
+        if "画面位移" not in detail and "配置" not in detail:
+            detail = "请核对设备、版本与复测文件"
+        raise error("PROFILE_INVALID", "定位标定未切换，" + detail) from exc
     bridge.xy_profile = result
     sync_display(bridge)
     bridge._clear_calibration()

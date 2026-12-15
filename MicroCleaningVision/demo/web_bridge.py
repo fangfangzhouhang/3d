@@ -254,7 +254,6 @@ class Bridge(CalibrationWizard):
         except (TypeError, ValueError) as exc:
             self.confirm.xy_scale_warning = f"XY 配置无效，毫米估算退回名义值（{exc}）"
         self._serial_port = serial_port if mode == "real" else None
-        xy_profile.restore(self)
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
         self.z_lower_limit_fitted = cfg.get("z_lower_limit_fitted") is True
         self._z_limits = self._build_z_limits()
@@ -263,6 +262,12 @@ class Bridge(CalibrationWizard):
         self._camera_publisher = None
         self._camera_settings = dict(sdk_dir=cfg.get("camera_sdk_dir"),
             exposure_us=cfg.get("camera_exposure_us", 20000), gain=cfg.get("camera_gain"))
+        try:
+            self.xy_startup_digest = xy_profile.configuration_digest(self, cfg)
+        except (ValueError, TypeError, OSError):
+            # Invalid configs can still open maintenance, but cannot activate a profile.
+            self.xy_startup_digest = None
+        xy_profile.restore(self)
         self.state = dict(protocol=VERSION, session=self.session, revision=0, mode=mode,
             phase="idle", step=-1, camera=False, pump=False, stopped=False,
             selected=None, targets=[], report=None, confirmation=None, frame=None,

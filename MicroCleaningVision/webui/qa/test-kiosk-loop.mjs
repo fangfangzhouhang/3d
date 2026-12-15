@@ -8,7 +8,8 @@ import {DEFAULT_XY_STEPS_PER_MM,Z_STEPS_PER_MM} from '../xy-scale-constants.js';
 const ui=dirname(dirname(fileURLToPath(import.meta.url)));
 const {chromium}=createRequire(import.meta.url)(process.env.MCV_PLAYWRIGHT_PATH||'playwright');
 const host='http://127.0.0.1:18765';
-for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本应用、恢复与独立退出 '+width+'×'+height,async()=>{
+for(const managed of [false,true])
+for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本应用、恢复与'+(managed?'受管':'独立')+'退出 '+width+'×'+height,async()=>{
   const browser=await chromium.launch({headless:true,executablePath:process.env.MCV_QA_BROWSER,
     args:['--disable-background-networking','--disable-gpu','--host-resolver-rules=MAP * ~NOTFOUND']});
   const context=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:'block'});
@@ -18,7 +19,7 @@ for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本
   page.on('pageerror',err=>faults.push(err.message));
   const axes={x:{steps_per_mm:321,um_per_pixel:.2854,steps_cv:.002},y:{steps_per_mm:312,um_per_pixel:.2854,steps_cv:.004}};
   const candidate={axes,version:'example',hardware:'FIXTURE',source:'bench'};
-  const state={session:'offline',revision:1,mode:'real',phase:'live',csrf_token:'offline',kiosk_managed:false,
+  const state={session:'offline',revision:1,mode:'real',phase:'live',csrf_token:'offline',kiosk_managed:managed,
     camera:true,motor_power:true,armed:false,maintenance:true,logs:[],targets:[],position:{known:true},calibration:{
       wizard:{status:'verified',verification:{x:{relative_error:.001},y:{relative_error:.002}}},
       candidate,old:axes,status:'candidate'}};
@@ -57,7 +58,7 @@ for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本
   const tap=name=>page.getByRole('button',{name,exact:true}).tap();
   const open=async()=>{
     await page.evaluate(()=>document.querySelector('mcv-shell').maintenance());
-    assert.equal(await page.getByRole('button',{name:'重启电脑'}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'重启电脑'}).count(),managed?1:0);
   };
   try{
     await page.goto(host+'/#work');
@@ -76,6 +77,7 @@ for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本
     await page.locator('.cal-work').waitFor({state:'hidden'});
     await open();await tap('退出到桌面');
     await page.getByText('已请求退出',{exact:true}).waitFor();
+    await page.getByText(managed?/专属窗口仍在，请手动关闭本窗口/:/浏览器仍在，请手动关闭此窗口/).waitFor();
     assert.ok(await page.evaluate(()=>window.streamClosed));
     assert.deepEqual(actions,['calibration.approve','calibration.apply','calibration.rollback','maintenance.action']);
     assert.deepEqual(faults,[]);

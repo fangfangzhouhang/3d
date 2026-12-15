@@ -640,7 +640,7 @@ if(await this.send(action,{command:args.command},actionNode)){
     this.querySelector('#header').replaceChildren();
     this.querySelector('#network').replaceChildren();
     this.querySelector('#content').innerHTML='<section class="page"><h1>已请求退出</h1><p>'+
-      (this.state.kiosk_managed?'启动器正在收尾。':'若浏览器仍在，请手动关闭此窗口（Alt + F4）。')+'</p></section>';
+      (this.state.kiosk_managed?'启动器正在收尾。如专属窗口仍在，请手动关闭本窗口（Alt + F4）。':'若浏览器仍在，请手动关闭此窗口（Alt + F4）。')+'</p></section>';
   }else this.notify(args.command==='continue'?'已返回运行':'已提交给本机启动器');
 }
 return}
