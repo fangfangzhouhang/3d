@@ -33,15 +33,17 @@ register('mcv-safety',(_,host)=>'<div class="safety-pill"><mcv-dot state="near" 
 register('mcv-glass',d=>'<div class="glass"><div class="row"><strong>'+escape(d.id||'T1')+'</strong>'+button('关闭',d.demo?'demo':'target.close',{},'close')+'</div><p>'+escape(d.name||'合成污染目标')+'</p><div class="row"><span class="muted">面积</span><span>'+escape(d.area??'—')+' px²</span></div><div class="row"><span class="muted">位置</span><span>'+Number(d.x||0).toFixed(1)+'% / '+Number(d.y||0).toFixed(1)+'%</span></div><small>Mock · 未标定毫米面积</small><div class="row">'+button(d.approved?'取消纳入':'纳入清洗',d.demo?'demo':'target.review',{id:d.id,approved:!d.approved},'primary')+button('忽略',d.demo?'demo':'target.review',{id:d.id,approved:false})+'</div></div>');
 register('mcv-confirm',d=>{
   const focus=d.kind==='motion'&&d.scope==='autofocus';
-  const title=focus?'授权本次自动对焦？':d.kind==='zero'?'记录人工零点？':d.kind==='clean'?'确认 Mock 清洗？':'确认点动？';
+  const scope=d.kind==='motion'&&d.scope;
+  const whole=focus||scope==='scan'||scope==='calibration';
+  const title=scope==='scan'?'授权本次扫描？':scope==='calibration'?'授权本轴标定？':focus?'授权本次自动对焦？':d.kind==='zero'?'记录人工零点？':d.kind==='clean'?'确认 Mock 清洗？':'确认点动？';
   const action=d.demo?'demo':'confirm';
-  return '<section class="dialog'+(focus?' autofocus-dialog':'')+'" role="dialog" aria-modal="true" aria-labelledby="confirm-title">'+
+  return '<section class="dialog'+(whole?' autofocus-dialog':'')+'" role="dialog" aria-modal="true" aria-labelledby="confirm-title">'+
     '<h2 id="confirm-title">'+title+'</h2>'+
     (d.lines||[]).map(t=>'<p>'+escape(t)+'</p>').join('')+
     '<p><span class="count" data-deadline="'+escape(d.expires_at)+'">'+Math.max(0,Math.ceil(d.expires_at-Date.now()/1000))+'</span> 秒后自动取消</p>'+
     '<div class="row">'+button('取消',action,{id:d.id,answer:false})+
-    button(focus?'确认本次对焦':'确认',action,{id:d.id,answer:true},'primary')+
-    (focus?button('停止','stop',{},'danger'):'')+'</div></section>';
+    button(scope==='scan'?'确认本次扫描':scope==='calibration'?'确认本轴标定':focus?'确认本次对焦':'确认',action,{id:d.id,answer:true},'primary')+
+    (whole?button('停止','stop',{},'danger'):'')+'</div></section>';
 });
 register('mcv-steps',d=>'<div class="steps '+(d.horizontal?'horizontal':'')+'">'+['抓图','识别','审核','规划','清洗','复检','归档'].map((s,i)=>'<div class="step '+(i<d.step?'done':i===d.step?'current':'')+'"><span class="number">'+(i+1)+'</span>'+s+'</div>').join('')+'</div>');
 register('mcv-hint',d=>'<div class="hint"><mcv-dot state="'+escape(d.level==='danger'?'near':d.level==='warning'?'mid':'')+'"></mcv-dot><span>'+escape(d.text)+'</span></div>');

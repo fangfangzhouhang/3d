@@ -13,6 +13,11 @@ const sourceLabels = {
 };
 
 export function cameraPreview(state) {
+  if (state?.phase === 'scanning') {
+    const live = state.scan_preview;
+    if (!state.camera || !live?.src || live.source !== (state.mode === 'real' ? 'camera' : 'mock')) return null;
+    return {...live, label:sourceLabels[live.source]};
+  }
   if (!state?.camera || !state.frame || state.panorama || !previewPhases.has(state.phase)) return null;
   const source = state.evidence === 'camera' ? 'camera' : state.mode === 'real' ? 'fallback' : 'mock';
   return { src: state.frame, source, label: sourceLabels[source] };
@@ -21,6 +26,8 @@ export function cameraPreview(state) {
 export function cameraStatus(state, online) {
   if (!online || !state) return '相机 · 未连接';
   if (!state.camera) return '相机 · 未开启';
+  if (state.phase === 'scanning') return cameraPreview(state)
+    ? (state.mode==='real'?'相机 · 实时':'相机 · 模拟') : '相机 · 等待扫描画面';
   if (state.panorama || !previewPhases.has(state.phase)) return '相机 · 预览暂停';
   const preview = cameraPreview(state);
   if (!preview) return '相机 · 等待画面';
@@ -30,7 +37,8 @@ export function cameraStatus(state, online) {
 
 function displayFrame(state, { workflow, online }) {
   const preview = cameraPreview(state);
-  if (!workflow) return online ? preview : null;
+  // Never relabel the prior preview, a substitute or a panorama as the live scan.
+  if (!workflow || state.phase === 'scanning') return online ? preview : null;
   if (preview || !state.frame) return preview;
   if (state.phase === 'live' && state.panorama) {
     const mode = state.mode === 'real' ? 'REAL · 实机' : 'MOCK · 模拟';

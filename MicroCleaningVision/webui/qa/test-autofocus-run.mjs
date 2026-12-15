@@ -115,6 +115,11 @@ async function exercise(browser,viewport){
     assert.match(await progress.innerText(),/峰值采样\s*539 µm/);
     assert.equal(await progress.locator('circle').count(),samples.length+fine.length);
     assert.equal(await progress.locator('[data-focus-peak]').count(),1);
+    assert.match(await progress.innerText(),/峰值 575/);
+    await dispatch({scan_focus:{...active,best_z_um:544,samples:[...active.samples,{phase:'fine',score:615,z_um:544}]}});
+    assert.match(await progress.innerText(),/清晰度 615/);
+    assert.match(await progress.innerText(),/峰值 615/);
+    assert.equal(await progress.locator('circle').count(),samples.length+fine.length+1);
     assert.equal(await focus.isDisabled(),true);
     await dispatch({scan_focus:{...active,stage:'return',segment:1,total_segments:2,best_z_um:542}});
     assert.match(await progress.innerText(),/回到最佳焦点\s*第 1 \/ 2 段/);
@@ -156,7 +161,21 @@ async function exercise(browser,viewport){
     await dispatch({...prepared,z_limits:{up:false},position:{...position,z_steps:539},scan_focus:{...active,status:'focused',Z_focus:539,
       z_steps:539,xy_target_steps:[0,0],reference_epoch:position.reference_epoch}});
     assert.match(await page.locator('.focus-result summary').innerText(),/最佳焦点 539 µm/);
-    await dispatch({...prepared,busy:true,scan_focus:active});
+    assert.ok(await page.locator('.focus-result[open] [data-focus-latest]').isVisible());
+    const src=await page.evaluate(()=>document.createElement('canvas').toDataURL());
+    await dispatch({phase:'scanning',busy:true,scan:{done:8,successful:7,missing:1,total:35,rows:5,columns:7},
+      frame:src,scan_preview:{source:'mock',src}});
+    assert.equal(await page.locator('.work img[data-camera-frame]').count(),0);
+    await dispatch({scan_preview:{source:'camera',src}});
+    await visible(page.locator('.work img[data-camera-source="camera"]'));
+    await visible(page.locator('.scan-grid'));
+    await visible(page.locator('.work-scanning-controls [data-action="stop"]'));
+    assert.equal(await page.locator('.scan-grid .visited').count(),8);
+    assert.equal(await page.locator('.scan-grid i').nth(12).getAttribute('class'),'current');
+    await page.evaluate(()=>document.querySelector('mcv-shell').events.onerror());
+    assert.equal(await page.locator('.work img[data-camera-frame]').count(),0);
+    assert.match(await page.locator('.work .stage-caption').innerText(),/连接中断/);
+    await dispatch({...prepared,busy:true,scan_focus:active,scan:null,scan_preview:null,frame:null});
     await page.locator('#header [data-logo]').tap();
     await page.locator('mcv-home').waitFor();
     assert.equal(actions.filter(a=>a.intent==='stop').length,4);

@@ -77,7 +77,7 @@ def reply():
             active = any((bridge.state.get(key) or {}).get('scope') == 'autofocus'
                          and bridge.state[key].get('status') in ('positioning','focusing')
                          for key in ('scan_focus', 'target_focus'))
-            if request and request['kind']=='motion' and not active and request.get('scope')!='autofocus' and request['id'] not in seen:
+            if request and request['kind']=='motion' and not active and request.get('scope') not in ('autofocus','scan','calibration') and bridge.state['phase']!='scanning' and request['id'] not in seen:
                 seen.add(request['id'])
                 send(bridge,'confirm',{'id':request['id'],'answer':True})
             bridge.changed.wait(.01)
@@ -122,7 +122,7 @@ async function start() {
   output=createInterface({input:child.stdout})[Symbol.asyncIterator]();
   const {value:url}=await output.next();
   assert.match(url,/^http:\/\/127\.0\.0\.1:\d+$/);
-  page=await browser.newPage({viewport:{width:1280,height:800},locale:'zh-CN'});
+  page=await browser.newPage({viewport:{width:1280,height:800},locale:'zh-CN',hasTouch:process.argv.includes('--calibration')});
   page.setDefaultTimeout(5500);
   page.on('pageerror',error=>{console.error('pageerror',error.message);errors.push(error.message)});
   page.on('response',async r=>{
@@ -232,6 +232,35 @@ async function scan(fail=false,low=false) {
     await field('detect').first().waitFor();
     assert.ok(await page.locator('.work .audit [data-scan-footprint]').count());
     await click('扫描 3×3 mm');
+  }
+  if(!fail){
+    const modal=page.getByRole('dialog',{name:'授权本次扫描？'});
+    await modal.waitFor();
+    assert.equal((await state()).confirmation.scope,'scan');
+    assert.ok(await modal.getByRole('button',{name:'停止',exact:true}).isEnabled());
+    await modal.getByRole('button',{name:'确认本次扫描',exact:true}).click();
+    await modal.waitFor({state:'hidden'});
+    console.log('OK one operator confirmation for scan');
+    await page.locator('.scan-route').waitFor();
+    const stream=page.locator('img[data-camera-source="mock"]');
+    await stream.waitFor();
+    const first=await stream.getAttribute('src');
+    assert.match(first,/^data:image\/jpeg/);
+    await page.waitForFunction(initial=>{
+      const next=document.querySelector('.work img[data-camera-source="mock"]')?.getAttribute('src');
+      return next&&next!==initial;
+    },first);
+    assert.equal(await page.locator('.scan-route .scan-grid').count(),1);
+    if(!low && !legacy){
+      for(const [width,height] of [[800,480],[1920,1080]]){
+        await page.setViewportSize({width,height});
+        await shot(width+'x'+height+'-scan-live');
+        assert.ok(await page.locator('.scan-grid').isVisible());
+        assert.ok(await stream.isVisible());
+      }
+      await page.setViewportSize({width:1280,height:800});
+    }else await shot('scan-live');
+    console.log('OK distinct scan preview frames');
   }
   if (fail) {
     await wait(()=>document.querySelector('mcv-shell').state.scan?.status==='failed');
@@ -351,6 +380,7 @@ async function maintenance() {
   await page.locator('#modal input').fill(pin);
   await field('pin.submit').click();
   await click('XY 标定');
+  await click('离线导入');
   for (const cmd of ['faint','normal']) {
     child.stdin.write(cmd+'\n');
     assert.equal((await output.next()).value,'imported');
@@ -366,9 +396,89 @@ async function maintenance() {
     await shot('maintenance-'+cmd);
   }
   await page.locator('.six-cal [data-action="overlay.close"]').click();
+  await click('退出标定');
+}
+async function calibrationWizard(){
+  // Real Bridge, Mock camera and board. Normal jog establishes the available Z window.
+  if(!await page.locator('.work-mock-scan').count())await click('MOCK 全流程');
+  await page.locator('.work .stage [data-action="camera.open"]').click();
+  await wait(()=>document.querySelector('mcv-shell').state.camera);
+  await click('人工归零');
+  await page.locator('#modal mcv-confirm button.primary').click();
+  await wait(()=>!document.querySelector('mcv-shell').state.busy);
+  await arm();
+  assert.ok(await page.evaluate(()=>document.querySelector('mcv-shell').send('jog',{direction:'UP',steps:500})));
+  await wait(()=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.focus_requirements.z_window_ready});
+  await page.locator('[data-logo]').hover();
+  await page.mouse.down();
+  await page.locator('#modal input').waitFor();
+  await page.mouse.up();
+  await page.locator('#modal input').fill(pin);
+  await field('pin.submit').click();
+  await click('XY 标定');
+  const book=page.locator('.cal-work');
+  const shotBoth=async label=>{
+    for(const [width,height] of [[800,480],[1920,1080]]){
+      await page.setViewportSize({width,height});
+      await shot(width+'x'+height+'-'+label);
+      assert.deepEqual(await book.evaluate(host=>[...host.querySelectorAll('header,footer,.cal-stage,.cal-controls,button:not(.text-button)')].flatMap(n=>{
+        const r=n.getBoundingClientRect();
+        return r.width>0&&(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<0||n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+2)?[[n.tagName,n.textContent.slice(0,18),n.scrollWidth,n.clientWidth,n.scrollHeight,n.clientHeight]]:[];
+      })),[]);
+    }
+    await page.setViewportSize({width:800,height:480});
+  };
+  await page.setViewportSize({width:800,height:480});
+  for(const [i,name] of ['MCV','M1'].entries()){
+    await field('cal.edit').nth(i).tap();
+    for(const k of name)await page.locator('#modal').getByRole('button',{name:k,exact:true}).tap();
+    await click('确定');
+  }
+  await click('10 µm');
+  await shotBoth('prepare');
+  await click('去对焦');
+  await shotBoth('focus-ready');
+  await click('自动对焦');
+  await authorizeFocus();
+  await book.locator('[data-focus-latest]').waitFor();
+  await page.waitForFunction(()=>document.querySelectorAll('.cal-work .focus-plot circle').length>=8);
+  await shot('focus-live');
+  await wait(()=>!document.querySelector('mcv-shell').state.busy);
+  assert.equal((await state()).calibration_focus,true);
+  assert.equal((await state()).scan_focus.status,'focused');
+  await click('准备 X 轴');
+  for(const axis of ['X','Y']){
+    await page.getByRole('button',{name:'采集 '+axis+' 轴',exact:true}).waitFor();
+    await shotBoth('plan-'+axis);
+    await click('采集 '+axis+' 轴');
+    const dialog=page.getByRole('dialog',{name:'授权本轴标定？'});
+    await dialog.waitFor();
+    assert.equal((await state()).confirmation.scope,'calibration');
+    await shot('authorize-'+axis);
+    await dialog.getByRole('button',{name:'确认本轴标定'}).tap();
+    await dialog.waitFor({state:'hidden'});
+    await wait(()=>!document.querySelector('mcv-shell').state.busy);
+    const cal=(await state()).calibration;
+    assert.equal(cal.wizard.status,axis==='X'?'x_done':'verified',JSON.stringify(cal.wizard));
+    console.log('OK',axis,cal.wizard.status,'frames',cal.wizard.frames,'verification',cal.wizard.verification[axis.toLowerCase()].relative_error);
+    await click(axis==='X'?'去 Y 轴':'复核结果');
+  }
+  await book.locator('.cal-comparison table').waitFor();
+  await shotBoth('verify');
+  assert.equal((await state()).armed,false);
+  assert.equal((await state()).calibration.candidate.source,'synthetic');
+  assert.equal(await field('calibration.approve').count(),0);
+  await click('退出标定');
+  await book.waitFor({state:'hidden'});
+  const end=await state();
+  assert.ok(!end.calibration?.wizard&&!end.scan_focus&&!end.calibration_focus&&!end.armed);
+  assert.deepEqual(errors,[]);
+  console.log('OK no calibration consent or focus after exit');
 }
 try {
   await start();
+  if(process.argv.includes('--calibration'))await calibrationWizard();
+  else {
   await scan();
   await click('← 扫描与对照');
   await step(legacy?1:2);
@@ -471,6 +581,7 @@ try {
     failedStatus:true,failedCaption:true,stopFullyVisible:true
   })));
   assert.deepEqual(errors,[]);
+  }
 } catch (error) {
   if (page&&!page.isClosed()) {
     console.error((await state()).logs.slice(-5));

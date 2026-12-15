@@ -109,7 +109,9 @@ function realControls(s) {
     '<div class="row" role="group" aria-label="X 轴微调">'+xyButtons('x')+'</div>'+
     '<div class="row" role="group" aria-label="Y 轴微调">'+xyButtons('y')+'</div>'+
     '<div class="row" role="group" aria-label="Z 轴微调">'+zButtons+'</div>'+
-    '<p class="muted">每次 XY '+xySteps+' 步'+(s.steps_per_mm>0?'（'+(xySteps/s.steps_per_mm).toFixed(3)+' mm）':'')+
+    '<p class="muted">每次 XY '+xySteps+' 步'+(s.steps_per_mm>0?'（'+(s.y_steps_per_mm&&s.y_steps_per_mm!==s.steps_per_mm
+      ?'X '+(xySteps/s.steps_per_mm).toFixed(3)+' / Y '+(xySteps/s.y_steps_per_mm).toFixed(3)
+      :(xySteps/s.steps_per_mm).toFixed(3))+' mm）':'')+
     '，Z '+zSteps+' 步'+(s.z_steps_per_mm>0?'（'+(zSteps/s.z_steps_per_mm).toFixed(3)+' mm）':'')+'。实际位置无信号。</p>'+
     (!zKnown?'<p class="muted">Z 位置未知，请先确认最低点并归零。</p>':'')+lastMove(a)+'</section>';
 }
