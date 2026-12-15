@@ -47,7 +47,7 @@ def _load(path: Path):
         raise ValueError("expected geometry and calibration objects")
     calibration_keys = {"field_width_mm", "field_height_mm", "frame_width_px", "frame_height_px",
                         "pixel_pitch_mm", "steps_per_mm"}
-    if (set(cal) != calibration_keys
+    if (set(cal) - {"y_steps_per_mm", "y_pixel_pitch_mm"} != calibration_keys
             or any(type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in cal.values())
             or manifest.get("evidence") not in ("real_scan", "mock_scan")
             or any(type(manifest.get(key)) is not bool for key in ("stopped", "aborted"))

@@ -1,8 +1,9 @@
-"""Worker-local consent for one autofocus attempt. Never supplied by the web client."""
+"""Worker-local consent for one bounded motion plan. Never supplied by the web client."""
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from secrets import token_hex
+from typing import Callable
 
 _segment = ContextVar("autofocus_segment", default=None)
 
@@ -17,21 +18,26 @@ class FocusRun:
     origin: object
     lines: list[str]
     run_id: str = field(default_factory=lambda: token_hex(12))
+    scope: str = "autofocus"
+    permit: Callable[[], bool] | None = None
     approved: bool = False
     prompted: bool = False
     count: int = 0
 
     def __post_init__(self):
+        if self.scope not in ("autofocus", "scan", "calibration"):
+            raise ValueError("Unknown motion plan")
         self.grant = self.controller.session_grant
         self.expected = self.origin
 
     def valid(self):
-        return self.grant is not None and self.grant == self.controller.session_grant
+        return (self.grant is not None and self.grant == self.controller.session_grant
+                and (self.permit is None or self.permit() is True))
 
     @contextmanager
     def segment(self):
         # Only the synchronous planner -> jog call may use this consent.
-        # Ordinary jogs, fixed-height positioning, captures and scans stay outside.
+        # Ordinary jogs and fixed-height positioning stay outside.
         if active_focus() is not None or not self.valid():
             raise PermissionError("JOG_AUTHORIZATION_REVOKED")
         self.count += 1
@@ -46,7 +52,7 @@ class FocusRun:
             raise PermissionError("POSITION_CHANGED")
         if not self.prompted:
             self.prompted = True
-            self.approved = dialog._ask("motion", self.lines, scope="autofocus") is True
+            self.approved = dialog._ask("motion", self.lines, scope=self.scope) is True
         if not self.approved or not self.valid():
             return False
         if self.controller.get_position() != self.expected:
@@ -54,6 +60,9 @@ class FocusRun:
         return True
 
     def audit(self):
+        if self.scope != "autofocus":
+            return dict(authorization=self.scope + "_run", run_id=self.run_id,
+                        segment=self.count, run_approved=self.approved)
         return dict(authorization="autofocus_run", focus_run_id=self.run_id,
                     focus_segment=self.count, run_approved=self.approved)
 

@@ -56,6 +56,8 @@ class ScanPlan:
     column_offsets_px: tuple[int, ...]
     row_offsets_px: tuple[int, ...]
     tiles: tuple[ScanTile, ...]
+    y_steps_per_mm: float | None = None
+    y_pixel_pitch_mm: float | None = None
 
     @property
     def rows(self) -> int:
@@ -117,6 +119,8 @@ def plan_scan(
     frame_width_px: int = FRAME_WIDTH_PX,
     frame_height_px: int = FRAME_HEIGHT_PX,
     pixel_pitch_mm: float = PIXEL_PITCH_MM,
+    y_steps_per_mm: float | None = None,
+    y_pixel_pitch_mm: float | None = None,
 ) -> ScanPlan:
     """Place serpentine tile centers from the origin through the inclusive bounds."""
     width_mm = _positive(width_mm, "width_mm")
@@ -135,13 +139,15 @@ def plan_scan(
     stride_x_mm = field_width_mm * (1 - overlap)
     stride_y_mm = field_height_mm * (1 - overlap)
     x_steps = _axis_steps(width_mm, stride_x_mm, steps_per_mm)
-    y_steps = _axis_steps(height_mm, stride_y_mm, steps_per_mm)
+    y_scale = steps_per_mm if y_steps_per_mm is None else _positive(y_steps_per_mm, "y_steps_per_mm")
+    y_pitch = pixel_pitch_mm if y_pixel_pitch_mm is None else _positive(y_pixel_pitch_mm, "y_pixel_pitch_mm")
+    y_steps = _axis_steps(height_mm, stride_y_mm, y_scale)
     x_mm = tuple(steps / steps_per_mm for steps in x_steps)
-    y_mm = tuple(steps / steps_per_mm for steps in y_steps)
+    y_mm = tuple(steps / y_scale for steps in y_steps)
     # Each center is derived independently from its pulse coordinate, so
     # quantization cannot accumulate across rows or change when reversing.
     x_px = tuple(round(value / pixel_pitch_mm) for value in x_mm)
-    y_px = tuple(round(value / pixel_pitch_mm) for value in y_mm)
+    y_px = tuple(round(value / y_pitch) for value in y_mm)
     if len(set(x_px)) != len(x_px) or len(set(y_px)) != len(y_px):
         raise ValueError("Scan centers have duplicate pixel locations after quantization")
 
@@ -153,7 +159,7 @@ def plan_scan(
                                   x_mm[column], y_mm[row], x_px[column], top))
     return ScanPlan(width_mm, height_mm, overlap, steps_per_mm, field_width_mm, field_height_mm,
                     frame_width_px, frame_height_px, pixel_pitch_mm, stride_x_mm, stride_y_mm,
-                    x_px, y_px, tuple(tiles))
+                    x_px, y_px, tuple(tiles), y_steps_per_mm, y_pixel_pitch_mm)
 
 
 def parse_xy_travel_box_steps(raw) -> tuple[int, int, int, int] | None:
@@ -185,12 +191,13 @@ def scan_footprint(
     x_signed_steps = x_max_offset if x_direction >= 0 else x_min_offset
     y_signed_steps = y_max_offset if y_direction >= 0 else y_min_offset
     x_span_mm = round(abs(x_signed_steps) / plan.steps_per_mm, 2)
-    y_span_mm = round(abs(y_signed_steps) / plan.steps_per_mm, 2)
+    y_span_mm = round(abs(y_signed_steps) / (plan.y_steps_per_mm or plan.steps_per_mm), 2)
     x_dir_label = "+X" if x_direction >= 0 else "−X"
     y_dir_label = "+Y" if y_direction >= 0 else "−Y"
     footprint = {
         "tile_count": plan.total,
         "steps_per_mm": _xy_scale.scale_number(plan.steps_per_mm),
+        **({"y_steps_per_mm": plan.y_steps_per_mm} if plan.y_steps_per_mm else {}),
         "x_direction": x_direction,
         "y_direction": y_direction,
         "x_dir_label": x_dir_label,
@@ -464,13 +471,14 @@ def execute_scan(
     uncovered, preview_width, preview_height = _write_panorama(plan, sources, panorama_path, preview_path)
     stopped = stopped or is_cancelled()
     pitch = plan.pixel_pitch_mm
+    y_pitch = plan.y_pixel_pitch_mm or pitch
     manifest = {
         "schema": "mcv_xy_scan_v1",
         "evidence": evidence,
         "physical_effect_verified": physical_effect_verified is True and evidence == "real_scan" and bool(sources),
         "requested_range_mm": {"width": plan.width_mm, "height": plan.height_mm},
-        "range_mm": {"width": plan.width_px * pitch, "height": plan.height_px * pitch},
-        "canvas_origin_mm": {"x": -plan.frame_width_px * pitch / 2, "y": -plan.frame_height_px * pitch / 2},
+        "range_mm": {"width": plan.width_px * pitch, "height": plan.height_px * y_pitch},
+        "canvas_origin_mm": {"x": -plan.frame_width_px * pitch / 2, "y": -plan.frame_height_px * y_pitch / 2},
         "coordinate_system": "全图坐标 mm · 原点 = 拼接影像左上角 · X 向右 / Y 向下",
         "width_px": plan.width_px,
         "height_px": plan.height_px,
@@ -481,7 +489,9 @@ def execute_scan(
                  "overlap": plan.overlap, "stride_mm": {"x": plan.stride_x_mm, "y": plan.stride_y_mm}},
         "calibration": {"field_width_mm": plan.field_width_mm, "field_height_mm": plan.field_height_mm,
                         "frame_width_px": plan.frame_width_px, "frame_height_px": plan.frame_height_px,
-                        "pixel_pitch_mm": pitch, "steps_per_mm": plan.steps_per_mm},
+                        "pixel_pitch_mm": pitch, "steps_per_mm": plan.steps_per_mm,
+                        **({"y_steps_per_mm": plan.y_steps_per_mm} if plan.y_steps_per_mm else {}),
+                        **({"y_pixel_pitch_mm": plan.y_pixel_pitch_mm} if plan.y_pixel_pitch_mm else {})},
         "footprint": scan_footprint(plan),
         "frame_count": len(sources),
         "attempted_count": attempted,

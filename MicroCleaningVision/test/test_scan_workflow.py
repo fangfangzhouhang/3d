@@ -79,7 +79,7 @@ def test_scan_real_bridge_then_shape_review(tmp_path, monkeypatch):
         send(bridge, "detect", {"size_mm": 3})
         state, confirmations = answer_until_idle(bridge)
         assert state["phase"] == "review"
-        assert len(confirmations) == plan.total - 1
+        assert len(confirmations) == 1
         assert sum(line == b"ARM\r\n" for line in board.writes) == plan.total - 1
         assert state["targets"] == []
         assert camera.samples == plan.total == 35

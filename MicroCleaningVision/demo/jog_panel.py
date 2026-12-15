@@ -225,7 +225,8 @@ def _axis_text(steps: int, direction: str, axis: str, scale: float) -> str:
     return f"{axis} 轴{way} {steps:,} 步（≈{_xy_scale.format_jog_distance(steps, scale)}）"
 
 
-def plan_display_lines(request, plan: dict, *, xy_steps_per_mm: float | None = None) -> list[str]:
+def plan_display_lines(request, plan: dict, *, xy_steps_per_mm: float | None = None,
+                       y_steps_per_mm: float | None = None) -> list[str]:
     """确认弹窗展示行：方向/步数/毫米/位置前→后，全部来自 request 与 plan。"""
     scale = (_xy_scale.xy_steps_per_mm() if xy_steps_per_mm is None
              else _xy_scale.validate_steps_per_mm(xy_steps_per_mm))
@@ -239,7 +240,7 @@ def plan_display_lines(request, plan: dict, *, xy_steps_per_mm: float | None = N
         else:
             dx, dy = parse_movexy_line(line)
             lines.append(_axis_text(abs(dx), "FWD" if dx >= 0 else "REV", "X", scale))
-            lines.append(_axis_text(abs(dy), "FWD" if dy >= 0 else "REV", "Y", scale))
+            lines.append(_axis_text(abs(dy), "FWD" if dy >= 0 else "REV", "Y", y_steps_per_mm or scale))
     before, after = plan.get("position_before"), plan.get("position_after")
     if before is not None and after is not None:
         lines.append(
@@ -262,6 +263,7 @@ class JogConfirmBridge:
 
     def __init__(self, timeout: float = CONFIRM_TIMEOUT_SECONDS) -> None:
         self.xy_display_scale: float | None = None
+        self.y_display_scale: float | None = None
         self.xy_scale_warning: str | None = None
         self.timeout = float(timeout)
         self.cancel_event = threading.Event()
@@ -275,7 +277,8 @@ class JogConfirmBridge:
 
     # ---- worker 线程侧 ----
     def motion_lines(self, request, plan: dict) -> list[str]:
-        lines = plan_display_lines(request, plan, xy_steps_per_mm=self.xy_display_scale)
+        lines = plan_display_lines(request, plan, xy_steps_per_mm=self.xy_display_scale,
+                                   y_steps_per_mm=self.y_display_scale)
         if self.xy_scale_warning:
             lines.insert(0, self.xy_scale_warning)
         return lines
