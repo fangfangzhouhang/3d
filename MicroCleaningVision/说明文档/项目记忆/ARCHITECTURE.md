@@ -1,6 +1,10 @@
 # ARCHITECTURE｜整个系统怎么工作
 
-## 2026-12-15 · 自动对焦整次授权
+## 2026-12-15 · 标定与扫描集成
+
+触屏由 webui/calibration-workflow.js 管理标定页，桥串行调度 demo/calibration_wizard.py 采集与 demo/xy_profile.py 版本切换。demo/focus_run.py 把人工同意限定在当前规划内的同步点动。相机所有者线程提供缓存预览，取证另取全分辨率新帧。独立 HTTP 退出由 demo/kiosk_exit.py 处理，受管退出由 tools/kiosk/launcher.py 核验本实例。见[集成交付](../../../acceptance/loop-1215/DELIVERY.md)。
+
+## 2026-12-15 · 自动对焦整次授权（上一版）
 
 桥为每次尝试创建 FocusRun，绑定已有武装会话代次和位置参考。同步点动期间才传入授权，客户端不能提交常开许可。每段仍经原执行器。BUSY 中停止、撤防或超时通过当前连接发 STOP。对焦段不会自动续期。
 

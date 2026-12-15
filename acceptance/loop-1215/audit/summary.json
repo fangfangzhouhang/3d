@@ -1,0 +1,293 @@
+{
+  "evidence": "offline_only",
+  "physical_devices": false,
+  "synthetic_frames": true,
+  "source_sha256_lf": {
+    "replay.py": "95036a1d36014c1b08e6feb5efba48195b33bc1c79ddfd121fdfcdc9aeb1551b",
+    "checks.py": "f5c32f3f2295e35925d5cb8b1443b0a3f5c506ebce1fc311ac3d6b80389eb60e",
+    "screen.cjs": "8c4645f3190d9854cbfe5d637654ba49b842767b56f7001b331619a7f05514c3"
+  },
+  "bridge": {
+    "passed": 33,
+    "ok": true,
+    "cases": {
+      "test_isolation_after_bad_focus": {
+        "outcome": "passed"
+      },
+      "test_isolation_after_both_axes": {
+        "outcome": "passed"
+      },
+      "test_calibration_guard[expired]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[new_session]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[bounds]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[signal]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[bounds_arm]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[signal_arm]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[focus_arm]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[direction_arm]": {
+        "outcome": "passed",
+        "moves": 0
+      },
+      "test_calibration_guard[second_arm]": {
+        "outcome": "passed",
+        "moves": 1
+      },
+      "test_axes_and_synthetic_rejection": {
+        "outcome": "passed",
+        "x_prompts": 1,
+        "x_moves": 9,
+        "x_arms": 9,
+        "y_prompts": 1,
+        "y_moves": 9,
+        "y_arms": 9
+      },
+      "test_profile[validation]": {
+        "outcome": "passed"
+      },
+      "test_profile[deleted_frame]": {
+        "outcome": "passed"
+      },
+      "test_profile[primary]": {
+        "outcome": "passed"
+      },
+      "test_profile[settings]": {
+        "outcome": "passed"
+      },
+      "test_profile[rollback]": {
+        "outcome": "passed"
+      },
+      "test_scan[first_frame]": {
+        "outcome": "passed",
+        "prompts": 0,
+        "moves": 0,
+        "captures": 1,
+        "arms": 0
+      },
+      "test_scan[upper]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 1,
+        "captures": 2,
+        "arms": 2
+      },
+      "test_scan[position]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 0,
+        "captures": 1,
+        "arms": 0
+      },
+      "test_scan[supply]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 1,
+        "captures": 2,
+        "arms": 2
+      },
+      "test_scan[bounds]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 0,
+        "captures": 1,
+        "arms": 0
+      },
+      "test_scan[stop]": {
+        "outcome": "passed",
+        "prompts": 0,
+        "moves": 0,
+        "captures": 1,
+        "arms": 0
+      },
+      "test_scan[normal]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 34,
+        "captures": 35,
+        "arms": 34
+      },
+      "test_scan[signal_arm]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 0,
+        "captures": 1,
+        "arms": 1
+      },
+      "test_scan[second_arm]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 1,
+        "captures": 2,
+        "arms": 2
+      },
+      "test_scan[bounds_arm]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 0,
+        "captures": 1,
+        "arms": 1
+      },
+      "test_scan[signal]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 0,
+        "captures": 1,
+        "arms": 0
+      },
+      "test_scan[mode_arm]": {
+        "outcome": "passed",
+        "prompts": 1,
+        "moves": 0,
+        "captures": 1,
+        "arms": 1
+      },
+      "test_preflight_change[camera]": {
+        "outcome": "passed",
+        "moves": 0,
+        "prompts": 0
+      },
+      "test_preflight_change[power]": {
+        "outcome": "passed",
+        "moves": 0,
+        "prompts": 0
+      },
+      "test_preflight_change[mode]": {
+        "outcome": "passed",
+        "moves": 0,
+        "prompts": 0
+      },
+      "test_preflight_change[bounds]": {
+        "outcome": "passed",
+        "moves": 0,
+        "prompts": 0
+      }
+    }
+  },
+  "browser": {
+    "ok": true,
+    "sizes": [
+      {
+        "width": 800,
+        "height": 480,
+        "chart": [
+          [
+            1,
+            3,
+            241,
+            380
+          ],
+          [
+            2,
+            18,
+            241,
+            380
+          ],
+          [
+            3,
+            29,
+            241,
+            380
+          ],
+          [
+            4,
+            29,
+            241,
+            380
+          ],
+          [
+            5,
+            32,
+            241,
+            380
+          ],
+          [
+            6,
+            32,
+            241,
+            380
+          ],
+          [
+            7,
+            32,
+            241,
+            380
+          ]
+        ],
+        "peak_positions": 4,
+        "scan_frames": 2,
+        "missing_mock_not_labeled": true
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "chart": [
+          [
+            1,
+            3,
+            550,
+            726
+          ],
+          [
+            2,
+            18,
+            550,
+            726
+          ],
+          [
+            3,
+            29,
+            550,
+            726
+          ],
+          [
+            4,
+            29,
+            550,
+            726
+          ],
+          [
+            5,
+            32,
+            550,
+            726
+          ],
+          [
+            6,
+            32,
+            550,
+            726
+          ],
+          [
+            7,
+            32,
+            550,
+            726
+          ]
+        ],
+        "peak_positions": 4,
+        "scan_frames": 2,
+        "missing_mock_not_labeled": true
+      }
+    ]
+  }
+}

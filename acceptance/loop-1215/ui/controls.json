@@ -1,0 +1,41 @@
+{
+  "base": "b6f9e86d70d8783d29a7b8b30d9b0ccb87e751b6",
+  "source": "index",
+  "source_sha256": "9e574837c4ebd8c198be18292af017c7d5d67aaf082cf94684b7a75c51df7dc4",
+  "started": "2026-12-15T14:40:39.024325+00:00",
+  "part": "browser",
+  "hardware": "NOT_PERFORMED",
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "guard_sha256": "46232b29477fa31f59a491837bab0ed72351c926b60c424f4279cf56967da44b",
+  "runs": [
+    {
+      "name": "browser.tap",
+      "argv": [
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "webui/qa/test-z-soft-limit.mjs",
+        "webui/qa/test-live-fullscreen.mjs",
+        "webui/qa/test-real-jog-console.mjs",
+        "webui/qa/test-ui-merge-live.mjs",
+        "webui/qa/test-scale-scan-nav.mjs",
+        "webui/qa/test-touch-knob.mjs",
+        "webui/qa/test-touch-knob-bridge.mjs"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "sha256": "878f5c0fa2ed8053b54d1b5499dc8ca21478cd5548e9a3c68d76f31e7f985f71",
+      "tests": 48,
+      "pass": 48,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "node": "v24.15.0",
+  "playwright": "1.62.1",
+  "browser": "chrome.exe",
+  "completed": "2026-12-15T14:44:03.729955+00:00",
+  "status": "passed"
+}

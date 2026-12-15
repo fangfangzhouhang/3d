@@ -1,0 +1,19 @@
+{
+  "application": "b6f9e86d70d8783d29a7b8b30d9b0ccb87e751b6",
+  "hardware": "NOT_PERFORMED",
+  "passed": 8,
+  "skipped": 0,
+  "errors": 0,
+  "failures": 0,
+  "seconds": 5.475,
+  "cases": [
+    "test_external_pair[x_wrong]",
+    "test_external_pair[y_wrong]",
+    "test_external_pair[correct]",
+    "test_expired_then_busy_then_exit",
+    "test_managed_browser_close_error[code1]",
+    "test_managed_browser_close_error[timeout]",
+    "test_managed_browser_close_error[lives]",
+    "test_managed_browser_close_error[closed]"
+  ]
+}

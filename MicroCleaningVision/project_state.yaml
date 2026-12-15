@@ -1,6 +1,25 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
 updated_at: 2026-12-15
+kiosk_loop_20261215:
+  branch: integration/kiosk-loop-20261215
+  base_commit: 31b454be70e52b61bb4de90e4b07102e1b676f7a
+  application_commit: b6f9e86d70d8783d29a7b8b30d9b0ccb87e751b6
+  evidence: acceptance/loop-1215/DELIVERY.md
+  handoff: acceptance/loop-1215/DEPLOY-MUSE.md
+  flow: [focus_at_start, scan_fixed_z, annotate, adjust, simulated_recheck, report]
+  consent: {autofocus: per_attempt, scan: per_run, calibration: per_axis}
+  safety_recheck: every_segment
+  calibration: {focus: dedicated, fitting_sweeps: 2, validation_sweeps: 1, activation: explicit, rollback: explicit}
+  measurements: open_loop
+  firmware_changed: false
+  muse_acceptance: pending
+  field_validation: NOT_PERFORMED
+  deployment: NOT_PERFORMED
+  merged_main: false
+  offline_python: {modules: 38, passed: 689, subtests: 110}
+  offline_browser: {intercepted_entries: 7, controls_entries: 48, mock_workflows: 3}
+  independent_offline_cases: [33, 8]
 autofocus_run_20261215:
   branch: feat/autofocus-run-authorization-20261215
   base_commit: 4d4da3623d7668d1587b06564af96a61ea4d3b57

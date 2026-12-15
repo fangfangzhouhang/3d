@@ -1,0 +1,140 @@
+{
+  "baseline": "31b454be70e52b61bb4de90e4b07102e1b676f7a",
+  "counts": {
+    "production": {
+      "files": 24,
+      "added": 1601,
+      "deleted": 154,
+      "paths": [
+        "MicroCleaningVision/demo/calibration_wizard.py",
+        "MicroCleaningVision/demo/focus_run.py",
+        "MicroCleaningVision/demo/jog_panel.py",
+        "MicroCleaningVision/demo/kiosk_evidence.py",
+        "MicroCleaningVision/demo/kiosk_exit.py",
+        "MicroCleaningVision/demo/manual_jog.py",
+        "MicroCleaningVision/demo/motion_mode.py",
+        "MicroCleaningVision/demo/stitch_alignment.py",
+        "MicroCleaningVision/demo/web_bridge.py",
+        "MicroCleaningVision/demo/xy_profile.py",
+        "MicroCleaningVision/demo/xy_scan.py",
+        "MicroCleaningVision/microcleaning/vision/xy_calibration.py",
+        "MicroCleaningVision/tools/kiosk/launcher.py",
+        "MicroCleaningVision/webui/adjust.js",
+        "MicroCleaningVision/webui/app.js",
+        "MicroCleaningVision/webui/calibration-workflow.css",
+        "MicroCleaningVision/webui/calibration-workflow.js",
+        "MicroCleaningVision/webui/camera-view.js",
+        "MicroCleaningVision/webui/components.js",
+        "MicroCleaningVision/webui/index.html",
+        "MicroCleaningVision/webui/manual-control.js",
+        "MicroCleaningVision/webui/pages.js",
+        "MicroCleaningVision/webui/six-step.js",
+        "MicroCleaningVision/webui/styles.css"
+      ]
+    },
+    "documentation": {
+      "files": 20,
+      "added": 361,
+      "deleted": 23,
+      "paths": [
+        "MicroCleaningVision/project_state.yaml",
+        "MicroCleaningVision/说明文档/总流程说明/团队总流程与输入输出.md",
+        "MicroCleaningVision/说明文档/进度记录/实时进度记录.md",
+        "MicroCleaningVision/说明文档/进度记录/提交与拉取日志.md",
+        "MicroCleaningVision/说明文档/项目记忆/ARCHITECTURE.md",
+        "MicroCleaningVision/说明文档/项目记忆/DECISIONS.md",
+        "MicroCleaningVision/说明文档/项目记忆/EXPERIMENTS.md",
+        "MicroCleaningVision/说明文档/项目记忆/INTERFACES.md",
+        "MicroCleaningVision/说明文档/项目记忆/PROJECT.md",
+        "MicroCleaningVision/说明文档/项目记忆/ROADMAP.md",
+        "acceptance/loop-1215/AUDIT.md",
+        "acceptance/loop-1215/CALIBRATION.md",
+        "acceptance/loop-1215/DELIVERY.md",
+        "acceptance/loop-1215/DEPLOY-MUSE.md",
+        "acceptance/loop-1215/EXIT.md",
+        "acceptance/loop-1215/REVIEW.md",
+        "acceptance/loop-1215/ui/README.md",
+        "context/DECISIONS.md",
+        "context/HANDOFF.md",
+        "context/STATUS.md"
+      ]
+    },
+    "tests": {
+      "files": 9,
+      "added": 1125,
+      "deleted": 6,
+      "paths": [
+        "MicroCleaningVision/test/test_calibration_wizard.py",
+        "MicroCleaningVision/test/test_kiosk_exit_loop.py",
+        "MicroCleaningVision/test/test_loop_integration.py",
+        "MicroCleaningVision/test/test_motor_supply_integration.py",
+        "MicroCleaningVision/test/test_scan_workflow.py",
+        "MicroCleaningVision/test/test_workflow_end_to_end.py",
+        "MicroCleaningVision/webui/qa/six-step.mjs",
+        "MicroCleaningVision/webui/qa/test-autofocus-run.mjs",
+        "MicroCleaningVision/webui/qa/test-kiosk-loop.mjs"
+      ]
+    },
+    "replay_and_audit": {
+      "files": 6,
+      "added": 750,
+      "deleted": 0,
+      "paths": [
+        "acceptance/loop-1215/audit/checks.py",
+        "acceptance/loop-1215/audit/release_checks.py",
+        "acceptance/loop-1215/audit/replay.py",
+        "acceptance/loop-1215/audit/screen.cjs",
+        "acceptance/loop-1215/replay.py",
+        "acceptance/loop-1215/ui/replay.ps1"
+      ]
+    },
+    "results": {
+      "files": 7,
+      "added": 1359,
+      "deleted": 0,
+      "paths": [
+        "acceptance/loop-1215/audit/release.json",
+        "acceptance/loop-1215/audit/summary.json",
+        "acceptance/loop-1215/python-targets.json",
+        "acceptance/loop-1215/python.json",
+        "acceptance/loop-1215/ui/browser.json",
+        "acceptance/loop-1215/ui/controls.json",
+        "acceptance/loop-1215/ui/results.json"
+      ]
+    },
+    "screenshots": {
+      "files": 23,
+      "added": 0,
+      "deleted": 0,
+      "paths": [
+        "acceptance/loop-1215/ui/1920x1080-confirm.png",
+        "acceptance/loop-1215/ui/1920x1080-failed.png",
+        "acceptance/loop-1215/ui/1920x1080-focus-ready.png",
+        "acceptance/loop-1215/ui/1920x1080-plan-X.png",
+        "acceptance/loop-1215/ui/1920x1080-plan-Y.png",
+        "acceptance/loop-1215/ui/1920x1080-prepare.png",
+        "acceptance/loop-1215/ui/1920x1080-progress.png",
+        "acceptance/loop-1215/ui/1920x1080-scan-live.png",
+        "acceptance/loop-1215/ui/1920x1080-stopped.png",
+        "acceptance/loop-1215/ui/1920x1080-verify.png",
+        "acceptance/loop-1215/ui/800x480-confirm.png",
+        "acceptance/loop-1215/ui/800x480-failed.png",
+        "acceptance/loop-1215/ui/800x480-focus-ready.png",
+        "acceptance/loop-1215/ui/800x480-plan-X.png",
+        "acceptance/loop-1215/ui/800x480-plan-Y.png",
+        "acceptance/loop-1215/ui/800x480-prepare.png",
+        "acceptance/loop-1215/ui/800x480-progress.png",
+        "acceptance/loop-1215/ui/800x480-scan-live.png",
+        "acceptance/loop-1215/ui/800x480-stopped.png",
+        "acceptance/loop-1215/ui/800x480-verify.png",
+        "acceptance/loop-1215/ui/authorize-X.png",
+        "acceptance/loop-1215/ui/authorize-Y.png",
+        "acceptance/loop-1215/ui/focus-live.png"
+      ]
+    }
+  },
+  "excluded": [
+    "acceptance/loop-1215/changes.json",
+    "acceptance/loop-1215/SHA256SUMS"
+  ]
+}

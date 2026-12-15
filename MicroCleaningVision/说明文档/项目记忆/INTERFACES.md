@@ -1,6 +1,10 @@
 # INTERFACES｜模块之间怎样传数据
 
-## 2026-12-15 · 自动对焦整次授权
+## 2026-12-15 · 标定与扫描集成
+
+confirmation.scope 分 autofocus、scan、calibration。界面以 scan_preview 区分相机与演练帧。标定经 scan.focus 携带 calibration=true、calibration.prepare、两次 calibration.capture、calibration.approve，再以单独的 calibration.apply 或 calibration.rollback 切换。输出根下 calibration/positioning.json 按序记录定位版本，和原图、候选、复测及确认记录配套。比例分 X、Y，含步/mm 与 µm/像素，方向冲突拒绝应用。见[集成交付](../../../acceptance/loop-1215/DELIVERY.md)。
+
+## 2026-12-15 · 自动对焦整次授权（上一版）
 
 对焦确认沿用 motion 请求及其编号，另标 scope=autofocus。scan_focus 和 target_focus 提供 stage、segment、total_segments、current_z_um、best_z_um、samples。段数按当前阶段的非零移动计。回焦前显示峰值采样，回焦时显示算法选点，只有完成才显示正式焦点。供电参考失效时对焦记录另存 motion_reason，区分保护原因与底层停止结果。
 
