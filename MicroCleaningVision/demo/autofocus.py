@@ -90,8 +90,11 @@ class FocusConfig:
         # Do not combine the frozen 25 µm pitch with extra refinement sweeps:
         # their return travel alone can exhaust the frozen travel budget.
         profile = {}
-        if overrides.get("search_mode") == "adaptive":
+        if overrides.get("search_mode") in ("adaptive", "robust"):
             profile = json.loads(path.with_name("autofocus_adaptive.json").read_text(encoding="utf-8"))
+            if overrides["search_mode"] == "robust":
+                # Preserve the kiosk's full-window preflight even for a local search.
+                profile["search_half_window_um"] = defaults["search_half_window_um"]
         values = {**defaults, **profile, **overrides}
         integer_limits = ("max_samples_per_phase", "max_views", "max_xy_step_pulses", "max_xy_travel_pulses",
                           "max_refinements")
@@ -115,19 +118,22 @@ class FocusConfig:
                 raise ValueError("roi_px must be [x, y, width, height] in pixels")
             values["roi_px"] = tuple(roi)
         config = cls(**values)
+        if config.search_mode == "robust" and any(values[key] > defaults[key] for key in (
+                "search_half_window_um", "max_move_um", "max_travel_um")):
+            raise ValueError("robust search exceeds frozen motion envelope")
         if (config.score_method not in ("laplacian_variance", "tenengrad")
                 or config.approach_direction not in ("up", "down")
                 or config.calibration_status != defaults["calibration_status"]):
             raise ValueError("unsupported autofocus scoring method, approach direction or calibration status")
         # The calibrated 1 µm pulse is the resolution floor for the adaptive sweep.
-        if (config.search_mode not in ("frozen", "adaptive")
+        if (config.search_mode not in ("frozen", "adaptive", "robust")
                 or type(config.min_step_um) is not int or not 1 <= config.min_step_um <= _Z_MAX_UM
                 or any(type(v) is not int or not 1 <= v <= defaults["max_samples_per_phase"] for v in (
                     config.refinement_ratio, config.samples_across_peak,
                     config.refinement_padding_steps))
                 or min(config.refinement_ratio, config.samples_across_peak) < 2
                 or config.min_final_score_fraction > 1
-                or (config.search_mode == "adaptive" and
+                or (config.search_mode in ("adaptive", "robust") and
                     (config.min_step_um > config.fine_step_um or config.min_step_um >= config.coarse_step_um))):
             raise ValueError("invalid autofocus refinement settings")
         if not (config.settle_seconds >= 0 and 0 < config.fine_step_um <= config.coarse_step_um <= config.max_move_um
@@ -143,7 +149,7 @@ class FocusConfig:
         return config
 
 
-def score_gray(gray, config):
+def _roi(gray, config):
     if not isinstance(gray, np.ndarray) or gray.ndim != 2 or gray.dtype != np.uint8 or not gray.size:
         raise FocusSourceError("invalid_frame", "focus scoring requires an 8-bit grayscale frame")
     if config.roi_px is not None:
@@ -151,6 +157,14 @@ def score_gray(gray, config):
         if x + width > gray.shape[1] or y + height > gray.shape[0]:
             raise FocusSourceError("invalid_roi", "focus ROI is outside the frame")
         gray = gray[y:y + height, x:x + width]
+    return gray
+
+
+def score_gray(gray, config):
+    gray = _roi(gray, config)
+    if config.search_mode == "robust":
+        from demo.autofocus_robust import anchor_tiles, measure
+        return measure(gray, config, anchor_tiles(gray))["score"]
     if config.score_method == "tenengrad":
         # Mean squared gradient, averaged over the ROI so scores are independent of area.
         gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0)
@@ -269,8 +283,11 @@ class _FocusRun:
         setup.append(target)
         # Later sweeps depend on this peak. Count real segments within the
         # current stage, including setup splits but excluding zero-distance moves.
-        self.stage = "return" if phase == "focus_setup" else phase.removesuffix("_setup")
-        self.segment = self.total = 0
+        stage = "return" if phase == "focus_setup" else phase.removesuffix("_setup")
+        if self.config.search_mode != "robust" or stage != self.stage:
+            self.segment = 0
+        self.stage = stage
+        self.total = self.segment
         previous = origin
         for point in (*setup, *following):
             if abs(point - previous) > self.tolerance:
@@ -314,7 +331,7 @@ class _FocusRun:
             samples.append(self.sample(phase))
         return samples
 
-    def sample(self, phase):
+    def sample(self, phase, *, action=None):
         self.check_running()
         gray = self.source.capture_gray(self.config.settle_seconds)
         self.check_running()
@@ -322,7 +339,19 @@ class _FocusRun:
         self.check_window(position)
         if abs(position - self.position) > self.tolerance:
             raise FocusSourceError("z_position_changed", "Z changed while sampling the frame")
-        row = {"phase": phase, "z_um": position, "score": score_gray(gray, self.config)}
+        if self.config.search_mode == "robust":
+            from demo.autofocus_robust import anchor_tiles, measure
+            roi = _roi(gray, self.config)
+            if phase == "origin":
+                self.report.update(roi_shape=list(roi.shape), anchor_tiles=anchor_tiles(roi))
+            if list(roi.shape) != self.report["roi_shape"]:
+                raise FocusSourceError("invalid_frame", "the focus image dimensions changed")
+            row = dict(phase=phase, z_um=position, move_index=len(self.report["moves"]),
+                       **measure(roi, self.config, self.report["anchor_tiles"]))
+            if action:
+                row["action"] = action
+        else:
+            row = {"phase": phase, "z_um": position, "score": score_gray(gray, self.config)}
         self.report["samples"].append(row)
         self.publish()
         return row
@@ -348,7 +377,7 @@ def _peak(samples, config):
         return None, best, 0.0, "peak_at_sweep_edge"
     if len(high) != right - left + 1:
         return None, best, 0.0, "multiple_competing_peaks"
-    if config.search_mode == "adaptive":
+    if config.search_mode in ("adaptive", "robust"):
         # A narrow peak between coarse samples may fall below the high band.
         # Walk outwards from both edges. A rebound by half the peak power
         # after a valley is substantial even if its apex wasn't sampled.
@@ -420,6 +449,10 @@ def run_focus(source: FrameSource, config: FocusConfig, *, cancelled=lambda: Fal
         if cancelled():
             raise _Cancelled
         run = _FocusRun(source, config, cancelled, report, progress)
+        if config.search_mode == "robust":
+            from demo.autofocus_robust import search
+            search(run)
+            return report
         coarse = run.sweep("coarse", run.lower, run.upper, config.coarse_step_um)
         z_coarse, score, confidence, reason = _peak(coarse, config)
         report.update(peak_score=score, confidence=confidence)
@@ -470,6 +503,12 @@ def _validate_focus_curve(report, requested_z):
                    or not _Z_MIN_UM <= s["z_um"] <= _Z_MAX_UM
                    or not _numeric(s.get("score")) or s["score"] < 0 for s in samples)):
         raise ValueError("invalid recorded focus curve")
+    if config.search_mode == "robust":
+        from demo.autofocus_robust import validate
+        validate(report, requested_z, config)
+        return
+    if "recovery_target" in report or any("move_index" in s for s in samples):
+        raise ValueError("robust evidence cannot change search mode")
     expected = ["coarse", "fine"]
     if config.search_mode == "adaptive":
         refinements = report.get("refinements")
