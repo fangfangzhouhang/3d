@@ -1,0 +1,49 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [],
+  "panels": [],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "取消",
+      "rect": [
+        232,
+        361,
+        105,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "确认本次对焦",
+      "rect": [
+        347,
+        361,
+        106,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        463,
+        361,
+        105,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作台排版复核 · 离线浏览器截图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,2vw,36px);background:#101113;color:#f7f7fa;font:17px/1.55 "Microsoft YaHei",sans-serif}
+h1{font:600 clamp(21px,2vw,38px) "SimSun",serif;margin:0}header,nav,.caption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,nav{border-bottom:1px solid #43454d;padding-bottom:16px}nav{padding-block:18px;justify-content:flex-start}
+button,select{min-height:46px;font:inherit;color:inherit;border:1px solid #62656e;background:#24262e;padding:4px 15px;border-radius:8px;max-width:100%}
+select{min-width:170px}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}#slide{flex:1}#badge{color:#c5c6cf;font-size:15px}
+p{margin:16px 0;color:#d4d5dc}a{color:inherit}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+main.single{grid-template-columns:minmax(0,1fr);max-width:1300px;margin:auto}figure{margin:0;min-width:0}
+img{display:block;width:100%;height:auto;outline:1px solid #464853}figcaption{margin-bottom:10px}
+small{color:#bdbfc9;display:block;margin-top:10px}footer{border-top:1px solid #474951;margin-top:28px;padding-top:12px;color:#bdbfc9;font-size:14px}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}#slide{flex-basis:100%}}
+</style></head><body>
+<header><h1>显微清洗工作台 · 排版复核</h1><span id="badge">本机 Chrome 截图　·　模拟数据与全拦截夹具</span></header>
+<nav><button id="prev">上一页</button><select id="slide" aria-label="页面"></select><button id="next">下一页</button><select id="size" aria-label="分辨率"><option>800x480</option><option>1920x1080</option></select></nav>
+<p id="note"></p><main id="shots"></main>
+<footer>点击截图查看原尺寸，点击「尺寸记录」查看对应 JSON。页面间使用 ← → 切换。动作仅在测试环境模拟，相机测试图和合成扫描图不代表样品画质或真实显影效果。动态采集帧数、时钟和模拟数据可能不同。<a href="README.md">查看复验说明</a></footer>
+<script>
+const pages=[
+['00a-entry','演练入口','六步入口与脚本示例分组。状态和历史可展开，保留人工微调入口。'],
+['01a-origin','扫描起点','小屏把归零、武装、对焦、跳过和停止放入同一条操作栏。'],
+['01b-ready','实机样式 · 模拟就绪','测试图边框用于检查显示范围。真实相机未连接。'],
+['01c-confirm','对焦授权','确认窗口保留本次授权范围、倒计时、取消和停止。'],
+['01d-progress','对焦曲线','观察当前高度、采样峰值、最新清晰度与段数。高度横轴仍使用真实 Z 数值。'],
+['01e-finished','结果回看','曲线默认展开，重新对焦与扫描范围在下方。起点、照明与行程可按需展开。'],
+['01f-low','低置信','合成平坦画面触发低置信。跳过会留痕，不写成成功。'],
+['01g-restart','新一轮','未开相机时给出启用入口，保留未知位置提示。'],
+['01h-stop','停止后','停止后只保留停止与复位重开。软件界面不能证明机械已停稳。'],
+['02a-plan','扫描准备','保留余量警告和两种范围的计划位移，收纳次要说明，重新对焦在底栏。'],
+['02b-scan','扫描进行中','蛇形进度图与相机分栏。合成测试帧照度较暗，两版时间点可能不同。'],
+['02c-compare','拼图复查','并排核对原图与复查图。原图仍是定位依据。'],
+['02d-failed','扫描失败','显示失败原因与可用出口，不将失败当作可继续扫描。'],
+['03a-start','标点起始页','示意图帮助识别第一步，在原拼图添加人工形状。'],
+['03b-editor','形状编辑','大屏轮廓工具改为两列。画布使用相同的源坐标与统一缩放，不单独缩放轮廓。'],
+['03c-marks','目标选择','选中、已排除和修改形状分开显示。字号与点选面积随屏幕调整。'],
+['04a-locate','定位后','当前目标、高度和可用操作在同一栏。'],
+['04b-adjust','演练微调','位置、偏移与参考点同时显示。右侧为合成示意。'],
+['04c-checked','微调完成','已微调数量和去复检入口保持可见。'],
+['04d-real-adjust','实机样式 · 模拟微调','把三轴操作移到空白区，左侧保留脉冲账本、参考点和照明。实机样式由拦截夹具提供。'],
+['04e-real-confirm','实机样式 · 模拟确认','按轴对照原账本、新位置和偏移，确认修正与撤销移动均可见。'],
+['05a-ready','回位前','需要核对时可展开位置和步数，手动点动、武装、回位与人工决定同时显示。'],
+['05b-review','复检结果','保留未接泵与未核实实位提示。补喷、跳过和强制继续均在首屏。'],
+['06a-report','报告保存','小屏把摘要和原图移到文件侧，右侧显示本轮人工决定和排除项。'],
+['07a-manual','手动 · 预览暂停','演练中无有效实时帧时明确显示无信号。'],
+['07b-fullscreen','全屏','工具条独占底部。图像尺寸相应缩小，边框完整，无运动入口。'],
+['07c-manual-live','手动 · 测试图','四角白块、Z 限位、供电、武装、步数与距离来自全拦截夹具。'],
+['08-menu','维护菜单','标定与退出独立成组，缩放、工具和关闭均可直接点击。'],
+['08a-prepare','标定 · 准备','设备编号、参照物编号与格距独立录入，小屏辅助按钮高度达到 44 px。'],
+['08b-focus-ready','标定 · 对焦','画面来源移出像素区，专用对焦和手动调 Z 入口保持独立。'],
+['08c-plan-X','标定 · X 轴','核对竖放刻线、采集遍数、单程步数与行程提示。'],
+['08d-plan-Y','标定 · Y 轴','改为横放刻线，X 与 Y 仍分别授权。'],
+['08e-verify','标定 · 复核','比较旧值、候选及重复性，合成候选不能应用。'],
+['08f-apply','标定 · 核对应用','独立拦截夹具演示版本核对，未写入设备配置。'],
+['08g-applied','标定 · 恢复入口','显示模拟设备版本与恢复操作。'],
+['08h-exit','维护退出','保留窗口可能仍在与手动关闭提示，仅验证页面状态。'],
+['09a-reverse','新增 · 折返搜索','按采样方向分段连线，纵轴放大时标出上下界。横轴为 Z 高度。'],
+['09b-recover','新增 · 返回起点','分别显示当前高度、历史峰值和回位目标。'],
+['09c-verify','新增 · 回焦复核','未收到最终成功状态前显示复核进度。'],
+['09d-low-confidence','新增 · 低置信长提示','返回结果与失败原因直接显示，保留调光、重试、跳过和停止。'],
+['09e-flat','新增 · 微小波动','保留零基线，避免把极小噪声画成明显的峰。']
+];
+const $=id=>document.getElementById(id);
+pages.forEach(([code,title],index)=>$('slide').add(new Option(code.split('-')[0]+'　'+title,index)));
+function show(index){
+  const i=Math.min(pages.length-1,Math.max(0,index)),[code,title,note]=pages[i];
+  $('slide').selectedIndex=i;$('prev').disabled=i===0;$('next').disabled=i===pages.length-1;
+  $('note').textContent=note;
+  const variants=code.startsWith('09')?['after']:['before','after'];
+  $('shots').classList.toggle('single',variants.length===1);
+  $('shots').replaceChildren(...variants.map(variant=>{
+    const fig=document.createElement('figure'),stem=variant+'/'+code+'-'+$('size').value;
+    const label=variant==='before'?'改前 · 4d4bae3':'改后 · 5100f99';
+    fig.innerHTML='<figcaption class="caption"><b>'+label+'</b><a href="'+stem+'.json">尺寸记录</a></figcaption><a href="'+stem+'.png" target="_blank" rel="noopener"><img alt="'+label+' '+title+'" src="'+stem+'.png"></a>';
+    return fig;
+  }));
+}
+$('slide').onchange=$('size').onchange=()=>show($('slide').selectedIndex);
+$('prev').onclick=()=>show($('slide').selectedIndex-1);
+$('next').onclick=()=>show($('slide').selectedIndex+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+show(4);
+</script></body></html>

@@ -1,0 +1,72 @@
+{
+  "source": "operator-provided score excerpt, no image data",
+  "source_sha256": "d6aa7adb78281086c1657d67fae435f7ff427372999ae458e7dd1e3129290c55",
+  "status": "low_confidence",
+  "reason": "coarse_peak_at_sweep_edge",
+  "start_z_um": 200,
+  "search_window_um": [
+    100,
+    300
+  ],
+  "current_z_um": 300,
+  "best_z_um": 125,
+  "exposure_us": 200000,
+  "gain": 16,
+  "travel_um": 300,
+  "peak_score": 13.8,
+  "confidence": 0,
+  "samples": [
+    {
+      "phase": "coarse",
+      "z_um": 105,
+      "score": 13.4
+    },
+    {
+      "phase": "coarse",
+      "z_um": 125,
+      "score": 13.8
+    },
+    {
+      "phase": "coarse",
+      "z_um": 150,
+      "score": 12
+    },
+    {
+      "phase": "coarse",
+      "z_um": 175,
+      "score": 11.9
+    },
+    {
+      "phase": "coarse",
+      "z_um": 200,
+      "score": 11.9
+    },
+    {
+      "phase": "coarse",
+      "z_um": 225,
+      "score": 11.8
+    },
+    {
+      "phase": "coarse",
+      "z_um": 250,
+      "score": 11.8
+    },
+    {
+      "phase": "coarse",
+      "z_um": 275,
+      "score": 11.8
+    },
+    {
+      "phase": "coarse",
+      "z_um": 300,
+      "score": 11.9
+    }
+  ],
+  "settings": {
+    "coarse_step_um": 25,
+    "score_method": "laplacian_variance",
+    "search_mode": "frozen",
+    "peak_band_fraction": 0.97,
+    "min_coarse_prominence": 0.15
+  }
+}

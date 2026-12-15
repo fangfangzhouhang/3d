@@ -1,6 +1,42 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-12-15
+updated_at: 2026-12-16
+kiosk_focus_layout_20261215:
+  branch: integration/kiosk-focus-layout-20261215
+  base_commit: 4d4bae31555ceaa540dc0451566ad62359694a12
+  application_commit: 5100f995a73d6db53ea6df0d26d2407519be3d69
+  evidence: acceptance/focus-layout-1215/DELIVERY.md
+  handoff: acceptance/focus-layout-1215/MUSE.md
+  gallery: acceptance/focus-layout-1215/ui/index.html
+  field_record: {id: "6032", type: scores_only, exposure_us: 200000, gain: 16, raw_images: false, true_focus_um: null}
+  autofocus:
+    kiosk_default: robust
+    legacy_adaptive: mock_only
+    window_half_um: 100
+    max_move_um: 100
+    max_travel_um: 600
+    fresh_verification_frames: 2
+    stack_diagnostics_default: false
+    release_gate: recheck_before_publish
+    motion_permission: per_attempt_rechecked_each_segment
+    positions: open_loop
+  simulated:
+    near_hits: 20
+    near_total: 20
+    distant_hits: 2
+    distant_total: 4
+    unresolved: [far_weak, far_with_speck]
+    correct_refusals: 12
+    guards_matched: 12
+    independent_bridge_checks: 6
+    python: {modules: 23, passed: 443, subtests: 24}
+    browser: {control_entries: 48, fixture_entries: 10, mock_workflows: 3}
+    layout: {sizes: [800x480, 1920x1080], states: 41, after_screens: 82, flagged: 0}
+  firmware_changed: false
+  field_validation: NOT_PERFORMED
+  deployment: NOT_PERFORMED
+  muse_acceptance: pending
+  merged_main: false
 kiosk_loop_20261215:
   branch: integration/kiosk-loop-20261215
   base_commit: 31b454be70e52b61bb4de90e4b07102e1b676f7a

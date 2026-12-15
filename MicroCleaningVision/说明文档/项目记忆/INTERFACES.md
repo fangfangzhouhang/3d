@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-16 · 稳健对焦与触屏排版
+
+实机拒绝 workflow.adaptive=true，旧版对照只在模拟模式可选。对焦增加 activity、peak_z_um、recovery_target、recovery_z_um、recovery_verified 与 observations。峰值、回位图像复核、有效焦点分别读取。focus_save_stack 仅显式 true 时为实机保留原图，默认关。 [本轮交付与证据](../../../acceptance/focus-layout-1215/DELIVERY.md)
+
 ## 2026-12-15 · 标定与扫描集成
 
 confirmation.scope 分 autofocus、scan、calibration。界面以 scan_preview 区分相机与演练帧。标定经 scan.focus 携带 calibration=true、calibration.prepare、两次 calibration.capture、calibration.approve，再以单独的 calibration.apply 或 calibration.rollback 切换。输出根下 calibration/positioning.json 按序记录定位版本，和原图、候选、复测及确认记录配套。比例分 X、Y，含步/mm 与 µm/像素，方向冲突拒绝应用。见[集成交付](../../../acceptance/loop-1215/DELIVERY.md)。

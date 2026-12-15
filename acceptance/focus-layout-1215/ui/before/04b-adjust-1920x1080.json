@@ -1,0 +1,140 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "adjust-console",
+      "rect": [
+        10,
+        110,
+        400,
+        894
+      ]
+    },
+    {
+      "name": "adjust-frame",
+      "rect": [
+        420,
+        143.2,
+        1490,
+        836.8
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        12,
+        9,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "4 / 6\n人工微调",
+      "rect": [
+        81.5,
+        8,
+        334.4,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1658,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1744,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1830,
+        7,
+        78,
+        48
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工归零 · 以当前为参考点",
+      "rect": [
+        29,
+        665.8,
+        362,
+        48
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "滑动微调 →",
+      "rect": [
+        283.5,
+        127,
+        107.5,
+        64
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "退出微调",
+      "rect": [
+        10,
+        1014,
+        130,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "下一步：确认修正 →",
+      "rect": [
+        1690.8,
+        1014,
+        219.3,
+        56
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

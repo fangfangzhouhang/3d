@@ -1,0 +1,244 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "adjust-console",
+      "rect": [
+        10,
+        110,
+        400,
+        894
+      ]
+    },
+    {
+      "name": "adjust-frame",
+      "rect": [
+        420,
+        143.2,
+        1490,
+        860.8
+      ]
+    }
+  ],
+  "scroll": [
+    {
+      "name": "adjust-console",
+      "excess": [
+        0,
+        17
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        12,
+        9,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "4 / 6\n人工微调",
+      "rect": [
+        81.5,
+        8,
+        334.4,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实机",
+      "rect": [
+        1658,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1744,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1830,
+        7,
+        78,
+        48
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工归零 · 以当前为参考点",
+      "rect": [
+        23,
+        798.2,
+        374,
+        48
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "X−",
+      "rect": [
+        23,
+        153,
+        52.5,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "X+",
+      "rect": [
+        85.5,
+        153,
+        53,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Y−",
+      "rect": [
+        282.4,
+        153,
+        52,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Y+",
+      "rect": [
+        344.5,
+        153,
+        52.5,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Z− 下",
+      "rect": [
+        23,
+        213,
+        68.6,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Z+ 上",
+      "rect": [
+        101.6,
+        213,
+        69.1,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "−10%",
+      "rect": [
+        23,
+        951.9,
+        73,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "+10%",
+      "rect": [
+        106,
+        951.9,
+        73.5,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "关闭",
+      "rect": [
+        189.5,
+        951.9,
+        62,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "退出微调",
+      "rect": [
+        10,
+        1014,
+        130,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "下一步：确认修正 →",
+      "rect": [
+        1690.8,
+        1014,
+        219.3,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

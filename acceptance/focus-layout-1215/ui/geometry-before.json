@@ -1,0 +1,1200 @@
+{
+  "variant": "before",
+  "screens": 72,
+  "affected": 24,
+  "controls": 738,
+  "min_active_px": 32,
+  "results": [
+    {
+      "name": "00a-entry-800x480",
+      "sha256": "d2bd72bcc7b0b11258c115b48f1d18fc77f11843a8acda7d7e17574aae07133c",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [
+        {
+          "name": "rail",
+          "excess": [
+            0,
+            951
+          ]
+        },
+        {
+          "name": "card audit",
+          "excess": [
+            0,
+            60
+          ]
+        },
+        {
+          "name": "card controls",
+          "excess": [
+            0,
+            17
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 人工微调",
+        "默认滚动溢出 rail 0×951",
+        "默认滚动溢出 card audit 0×60",
+        "默认滚动溢出 card controls 0×17"
+      ]
+    },
+    {
+      "name": "00a-entry-1920x1080",
+      "sha256": "aaf36a873fddc9cfe5453431087635f0f316fd959d6d8d4e7bde7141b85f0bd8",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [
+        {
+          "name": "rail",
+          "excess": [
+            0,
+            251
+          ]
+        }
+      ],
+      "failures": [
+        "默认滚动溢出 rail 0×251"
+      ]
+    },
+    {
+      "name": "01a-origin-800x480",
+      "sha256": "71c5277b7c5c961f75f62a3bd8f749405a8646d4cada4e43063fc5be5af98bc0",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          346.7,
+          260
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01a-origin-1920x1080",
+      "sha256": "860a9b12ab822f5791fb21e53251ffa718b81bd4fd91e5f49c20ba8fa7bc85ba",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1162.7,
+          872
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01b-ready-800x480",
+      "sha256": "6ebce6ea38053c6fea9871337bb1992d93d31760c7d93d14878a4d84aaac42af",
+      "active": 14,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          390,
+          260
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01b-ready-1920x1080",
+      "sha256": "106a6b0b5b984b232b37fdf14f281a84457fa8e2017b06096ca4e3dd511e9e70",
+      "active": 14,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1308,
+          872
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01c-confirm-800x480",
+      "sha256": "979d21fd2eaa8987f82fca43ee345897ab2cb1b11ec97c57a9be70a493691f2e",
+      "active": 3,
+      "min_active_px": 46,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01c-confirm-1920x1080",
+      "sha256": "29261548d749b408f3b8602a41ad16a57f816068d24648609979cdf578ecaa41",
+      "active": 3,
+      "min_active_px": 56,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01d-progress-800x480",
+      "sha256": "cfaea49be3760b98aaae32adef70301cb3095099576a4694e541b10b18b2c398",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": [
+        272,
+        90.7
+      ],
+      "images_px": [
+        [
+          390,
+          260
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01d-progress-1920x1080",
+      "sha256": "22f2a5e31e27bf230696a3d57f948c9678abb05981ae6405f1148a1f2b9565d7",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": [
+        362,
+        120.7
+      ],
+      "images_px": [
+        [
+          1308,
+          872
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01e-finished-800x480",
+      "sha256": "13f6f634ea6277dac1490eda1a0a369f127b0cbcbc50ef17eeb37de870fb50e4",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": [
+        276,
+        92
+      ],
+      "images_px": [
+        [
+          390,
+          260
+        ]
+      ],
+      "scroll": [
+        {
+          "name": "rail",
+          "excess": [
+            0,
+            239
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 重新对焦",
+        "不可直接操作或文案截断 −10%",
+        "不可直接操作或文案截断 +10%",
+        "不可直接操作或文案截断 关闭",
+        "默认滚动溢出 rail 0×239"
+      ]
+    },
+    {
+      "name": "01e-finished-1920x1080",
+      "sha256": "fa20e8172f893e86044afcbccb1e71e630b6481682cc3d387d51c7d68f1c8493",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": [
+        366,
+        122
+      ],
+      "images_px": [
+        [
+          1308,
+          872
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01f-low-800x480",
+      "sha256": "843684e298f3f517e8b34717d32a19b25a3b5d4e460076ee436db66329b725d9",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          346.7,
+          260
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01f-low-1920x1080",
+      "sha256": "82c6ad474f47b9f00c591c30a9be1d5c573fef1c629b5aea2134dcd814f5f85f",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1162.7,
+          872
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01g-restart-800x480",
+      "sha256": "99c5788fc0d0c91e70a0c7eb8fb4dbeb895fc6eb3a21714b0923984020e3abcf",
+      "active": 9,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01g-restart-1920x1080",
+      "sha256": "10914b05d5c678b9aae7924c7f0fe749faf1d5c49869d45a86b1d03e4357e472",
+      "active": 9,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01h-stop-800x480",
+      "sha256": "42444177b6b96cbef41b18b7e2a6621b5346faaecfe046c4f8398382a140a5ff",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          390,
+          260
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01h-stop-1920x1080",
+      "sha256": "4b98a243ec568a6ccc845788789724c8cf63b6c670d3deed7e29ee081bcffcf3",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1308,
+          872
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02a-plan-800x480",
+      "sha256": "e93a2b1ba594e33a58c807ac974651d2c351be85618244c0c4278b23d6562ddc",
+      "active": 13,
+      "min_active_px": 44,
+      "chart_px": [
+        276,
+        92
+      ],
+      "images_px": [
+        [
+          346.7,
+          260
+        ]
+      ],
+      "scroll": [
+        {
+          "name": "rail",
+          "excess": [
+            0,
+            280
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 重新对焦",
+        "不可直接操作或文案截断 查看行程与脉冲",
+        "默认滚动溢出 rail 0×280"
+      ]
+    },
+    {
+      "name": "02a-plan-1920x1080",
+      "sha256": "1b0b8b8f25f71f2b1868ff1cb7cf77ef2ba2b5952dd05ba9e7b4cbe88a5ef19a",
+      "active": 13,
+      "min_active_px": 44,
+      "chart_px": [
+        366,
+        122
+      ],
+      "images_px": [
+        [
+          1162.7,
+          872
+        ]
+      ],
+      "scroll": [
+        {
+          "name": "rail",
+          "excess": [
+            0,
+            5
+          ]
+        }
+      ],
+      "failures": [
+        "默认滚动溢出 rail 0×5"
+      ]
+    },
+    {
+      "name": "02b-scan-800x480",
+      "sha256": "8159114564f7bb004adf311c036c92fd79863b24881bbcff199065240a174b1d",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          387,
+          260
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02b-scan-1920x1080",
+      "sha256": "13825c219cfbd56329bcb38a613304800194ad30e2500b9eb55d64c609e52f43",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1297.9,
+          872
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02c-compare-800x480",
+      "sha256": "a6539e118f34206722dac1f5a3016d422411d093f9d1633fe57516bb08cd7544",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          205,
+          189.8
+        ],
+        [
+          205,
+          189.8
+        ]
+      ],
+      "scroll": [
+        {
+          "name": "panorama-rail",
+          "excess": [
+            0,
+            166
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 查看行程与脉冲",
+        "默认滚动溢出 panorama-rail 0×166"
+      ]
+    },
+    {
+      "name": "02c-compare-1920x1080",
+      "sha256": "9365e595bb254af69136cb4c706070598c88ceddcdbbabb4fc6536f107206db4",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          713,
+          660
+        ],
+        [
+          713,
+          660
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02d-failed-800x480",
+      "sha256": "b1b9327a8fc40e949b78974ab8febd8d1946ac8cd49dd6314f1adf8d86ae3bba",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [
+        {
+          "name": "rail",
+          "excess": [
+            0,
+            100
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 查看行程与脉冲",
+        "默认滚动溢出 rail 0×100"
+      ]
+    },
+    {
+      "name": "02d-failed-1920x1080",
+      "sha256": "918272d70af109d53f5ff13a0a991216ce743c28081d8972aea46e0318813e1c",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03a-start-800x480",
+      "sha256": "9244bbe06b32f7dc0628635ec2459b3b4e99216f8fcd8ed73a96253c9678460e",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          380.3,
+          352
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03a-start-1920x1080",
+      "sha256": "9c79bfdfc5736288b2970cc8863ff7146a5927e74a06f12a655098f8d415f9c8",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1016.6,
+          941
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03b-editor-800x480",
+      "sha256": "ada0cad40e448b3e8e5f1ff7f25c58296b13702ca5fe13b1683025ccbc2c4d89",
+      "active": 18,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          592,
+          262.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03b-editor-1920x1080",
+      "sha256": "dba1d7c31cb250d41cb5f60d2e17624ebf065c9b10642daad77e01ff01020cf9",
+      "active": 18,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1720,
+          838.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03c-marks-800x480",
+      "sha256": "1145384d42d02734b452357610e3a74725cf20415859dd2f5c976157ff4e5181",
+      "active": 17,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          380.3,
+          352
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03c-marks-1920x1080",
+      "sha256": "b48a4d79b1934482c2c2f418288638f6f989953319ffbe0bbb4bf2713203e2f6",
+      "active": 17,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1016.6,
+          941
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04a-locate-800x480",
+      "sha256": "ca61890917774d96cb3b73c7dbc2fbe9c14d919a7d9e3f1f7e7788006ebd5233",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          345.9,
+          320.2
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04a-locate-1920x1080",
+      "sha256": "71d08780e83bd6042f9d09ba32776cbd3fd4cb0f270808690bdd76ef79910a7b",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          978.6,
+          905.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04b-adjust-800x480",
+      "sha256": "bfefc91bcbcf42c0d39d6850b28a95ff02af5bd6cb70be11982c79fbb2558992",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [
+        {
+          "name": "adjust-console",
+          "excess": [
+            0,
+            58
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 人工归零 · 以当前为参考点",
+        "默认滚动溢出 adjust-console 0×58"
+      ]
+    },
+    {
+      "name": "04b-adjust-1920x1080",
+      "sha256": "b61c180c002a6cd5b0e03a6e307d6640a38a09aa61234de07717e48bd9e33178",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04c-checked-800x480",
+      "sha256": "2673d688782944d32c1fd95813766c4468d35ddab74e4ab19ef0b20520594a7a",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          345.9,
+          320.2
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04c-checked-1920x1080",
+      "sha256": "17403221a99e6832a52c0ec485d5b16df731eeaa9ef4dac0fdee7eadb1095469",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          978.6,
+          905.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04d-real-adjust-800x480",
+      "sha256": "68ef346631e0f6732a6ebcc159faa1d14b644978ec8415f166874bcd6c43c46a",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [
+        {
+          "name": "adjust-console",
+          "excess": [
+            0,
+            385
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 −10%",
+        "不可直接操作或文案截断 +10%",
+        "不可直接操作或文案截断 关闭",
+        "默认滚动溢出 adjust-console 0×385"
+      ]
+    },
+    {
+      "name": "04d-real-adjust-1920x1080",
+      "sha256": "fa0791173c9a4954855335d61f94c65e87c5108177065ea4cd0187a21247ed0f",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [
+        {
+          "name": "adjust-console",
+          "excess": [
+            0,
+            17
+          ]
+        }
+      ],
+      "failures": [
+        "默认滚动溢出 adjust-console 0×17"
+      ]
+    },
+    {
+      "name": "04e-real-confirm-800x480",
+      "sha256": "a58b493edae0296c3a39a22f584f4737a39f0dd37674862b3213d93748914c3b",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [
+        {
+          "name": "adjust-confirm-wrap",
+          "excess": [
+            0,
+            215
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 确认修正",
+        "不可直接操作或文案截断 撤销移动并返回",
+        "默认滚动溢出 adjust-confirm-wrap 0×215"
+      ]
+    },
+    {
+      "name": "04e-real-confirm-1920x1080",
+      "sha256": "aa5fb3bb3df5422564c8d50d8b53afb5d324295631e606b9468669b77a45eb56",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "05a-ready-800x480",
+      "sha256": "e1b0f63d0575664f5cdee26e8a62421e9709ea2700d62f8dea695b5aff465039",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          167.4,
+          155
+        ]
+      ],
+      "scroll": [
+        {
+          "name": "panorama-rail",
+          "excess": [
+            0,
+            179
+          ]
+        },
+        {
+          "name": "six-history",
+          "excess": [
+            0,
+            19
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 核对高度后回位，也可直接保存。",
+        "不可直接操作或文案截断 登记补喷",
+        "不可直接操作或文案截断 跳过",
+        "不可直接操作或文案截断 强制继续",
+        "默认滚动溢出 panorama-rail 0×179",
+        "默认滚动溢出 six-history 0×19"
+      ]
+    },
+    {
+      "name": "05a-ready-1920x1080",
+      "sha256": "890d541f0deff5dd8bbecbb87c35cfe0265f96541d2a6a8680f38a48f71c8b6a",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          338.3,
+          313.2
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "05b-review-800x480",
+      "sha256": "c02527bea27cd08fb7fc603818f871164e5fad894428186040b83b73a3410135",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          167.4,
+          155
+        ]
+      ],
+      "scroll": [
+        {
+          "name": "panorama-rail",
+          "excess": [
+            0,
+            158
+          ]
+        },
+        {
+          "name": "six-history",
+          "excess": [
+            0,
+            72
+          ]
+        }
+      ],
+      "failures": [
+        "不可直接操作或文案截断 登记补喷",
+        "不可直接操作或文案截断 跳过",
+        "不可直接操作或文案截断 强制继续",
+        "默认滚动溢出 panorama-rail 0×158",
+        "默认滚动溢出 six-history 0×72"
+      ]
+    },
+    {
+      "name": "05b-review-1920x1080",
+      "sha256": "b11deab583a836efacd0f27050a0105340e148e85e68bdc01db2d11e492df9f7",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          338.3,
+          313.2
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "06a-report-800x480",
+      "sha256": "98c2a553fb097dc2b25ea3718a53a2350712d965786686aba59550035770a5c0",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          167.4,
+          155
+        ]
+      ],
+      "scroll": [
+        {
+          "name": "six-history",
+          "excess": [
+            0,
+            180
+          ]
+        }
+      ],
+      "failures": [
+        "默认滚动溢出 six-history 0×180"
+      ]
+    },
+    {
+      "name": "06a-report-1920x1080",
+      "sha256": "a7d3f989b5b2e9f26158a450c0e7f7e5d89aab3972fb55c8d96c5be3a6e40ea9",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          440,
+          407.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07a-manual-800x480",
+      "sha256": "7a76d35f82fcfd8c9263744d16e7a4995fcab24aa400e671c2a02b0dcfb72a69",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07a-manual-1920x1080",
+      "sha256": "e454cf7aca79db0634876978c449282424d9123e87ee8def03a27cc83b823cb8",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07b-fullscreen-800x480",
+      "sha256": "5bb05db03a9ef7064abc4df27a24d7b3b05ff1a62b4fa9468ab3da374690a8c6",
+      "active": 3,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          720,
+          480
+        ]
+      ],
+      "scroll": [],
+      "failures": [
+        "全屏工具覆盖图面 退出",
+        "全屏工具覆盖图面 range",
+        "全屏工具覆盖图面 拍照"
+      ]
+    },
+    {
+      "name": "07b-fullscreen-1920x1080",
+      "sha256": "381485ca6ff7901acc19bea831fb9418b560e703554c501c86143248186738dc",
+      "active": 3,
+      "min_active_px": 59.9,
+      "chart_px": null,
+      "images_px": [
+        [
+          1620,
+          1080
+        ]
+      ],
+      "scroll": [],
+      "failures": [
+        "全屏工具覆盖图面 range",
+        "全屏工具覆盖图面 拍照"
+      ]
+    },
+    {
+      "name": "07c-manual-live-800x480",
+      "sha256": "aec2b993ebb832920bf3e7332effbe910c818ab6b558bbaaf139dd804b1c0db0",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          370.4,
+          247.4
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07c-manual-live-1920x1080",
+      "sha256": "b9d1d4cde4ba2c1baab4eac8a9d2527d606da42c412413927651ba063e0e4a48",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1014,
+          677.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08-menu-800x480",
+      "sha256": "a9dc6d6c9fc6999f4bee0e5feeefcf68724e40765c2682e0020a1dc7ece3ddb1",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": [
+        "不可直接操作或文案截断 87.5%",
+        "不可直接操作或文案截断 100%",
+        "不可直接操作或文案截断 112.5%",
+        "不可直接操作或文案截断 组件展示 · 内部",
+        "不可直接操作或文案截断 实时画面",
+        "不可直接操作或文案截断 清洗监控",
+        "不可直接操作或文案截断 手动控制",
+        "不可直接操作或文案截断 关闭"
+      ]
+    },
+    {
+      "name": "08-menu-1920x1080",
+      "sha256": "4ced2ca320d549a088e767acd6e6c5338b571db22e130cd16cc736131cc50bc3",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08a-prepare-800x480",
+      "sha256": "64b3d48dc3c700a8662d838d78ec4268988171a62ac61d8c2e52122750c9365d",
+      "active": 15,
+      "min_active_px": 32,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": [
+        "触控边长不足 44 px 为什么需要编号？",
+        "触控边长不足 44 px 不再提示"
+      ]
+    },
+    {
+      "name": "08a-prepare-1920x1080",
+      "sha256": "a8201dc66aac29f16173fccdc6a258932df04411dcc137cefd23fe77a89be150",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08b-focus-ready-800x480",
+      "sha256": "1a31c70d106d7e79b533b0e8084df1961752bfa1cba788cdaecfec856d3e61cd",
+      "active": 8,
+      "min_active_px": 34,
+      "chart_px": null,
+      "images_px": [
+        [
+          453,
+          339.8
+        ]
+      ],
+      "scroll": [],
+      "failures": [
+        "触控边长不足 44 px 怎么准备？"
+      ]
+    },
+    {
+      "name": "08b-focus-ready-1920x1080",
+      "sha256": "67a14b69b860c543dea725fb917fa90450da116ff8f2e0974e2af3fb140b3ce9",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1148.4,
+          861.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08c-plan-X-800x480",
+      "sha256": "533d9b5bb56d95008ff9e07d80fce4a7d8af4894505d2b9ab2e9acfbe6458a47",
+      "active": 5,
+      "min_active_px": 34,
+      "chart_px": null,
+      "images_px": [
+        [
+          453,
+          339.8
+        ]
+      ],
+      "scroll": [],
+      "failures": [
+        "触控边长不足 44 px 采集注意事项"
+      ]
+    },
+    {
+      "name": "08c-plan-X-1920x1080",
+      "sha256": "8c974b8d5d0788b018e753c4493a0e551999d8620a87ea1dc295fa0b9e51c0a9",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1148.4,
+          861.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08d-plan-Y-800x480",
+      "sha256": "3cdc90b44fac1ce098fb5e711c9bb0e6a7ef6acde34334c5d7b97ae7fde911a1",
+      "active": 5,
+      "min_active_px": 34,
+      "chart_px": null,
+      "images_px": [
+        [
+          453,
+          339.8
+        ]
+      ],
+      "scroll": [],
+      "failures": [
+        "触控边长不足 44 px 采集注意事项"
+      ]
+    },
+    {
+      "name": "08d-plan-Y-1920x1080",
+      "sha256": "2dc6311a3e28d59c8868eea0974b1d8fd067a40ae6f9bee0a82cf38af8d66091",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1148.4,
+          861.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08e-verify-800x480",
+      "sha256": "c093c9c011d38c12bd541475b25cc5a75c38b648d41f82063bc0243ee720f655",
+      "active": 5,
+      "min_active_px": 34,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": [
+        "触控边长不足 44 px 确认后会发生什么？"
+      ]
+    },
+    {
+      "name": "08e-verify-1920x1080",
+      "sha256": "f271fbd5ac6e23474519e89eaddabb552f7a3b58b8094f59a5145a8bb655b1b0",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08f-apply-800x480",
+      "sha256": "5d06264d89009b55680e8efd48310783482a310a0ddb20cff3735faa2a1493c9",
+      "active": 6,
+      "min_active_px": 34,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": [
+        "触控边长不足 44 px 切换版本的影响"
+      ]
+    },
+    {
+      "name": "08f-apply-1920x1080",
+      "sha256": "588a39ea93a2d48655a55b876c561b7a6cd0986ecd8b3b68bdac21c88604ffc5",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08g-applied-800x480",
+      "sha256": "48d07a913be9ef3a4954c8afb228e8eae022d2abbab656be481f1f8fb13c7fce",
+      "active": 7,
+      "min_active_px": 34,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": [
+        "触控边长不足 44 px 切换版本的影响"
+      ]
+    },
+    {
+      "name": "08g-applied-1920x1080",
+      "sha256": "2f438c78826d0d67ce6dab110db0285bbabb1fafdd58d06ef1b8ddcb9b1eff24",
+      "active": 7,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08h-exit-800x480",
+      "sha256": "a78cd12af28f123832cd3871e7c334f4a4e85be9905eb584c39ef898c956e678",
+      "active": 0,
+      "min_active_px": null,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08h-exit-1920x1080",
+      "sha256": "4e4e6fd680583b8cdfb57c9e252e1d74b1593268128b863fe26bc4b3a5cf5267",
+      "active": 0,
+      "min_active_px": null,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    }
+  ]
+}

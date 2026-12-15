@@ -1,0 +1,265 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "rail",
+      "rect": [
+        10,
+        82,
+        472.5,
+        988
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        492.5,
+        82,
+        1417.5,
+        782.4
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        492.5,
+        874.4,
+        1417.5,
+        195.6
+      ]
+    }
+  ],
+  "scroll": [
+    {
+      "name": "rail",
+      "excess": [
+        0,
+        251
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        12,
+        14,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "1 扫描",
+      "rect": [
+        87.5,
+        8,
+        246.5,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "2 审核",
+      "rect": [
+        338.1,
+        8,
+        246.5,
+        56
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "3 清洗",
+      "rect": [
+        588.6,
+        8,
+        246.5,
+        56
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "4 复检",
+      "rect": [
+        839.2,
+        8,
+        246.5,
+        56
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "5 报告",
+      "rect": [
+        1089.7,
+        8,
+        246.5,
+        56
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "?\n流程说明",
+      "rect": [
+        1340.3,
+        14,
+        95.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "手动控制",
+      "rect": [
+        1608.9,
+        8,
+        77.2,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实时画面",
+      "rect": [
+        1692.5,
+        8,
+        77.2,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "日志",
+      "rect": [
+        1776,
+        8,
+        49.2,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1844,
+        8,
+        64,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "开始六步演练 →",
+      "rect": [
+        25,
+        175.7,
+        442.5,
+        48
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工微调",
+      "rect": [
+        27,
+        422.7,
+        438.5,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "打开摄像头",
+      "rect": [
+        1149.3,
+        469.2,
+        104,
+        64
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "打开摄像头",
+      "rect": [
+        1106,
+        907.2,
+        388.5,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "扫描合成全图",
+      "rect": [
+        1504.5,
+        907.2,
+        388.5,
+        56
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "进入全图审核",
+      "rect": [
+        1106,
+        973.2,
+        388.5,
+        64
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1504.5,
+        973.2,
+        388.5,
+        64
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

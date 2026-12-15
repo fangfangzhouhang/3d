@@ -1,0 +1,28 @@
+MOCK · temporary evidence %TEMP%\mcv-six-idUzBG screens %TEMP%\mcv-layout-5100f99-mxovrhte\workflow
+OK 01-origin-normal
+OK one operator confirmation for autofocus
+OK one operator confirmation for scan
+OK 800x480-scan-live
+OK 1920x1080-scan-live
+OK distinct scan preview frames
+OK 01-compare
+OK 02-draw
+OK 02-targets
+OK 04-adjust
+OK 04-checked
+OK 05-review
+OK 06-force
+OK 06-restored
+OK maintenance-faint
+OK maintenance-normal
+OK 01-restart-after-restore
+OK 01-origin-flat
+OK one operator confirmation for autofocus
+OK 01-low-confidence
+OK one operator confirmation for scan
+OK scan-live
+OK distinct scan preview frames
+OK 02-draw
+OK 06-skip
+OK 01-scan-failed
+OK 01-scan-failed-restored

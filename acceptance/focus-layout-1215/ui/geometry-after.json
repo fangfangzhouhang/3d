@@ -1,0 +1,1149 @@
+{
+  "variant": "after",
+  "screens": 82,
+  "affected": 0,
+  "controls": 808,
+  "min_active_px": 44,
+  "results": [
+    {
+      "name": "00a-entry-800x480",
+      "sha256": "d9c79d26f0160f6c355b525223e5b79350ec992dc59db634d6b3419abdf11b83",
+      "active": 13,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "00a-entry-1920x1080",
+      "sha256": "964e7b48f5c42e864462e014b1a593e5067d729608c9469738a31b289896db0e",
+      "active": 13,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01a-origin-800x480",
+      "sha256": "241056a7fc5d9e24b2dcf1a0bbaf405686ecda1ff0407b2fadf664560c5db611",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          413.3,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01a-origin-1920x1080",
+      "sha256": "0b57b298a9826ccf200f4928ad9cf90153845c5a1e113206590dd342fd474f19",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1094.7,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01b-ready-800x480",
+      "sha256": "45bbd00ad9dde7218db6771d67be0b80c8cf9ec9eccf308f2d599143854b7d99",
+      "active": 14,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01b-ready-1920x1080",
+      "sha256": "854bca92d74a13bb7739c0810e339ac9e7a879a7314f86820941313cd730dda7",
+      "active": 14,
+      "min_active_px": 49.4,
+      "chart_px": null,
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01c-confirm-800x480",
+      "sha256": "12193a2a4e4a0bb4d4abab6c0f180b8f2cb694e2e58d586c487733039a6234d7",
+      "active": 3,
+      "min_active_px": 46,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01c-confirm-1920x1080",
+      "sha256": "0f410f7a57b5865cee73fd5e30f706418dfda4805e8109c8f32961095e07f5f9",
+      "active": 3,
+      "min_active_px": 67.5,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01d-progress-800x480",
+      "sha256": "d7a827034d4fba87b142ab54f46802f17f27dd45a4476323db9a6107a5550c2c",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": [
+        272,
+        148.8
+      ],
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01d-progress-1920x1080",
+      "sha256": "36b24fbec664bdf093c5d5a10d41314812e80b5b43cce81e094856de828fc7f6",
+      "active": 6,
+      "min_active_px": 49.4,
+      "chart_px": [
+        474.2,
+        302.4
+      ],
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01e-finished-800x480",
+      "sha256": "f6de0d494ce398c09083138eff1be813348ed1d9842b60abbdc18adb0b710a7e",
+      "active": 13,
+      "min_active_px": 44,
+      "chart_px": [
+        276,
+        68
+      ],
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01e-finished-1920x1080",
+      "sha256": "69894c053c3eba62d8bb09a416f76d7e77efe4e03adc3c3e2b5f3e9ff6896f69",
+      "active": 13,
+      "min_active_px": 49.4,
+      "chart_px": [
+        474.2,
+        158
+      ],
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01f-low-800x480",
+      "sha256": "79e2162989c0d0ee4ad3ab0007d454e8ce31a2ed0ae8a64d4915c798b25ae1d4",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          413.3,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01f-low-1920x1080",
+      "sha256": "e5de5e92570076a7cc1394e1f535172caea7c12ce343075dd388ff4a20b39d57",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1094.7,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01g-restart-800x480",
+      "sha256": "369cc714a688878163687eed863bb110a7be7c1a6301e090b766d9ca7e00a6d8",
+      "active": 9,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01g-restart-1920x1080",
+      "sha256": "5f4afabd7aebce64e56ebec12b3b06d0e6a5fb6420054d5321c8356a38df91a7",
+      "active": 9,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01h-stop-800x480",
+      "sha256": "81576300672a5a9631cb42bf58dac7aae5ee97fa7633e696caf12624a9860599",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "01h-stop-1920x1080",
+      "sha256": "a7c7ed248a4d16d69eca6b9d4c229ab3bbe6a9c10b8cd5dfacde37e0f2ed9ce8",
+      "active": 8,
+      "min_active_px": 49.4,
+      "chart_px": null,
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02a-plan-800x480",
+      "sha256": "86a40f1725a8fa43e3b565932f4724f8839784f15c72df6c92d1667125be730a",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": [
+        276,
+        68
+      ],
+      "images_px": [
+        [
+          413.3,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02a-plan-1920x1080",
+      "sha256": "f9bbc9fa3f8083801913f3fce67e0380bd1a076b421a8d3a3d0bc3d332cb71c1",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": [
+        474.2,
+        158
+      ],
+      "images_px": [
+        [
+          1094.7,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02b-scan-800x480",
+      "sha256": "d3f001717362004f716729e572eb67cd4fa826f60502376aa10942db7948eab1",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          461.4,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02b-scan-1920x1080",
+      "sha256": "e9d2c7c4e3697480d5a0e3164d2ea708e9bbae9939349ddb8e319f66c0521c1d",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1222,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02c-compare-800x480",
+      "sha256": "e438eb0b45a23b7b82b53c16895131364f4f9ba581a50807029c24b1e3710a79",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          205,
+          189.8
+        ],
+        [
+          205,
+          189.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02c-compare-1920x1080",
+      "sha256": "4465a43232aec4270bba2312fe5aa18efee7d157e71ee6ae49927968d31366c1",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          620.5,
+          574.4
+        ],
+        [
+          620.6,
+          574.5
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02d-failed-800x480",
+      "sha256": "bed2ff9365e9091716e8df06a130fa3160b567e5a5c93c57b5573b2acfe07959",
+      "active": 9,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "02d-failed-1920x1080",
+      "sha256": "8b865d979832a93329bfa6d2e4b3cd15dbd5bf6cc6827728bcc380d25eea2182",
+      "active": 9,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03a-start-800x480",
+      "sha256": "32bb2b98da32c09bc30238274ab17905e07cb9fd13f8a18331d61b6bce64745a",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          380.3,
+          352
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03a-start-1920x1080",
+      "sha256": "ed9b9b1c7eed103c9a753594c4b5a5fe6f066f0382fde351c26b0954680f5533",
+      "active": 10,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          951.8,
+          881
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03b-editor-800x480",
+      "sha256": "8efdc44cfe98e1f75027421a0f4040d076add32996402074b430a6dc640b1d85",
+      "active": 18,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          592,
+          262.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03b-editor-1920x1080",
+      "sha256": "28670bdf0e601a5f3866f0f0b27f7c20caafdfec4d087ba34a7b671e7725eb8d",
+      "active": 18,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1496,
+          792.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03c-marks-800x480",
+      "sha256": "f61a7536fa3041190117129f562177cedd98e22146b9d608ca8b32404a1716aa",
+      "active": 17,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          380.3,
+          352
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "03c-marks-1920x1080",
+      "sha256": "020d292c1761451cfa128a147d83caa66b701caa3c75a33da3b55ca2c5d17bb0",
+      "active": 17,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          951.8,
+          881
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04a-locate-800x480",
+      "sha256": "95ea5eda5c252b74ff47fee755cd6af74179bd7f73cae311eb5e08fab7fdac89",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          345.9,
+          320.2
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04a-locate-1920x1080",
+      "sha256": "70428803aa1145c4f94378652cb85d4aab5f9d3256b9b1d510e892612fd0dcfa",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          903.2,
+          836
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04b-adjust-800x480",
+      "sha256": "ee141d32c529693599a85573852ca2131ac77c19f2d536988763afcf1faa71c5",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04b-adjust-1920x1080",
+      "sha256": "31d9fca435f1f984ba7e214b956907c2e2dc415c3c83adba15d85382baa8409a",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04c-checked-800x480",
+      "sha256": "ce454e9926c3291b584830c88698cb24a0c30a3f7115bec4d7bf1be054ee299e",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          345.9,
+          320.2
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04c-checked-1920x1080",
+      "sha256": "cd99fe971d43535a3f46fc9a0314ba2ad05a72786ebf08dd16f179c6626cb408",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          903.2,
+          836
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04d-real-adjust-800x480",
+      "sha256": "bfed129a662a9299156ed9f3caa2bd39e444e9c857174bbc8ee6da65447c1c59",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04d-real-adjust-1920x1080",
+      "sha256": "c3c7130b2b3ac77b92d4817f54978013355830e6499c02857085244c0110a109",
+      "active": 16,
+      "min_active_px": 49.4,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04e-real-confirm-800x480",
+      "sha256": "13f31f6b78589948b6721dea7a0ce01a25f7ee5586cb1ce0d276eb78f5f91428",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "04e-real-confirm-1920x1080",
+      "sha256": "21a696e5b7698094c97027b7ef1958e39cbd88be6a15877cc4e59102e15e2b5f",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "05a-ready-800x480",
+      "sha256": "3237740edf54482034de05ca228ab156229212542622ffca4142428139cc82f8",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          135,
+          125
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "05a-ready-1920x1080",
+      "sha256": "a1ff54a3fdcc2ed5b5e44fb2588be0250c02d8390734f0dc8ba6e32679d9e06d",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          420,
+          388.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "05b-review-800x480",
+      "sha256": "773f90eeacce095fb1c1feddd962ddc18932d83a804b5082f4d13d13b93b5e7e",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          135,
+          125
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "05b-review-1920x1080",
+      "sha256": "d1d49ae2e01a91a7f9bc00f920044075c0528ed95bf1dcb0f1815a03f030db1a",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          420,
+          388.8
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "06a-report-800x480",
+      "sha256": "c882e856ced17a17288eaae069ccee40d3436f7b73825b1eb118bdc32d4316c8",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          113.4,
+          105
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "06a-report-1920x1080",
+      "sha256": "1e82d389f0155aea17ea57d20edb6bd081cb0816fc242bc8307b5f74bd25e948",
+      "active": 11,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          466.7,
+          432
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07a-manual-800x480",
+      "sha256": "d53626cdb3dbb280834ee678b799155494530b173c620949f32a82cea9074ff6",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07a-manual-1920x1080",
+      "sha256": "2ab0328a0b646448efe4b4acc23400a12efee4c3308e03e61d6b954525b97da4",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07b-fullscreen-800x480",
+      "sha256": "2310830467f5d830821af1f2e6738083938d5120d2b906e61d18f9cf5062c780",
+      "active": 3,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          612,
+          408
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07b-fullscreen-1920x1080",
+      "sha256": "800f76dc2bfe33ceca93042e998d15bd981db43abc6a9fca05fa5a6df0c8cdd1",
+      "active": 3,
+      "min_active_px": 59.9,
+      "chart_px": null,
+      "images_px": [
+        [
+          1439.3,
+          959.5
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07c-manual-live-800x480",
+      "sha256": "25d4c6d1603682abffb0a1895aef211858826bfe5cf13110bca43aa503010e54",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          355.4,
+          237.4
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "07c-manual-live-1920x1080",
+      "sha256": "09335d6a3abedc1791b1d00a70735125924b8e3f0f84dbabeef9c06dfc8d2107",
+      "active": 16,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          999,
+          667.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08-menu-800x480",
+      "sha256": "980f062c7adf759168c467a81ab311f0ce80b9df61032661f1c46192f910da5e",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08-menu-1920x1080",
+      "sha256": "feb12bf60ec23eec919200efc1cfa96e5a0296f9be81b7f0c59fd7edd62f133b",
+      "active": 12,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08a-prepare-800x480",
+      "sha256": "488ee6503515529addda9208c2a576dfc3df89536b5a92081ba2330047b29700",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08a-prepare-1920x1080",
+      "sha256": "fea6e191d9470484113047e6e6b4be20c572f08f257879d7689b0754d6d91ab5",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08b-focus-ready-800x480",
+      "sha256": "98d4e22eda5215e898fb11c95c7ea54baf8005d6ce72cc3bf9ee1f49ca192902",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          422.7,
+          317
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08b-focus-ready-1920x1080",
+      "sha256": "6ad8d08868fa1119b7d71e581a6a493913017d118432e3d709d995c8d44f5d14",
+      "active": 8,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1099.1,
+          824.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08c-plan-X-800x480",
+      "sha256": "b1e5ad871362e93842394ab2090000e946549f825b8b27a3557c3bd0cf18d517",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          422.7,
+          317
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08c-plan-X-1920x1080",
+      "sha256": "f2e557f9a39227fb147d6b2f69393b23605ede545a0ce7be877302f828ffff27",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1099.1,
+          824.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08d-plan-Y-800x480",
+      "sha256": "924ebfaabc82b9ca16284b314abde3687e8ca063596cf950c00c7885883dba1a",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          422.7,
+          317
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08d-plan-Y-1920x1080",
+      "sha256": "3c95c1c73d4242c9edeab8704e0564c0978d2c1e00748f610772946ca471c9ac",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          1099.1,
+          824.3
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08e-verify-800x480",
+      "sha256": "9539580e168560ed103a2c1a044781dbe49ba8a9ffe5a8e71ed0eb3748b445cb",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08e-verify-1920x1080",
+      "sha256": "1bb87170369c58aac3301ae98d36ac025d16a8a600d4313ffa8cfe59be649ddb",
+      "active": 5,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08f-apply-800x480",
+      "sha256": "a6d7ce78bd4f63cb522e8d4654d6b8541a25b7c300761b6f07a647aeb4a04289",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08f-apply-1920x1080",
+      "sha256": "24089cf58c4a46fb337a2f3544c4444f52368e205cac9a036ba071049b8ca4de",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08g-applied-800x480",
+      "sha256": "a66d1e77a356859a0d0be63a9b51e402371702a6958c5ff23ad7769f6c0a7588",
+      "active": 7,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08g-applied-1920x1080",
+      "sha256": "5db100379ca79fdca1d2d3df0dbcb554d76a8b647d70ddb1d9fc6e6609bb4d1b",
+      "active": 7,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08h-exit-800x480",
+      "sha256": "cc8761d10eb09718eda99e1342424564582f05d8fa97f0c06628d226d294b0ab",
+      "active": 0,
+      "min_active_px": null,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "08h-exit-1920x1080",
+      "sha256": "93d1e14ae0613477218ebf025da25a05450420d67a3f9b7b9de29edfe36dc079",
+      "active": 0,
+      "min_active_px": null,
+      "chart_px": null,
+      "images_px": [],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09a-reverse-800x480",
+      "sha256": "e65e7d457e552f30e48317ea92b59202885e8dd84f702237ef018a6f969729d3",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": [
+        272,
+        124.8
+      ],
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09a-reverse-1920x1080",
+      "sha256": "290081cbaf6cdb5f306a10c17e31601c5b24aa69b146055da8c9ef5bad4a32db",
+      "active": 6,
+      "min_active_px": 49.4,
+      "chart_px": [
+        474.2,
+        302.4
+      ],
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09b-recover-800x480",
+      "sha256": "aef27076e902868c196941193a946a83a4b2c1b3d1aec1c4056574f894723896",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": [
+        272,
+        100.8
+      ],
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09b-recover-1920x1080",
+      "sha256": "c703c6f199f8a859de3a43b9d73f15fc20cd043c2b21256452ff6a302e559fec",
+      "active": 6,
+      "min_active_px": 49.4,
+      "chart_px": [
+        474.2,
+        302.4
+      ],
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09c-verify-800x480",
+      "sha256": "3a70b47fbbbc2b7bab7486a223325993f1cdb87e2bf8d76aaf03966b5f0f2555",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": [
+        272,
+        124.8
+      ],
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09c-verify-1920x1080",
+      "sha256": "f85fa607fd31fb321cf5de40e2290e8af9cd6d58ecfd7ee6bb4fb93a41083feb",
+      "active": 6,
+      "min_active_px": 49.4,
+      "chart_px": [
+        474.2,
+        302.4
+      ],
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09d-low-confidence-800x480",
+      "sha256": "b11da294ac494fbd14505257fef9cc32938f690783e726737fda9de36da89ff4",
+      "active": 15,
+      "min_active_px": 44,
+      "chart_px": null,
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09d-low-confidence-1920x1080",
+      "sha256": "93e29876b1e58f2dce10add31847a18b455507d4a32375ccf9ac98b8d6c4e39e",
+      "active": 15,
+      "min_active_px": 49.4,
+      "chart_px": null,
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09e-flat-800x480",
+      "sha256": "5b3a092134060f7c15581e04a11d95d04748744e83a816eda6f23fdd7bd7a407",
+      "active": 6,
+      "min_active_px": 44,
+      "chart_px": [
+        272,
+        148.8
+      ],
+      "images_px": [
+        [
+          465,
+          310
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    },
+    {
+      "name": "09e-flat-1920x1080",
+      "sha256": "0fd8b531c34da701b1de27d0dae5c7e535e03df1d030ee5d4c22e02dd6ca7333",
+      "active": 6,
+      "min_active_px": 49.4,
+      "chart_px": [
+        474.2,
+        302.4
+      ],
+      "images_px": [
+        [
+          1231.5,
+          821
+        ]
+      ],
+      "scroll": [],
+      "failures": []
+    }
+  ]
+}

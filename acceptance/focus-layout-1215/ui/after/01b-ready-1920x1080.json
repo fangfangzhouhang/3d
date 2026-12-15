@@ -1,0 +1,229 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "frame",
+      "src": [
+        900,
+        600
+      ],
+      "fit": "contain",
+      "rect": [
+        581.6,
+        101.5,
+        1310.4,
+        821
+      ],
+      "painted": [
+        1231.5,
+        821
+      ],
+      "ratioError": 0
+    }
+  ],
+  "panels": [
+    {
+      "name": "rail",
+      "rect": [
+        20,
+        95.5,
+        537.6,
+        964.5
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        573.6,
+        95.5,
+        1326.4,
+        855
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        573.6,
+        966.5,
+        1326.4,
+        93.5
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        19,
+        89.2,
+        49.4
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "1 / 6\n自动对焦",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实机",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "在扫描起点调好清晰度。",
+      "rect": [
+        26,
+        95.5,
+        525.6,
+        51.9
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "−10%",
+      "rect": [
+        51.7,
+        772.6,
+        150,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "+10%",
+      "rect": [
+        213.8,
+        772.6,
+        150.1,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "关闭",
+      "rect": [
+        375.8,
+        772.6,
+        150,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工归零",
+      "rect": [
+        586.6,
+        979.5,
+        251.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "解除武装",
+      "rect": [
+        845.9,
+        979.5,
+        251.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "自动对焦",
+      "rect": [
+        1109.2,
+        979.5,
+        251.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "跳过并留痕",
+      "rect": [
+        1368.4,
+        979.5,
+        251.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1631.7,
+        979.5,
+        255.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

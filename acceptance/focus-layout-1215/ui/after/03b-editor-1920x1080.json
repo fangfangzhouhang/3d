@@ -1,0 +1,283 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "CANVAS",
+      "src": [
+        1498,
+        795
+      ],
+      "fit": "fill",
+      "rect": [
+        413,
+        198.7,
+        1496,
+        792.8
+      ],
+      "painted": [
+        1496,
+        792.8
+      ],
+      "ratioError": 0.002706116050745999
+    }
+  ],
+  "panels": [],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        21.8,
+        89.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "3 / 6\n人工标点",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "← 全图审核",
+      "rect": [
+        29,
+        108.8,
+        115,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "−",
+      "rect": [
+        755,
+        108.8,
+        67.5,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "＋",
+      "rect": [
+        918.3,
+        108.8,
+        67.5,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "全图",
+      "rect": [
+        993.8,
+        108.8,
+        67.5,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "点选圆",
+      "rect": [
+        33,
+        266.6,
+        160.5,
+        114.6
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "矩形",
+      "rect": [
+        206.5,
+        266.6,
+        160.5,
+        114.6
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "椭圆",
+      "rect": [
+        33,
+        394.2,
+        160.5,
+        114.6
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "多边形",
+      "rect": [
+        206.5,
+        394.2,
+        160.5,
+        114.6
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "自由描边",
+      "rect": [
+        33,
+        521.8,
+        160.5,
+        114.6
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "改点",
+      "rect": [
+        206.5,
+        521.8,
+        160.5,
+        114.6
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "撤销",
+      "rect": [
+        33,
+        649.3,
+        160.5,
+        114.6
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "重做",
+      "rect": [
+        206.5,
+        649.3,
+        160.5,
+        114.6
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "闭合图形",
+      "rect": [
+        33,
+        776.9,
+        334,
+        114.6
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "取消",
+      "rect": [
+        1614.5,
+        1002.5,
+        96,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "完成 → 全图审核",
+      "rect": [
+        1720.5,
+        1002.5,
+        189.5,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": {
+    "zoom": 3.031375502008032,
+    "offset": [
+      341.27999497991965,
+      20
+    ],
+    "source": {
+      "width": 269,
+      "height": 249
+    }
+  }
+}

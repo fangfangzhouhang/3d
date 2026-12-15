@@ -1,0 +1,267 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "frame",
+      "src": [
+        900,
+        600
+      ],
+      "fit": "contain",
+      "rect": [
+        448,
+        78,
+        1454,
+        872
+      ],
+      "painted": [
+        1308,
+        872
+      ],
+      "ratioError": 0
+    }
+  ],
+  "panels": [
+    {
+      "name": "rail",
+      "rect": [
+        10,
+        72,
+        420,
+        998
+      ]
+    },
+    {
+      "name": "focus-plot",
+      "rect": [
+        37,
+        522,
+        366,
+        177
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        440,
+        72,
+        1470,
+        906
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        440,
+        988,
+        1470,
+        82
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        12,
+        9,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "2 / 6\n扫描全图",
+      "rect": [
+        81.5,
+        8,
+        350.4,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实机",
+      "rect": [
+        1658,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1744,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1830,
+        7,
+        78,
+        48
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "放平样品，核对零点和行程后再扫描。",
+      "rect": [
+        16,
+        72,
+        408,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "最佳焦点 539 µm · 曲线",
+      "rect": [
+        37,
+        420,
+        366,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "重新对焦",
+      "rect": [
+        37,
+        699,
+        90,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "−10%",
+      "rect": [
+        27,
+        885,
+        73,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "+10%",
+      "rect": [
+        110,
+        885,
+        73.5,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "关闭",
+      "rect": [
+        193.5,
+        885,
+        62,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工归零",
+      "rect": [
+        451,
+        1002,
+        282.4,
+        54
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "解除武装",
+      "rect": [
+        741.4,
+        1002,
+        282.4,
+        54
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "扫描 3×3 mm",
+      "rect": [
+        1031.8,
+        1002,
+        282.4,
+        54
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "扫描 5×5 mm",
+      "rect": [
+        1322.2,
+        1002,
+        282.4,
+        54
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1612.6,
+        1002,
+        286.4,
+        54
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": [
+    37,
+    553,
+    366,
+    122
+  ],
+  "sourceFit": null
+}

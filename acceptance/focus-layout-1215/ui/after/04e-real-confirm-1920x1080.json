@@ -1,0 +1,109 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [],
+  "panels": [],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        19,
+        89.2,
+        49.4
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "4 / 6\n人工微调",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实机",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "← 返回对位",
+      "rect": [
+        424.4,
+        310,
+        115,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "确认修正",
+      "rect": [
+        424.4,
+        825.5,
+        530.6,
+        65
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "撤销移动并返回",
+      "rect": [
+        965,
+        825.5,
+        530.6,
+        65
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

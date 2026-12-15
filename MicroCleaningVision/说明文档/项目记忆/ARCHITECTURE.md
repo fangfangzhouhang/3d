@@ -1,5 +1,9 @@
 # ARCHITECTURE｜整个系统怎么工作
 
+## 2026-12-16 · 稳健对焦与触屏排版
+
+Kiosk 从 web_bridge 选择 robust，autofocus_robust.py 在共用执行器内搜峰，focus_observation.py 记录原图采样时间和高度。维护标定与样品起点复用判定，结果各自隔离。实时曲线用精简数据，最终记录保留完整采样和复拍依据。 [本轮交付与证据](../../../acceptance/focus-layout-1215/DELIVERY.md)
+
 ## 2026-12-15 · 标定与扫描集成
 
 触屏由 webui/calibration-workflow.js 管理标定页，桥串行调度 demo/calibration_wizard.py 采集与 demo/xy_profile.py 版本切换。demo/focus_run.py 把人工同意限定在当前规划内的同步点动。相机所有者线程提供缓存预览，取证另取全分辨率新帧。独立 HTTP 退出由 demo/kiosk_exit.py 处理，受管退出由 tools/kiosk/launcher.py 核验本实例。见[集成交付](../../../acceptance/loop-1215/DELIVERY.md)。

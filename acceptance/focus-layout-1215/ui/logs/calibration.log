@@ -1,0 +1,18 @@
+MOCK · temporary evidence %TEMP%\mcv-six-BfuiRf screens %TEMP%\mcv-layout-5100f99-mxovrhte\calibration
+OK 800x480-prepare
+OK 1920x1080-prepare
+OK 800x480-focus-ready
+OK 1920x1080-focus-ready
+OK one operator confirmation for autofocus
+OK focus-live
+OK 800x480-plan-X
+OK 1920x1080-plan-X
+OK authorize-X
+OK X x_done frames 18 verification 9.558815465826598e-7
+OK 800x480-plan-Y
+OK 1920x1080-plan-Y
+OK authorize-Y
+OK Y verified frames 18 verification 0.000012835042149550446
+OK 800x480-verify
+OK 1920x1080-verify
+OK no calibration consent or focus after exit

@@ -1,0 +1,104 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "cal-stage",
+      "rect": [
+        19.2,
+        108.4,
+        1015.9,
+        863.3
+      ]
+    },
+    {
+      "name": "cal-controls",
+      "rect": [
+        1054.3,
+        108.4,
+        846.6,
+        863.3
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "退出标定",
+      "rect": [
+        19.2,
+        19.2,
+        151.4,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1670.4,
+        19.2,
+        230.4,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "确认人 / 工号　QA",
+      "rect": [
+        1091.7,
+        564.3,
+        771.6,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "切换版本的影响",
+      "rect": [
+        1091.7,
+        659.1,
+        771.6,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "回到准备",
+      "rect": [
+        19.2,
+        990.8,
+        151.4,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "核对并应用",
+      "rect": [
+        1670.4,
+        990.8,
+        230.4,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

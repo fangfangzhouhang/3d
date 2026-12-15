@@ -1,0 +1,21 @@
+▶ 整次对焦的确认、曲线、停止、取消与离页（全请求拦截）
+  ✔ 800x480 (5912.1837ms)
+  ✔ 1920x1080 (6428.3939ms)
+✔ 整次对焦的确认、曲线、停止、取消与离页（全请求拦截） (12903.8109ms)
+✔ 模拟页面 · 版本应用、恢复与独立退出 800×480 (7137.8495ms)
+✔ 模拟页面 · 版本应用、恢复与独立退出 1920×1080 (5385.2844ms)
+✔ 模拟页面 · 版本应用、恢复与受管退出 800×480 (7392.2118ms)
+✔ 模拟页面 · 版本应用、恢复与受管退出 1920×1080 (5575.5748ms)
+Full-screen UI evidence: %TEMP%\mcv-layout-5100f99-mxovrhte\fullscreen-O3aYW1
+▶ full-screen live view: offline camera contract, controls and loss of signal
+  ✔ 800 x 480 (10821.9778ms)
+  ✔ 1920 x 1080 (10332.9832ms)
+✔ full-screen live view: offline camera contract, controls and loss of signal (22272.0025ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62391.6837

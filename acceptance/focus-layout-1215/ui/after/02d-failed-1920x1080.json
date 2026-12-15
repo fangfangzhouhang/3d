@@ -1,0 +1,185 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "rail scan-plan",
+      "rect": [
+        20,
+        95.5,
+        537.6,
+        964.5
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        573.6,
+        95.5,
+        1326.4,
+        855
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        573.6,
+        966.5,
+        1326.4,
+        93.5
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        21.8,
+        89.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "2 / 6\n扫描全图",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "行程与脉冲 · 起点与指引",
+      "rect": [
+        51.7,
+        535,
+        474.2,
+        52
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工归零",
+      "rect": [
+        586.6,
+        979.5,
+        164.8,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "持续武装",
+      "rect": [
+        759.4,
+        979.5,
+        164.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "重新对焦",
+      "rect": [
+        932.3,
+        979.5,
+        164.9,
+        67.5
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "扫描 3×3 mm",
+      "rect": [
+        1109.2,
+        979.5,
+        251.3,
+        67.5
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "扫描 5×5 mm",
+      "rect": [
+        1368.4,
+        979.5,
+        251.3,
+        67.5
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1631.7,
+        979.5,
+        255.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

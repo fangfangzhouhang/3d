@@ -1,0 +1,215 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "IMG",
+      "src": [
+        269,
+        249
+      ],
+      "fit": "contain",
+      "rect": [
+        618.8,
+        222.3,
+        620.6,
+        574.4
+      ],
+      "painted": [
+        620.5,
+        574.4
+      ],
+      "ratioError": 0.00006362497343137541
+    },
+    {
+      "name": "IMG",
+      "src": [
+        269,
+        249
+      ],
+      "fit": "contain",
+      "rect": [
+        1255.4,
+        222.3,
+        620.6,
+        574.5
+      ],
+      "painted": [
+        620.6,
+        574.5
+      ],
+      "ratioError": 0.00007759497520121172
+    }
+  ],
+  "panels": [
+    {
+      "name": "panorama-rail",
+      "rect": [
+        20,
+        95.5,
+        556.8,
+        881
+      ]
+    },
+    {
+      "name": "six-compare",
+      "rect": [
+        594.8,
+        95.5,
+        1305.2,
+        881
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        21.8,
+        89.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "2 / 6\n扫描全图",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "放平样品，核对零点和行程后再扫描。",
+      "rect": [
+        26,
+        95.5,
+        544.8,
+        51.9
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "重建对照",
+      "rect": [
+        46.9,
+        328.2,
+        503,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "持续武装",
+      "rect": [
+        46.9,
+        502.4,
+        126.7,
+        67.5
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "查看扫描行程",
+      "rect": [
+        28,
+        645.8,
+        540.8,
+        51.9
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "在原图标点 →",
+      "rect": [
+        1316.2,
+        992.5,
+        262.6,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "提前结束并保存",
+      "rect": [
+        1590.8,
+        992.5,
+        192.4,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "新一轮",
+      "rect": [
+        1795.2,
+        992.5,
+        104.8,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

@@ -1,0 +1,157 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [],
+  "panels": [],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "× 关闭",
+      "rect": [
+        715.4,
+        147.1,
+        45.6,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "XY 标定",
+      "rect": [
+        39,
+        239.9,
+        235.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "继续运行",
+      "rect": [
+        282.3,
+        239.9,
+        235.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "退出到桌面",
+      "rect": [
+        525.7,
+        239.9,
+        235.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "87.5%",
+      "rect": [
+        107,
+        301.9,
+        165.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "100%",
+      "rect": [
+        280.4,
+        301.9,
+        165.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "112.5%",
+      "rect": [
+        453.8,
+        301.9,
+        165.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "组件展示 · 内部",
+      "rect": [
+        631.3,
+        301.9,
+        129.8,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实时画面",
+      "rect": [
+        107,
+        352.9,
+        165.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "清洗监控",
+      "rect": [
+        280.4,
+        352.9,
+        165.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "手动控制",
+      "rect": [
+        453.8,
+        352.9,
+        165.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "关闭",
+      "rect": [
+        631.3,
+        352.9,
+        129.8,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

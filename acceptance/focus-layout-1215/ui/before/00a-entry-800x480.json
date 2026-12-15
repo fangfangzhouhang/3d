@@ -1,0 +1,255 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "rail",
+      "rect": [
+        10,
+        123.6,
+        192.5,
+        346.4
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        212.5,
+        123.6,
+        577.5,
+        272.5
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        212.5,
+        406.1,
+        577.5,
+        63.9
+      ]
+    }
+  ],
+  "scroll": [
+    {
+      "name": "rail",
+      "excess": [
+        0,
+        951
+      ]
+    },
+    {
+      "name": "card audit",
+      "excess": [
+        0,
+        60
+      ]
+    },
+    {
+      "name": "card controls",
+      "excess": [
+        0,
+        17
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        12,
+        8,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "1 扫描",
+      "rect": [
+        12,
+        61.6,
+        132.1,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "2 审核",
+      "rect": [
+        148.1,
+        61.6,
+        132.1,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "3 清洗",
+      "rect": [
+        284.2,
+        61.6,
+        132.1,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "4 复检",
+      "rect": [
+        420.3,
+        61.6,
+        132.1,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "5 报告",
+      "rect": [
+        556.4,
+        61.6,
+        132.1,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "?\n流程说明",
+      "rect": [
+        692.5,
+        61.6,
+        95.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "手动控制",
+      "rect": [
+        488.9,
+        8,
+        77.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实时画面",
+      "rect": [
+        572.5,
+        8,
+        77.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "日志",
+      "rect": [
+        656,
+        8,
+        49.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        724,
+        8,
+        64,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "开始六步演练 →",
+      "rect": [
+        25,
+        225,
+        162.5,
+        48
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工微调",
+      "rect": [
+        27,
+        480,
+        158.5,
+        56
+      ],
+      "disabled": false,
+      "hit": false,
+      "clipped": true
+    },
+    {
+      "label": "打开摄像头",
+      "rect": [
+        449.3,
+        255.8,
+        104,
+        64
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "打开摄像头",
+      "rect": [
+        497.5,
+        410,
+        132.8,
+        56
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        640.2,
+        406,
+        132.8,
+        64
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

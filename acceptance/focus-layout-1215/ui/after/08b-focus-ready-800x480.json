@@ -1,0 +1,160 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [
+    {
+      "name": "IMG",
+      "src": [
+        320,
+        240
+      ],
+      "fit": "contain",
+      "rect": [
+        17,
+        68,
+        439,
+        317
+      ],
+      "painted": [
+        422.7,
+        317
+      ],
+      "ratioError": 0.00010515247108311421
+    }
+  ],
+  "panels": [
+    {
+      "name": "cal-stage",
+      "rect": [
+        9,
+        62,
+        455,
+        356
+      ]
+    },
+    {
+      "name": "cal-controls",
+      "rect": [
+        473,
+        62,
+        318,
+        356
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "退出标定",
+      "rect": [
+        9,
+        9,
+        82.6,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        691,
+        9,
+        100,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工归零",
+      "rect": [
+        485,
+        152,
+        143.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "解除武装",
+      "rect": [
+        635.5,
+        152,
+        143.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "手动调 Z",
+      "rect": [
+        485,
+        233,
+        142.7,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "自动对焦",
+      "rect": [
+        634.6,
+        233,
+        144.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "怎么准备？",
+      "rect": [
+        485,
+        284,
+        294,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "上一步",
+      "rect": [
+        9,
+        427,
+        66.6,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "准备 X 轴",
+      "rect": [
+        691,
+        427,
+        100,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

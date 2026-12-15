@@ -1,0 +1,184 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "panorama-image",
+      "src": [
+        269,
+        249
+      ],
+      "fit": "fill",
+      "rect": [
+        656.7,
+        72,
+        1016.6,
+        941
+      ],
+      "painted": [
+        1016.6,
+        941
+      ],
+      "ratioError": 0.00001877862139298969
+    }
+  ],
+  "panels": [
+    {
+      "name": "panorama-rail",
+      "rect": [
+        10,
+        72,
+        400,
+        941
+      ]
+    },
+    {
+      "name": "six-plane",
+      "rect": [
+        420,
+        72,
+        1490,
+        941
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        12,
+        9,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "3 / 6\n人工标点",
+      "rect": [
+        81.5,
+        8,
+        350.4,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1658,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1744,
+        8,
+        78,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1830,
+        7,
+        78,
+        48
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "圈出未固化区域，再点选要处理的目标。",
+      "rect": [
+        16,
+        72,
+        378,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "＋ 添加人工形状",
+      "rect": [
+        10,
+        126,
+        390,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "← 扫描与对照",
+      "rect": [
+        10,
+        1023,
+        140.4,
+        47
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "去微调 →",
+      "rect": [
+        1750,
+        1023,
+        160,
+        47
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "提前结束并保存",
+      "rect": [
+        160.4,
+        1023,
+        153,
+        47
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "新一轮",
+      "rect": [
+        323.4,
+        1023,
+        85,
+        47
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

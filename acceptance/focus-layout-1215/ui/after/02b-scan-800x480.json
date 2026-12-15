@@ -1,0 +1,142 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [
+    {
+      "name": "frame",
+      "src": [
+        64,
+        43
+      ],
+      "fit": "contain",
+      "rect": [
+        314,
+        70,
+        472,
+        310
+      ],
+      "painted": [
+        461.4,
+        310
+      ],
+      "ratioError": 0.000015003750937658822
+    }
+  ],
+  "panels": [
+    {
+      "name": "rail run-monitor",
+      "rect": [
+        6,
+        64,
+        294,
+        344
+      ]
+    },
+    {
+      "name": "scan-grid",
+      "rect": [
+        17,
+        144.5,
+        272,
+        192
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        306,
+        64,
+        488,
+        344
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        6,
+        414,
+        788,
+        60
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        8,
+        7,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "2 / 6\n扫描全图",
+      "rect": [
+        72.5,
+        6,
+        204.1,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        574,
+        6,
+        68,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        648,
+        6,
+        68,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        722,
+        6,
+        70,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        640,
+        422,
+        147,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

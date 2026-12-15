@@ -1,0 +1,236 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "manual-preview",
+      "rect": [
+        25.9,
+        132.4,
+        1039.4,
+        744.1
+      ]
+    },
+    {
+      "name": "manual-axes",
+      "rect": [
+        1094.5,
+        132.4,
+        799.6,
+        744.1
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "停止",
+      "rect": [
+        1617.4,
+        37.1,
+        115.2,
+        58.3
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "退出",
+      "rect": [
+        1752,
+        37.1,
+        115.2,
+        58.3
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "range",
+      "rect": [
+        123.7,
+        810.8,
+        825.3,
+        64.8
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "更多",
+      "rect": [
+        1774.2,
+        143.2,
+        93,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Y+",
+      "rect": [
+        1299.8,
+        280,
+        136.6,
+        130.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "X−",
+      "rect": [
+        1143.8,
+        430,
+        136.6,
+        130.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "X+",
+      "rect": [
+        1455.8,
+        430,
+        136.6,
+        130.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Y−",
+      "rect": [
+        1299.8,
+        580,
+        136.6,
+        130.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Z+",
+      "rect": [
+        1634.5,
+        280,
+        210.3,
+        130.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "Z−",
+      "rect": [
+        1634.5,
+        580,
+        210.3,
+        130.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "1 步",
+      "rect": [
+        52.8,
+        965.1,
+        202.3,
+        76.7
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "10 步",
+      "rect": [
+        274.6,
+        965.1,
+        202.3,
+        76.7
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "100 步",
+      "rect": [
+        496.4,
+        965.1,
+        202.4,
+        76.7
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "1000 步",
+      "rect": [
+        718.2,
+        965.1,
+        202.3,
+        76.7
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "6400 步",
+      "rect": [
+        940,
+        965.1,
+        202.4,
+        76.7
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "自动对焦",
+      "rect": [
+        1169.5,
+        965.1,
+        335.2,
+        76.7
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "解除武装",
+      "rect": [
+        1532,
+        965.1,
+        335.2,
+        76.7
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

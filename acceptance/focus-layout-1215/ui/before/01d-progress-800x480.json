@@ -1,0 +1,195 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [
+    {
+      "name": "frame",
+      "src": [
+        900,
+        600
+      ],
+      "fit": "contain",
+      "rect": [
+        314,
+        70,
+        472,
+        260
+      ],
+      "painted": [
+        390,
+        260
+      ],
+      "ratioError": 0
+    }
+  ],
+  "panels": [
+    {
+      "name": "rail run-monitor",
+      "rect": [
+        6,
+        64,
+        294,
+        410
+      ]
+    },
+    {
+      "name": "focus-plot",
+      "rect": [
+        17,
+        240.7,
+        272,
+        139.7
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        306,
+        64,
+        488,
+        294
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        306,
+        364,
+        488,
+        110
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        8,
+        7,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "1 / 6\n自动对焦",
+      "rect": [
+        72.5,
+        6,
+        204.1,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "实机",
+      "rect": [
+        574,
+        6,
+        68,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        648,
+        6,
+        68,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        722,
+        6,
+        70,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "人工归零",
+      "rect": [
+        313,
+        372.5,
+        182,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "解除武装",
+      "rect": [
+        500,
+        372.5,
+        182,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "重新对焦",
+      "rect": [
+        313,
+        421.5,
+        182,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "跳过并留痕",
+      "rect": [
+        500,
+        421.5,
+        182,
+        44
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        687,
+        372.5,
+        100,
+        93
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": [
+    17,
+    264.7,
+    272,
+    90.7
+  ],
+  "sourceFit": null
+}

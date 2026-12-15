@@ -1,0 +1,142 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "frame",
+      "src": [
+        64,
+        43
+      ],
+      "fit": "contain",
+      "rect": [
+        581.6,
+        101.5,
+        1310.4,
+        821
+      ],
+      "painted": [
+        1222,
+        821
+      ],
+      "ratioError": 0.00005665240914365377
+    }
+  ],
+  "panels": [
+    {
+      "name": "rail run-monitor",
+      "rect": [
+        20,
+        95.5,
+        537.6,
+        964.5
+      ]
+    },
+    {
+      "name": "scan-grid",
+      "rect": [
+        51.7,
+        380,
+        474.2,
+        410.4
+      ]
+    },
+    {
+      "name": "stage",
+      "rect": [
+        573.6,
+        95.5,
+        1326.4,
+        855
+      ]
+    },
+    {
+      "name": "deck",
+      "rect": [
+        573.6,
+        966.5,
+        1326.4,
+        93.5
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        21.8,
+        89.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "2 / 6\n扫描全图",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1639.9,
+        979.5,
+        247.1,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

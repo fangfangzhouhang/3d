@@ -1,0 +1,193 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [
+    {
+      "name": "panorama-image",
+      "src": [
+        269,
+        249
+      ],
+      "fit": "fill",
+      "rect": [
+        207.8,
+        263.2,
+        113.4,
+        105
+      ],
+      "painted": [
+        113.4,
+        105
+      ],
+      "ratioError": 0.0003212851405622885
+    }
+  ],
+  "panels": [
+    {
+      "name": "panorama-rail",
+      "rect": [
+        8,
+        66,
+        320,
+        352
+      ]
+    },
+    {
+      "name": "six-plane",
+      "rect": [
+        207,
+        263.2,
+        115,
+        105
+      ]
+    },
+    {
+      "name": "six-history",
+      "rect": [
+        338,
+        66,
+        454,
+        352
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        8,
+        7,
+        59.5,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "6 / 6\n保存报告",
+      "rect": [
+        72.5,
+        6,
+        204.1,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        574,
+        6,
+        68,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        648,
+        6,
+        68,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        722,
+        6,
+        70,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "如何查看报告",
+      "rect": [
+        14,
+        66,
+        98.8,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "打开 HTML",
+      "rect": [
+        21,
+        158.2,
+        144,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "打开 JSON",
+      "rect": [
+        171,
+        158.2,
+        144,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "归档与同步",
+      "rect": [
+        21,
+        202.2,
+        294,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "查看判定原因",
+      "rect": [
+        363,
+        185.4,
+        404,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "新一轮",
+      "rect": [
+        724,
+        426,
+        68,
+        46
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

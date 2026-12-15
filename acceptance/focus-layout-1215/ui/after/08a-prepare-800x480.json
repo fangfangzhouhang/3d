@@ -1,0 +1,212 @@
+{
+  "viewport": [
+    800,
+    480
+  ],
+  "images": [],
+  "panels": [
+    {
+      "name": "cal-stage",
+      "rect": [
+        9,
+        62,
+        421.6,
+        356
+      ]
+    },
+    {
+      "name": "cal-controls",
+      "rect": [
+        439.6,
+        62,
+        351.4,
+        356
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "退出标定",
+      "rect": [
+        9,
+        9,
+        82.6,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        691,
+        9,
+        100,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "测微尺",
+      "rect": [
+        451.6,
+        71,
+        152.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "自然纹理",
+      "rect": [
+        610.8,
+        71,
+        168.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "设备编号　MCV",
+      "rect": [
+        451.6,
+        120,
+        327.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "参照物编号　M1",
+      "rect": [
+        451.6,
+        169,
+        327.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "10 µm",
+      "rect": [
+        451.6,
+        218,
+        77.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "20 µm",
+      "rect": [
+        535,
+        218,
+        77.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "50 µm",
+      "rect": [
+        618.3,
+        218,
+        77.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "100 µm",
+      "rect": [
+        701.6,
+        218,
+        77.3,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "每格 10 µm · 修改",
+      "rect": [
+        451.6,
+        267,
+        327.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "为什么需要编号？",
+      "rect": [
+        451.6,
+        316,
+        327.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "不再提示",
+      "rect": [
+        451.6,
+        365,
+        327.4,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "离线导入",
+      "rect": [
+        9,
+        427,
+        82.6,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "去对焦",
+      "rect": [
+        691,
+        427,
+        100,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

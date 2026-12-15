@@ -1,0 +1,208 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "panorama-image",
+      "src": [
+        269,
+        249
+      ],
+      "fit": "fill",
+      "rect": [
+        795.8,
+        140.5,
+        903.2,
+        836
+      ],
+      "painted": [
+        903.2,
+        836
+      ],
+      "ratioError": 0.00006148997905497389
+    }
+  ],
+  "panels": [
+    {
+      "name": "panorama-rail",
+      "rect": [
+        20,
+        95.5,
+        556.8,
+        881
+      ]
+    },
+    {
+      "name": "six-plane",
+      "rect": [
+        594.8,
+        140.5,
+        1305.2,
+        836
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        21.8,
+        89.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "4 / 6\n人工微调",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "对照十字检查位置，无需修正可直接退出。",
+      "rect": [
+        26,
+        95.5,
+        544.8,
+        51.9
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "微调当前目标",
+      "rect": [
+        46.9,
+        330.5,
+        503,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "T1 · 已微调",
+      "rect": [
+        46.9,
+        514.8,
+        245.5,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "T2 · 已排除",
+      "rect": [
+        297.4,
+        514.8,
+        245.5,
+        67.5
+      ],
+      "disabled": true,
+      "hit": false,
+      "clipped": false
+    },
+    {
+      "label": "← 人工标点",
+      "rect": [
+        20,
+        992.5,
+        154.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "去复检 →",
+      "rect": [
+        1316.2,
+        992.5,
+        262.6,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "提前结束并保存",
+      "rect": [
+        1590.8,
+        992.5,
+        192.4,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "新一轮",
+      "rect": [
+        1795.2,
+        992.5,
+        104.8,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

@@ -1,0 +1,33 @@
+{
+  "engine": [
+    "test/test_autofocus_frozen.py",
+    "test/test_autofocus_scoring.py",
+    "test/test_focus_competition.py",
+    "test/test_focus_guardrails.py",
+    "test/test_focus_progress.py",
+    "test/test_focus_recovery.py",
+    "test/test_focus_kiosk_robust.py",
+    "test/test_focus_run_authorization.py",
+    "test/test_z_soft_limit.py",
+    "test/test_motor_supply_integration.py",
+    "test/test_mv_camera.py"
+  ],
+  "application": [
+    "test/test_scan_origin_focus.py",
+    "test/test_workflow_focus.py",
+    "test/test_calibration_wizard.py",
+    "test/test_loop_integration.py",
+    "test/test_web_bridge.py",
+    "test/test_scan_workflow.py",
+    "test/test_workflow_end_to_end.py"
+  ],
+  "workflow": [
+    "test/test_kiosk_workflow_arm.py",
+    "test/test_kiosk_six.py",
+    "test/test_kiosk_interruption.py"
+  ],
+  "integrity": [
+    "test/test_kiosk_integrity.py",
+    "test/test_kiosk_evidence.py"
+  ]
+}

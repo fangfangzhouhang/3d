@@ -1,0 +1,256 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "panorama-image",
+      "src": [
+        269,
+        249
+      ],
+      "fit": "fill",
+      "rect": [
+        771.5,
+        95.5,
+        951.8,
+        881
+      ],
+      "painted": [
+        951.8,
+        881
+      ],
+      "ratioError": 0.00004193846897226905
+    }
+  ],
+  "panels": [
+    {
+      "name": "panorama-rail",
+      "rect": [
+        20,
+        95.5,
+        556.8,
+        881
+      ]
+    },
+    {
+      "name": "six-plane",
+      "rect": [
+        594.8,
+        95.5,
+        1305.2,
+        881
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "MCV",
+      "rect": [
+        20,
+        21.8,
+        89.2,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "3 / 6\n人工标点",
+      "rect": [
+        127.2,
+        10,
+        409.3,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "模拟",
+      "rect": [
+        1491,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "工具",
+      "rect": [
+        1618.9,
+        10,
+        111.9,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1746.8,
+        10,
+        153.2,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "圈出未固化区域，再点选要处理的目标。",
+      "rect": [
+        26,
+        95.5,
+        544.8,
+        51.9
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "＋ 添加人工形状",
+      "rect": [
+        20,
+        163.4,
+        556.8,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "T1\n0.061 mm²",
+      "rect": [
+        184.9,
+        324.2,
+        255.4,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "已纳入",
+      "rect": [
+        43.8,
+        324.2,
+        133.5,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "改形状",
+      "rect": [
+        448,
+        324.2,
+        105,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "T2\n0.060 mm²",
+      "rect": [
+        184.9,
+        414.6,
+        255.4,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "已排除",
+      "rect": [
+        43.8,
+        414.6,
+        133.5,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "改形状",
+      "rect": [
+        448,
+        414.6,
+        105,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "← 扫描与对照",
+      "rect": [
+        20,
+        992.5,
+        176.1,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "去微调 →",
+      "rect": [
+        1740,
+        992.5,
+        160,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "提前结束并保存",
+      "rect": [
+        206.1,
+        992.5,
+        192.4,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "新一轮",
+      "rect": [
+        408.4,
+        992.5,
+        104.8,
+        67.5
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

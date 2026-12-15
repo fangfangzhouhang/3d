@@ -1,0 +1,112 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "IMG",
+      "src": [
+        320,
+        240
+      ],
+      "fit": "contain",
+      "rect": [
+        20.2,
+        109.4,
+        1157.6,
+        861.3
+      ],
+      "painted": [
+        1148.4,
+        861.3
+      ],
+      "ratioError": 2.220446049250313e-16
+    }
+  ],
+  "panels": [
+    {
+      "name": "cal-stage",
+      "rect": [
+        19.2,
+        108.4,
+        1159.6,
+        863.3
+      ]
+    },
+    {
+      "name": "cal-controls",
+      "rect": [
+        1198,
+        108.4,
+        702.8,
+        863.3
+      ]
+    }
+  ],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "退出标定",
+      "rect": [
+        19.2,
+        19.2,
+        126.1,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "停止",
+      "rect": [
+        1670.4,
+        19.2,
+        230.4,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "采集注意事项",
+      "rect": [
+        1235.5,
+        648.7,
+        627.9,
+        44
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "重新准备",
+      "rect": [
+        19.2,
+        990.8,
+        126.1,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "采集 Y 轴",
+      "rect": [
+        1670.4,
+        990.8,
+        230.4,
+        70
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}

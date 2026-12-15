@@ -1,0 +1,110 @@
+{
+  "schema": "offline-focus-bridge-v1",
+  "execution_exit": 0,
+  "serial_and_enumeration_disabled": true,
+  "source_sha256": {
+    "demo/web_bridge.py": "e4be28aca4f7e612ba735f7fc288dcdc3251e96597cc424c20b336ee28fa7500",
+    "demo/autofocus.py": "415c97496b1153a214cb11309b43da727c9b9c03e7a1261e757e5708588c6efd",
+    "demo/autofocus_robust.py": "a327bcf6954e33ea51215615abea87a96f879fbfbf1f78564dd242470c33de6c",
+    "demo/focus_observation.py": "e6c97e214349052e2e9db86e7c99951777f1c516e9debb3a0f9912c42b835ec1",
+    "test/test_autofocus_scoring.py": "b0f8e1f3cf25c08674960f228d8c25cc3aab7e881b61af6e9c6dd8e741b93888",
+    "test/test_focus_run_authorization.py": "4fba8f18cb63094fb71c9b11c129c48b87bc563474f109199aeb838329d012be",
+    "test/test_z_soft_limit.py": "b6806558b404d08e8986917548a85c3f76b63bb0273005c62278defbac28ac1d"
+  },
+  "python": "3.12.4",
+  "numpy": "2.5.5",
+  "opencv": "4.13.0",
+  "checks": {
+    "noise_20_seeds": {
+      "passed": false,
+      "trials": 20,
+      "false_positives": [
+        0,
+        1,
+        5,
+        8,
+        11,
+        12,
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    "noise_128x96": {
+      "passed": false,
+      "seed": 0,
+      "status": "focused",
+      "z_um": 303.0,
+      "reason": null,
+      "confidence": 1.0,
+      "frame_count": 25,
+      "all_native": true,
+      "verify_signatures_all_zero": [
+        true,
+        true
+      ],
+      "scan_origin_accepted": true,
+      "disk_status": "focused",
+      "prompts": 1,
+      "moves": 26
+    },
+    "noise_3088x2064": {
+      "passed": false,
+      "seed": 0,
+      "status": "focused",
+      "z_um": 303.0,
+      "reason": null,
+      "confidence": 0.9999906171984343,
+      "frame_count": 25,
+      "all_native": true,
+      "verify_signatures_all_zero": [
+        true,
+        true
+      ],
+      "scan_origin_accepted": true,
+      "disk_status": "focused",
+      "prompts": 1,
+      "moves": 26
+    },
+    "contrast_compatibility": {
+      "passed": false,
+      "toggle_accepted": true,
+      "strategy": "adaptive",
+      "status": "focused",
+      "z_um": 306.0,
+      "reason": null,
+      "first_frame_um": 245,
+      "all_native": false,
+      "frame_count": 44,
+      "verify_frames": 1,
+      "disk_status": "focused",
+      "prompts": 1
+    },
+    "during_digest_disarm": {
+      "passed": false,
+      "injected": true,
+      "moves_at_event": 28,
+      "moves_at_end": 28,
+      "armed": false,
+      "ui_status": "focused",
+      "ui_z_um": 315.0,
+      "disk_status": "focused",
+      "disk_z_um": 315.0,
+      "scan_origin_accepted": true
+    },
+    "during_digest_stop": {
+      "passed": false,
+      "injected": true,
+      "moves_at_event": 28,
+      "moves_at_end": 28,
+      "armed": false,
+      "ui_status": "cancelled",
+      "ui_z_um": null,
+      "disk_status": "focused",
+      "disk_z_um": 315.0,
+      "scan_origin_accepted": false
+    }
+  },
+  "accepted": false
+}

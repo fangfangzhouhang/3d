@@ -1,0 +1,69 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "images": [
+    {
+      "name": "IMG",
+      "src": [
+        900,
+        600
+      ],
+      "fit": "contain",
+      "rect": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "painted": [
+        1620,
+        1080
+      ],
+      "ratioError": 0
+    }
+  ],
+  "panels": [],
+  "scroll": [],
+  "controls": [
+    {
+      "label": "退出",
+      "rect": [
+        1828,
+        24,
+        68,
+        68
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "range",
+      "rect": [
+        282.3,
+        978.5,
+        1096.4,
+        59.9
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    },
+    {
+      "label": "拍照",
+      "rect": [
+        1503.4,
+        978.5,
+        211,
+        60
+      ],
+      "disabled": false,
+      "hit": true,
+      "clipped": false
+    }
+  ],
+  "chart": null,
+  "sourceFit": null
+}
