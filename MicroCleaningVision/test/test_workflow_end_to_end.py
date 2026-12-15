@@ -39,7 +39,7 @@ def _scan_and_annotate(bridge, plan):
     send(bridge, "detect", {"size_mm": 3})
     scanned, confirmations = answer_until_idle(bridge, timeout=45)
     assert scanned["phase"] == "review" and scanned["targets"] == []
-    assert len(confirmations) == plan.total - 1
+    assert len(confirmations) == 1
     panorama = scanned["panorama"]
     assert panorama["evidence"] == "mock_scan" and panorama["physical_effect_verified"] is False
     assert panorama["frame_count"] == plan.total == 35

@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo.capture_store import CaptureStore
-from demo import kiosk_evidence as evidence_store
+from demo import kiosk_evidence as evidence_store, kiosk_exit, xy_profile
 from demo.dataset_capture import (PNG_PREFIX, ROLES, complete_group, focus_threshold,
                                   dataset_filename, laplacian_variance, new_group, preview_focus)
 from demo.light_controller import LightController
@@ -118,7 +118,12 @@ class EmptyTargetProvider:
         return []
 
 
-class Bridge:
+from demo.calibration_wizard import CalibrationWizard
+
+
+class Bridge(CalibrationWizard):
+    _wizard_error = IntentError
+
     def __init__(self, output_root, *, mode="mock", timeout=20, tick=.45,
                  config_path=None, control_path=None, serial_port=None, arm_clock=None,
                  light_serial_factory=None, target_provider=None):
@@ -238,6 +243,7 @@ class Bridge:
         self.instances = {}
         self.pin_attempts = []
         self.maintenance_until = 0
+        self._cal_focus_in_progress = False
         self.control_path = Path(control_path).resolve() if control_path else None
         cfg, pin_warning = real_config if real_config is not None else load_config(self.config_path)
         self.pin = cfg["pin"]
@@ -248,6 +254,7 @@ class Bridge:
         except (TypeError, ValueError) as exc:
             self.confirm.xy_scale_warning = f"XY 配置无效，毫米估算退回名义值（{exc}）"
         self._serial_port = serial_port if mode == "real" else None
+        xy_profile.restore(self)
         self.z_upper_limit_fitted = cfg.get("z_upper_limit_fitted") is True
         self.z_lower_limit_fitted = cfg.get("z_lower_limit_fitted") is True
         self._z_limits = self._build_z_limits()
@@ -750,10 +757,11 @@ class Bridge:
                 # Keep the executor's existing distinction between an explicit
                 # firmware refusal (no move) and an interrupted partial move.
                 from microcleaning.control_system.serial.stage2_protocol import Stage2ProtocolError
+                task = {"scan": "扫描", "calibration": "标定", "autofocus": "对焦"}[active_focus().scope]
                 if reply.z_up is not False:
-                    raise Stage2ProtocolError("Z_UPPER_LIMIT", "Z 上限位触发或信号未知，已中止对焦")
+                    raise Stage2ProtocolError("Z_UPPER_LIMIT", "Z 上限位触发或信号未知，已中止" + task)
                 if self.z_lower_limit_fitted and reply.z_down is not False:
-                    raise Stage2ProtocolError("Z_LIMIT", "Z 下限位触发或信号未知，已中止对焦")
+                    raise Stage2ProtocolError("Z_LIMIT", "Z 下限位触发或信号未知，已中止" + task)
             return allowed
 
     def _z_limits_enabled(self):
@@ -897,8 +905,8 @@ class Bridge:
                 if request and request["deadline"] > time.monotonic():
                     current = dict(id=request["id"], kind=request["kind"], lines=request["lines"],
                         expires_at=time.time() + request["deadline"] - time.monotonic())
-                    if request.get("scope") == "autofocus":
-                        current["scope"] = "autofocus"
+                    if request.get("scope") in ("autofocus", "scan", "calibration"):
+                        current["scope"] = request["scope"]
                 previous = self.state["confirmation"]
                 # Deadline uses wall time for the browser; stable once published.
                 if (previous or {}).get("id") != (current or {}).get("id"):
@@ -945,6 +953,7 @@ class Bridge:
             self._last_arm_idle_remaining = remaining
             data = copy.deepcopy(self.state)
             data["hidden_guides"] = sorted(self._hidden_guides)
+            data["calibration_focus"] = self._cal_focus_in_progress
             if data["workflow"] is not None:
                 blocked = self._workflow_blocked()
                 data["workflow"].update(ready=not blocked, blocked_reason=blocked)
@@ -968,6 +977,8 @@ class Bridge:
                 arm_scope="workflow" if active_controller.workflow_armed else None,
                 arm_idle_remaining_s=remaining,
                 busy=self.worker_busy, steps_per_mm=xy_scale.scale_number(xy_steps_per_mm),
+                y_steps_per_mm=xy_scale.scale_number(self._y_steps_per_mm()),
+                xy_profile=copy.deepcopy(self.xy_profile),
                 z_steps_per_mm=xy_scale.scale_number(z_steps_per_mm), max_steps=20000,
                 spray_coverage_radius_mm=SPRAY_COVERAGE_RADIUS_MM,
                 csrf_token=self.token, maintenance=self.maintenance_until > time.monotonic(),
@@ -1081,7 +1092,21 @@ class Bridge:
             self.state["adjustment"]["view"].update(width_mm=view["width"], height_mm=view["height"])
         self._log("进入人工微调 · 自动定位已暂停 · 主账本等待确认")
 
+    def _y_steps_per_mm(self):
+        return self.xy_profile["y_steps_per_mm"] if self.xy_profile else self._xy_steps_per_mm()
+
+    def _scan_scales(self):
+        from demo.xy_scan import FRAME_WIDTH_PX, FRAME_HEIGHT_PX
+        active = self.xy_profile
+        if not active:
+            return {}
+        x, y = active["x_um_per_pixel"] / 1000, active["y_um_per_pixel"] / 1000
+        return dict(y_steps_per_mm=active["y_steps_per_mm"], pixel_pitch_mm=x, y_pixel_pitch_mm=y,
+                    field_width_mm=FRAME_WIDTH_PX * x, field_height_mm=FRAME_HEIGHT_PX * y)
+
     def _xy_steps_per_mm(self, *, strict=False):
+        if getattr(self, "xy_profile", None):
+            return self.xy_profile["x_steps_per_mm"]
         from demo import xy_scale
 
         try:
@@ -1114,7 +1139,7 @@ class Bridge:
         previews = {}
         for size in (3, 5):
             try:
-                plan = plan_scan(size, size, overlap=overlap, steps_per_mm=steps_per_mm)
+                plan = plan_scan(size, size, overlap=overlap, steps_per_mm=steps_per_mm, **self._scan_scales())
             except (TypeError, ValueError):
                 return None
             footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
@@ -1144,7 +1169,8 @@ class Bridge:
         if "z" in delta:
             delta["z"] += dz
         adjustment["delta_mm"] = {
-            axis: value / (xy_scale.Z_STEPS_PER_MM if axis == "z" else xy_steps_per_mm)
+            axis: value / (xy_scale.Z_STEPS_PER_MM if axis == "z" else
+                           self._y_steps_per_mm() if axis == "y" else xy_steps_per_mm)
             for axis, value in delta.items()
         }
 
@@ -1235,7 +1261,7 @@ class Bridge:
             self._copy_position(provisional, self.position_path)
             xy_steps_per_mm = self._xy_steps_per_mm()
             message = (f"人工微调修正 ΔX {delta['x'] / xy_steps_per_mm:+.2f} mm（{delta['x']:+d} 步） / "
-                       f"ΔY {delta['y'] / xy_steps_per_mm:+.2f} mm（{delta['y']:+d} 步）")
+                       f"ΔY {delta['y'] / self._y_steps_per_mm():+.2f} mm（{delta['y']:+d} 步）")
             if "z" in delta:
                 message += f" / ΔZ {delta['z']:+d} 步"
             self._adjust_finish("committed")
@@ -1316,6 +1342,27 @@ class Bridge:
         return (not self.closed.is_set() and self.state["camera"]
             and self.state["phase"] in ("idle", "live", "stopped") and self.state["panorama"] is None)
 
+    def _publish_scan_preview(self, image, source, scan_id):
+        # A separate, bounded thumbnail. Never relabel a panorama or a fallback as live.
+        import cv2
+        view = None
+        if image is not None:
+            h, w = image.shape[:2]
+            ratio = min(1., 640 / w, 420 / h)
+            if ratio < 1.:
+                image = cv2.resize(image, (max(1, round(w * ratio)), max(1, round(h * ratio))),
+                                   interpolation=cv2.INTER_AREA)
+            ok, encoded = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 78])
+            if ok:
+                view = dict(src="data:image/jpeg;base64," + base64.b64encode(encoded).decode("ascii"),
+                            source=source)
+        with self.lock:
+            if (self.state["phase"] == "scanning" and not self.closed.is_set()
+                    and (self.state.get("workflow") or {}).get("run_id") == scan_id
+                    and self.state.get("scan_preview") != view):
+                self.state["scan_preview"] = view
+                self._publish()
+
     def _publish_camera_preview(self):
         last_provider = None
         last_image = None
@@ -1323,7 +1370,9 @@ class Bridge:
         while not self.closed.wait(.08):
             with self.lock:
                 provider = self._camera_provider
-                if provider is None or not self._preview_active():
+                scan_id = ((self.state["workflow"] or {}).get("run_id")
+                           if self.mode == "real" and self.state["phase"] == "scanning" else None)
+                if provider is None or not (scan_id or self._preview_active()):
                     continue
                 fallback = self.frames
                 has_frame = self.state["frame"] is not None
@@ -1331,6 +1380,11 @@ class Bridge:
                 last_provider, last_image, last_error = provider, None, None
 
             image = provider.preview()
+            if scan_id:
+                if image is not last_image or image is None or self.state.get("scan_preview") is None:
+                    self._publish_scan_preview(image, "camera", scan_id)
+                last_image = image
+                continue
             source = "camera" if image is not None else "mock"
             key = image if image is not None else fallback
             error = provider.error if source == "mock" else None
@@ -1399,6 +1453,7 @@ class Bridge:
                                                else previous or message)
                     self._refresh_positions()
                     self.worker_busy = False
+                    self.state.pop("scan_preview", None)
                     self.state["confirmation"] = None
                     self._publish()
         self.worker = threading.Thread(target=run, name="web-intent-owner", daemon=True)
@@ -1574,7 +1629,7 @@ class Bridge:
                 x = intent.dx * intent.axis_steps[0]
                 y = intent.dy * intent.axis_steps[1]
                 x_mm = f"（{x / xy_steps_per_mm:+.2f} mm）" if completed else ""
-                y_mm = f"（{y / xy_steps_per_mm:+.2f} mm）" if completed else ""
+                y_mm = f"（{y / self._y_steps_per_mm():+.2f} mm）" if completed else ""
                 action = f"合成点动 · X {x:+d} 步{x_mm} / Y {y:+d} 步{y_mm}"
             else:
                 direction = " / ".join(("+" if value > 0 else "−") + axis
@@ -1582,7 +1637,10 @@ class Bridge:
                 action = f"向 {direction} 点动 {intent.steps} 步"
                 if completed:
                     distance = ("XY 配置无效，距离未知" if self.confirm.xy_scale_warning
-                                else xy_scale.format_jog_distance(intent.steps, xy_steps_per_mm))
+                                else xy_scale.format_jog_distance(intent.steps,
+                                    self._y_steps_per_mm() if intent.dy and not intent.dx else xy_steps_per_mm))
+                    if self.xy_profile and intent.dx and intent.dy:
+                        distance = f"X {distance} / Y {xy_scale.format_jog_distance(intent.steps, self._y_steps_per_mm())}"
                     action += f"（{distance}）"
             controller = self.adjust_controller or self.controller
             cancelled = controller.workflow_armed and result and result.status == "declined"
@@ -1666,7 +1724,7 @@ class Bridge:
                 count = adjustment["cancel_move_count"] - len(self.adjust_moves)
                 self._adjust_finish("cancelled")
                 self._log(f"人工微调撤销完成 · 原 ΔX {cancelled['x'] / xy_steps_per_mm:+.2f} mm（{cancelled['x']:+d} 步） / "
-                    f"ΔY {cancelled['y'] / xy_steps_per_mm:+.2f} mm（{cancelled['y']:+d} 步） · "
+                    f"ΔY {cancelled['y'] / self._y_steps_per_mm():+.2f} mm（{cancelled['y']:+d} 步） · "
                     f"{count} 次反向点动已确认，Δ 清零，账本未变")
 
     @staticmethod
@@ -1873,6 +1931,8 @@ class Bridge:
     def _request_scan(self, args):
         from demo.xy_scan import find_out_of_range_tile, parse_xy_travel_box_steps, plan_scan, scan_footprint
 
+        if self._cal_focus_in_progress or (self.state.get("calibration") or {}).get("wizard"):
+            raise IntentError("CALIBRATION_ACTIVE", "请先结束标定，回到样品起点重新对焦")
         size = args.get("size_mm", 3)
         focus_first = args.get("focus_first", False)
         if (set(args) - {"size_mm", "focus_first"} or type(focus_first) is not bool
@@ -1892,7 +1952,7 @@ class Bridge:
         if scan_focus and not self.controller.workflow_armed:
             raise IntentError("SCAN_NOT_ARMED", "请先启用流程武装，再开始扫描")
         if not self.controller.armed or self.controller.arm_mode != "session":
-            raise IntentError("SCAN_NOT_ARMED", "扫描前请启用持续武装，并确认每段运动")
+            raise IntentError("SCAN_NOT_ARMED", "扫描前请启用持续武装，并确认本次扫描")
         if self.mode == "real" and (self._camera_provider is None or self._camera_provider.preview() is None):
             raise IntentError("SCAN_CAMERA_REQUIRED", "扫描需要真实相机新帧，请检查相机连接和实时画面")
         try:
@@ -1905,7 +1965,7 @@ class Bridge:
             travel_box = parse_xy_travel_box_steps(config.get("xy_travel_box_steps"))
             steps_per_mm = self._xy_steps_per_mm(strict=True)
             plan = plan_scan(size, size, overlap=config.get("overlap", 0.2),
-                             steps_per_mm=steps_per_mm)
+                             steps_per_mm=steps_per_mm, **self._scan_scales())
         except (TypeError, ValueError) as exc:
             raise IntentError("SCAN_CONFIG", str(exc), 400) from exc
         if travel_box is not None:
@@ -1920,7 +1980,10 @@ class Bridge:
                 )
         footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
 
+        # Bind the preflight, including the arm generation, before handing off to the worker.
         def run_scan(generation):
+            if self.sink.position() != position or grant != self.controller.session_grant:
+                raise IntentError("SCAN_STALE", "扫描起点或武装已变化，请重新确认")
             try:
                 self._scan(generation, plan, signs, footprint=footprint, scan_focus=scan_focus)
             except Exception as exc:
@@ -1943,6 +2006,7 @@ class Bridge:
         # it only after this bridge has validated an actual six-step scan.
         if not self.controller.workflow_activity(begin=not scan_focus):
             raise IntentError("SCAN_NOT_ARMED", "扫描前请重新持续武装")
+        grant = self.controller.session_grant
         self._launch(run_scan)
 
     def _scan(self, generation, plan, signs, *, footprint=None, scan_focus=None):
@@ -1957,7 +2021,8 @@ class Bridge:
         evidence = "real_scan" if self.mode == "real" else "mock_scan"
         camera = self._camera_provider
         mock_camera = MockScanCamera(plan) if self.mode == "mock" else None
-        origin = self.sink.position().xy()
+        initial = self.sink.position()
+        origin = initial.xy()
         if footprint is None and origin is not None:
             footprint = scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin)
         with self.lock:
@@ -1972,7 +2037,7 @@ class Bridge:
                               session=self.session, reference_epoch=self.sink.position().reference_epoch,
                               visits=[], decisions=[], page=2, adaptive=self._focus_config.search_mode == "adaptive"),
                 scan=dict(done=0, successful=0, missing=0, total=plan.total, status="scanning",
-                          footprint=footprint))
+                          footprint=footprint, rows=plan.rows, columns=plan.columns))
             self.manual_contexts.clear()
             self.dataset_sources = {}
             if scan_focus:
@@ -1984,14 +2049,30 @@ class Bridge:
             self._save_scan_checkpoint(scan_id)
             self._publish()
 
-        # A workflow grant can survive a rejected confirmation. In the new
-        # sequence stop this scan instead of asking for the next tile, without
-        # extending or revoking the operator's grant.
+        frozen_scan = copy.deepcopy(self._scan_config)
+        abort_message = ""
+
+        def permit():
+            # Called again inside the dispatch guard. Cached preview only, no SDK or bridge lock.
+            nonlocal abort_message
+            if self._scan_config != frozen_scan:
+                abort_message = "扫描方向或行程配置已变化，请重新核对范围"
+            elif self.mode == "real" and (camera is not self._camera_provider or camera.preview() is None):
+                abort_message = "扫描相机信号中断，请检查相机后重新开始"
+            return not abort_message
+
+        run = FocusRun(self.controller, initial, [
+            ("实机" if self.mode == "real" else "模拟") + " · 仅授权本次 XY 扫描",
+            f"{plan.columns} 列 × {plan.rows} 行，共 {plan.total} 格，蛇形连续移动。",
+            f"起点 {origin[0]}、{origin[1]} 步，范围 X {footprint['x_offset_steps']:+}、Y {footprint['y_offset_steps']:+} 步。",
+            "请核实整个范围的净空。逐段复查，可随时停止。",
+        ], scope="scan", run_id=scan_id, permit=permit)
         segment_declined = False
 
         def cancelled():
             with self.lock:
-                if segment_declined or not self._alive(generation) or not self.controller.armed:
+                if (segment_declined or not self._alive(generation) or not run.valid()
+                        or self._power_reason() or self.sink.position() != run.expected):
                     return True
                 if scan_focus:
                     current = self.sink.position()
@@ -2001,7 +2082,7 @@ class Bridge:
                 return False
 
         def move_to(tile):
-            nonlocal segment_declined
+            nonlocal segment_declined, abort_message
             current = self.sink.position().xy()
             if current is None or cancelled():
                 return False
@@ -2009,20 +2090,40 @@ class Bridge:
             x, y = (value - before for value, before in zip(target, current))
             if not (x or y):
                 return True
-            self._jog(generation, JogIntent((x > 0) - (x < 0), (y > 0) - (y < 0),
-                                            max(abs(x), abs(y)), axis_steps=(abs(x), abs(y))))
-            reached = (not cancelled() and self.sink.last_result is not None
-                       and self.sink.last_result.status == "sent" and self.sink.position().xy() == target)
-            if scan_focus and not reached:
+            with run.segment():
+                self._jog(generation, JogIntent((x > 0) - (x < 0), (y > 0) - (y < 0),
+                                               max(abs(x), abs(y)), axis_steps=(abs(x), abs(y))))
+            after = self.sink.position()
+            result = self.sink.last_result
+            if (result is None or result.status != "sent" or after.xy() != target
+                    or after.reference_epoch != initial.reference_epoch or after.z_steps != initial.z_steps):
                 segment_declined = True
-            return reached
+                codes = result.reason_codes if result else ()
+                if "Z_UPPER_LIMIT" in codes or "Z_LIMIT" in codes:
+                    abort_message = "Z 限位触发或未知，扫描已停止，请检查限位状态"
+                elif not abort_message and result and result.status == "declined":
+                    abort_message = "扫描已中断，本次未获确认或已超时，请重新核对起点"
+                return False
+            run.expected = after
+            return not cancelled()
 
         def capture(tile):
+            nonlocal abort_message
             if mock_camera is not None:
-                return mock_camera.capture(tile)
-            sample = camera.refresh_capture_frame(timeout=min(self.timeout, 3.0), full_resolution=True)
-            frame = sample.frame
+                frame = mock_camera.capture(tile)
+                self._publish_scan_preview(frame, "mock", scan_id)
+                return frame
+            try:
+                sample = camera.refresh_capture_frame(timeout=min(self.timeout, 3.0), full_resolution=True)
+                frame = sample.frame
+                if getattr(frame, "ndim", 0) not in (2, 3):
+                    raise ValueError("相机帧无效")
+            except Exception:
+                if tile.index == 0 or camera.preview() is None:
+                    abort_message = "扫描未取得起点图像或相机已掉线，请检查画面后重试"
+                raise
             if frame.shape[:2] != (plan.frame_height_px, plan.frame_width_px):
+                abort_message = "扫描相机分辨率与标定不符，请检查相机设置"
                 raise ValueError(f"实机帧尺寸 {frame.shape[1]}×{frame.shape[0]} 与标定不一致")
             return frame if frame.ndim == 2 else cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
@@ -2035,9 +2136,18 @@ class Bridge:
                               cancelled=cancelled, on_progress=progress, evidence=evidence,
                               physical_effect_verified=isinstance(camera, MindVisionFrames))
         manifest = result.manifest
+        if abort_message:
+            if not (self._motion_cancelled and not run.approved):
+                self.controller.disarm("SCAN_INTERRUPTED")
+            manifest["interruption"] = abort_message
+        manifest.update(authorization="scan_run", confirmation_count=int(run.prompted),
+                        run_approved=run.approved, segments_attempted=run.count)
+        run.approved = False
         manifest.update(scan_id=scan_id, stage_origin_steps=dict(x=origin[0], y=origin[1]),
                         stage_directions=dict(x=signs[0], y=signs[1]),
                         footprint=scan_footprint(plan, x_direction=signs[0], y_direction=signs[1], origin_xy=origin))
+        if self.xy_profile:
+            manifest["xy_profile_version"] = self.xy_profile["version"]
         if scan_focus:
             manifest.update(fixed_z_steps=scan_focus["z_steps"], scan_focus_id=scan_focus["attempt_id"],
                             scan_focus_status=scan_focus["status"])
@@ -2056,6 +2166,8 @@ class Bridge:
                                 canvas_origin_mm=manifest["canvas_origin_mm"],
                                 tile_size_px=dict(width=plan.frame_width_px, height=plan.frame_height_px),
                                 steps_per_mm=plan.steps_per_mm)
+                if self.xy_profile:
+                    panorama.update(y_steps_per_mm=plan.y_steps_per_mm, xy_profile_version=self.xy_profile["version"])
                 self.state.update(panorama=panorama, frame=panorama["frame"], evidence=evidence)
                 self.dataset_sources = {"panorama_before": str(result.panorama_path), "panorama_after": None}
                 if self._alive(generation) and not manifest["stopped"]:
@@ -2065,7 +2177,8 @@ class Bridge:
                         self.state["workflow"]["page"] = 3
             if self._alive(generation) and (manifest["stopped"] or not manifest["frame_count"]):
                 self.state.update(phase="live", step=1,
-                    error="扫描已中断，请核对位置和武装后重新扫描" if manifest["stopped"] else "扫描未取得有效图像，请检查相机")
+                    error=abort_message or ("扫描已中断，请核对位置和武装后重新扫描" if manifest["stopped"]
+                                            else "扫描未取得有效图像，请检查相机"))
             self.state["scan"].update(artifact_id=scan_id, source_sha256=sources,
                                       uncovered_pixel_count=manifest["uncovered_pixel_count"])
             if manifest["uncovered_pixel_count"]:
@@ -2150,7 +2263,7 @@ class Bridge:
         directions = panorama["stage_directions"]
         offset = panorama["canvas_origin_mm"]
         destination = (stage["x"] + directions["x"] * round((target["gx"] + offset["x"]) * scale),
-                       stage["y"] + directions["y"] * round((target["gy"] + offset["y"]) * scale))
+                       stage["y"] + directions["y"] * round((target["gy"] + offset["y"]) * panorama.get("y_steps_per_mm", scale)))
         current = self.sink.position().xy()
         if sum(abs(wanted - actual) for wanted, actual in zip(destination, current)) > self._focus_config.max_xy_travel_pulses:
             raise IntentError("FOCUS_XY_TRAVEL", "目标超过本次移位预算，请先用点动移近再对焦")
@@ -2195,7 +2308,9 @@ class Bridge:
                 f"{xy}，再粗扫、精扫并返回最佳焦点。",
                 f"起始 Z {z_start} µm，搜索范围 ±{config.search_half_window_um:g} µm。",
                 "确认后连续移动，每段仍检查安全条件。可随时停止。",
-            ])
+            ], permit=(lambda deadline=self.maintenance_until:
+                       self.maintenance_until == deadline and deadline > time.monotonic())
+                      if self._cal_focus_in_progress else None)
 
         def cancelled():
             with self.lock:
@@ -2425,6 +2540,8 @@ class Bridge:
             raise IntentError("MAINTENANCE_LOCKED", "维护窗口已过期，请重新输入 PIN", 403)
         cal = self.state.setdefault("calibration", {})
         if action == "calibration.measure" and not args:
+            if self._cal_focus_in_progress or cal.get("wizard"):
+                raise IntentError("CALIBRATION_ACTIVE", "请先结束当前标定再导入量测")
             cal.clear()
             cal.update(status="measuring")
 
@@ -2973,6 +3090,7 @@ class Bridge:
             raise IntentError("REAL_JOG_ONLY", "此处理台入口使用模拟流程；实机移动请在人工微调中执行")
         signature = json.dumps(payload, sort_keys=True, ensure_ascii=False)
         with self.lock:
+            kiosk_exit.ensure_open(self, None, IntentError)
             if request_id in self.manual_seen:
                 old_signature, response = self.manual_seen[request_id]
                 if old_signature != signature:
@@ -3055,6 +3173,7 @@ class Bridge:
         # uses a separate lock so saving evidence cannot delay STOP or jog.
         with self._camera_capture_lock:
             with self.lock:
+                kiosk_exit.ensure_open(self, None, IntentError)
                 if request_id in self.seen:
                     if self.seen[request_id] != signature:
                         raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
@@ -3109,7 +3228,7 @@ class Bridge:
         if not position["known"] or self.worker_busy:
             steps = (None, None, None)
         x, y, z = (None if step is None or per_mm is None else step / per_mm
-                   for step, per_mm in zip(steps, (xy_steps_per_mm, xy_steps_per_mm, z_steps_per_mm)))
+                   for step, per_mm in zip(steps, (xy_steps_per_mm, self._y_steps_per_mm() if xy_steps_per_mm else None, z_steps_per_mm)))
         light = self.light_controller.snapshot()
         light_percent = (light["percent"] if light["enabled"] else 0) if light["enabled"] is not None else None
         now = datetime.now().astimezone()
@@ -3126,6 +3245,7 @@ class Bridge:
         # the archive worker never hold the bridge lock used by STOP or jog.
         with self._dataset_intent_lock:
             with self.lock:
+                kiosk_exit.ensure_open(self, None, IntentError)
                 if request_id in self.seen:
                     if self.seen[request_id] != signature:
                         raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
@@ -3203,6 +3323,7 @@ class Bridge:
         # bridge lock and serialize only illumination requests with each other.
         with self._light_intent_lock:
             with self.lock:
+                kiosk_exit.ensure_open(self, None, IntentError)
                 if request_id in self.seen:
                     if self.seen[request_id] != signature:
                         raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
@@ -3228,6 +3349,7 @@ class Bridge:
 
     def submit(self, payload):
         with self.lock:
+            kiosk_exit.ensure_open(self, payload.get("intent") if isinstance(payload, dict) else None, IntentError)
             self._check_arm_session(refresh_positions=True)
         if not isinstance(payload, dict) or payload.get("protocol") != VERSION:
             raise IntentError("PROTOCOL_MISMATCH", "需要 mcv-web-v1 协议", 400)
@@ -3256,6 +3378,7 @@ class Bridge:
             if fresh:
                 self.refresh_z_limits(before_arm=True)
         with self.lock:
+            kiosk_exit.ensure_open(self, action, IntentError)
             self._check_arm_session()
             if request_id in self.seen:
                 if self.seen[request_id] != signature:
@@ -3271,6 +3394,7 @@ class Bridge:
                 active_controller.disarm(action.upper())
             if action == "stop":
                 self.generation += 1
+                self.state.pop("scan_preview", None)
                 self.state.update(stopped=True, phase="stopped", pump=False, confirmation=None)
                 self._invalidate_cached_positions()
                 self.sink.stop()
@@ -3328,21 +3452,15 @@ class Bridge:
                 if command not in ("continue", "restart_ui", "exit", "reboot"):
                     raise IntentError("INVALID_COMMAND", "未知维护命令", 400)
                 if command != "continue":
-                    if self.control_path is None:
-                        raise IntentError("LAUNCHER_REQUIRED", "请通过 kiosk launcher 启动后使用此操作")
-                    if self.worker_busy:
-                        raise IntentError("BUSY", "请先停止当前任务并等待收尾")
-                    self._active_sink().disarm()
-                    self.control_path.parent.mkdir(parents=True, exist_ok=True)
-                    temporary = self.control_path.with_suffix(".tmp")
-                    temporary.write_text(json.dumps({"command": command, "session": self.session}), encoding="utf-8")
-                    temporary.replace(self.control_path)
+                    kiosk_exit.request(self, command, IntentError)
                 self.maintenance_until = 0
                 self._publish()
             else:
                 if self.worker_busy:
                     raise IntentError("BUSY", "操作尚未结束；可随时停止")
                 if self.mode == "real":
+                    if self.xy_profile_error and action in ("arm", "jog", "detect", "scan.focus", "calibration.capture"):
+                        raise IntentError("PROFILE_INVALID", self.xy_profile_error)
                     if action in ("arm", "zero") and (not fresh or arm_generation != self.generation):
                         raise IntentError("BUSY", "状态已变，请重新确认")
                     if action in ("arm", "zero") and self._unowned_z_busy:
@@ -3372,6 +3490,9 @@ class Bridge:
                     knob_request_id = request_id
                     args = {key: value for key, value in args.items() if key != "source"}
                 if action == "zero":
+                    if self._cal_focus_in_progress or (self.state.get("calibration") or {}).get("wizard"):
+                        self.sink.disarm("CALIBRATION_ZERO")
+                        self._clear_calibration()
                     if (adjustment is not None and not adjustment["invalidated"]
                             and (any(adjustment["delta_steps"].values()) or adjustment["cancelling"])):
                         raise IntentError("ADJUSTMENT_PENDING", "请先确认或撤销当前偏移，再重记参考点")
@@ -3379,6 +3500,7 @@ class Bridge:
                 elif action == "reset":
                     self.generation += 1
                     self.sink.disarm("RESET")
+                    self._clear_calibration()
                     from demo.closed_loop_fixture import MockFrames
                     self.frames = MockFrames("success")
                     if self.mode == "mock":
@@ -3458,8 +3580,20 @@ class Bridge:
                         raise IntentError("CAMERA_RESTART_UNAVAILABLE", "当前流程不能重新请求实机相机")
                     self._launch(self._restart_camera)
                 elif action in ("scan.focus", "scan.skipFocus"):
-                    self._request_scan_focus(args, skip=action == "scan.skipFocus")
+                    calibration = action == "scan.focus" and set(args) == {"calibration"} and args["calibration"] is True
+                    if calibration and self.maintenance_until <= time.monotonic():
+                        raise IntentError("MAINTENANCE_LOCKED", "请重新输入维护 PIN", 403)
+                    if self._cal_focus_in_progress or (self.state.get("calibration") or {}).get("wizard"):
+                        if not calibration:
+                            raise IntentError("CALIBRATION_ACTIVE", "请先退出标定，回到样品起点重新对焦")
+                        self._clear_calibration()
+                    if calibration:
+                        self.state["scan_focus"] = None
+                    self._cal_focus_in_progress = calibration
+                    self._request_scan_focus({} if calibration else args, skip=action == "scan.skipFocus")
                 elif action == "detect":
+                    if self._cal_focus_in_progress or (self.state.get("calibration") or {}).get("wizard"):
+                        raise IntentError("CALIBRATION_ACTIVE", "请先结束标定，回到样品起点重新对焦")
                     if self.state["phase"] != "live":
                         raise IntentError("INVALID_PHASE", "请先打开摄像头")
                     if self.mode == "mock" and not args and not self.state["scan_focus"]:
@@ -3498,6 +3632,10 @@ class Bridge:
                 elif action in ("workflow.step", "workflow.adaptive", "workflow.align",
                                 "workflow.visit", "workflow.decide"):
                     self._six_action(action, args)
+                elif action in ("calibration.apply", "calibration.rollback"):
+                    xy_profile.change(self, action, args, IntentError)
+                elif action in ("calibration.prepare", "calibration.capture", "calibration.cancel"):
+                    self._wizard_action(action, args)
                 elif action in ("calibration.measure", "calibration.approve"):
                     self._calibration_action(action, args)
                 elif action in ("workflow.simulate", "workflow.finish"):
@@ -3583,6 +3721,7 @@ class Server(ThreadingHTTPServer):
             raise ValueError("Only 127.0.0.1 is allowed")
         self.bridge = bridge
         super().__init__(address, Handler)
+        kiosk_exit.attach(self)
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -3688,7 +3827,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/api/health":
                 bridge = self.server.bridge
-                return self._json(200, {"status": "ok", "mode": bridge.mode, "session": bridge.session})
+                return self._json(200, {"status": "ok", "mode": bridge.mode, "session": bridge.session, **kiosk_exit.identity()})
             if path == "/api/state":
                 if self.server.bridge._z_limits_enabled():
                     self.server.bridge.refresh_z_limits()
@@ -3755,7 +3894,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._dataset_json(self._dataset_post(path, payload))
             if path == "/api/guide-hide":
                 return self._json(200, self.server.bridge.hide_guide(payload))
-            self._json(200, self.server.bridge.treatment_action(payload) if path == "/api/treatment" else self.server.bridge.submit(payload))
+            result = (self.server.bridge.treatment_action(payload) if path == "/api/treatment"
+                      else self.server.bridge.submit(payload))
+            kiosk_exit.reply(self, result, payload)
         except (IntentError, DatasetError) as exc:
             self._json(exc.status, {"protocol": TREATMENT_VERSION if urlsplit(self.path).path == "/api/treatment" else VERSION,
                 "error": exc.code, "message": str(exc)})

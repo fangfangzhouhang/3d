@@ -605,7 +605,8 @@ class JogController:
         # No Bridge lock, disk access, motion logging or reply wait in this
         # section. A disarm either wins before write or follows a started write.
         with self._dispatch_lock:
-            if not self.motion_authorized():
+            run = active_focus()
+            if not self.motion_authorized() or (run and not run.valid()):
                 raise PermissionError("JOG_AUTHORIZATION_REVOKED")
             yield
 

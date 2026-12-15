@@ -183,7 +183,7 @@ def test_new_focus_order_real_route_soft_floor_then_fixed_z_scan(rig, monkeypatc
     send(b, "detect", dict(size_mm=3, focus_first=True))
     s, asked = answer_until_idle(b, timeout=45)
     assert s["phase"] == "review" and s["workflow"]["order"] == "focus_first"
-    assert len(asked) == plan.total - 1 and heights == [f["z_steps"]] * plan.total
+    assert len(asked) == 1 and heights == [f["z_steps"]] * plan.total
     assert all(x.startswith("MOVEXY ") for x in board.motions()[count:])
 
 

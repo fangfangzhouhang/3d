@@ -142,7 +142,7 @@ def _stage2_move(
             status = "approved" if decision.outcome is SafetyOutcome.ALLOW else "denied"
             if focus and status == "approved":
                 human_confirmed = focus.count == 1
-                decision = replace(decision, reason_codes=("FOCUS_RUN_AUTHORIZED",) + decision.reason_codes[1:])
+                decision = replace(decision, reason_codes=(("FOCUS" if focus.scope == "autofocus" else focus.scope.upper()) + "_RUN_AUTHORIZED",) + decision.reason_codes[1:])
         else:
             status = "human_declined"
 
