@@ -91,7 +91,7 @@ function lastMove(a) {
   return '<p class="muted" role="status">'+e(message)+count+(move.reason_code ? ' · '+e(move.reason_code) : '')+'</p>';
 }
 
-function realControls(s) {
+function realControls(s,panel=false) {
   const a = s.adjustment;
   const pad = adjustmentPadData(s);
   const disabled = pad.disabled || !!s.confirmation;
@@ -105,7 +105,8 @@ function realControls(s) {
     direction==='UP'?'Z+ 上':'Z− 下','jog',{direction,steps:zSteps},
     '',disabled||!zKnown,zKnown?pad.reason:'Z 位置未知，请先确认最低点并归零'
   )).join('');
-  return '<section class="card stack adjust-slide-entry"><h3>实机微调</h3><div id="adjust-arm"></div>'+
+  const heading=panel?'实机微调 · '+(a.target_id?'当前目标 '+e(a.target_id):'无目标平台'):'实机微调';
+  return '<section class="card stack '+(panel?'adjust-axis-panel':'adjust-slide-entry')+'"><h3>'+heading+'</h3><div id="adjust-arm"></div>'+
     '<div class="row" role="group" aria-label="X 轴微调">'+xyButtons('x')+'</div>'+
     '<div class="row" role="group" aria-label="Y 轴微调">'+xyButtons('y')+'</div>'+
     '<div class="row" role="group" aria-label="Z 轴微调">'+zButtons+'</div>'+
@@ -145,10 +146,14 @@ export function adjustmentHTML(s,{gearMm=.5,gearGroup='fine'}={}) {
       button('← 返回对位','adjust.back',{},'text-button',busy||a.cancelling||a.invalidated)+'<h1>确认修正</h1>'+rows+recovery+(real?(a.rollback_blocked?rollbackNotice(a):lastMove(a)):'')+actions+'</section></div></section>';
   }
   if(real) {
-    return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false,true,Array.isArray(s.workflow?.visits))+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
+    // No live image is available during a real adjustment. Use that area for
+    // the original six guarded jog controls, beside the provisional ledger.
+    const panel=Array.isArray(s.workflow?.visits);
+    return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false,true,panel)+'<div class="loop-main adjust-main"><aside class="adjust-console">'+
       positionCard(s).replace('</section>',realOffset(a)+'</section>')+
       '<section class="card adjust-reference"><h3>参考点</h3>'+(recovery||button('人工归零 · 以当前为参考点','zero',{},'',busy||hasDelta))+
-      '<p class="muted">只重记参考点，不自动回零。</p></section>'+realControls(s)+'</aside>'+adjustmentScene(s)+'</div><div class="loop-actionbar">'+
+      '<p class="muted">只重记参考点，不自动回零。</p></section>'+
+      (panel?'</aside>'+realControls(s,true):realControls(s)+'</aside>'+adjustmentScene(s))+'</div><div class="loop-actionbar">'+
       button('退出微调','adjust.exit',{},'ghost',busy)+'<span class="grow"></span>'+button('下一步：确认修正 →','adjust.next',{},'primary',busy||!hasDelta||s.stopped||a.invalidated)+'</div></section>';
   }
   return '<section class="loop-view adjust-view" data-adjust-step="align">'+modeBar(false,false,Array.isArray(s.workflow?.visits))+'<div class="loop-main adjust-main"><aside class="adjust-console">'+

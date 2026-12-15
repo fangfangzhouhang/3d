@@ -1,3 +1,4 @@
+import {layoutAssets,layoutShot,layoutEnabled} from './layout-audit.mjs';
 // Intercept every request. This exercises the UI contract, not the board or a real bridge.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -88,10 +89,42 @@ async function exercise(browser,viewport){
     assert.equal(bad,false,'outside viewport or covered: '+locator);
   };
   try{
+    await layoutAssets(page);
     await page.goto(origin+'/#work');
     // The real-mode layout is intentional. Label all captures as fixtures.
-    await page.addStyleTag({content:'body::after{content:"离线界面模拟";position:fixed;right:12px;top:86px;pointer-events:none;color:#aaa;z-index:1;font-size:14px}'});
+    await page.addStyleTag({content:'#header .logo::after{content:"离线";display:block;font-size:12px;color:#bbb;line-height:1.2}'});
 
+    if(layoutEnabled){
+      const frame=await page.evaluate(()=>{
+        const c=document.createElement('canvas');c.width=900;c.height=600;
+        const ctx=c.getContext('2d');ctx.fillStyle='#333';ctx.fillRect(0,0,900,600);
+        ctx.strokeStyle='#777';ctx.lineWidth=1;
+        for(let x=0;x<=900;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,600);ctx.stroke()}
+        for(let y=0;y<=600;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke()}
+        ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(3,3,894,594);ctx.beginPath();ctx.arc(450,300,168,0,2*Math.PI);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='32px serif';ctx.fillText('离线测试图',450,310);
+        return c.toDataURL();
+      });
+      await dispatch({frame,light:{available:true,enabled:true,percent:60}});
+      await page.locator('.work img[data-camera-frame]').waitFor();
+      await layoutShot(page,'01b-ready',false);
+      await page.locator('.work img[data-camera-frame]').dblclick();
+      await page.locator('[data-live-image]').waitFor();
+      await layoutShot(page,'07b-fullscreen',false);
+      await page.locator('[data-live-exit]').click();
+      const adjustment={active:true,step:'align',target_id:'T1',base_position:position,provisional_position:{...position,x_steps:32},
+        delta_steps:{x:32,y:0,z:0},delta_mm:{x:.1,y:0,z:0}};
+      await dispatch({adjustment,workflow:{order:'focus_first',page:4,visits:[]},steps_per_mm:320,z_steps_per_mm:1000});
+      await layoutShot(page,'04d-real-adjust',false);
+      if(process.env.MCV_LAYOUT_BASELINE!=='1'){
+        const jogs=page.locator('.adjust-axis-panel [data-action="jog"]');
+        assert.equal(await jogs.count(),6);
+        for(const button of await jogs.all())await visible(button);
+      }
+      await dispatch({adjustment:{...adjustment,step:'confirm'}});
+      await layoutShot(page,'04e-real-confirm',false);
+      await dispatch({adjustment:null,workflow:null});
+    }
     const focus=page.locator('[data-action="scan.focus"]');
     const dialog=page.getByRole('dialog',{name:'授权本次自动对焦？'});
     const approve=dialog.getByRole('button',{name:'确认本次对焦'});
@@ -100,6 +133,7 @@ async function exercise(browser,viewport){
     await focus.tap();
     await dialog.waitFor();
     await shot('confirm');
+    await layoutShot(page,'01c-confirm',false);
     for(const locator of [approve,cancel,dialogStop])await visible(locator);
     await approve.tap();
     await dialog.waitFor({state:'hidden'});
@@ -107,6 +141,7 @@ async function exercise(browser,viewport){
     await progress.waitFor();
     const stop=page.locator('#header [data-action="stop"]');
     await shot('progress');
+    await layoutShot(page,'01d-progress',false);
     await visible(stop);
     await visible(progress);
     await visible(progress.locator('svg'));
@@ -125,6 +160,44 @@ async function exercise(browser,viewport){
     assert.match(await progress.innerText(),/回到最佳焦点\s*第 1 \/ 2 段/);
     assert.match(await progress.innerText(),/回焦目标\s*542 µm/);
     assert.deepEqual(actions,[{intent:'scan.focus',args:{}},{intent:'confirm',args:{id:'one',answer:true}}]);
+    if(process.env.MCV_LAYOUT_BASELINE!=='1'){
+      const robust={...active,stage:'coarse',activity:'reverse',current_z_um:486,peak_z_um:500,best_z_um:512,
+        samples:[500,512,524,512,500,486].map((z_um,i)=>({z_um,phase:'coarse',score:[984522.23,863429.5,754932.3,851528.8,969164.2,829122.8][i]}))};
+      await dispatch({scan_focus:robust});
+      await visible(progress);
+      await visible(progress.locator('svg'));
+      assert.match(await progress.innerText(),/折返搜索/);
+      assert.match(await progress.innerText(),/峰值采样\s*500 µm/);
+      assert.match(await progress.innerText(),/最近清晰度 829100/);
+      assert.equal(await progress.locator('polyline').count(),2);
+      assert.equal(await progress.locator('circle').count(),6);
+      assert.match(await progress.locator('.focus-scale').innerText(),/纵轴范围/);
+      await layoutShot(page,'09a-reverse',false);
+      await dispatch({scan_focus:{...robust,peak_z_um:486,samples:robust.samples.map((r,i)=>({...r,score:100000+i*.01}))}});
+      assert.equal(await progress.locator('.focus-scale').count(),0,'Do not magnify near-flat noise');
+      await layoutShot(page,'09e-flat',false);
+      await dispatch({scan_focus:{...robust,stage:'return',activity:'recover',recovery_target:'origin',recovery_z_um:480}});
+      await visible(progress);
+      assert.match(await progress.innerText(),/返回起点/);
+      await layoutShot(page,'09b-recover',false);
+      await dispatch({scan_focus:{...robust,stage:'return',activity:'verify',current_z_um:500}});
+      await visible(progress);
+      assert.match(await progress.innerText(),/回焦复核/);
+      await layoutShot(page,'09c-verify',false);
+      const message='清晰度在多个高度接近，无法确认唯一峰值。已返回起点并完成复核，请调整照明或选择纹理清晰的区域后重试。';
+      await dispatch({busy:false,position:{...position,z_steps:480},scan_focus:{...robust,status:'low_confidence',activity:'verify',Z_focus:null,
+        current_z_um:480,recovery_target:'origin',recovery_z_um:480,recovery_verified:true,message}});
+      const notice=page.locator('.work .audit [role="status"]').first();
+      await visible(notice);
+      assert.equal(await notice.innerText(),message);
+      assert.doesNotMatch(await page.locator('.work .audit').innerText(),/已对焦|最佳焦点/);
+      await layoutShot(page,'09d-low-confidence',false);
+      await page.locator('.work .focus-result summary').tap();
+      assert.match(await page.locator('.work .focus-result').innerText(),/低置信.*未确认焦点/);
+      assert.match(await page.locator('.work .focus-result').innerText(),/起点 · 已复核/);
+      await visible(stop);
+      await dispatch({busy:true,scan_focus:active});
+    }
     await page.evaluate(()=>document.querySelector('mcv-shell').events.onerror());
     failStop=true;
     await stop.tap();
@@ -138,6 +211,7 @@ async function exercise(browser,viewport){
     await visible(page.locator('.work [data-action="reset"]'));
     assert.equal(await page.locator('[data-stop-unconfirmed]').count(),0);
     await shot('stopped');
+    await layoutShot(page,'01h-stop',false);
     await dispatch({...prepared,busy:true,confirmation:request('two')});
     await dispatch({motor_power:false});
     assert.ok(await approve.isDisabled());
@@ -160,6 +234,7 @@ async function exercise(browser,viewport){
     assert.equal(await page.locator('.focus-result[open]').count(),0);
     await dispatch({...prepared,z_limits:{up:false},position:{...position,z_steps:539},scan_focus:{...active,status:'focused',Z_focus:539,
       z_steps:539,xy_target_steps:[0,0],reference_epoch:position.reference_epoch}});
+    await layoutShot(page,'01e-finished',false);
     assert.match(await page.locator('.focus-result summary').innerText(),/最佳焦点 539 µm/);
     assert.ok(await page.locator('.focus-result[open] [data-focus-latest]').isVisible());
     const src=await page.evaluate(()=>document.createElement('canvas').toDataURL());

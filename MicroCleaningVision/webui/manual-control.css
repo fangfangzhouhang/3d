@@ -256,3 +256,13 @@ mcv-shell:has(#modal .overlay) .manual-control-heading :is([data-arm-status],.ma
   .manual-control .manual-foot { grid-template-columns: 1fr 1fr; }
   .manual-presets { grid-column: span 2; }
 }
+
+/* Keep the live image clear of the panel corners, even at native aspect. */
+.manual-control .manual-preview [data-manual-camera] .frame{
+  inset:5px 7px;width:calc(100% - 14px);height:calc(100% - 10px)
+}
+@media(orientation:landscape) and (min-width:750px){
+  .manual-control .manual-direction-grid{--pad-size:clamp(44px,min(7vw,12vh),144px)}
+  .manual-control .manual-control-grid{gap:var(--manual-gap)}
+  .manual-control .manual-axis-heading [data-manual-reason]{line-height:1.3}
+}
