@@ -28,7 +28,10 @@ def test_original_edge_case_is_a_band_not_a_one_point_maximum():
 
 
 @pytest.mark.parametrize("archive", [False, True])
-def test_first_frame_precedes_movement_and_final_height_is_verified(focused_rig, archive):
+def test_first_frame_precedes_movement_and_final_height_is_verified(focused_rig, archive, monkeypatch):
+    # This is the success path. Keep real PNG writes and verify every file,
+    # without requiring the host's temporary volume to have 1 GiB to spare.
+    monkeypatch.setattr("demo.focus_observation._disk_free", lambda folder: 2 * 1024**3)
     b, board, _ = focused_rig
     assert b.snapshot()["focus_requirements"]["strategy"] == "robust"
     assert not b._save_focus_stack
@@ -124,10 +127,9 @@ def test_flat_cannot_unlock_scanning_and_recovers_only_once(focused_rig):
 
 
 def test_observation_is_optional_and_cannot_reuse_a_stale_frame(tmp_path, monkeypatch):
-    import shutil
     frames = FocusFrames(tmp_path / "archive")
     shot = SimpleNamespace(frame=np.zeros((96,128),np.uint8), gain=0, exposure_us=200000, sequence=3)
-    monkeypatch.setattr(shutil, "disk_usage", lambda _: SimpleNamespace(free=10))
+    monkeypatch.setattr("demo.focus_observation._disk_free", lambda folder: 10)
     frames.observe(shot, 200)
     assert frames.summary()["warning"] and not list(tmp_path.rglob("*.png"))
     for seq in (2, 3, None, True):

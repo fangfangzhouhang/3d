@@ -9,6 +9,14 @@ import time
 from demo.autofocus import FocusSourceError
 
 
+_STACK_BUDGET = 256 * 1024**2
+_DISK_RESERVE = 1024**3
+
+
+def _disk_free(folder):
+    return shutil.disk_usage(folder).free
+
+
 def activity(stage, samples):
     if stage == "positioning":
         return "positioning"
@@ -53,7 +61,8 @@ class FocusFrames:
         self.warning = None
         self._shape = self._sequence = None
         self._started = time.monotonic()
-        self._remaining = 256 * 1024**2
+        self._remaining = _STACK_BUDGET
+        self._capacity_stop = None
 
     def observe(self, shot, z_steps):
         import numpy as np
@@ -77,6 +86,20 @@ class FocusFrames:
         if self.folder and not self.warning:
             self._keep(frame, item)
 
+    def _fits(self, size, stage):
+        if size > self._remaining:
+            self.warning = "焦栈诊断单次保存额度不足，后续仅记录读数"
+            self._capacity_stop = dict(reason="stack_budget", stage=stage, required_bytes=size,
+                                       remaining_bytes=self._remaining)
+            return False
+        free = _disk_free(self.folder)
+        if free < _DISK_RESERVE + size:
+            self.warning = "焦栈诊断磁盘预留空间不足，后续仅记录读数"
+            self._capacity_stop = dict(reason="disk_reserve", stage=stage, required_bytes=size,
+                                       free_bytes=free, reserve_bytes=_DISK_RESERVE)
+            return False
+        return True
+
     def _keep(self, frame, item):
         import cv2
 
@@ -84,13 +107,15 @@ class FocusFrames:
             # No pruning, overwriting or writing images to the public report tree.
             if item["index"] == 0:
                 self.folder.mkdir(parents=True, exist_ok=False)
-            if (frame.nbytes > self._remaining
-                    or shutil.disk_usage(self.folder).free < 1024**3 + frame.nbytes):
-                self.warning = "焦栈诊断已达容量保护线，后续仅记录读数"
+            # Preserve the raw-frame preflight. PNG can grow, and space can
+            # change during encoding. Charge only bytes actually saved.
+            if not self._fits(frame.nbytes, "frame"):
                 return
             ok, raw = cv2.imencode(".png", frame, [cv2.IMWRITE_PNG_COMPRESSION, 1])
-            if not ok or raw.nbytes > self._remaining:
+            if not ok:
                 self.warning = "焦栈诊断图像无法保存，后续仅记录读数"
+                return
+            if not self._fits(raw.nbytes, "png"):
                 return
             name = f"{item['index']:03d}-z{item['z_steps']}.png"
             with (self.folder / name).open("xb") as dst:
@@ -101,5 +126,8 @@ class FocusFrames:
             self.warning = "焦栈诊断图像保存失败，后续仅记录读数"
 
     def summary(self):
-        return dict(frames=self.trace, save_requested=self.folder is not None,
-                    warning=self.warning, elapsed_s=round(time.monotonic() - self._started, 4))
+        result = dict(frames=self.trace, save_requested=self.folder is not None,
+                      warning=self.warning, elapsed_s=round(time.monotonic() - self._started, 4))
+        if self._capacity_stop is not None:
+            result["capacity_stop"] = self._capacity_stop
+        return result
