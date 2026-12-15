@@ -43,7 +43,9 @@ def _plan(method, pitch):
 def _synthetic(axis, step, repeat, pitch):
     """Mock-only moving fixture. Do not source camera evidence from this path."""
     scale = xy_scan.PIXEL_PITCH_MM * 1000
-    shift = step * 1000 / (xy_scale.xy_steps_per_mm() * scale)
+    # The default X+ and Y- scan advances right and down on the mosaic.
+    # A fixed feature therefore moves left and up in the next camera frame.
+    shift = (-step if axis == "x" else step) * 1000 / (xy_scale.xy_steps_per_mm() * scale)
     height = min(256, xy_scan.FRAME_WIDTH_PX, xy_scan.FRAME_HEIGHT_PX)
     width = xy_scan.FRAME_WIDTH_PX if axis == "x" else xy_scan.FRAME_HEIGHT_PX
     rng = np.random.default_rng(913 + repeat)
@@ -59,6 +61,12 @@ def _synthetic(axis, step, repeat, pitch):
         gray = 155 - 105 * dark * (np.abs(y - height / 2) < height / 4)
         gray = (gray + rng.integers(-2, 3, (height, width))).astype(np.uint8)
     return gray if axis == "x" else gray.T.copy()
+
+
+def _check_image_direction(source, axis, scan_sign, measured_sign):
+    # The fit uses signed ledger steps, not the unsigned distance travelled.
+    if source == "bench" and measured_sign != -scan_sign:
+        raise ValueError(f"{axis.upper()} 轴画面位移与扫描方向不符，已中止。请核对相机朝向、轴配置和当前位置后重测")
 
 
 def _validate_image(image, axis, pitch):
@@ -329,11 +337,13 @@ class CalibrationWizard:
                 check()
                 measured, _ = metrology.measure_sweep(axis, frames, source=w["source"],
                                                      pitch_um=w["pitch_um"], selected=w["method"])
+                _check_image_direction(w["source"], axis, sign, 1 if measured.pixels_per_step > 0 else -1)
                 checks.append(measured)
                 manifests.append(files)
                 # No automatic retreat from a failed, uncertain or revoked operation.
                 move(0)
             scale, verification = metrology.verify_sweeps(checks)
+            _check_image_direction(w["source"], axis, sign, scale.direction)
             check()
             batch.position = run.expected
             batch.sweeps[axis], batch.checks[axis], batch.scales[axis] = manifests[:2], manifests[2], scale

@@ -114,12 +114,56 @@ def test_synthetic_ruler_plan_prevents_whole_tick_alias_and_uses_disjoint_holdou
             sweeps.append(sweep)
         scale, independent = wizard.metrology.verify_sweeps(sweeps)
         assert len(scale.sweeps) == 2 and independent["relative_error"] < .01
+        assert scale.direction == independent["direction"] == -sign
         # A single recycled image among otherwise unrelated readings must fail.
         copied = replace(sweeps[2], readings=(sweeps[0].readings[0], *sweeps[2].readings[1:]))
         with pytest.raises(ValueError, match="repeated frame"):
             wizard.metrology.verify_sweeps([*sweeps[:2], copied])
         with pytest.raises(ValueError):
             wizard.metrology.verify_sweeps([*sweeps[:2], replace(sweeps[2], steps_per_mm=640.)])
+
+
+@pytest.mark.parametrize("axis,sign", [("x", 1), ("y", -1)])
+@pytest.mark.parametrize("pitch", [None, 20])
+@pytest.mark.parametrize("mirrored", [False, True])
+def test_image_direction_tracks_signed_pulses_and_rejects_reversed_bench(axis, sign, pitch, mirrored):
+    method = "texture" if pitch is None else "ruler"
+    plan = wizard._plan(method, pitch)
+    offsets = [sign * i * plan["step_steps"] for i in range(plan["frames_per_sweep"])]
+    sweeps = []
+    for repeat in range(3):
+        frames = [(p, wizard._synthetic(axis, -p if mirrored else p, repeat, pitch)) for p in offsets]
+        sweep, _ = wizard.metrology.measure_sweep(
+            axis, frames, source="synthetic", pitch_um=pitch, selected=method)
+        # Relative to the image, advancing to the next tile moves a fixed feature
+        # left/up, even on Y where the signed motor ledger decreases.
+        assert (sweep.readings[-1].index_px > sweep.readings[0].index_px) == mirrored
+        sweeps.append(sweep)
+    scale, verification = wizard.metrology.verify_sweeps(sweeps)
+    assert scale.direction == verification["direction"] == (sign if mirrored else -sign)
+    matching = -sign if mirrored else sign
+    wizard._check_image_direction("bench", axis, matching, scale.direction)
+    with pytest.raises(ValueError, match=f"{axis.upper()} 轴画面位移与扫描方向不符"):
+        wizard._check_image_direction("bench", axis, -matching, scale.direction)
+
+
+@pytest.mark.parametrize("axis,opposite", [("x", -1), ("y", 1)])
+def test_wrong_bench_direction_stops_before_return_or_candidate(ready, monkeypatch, axis, opposite):
+    b, board = ready
+    # Isolate the live-only guard on a fake camera and a temporary data root.
+    monkeypatch.setattr(wizard, "MindVisionFrames", type(b._camera_provider))
+    b._scan_config[axis + "_direction"] = opposite
+    action(b, "calibration.prepare", **OPTIONS)
+    if axis == "y":
+        assert action(b, "calibration.capture", axis="x")["calibration"]["status"] == "x_done"
+        board.transfers.clear()
+    state = action(b, "calibration.capture", axis=axis)
+    cal = state["calibration"]
+    assert cal["status"] == "failed" and "candidate" not in cal
+    assert f"{axis.upper()} 轴画面位移与扫描方向不符" in cal["error"]
+    assert not state["armed"] and state["scan_focus"] is None
+    assert len(_commands(board)) == cal["wizard"]["plan"]["frames_per_sweep"] - 1
+    assert b._scan_config[axis + "_direction"] == opposite
 
 
 def test_axis_bounds_pin_order_and_origin_rejection(ready):

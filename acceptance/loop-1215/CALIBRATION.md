@@ -14,6 +14,7 @@
 
 - [采集实现](../../MicroCleaningVision/demo/calibration_wizard.py) 由已配置的扫描方向、当前图像尺度和名义步距计算每遍采样点。累计跨度以至少约 48 像素的名义图像位移为设计目标。测微尺法沿用配准中的 45% 格距歧义上界，用最不利的步距估计约束相邻帧。单步仍不满足时拒绝。
 - [位移拟合](../../MicroCleaningVision/microcleaning/vision/xy_calibration.py) 复用原图配准、唯一性、方向与倍率门槛。第三遍不写入前两遍的拟合。三遍共同通过原有重复性检验后，第三遍的步/mm 相对前两遍平均值偏差不得超过 1%。采取与当前重复性门槛同量级的复核条件，防止异常值参与拟合后掩盖偏差。这是软件筛查，不能作为机械精度承诺。
+- [扫描画布](../../MicroCleaningVision/demo/xy_scan.py)向右、向下为正。取下一列或下一行时，同一静止特征在相机图里向左、向上移。量测方向是像素位移除以**带符号的台账步数**所得斜率的符号。默认扫描 X 正步、Y 负步，因此 X 斜率应为负，Y 斜率应为正。实拍在每遍回程前、三遍复核后均要求该符号等于对应扫描方向取反。出现矛盾时显示轴名、停止采集并取消武装，不自动改方向、不再移动、不生成候选。请先核对相机朝向、轴配置和当前位置。
 - 该功能比较重复位移，返回起点指账本回到同一坐标。无独立编码器和外部实测时，无法证明实际返回误差、换向回差、喷头偏置或落点精度。独立量具比对仍是后续现场工作。
 - 在相机路径中请求原始全分辨率的新帧，检查帧序、曝光、增益、灯光、参考代次及 Z 高度。只有实机模式和实际 MindVision 提供者允许标记实拍。模拟器及伪实机替身均标记合成，不可批准或应用。
 
@@ -23,7 +24,7 @@
 
 运行数据目录内，`calibration/captures/<批次>/` 保存设备编号、分轴原始灰度 PNG、前两遍的 `batch.json`、独立验证记录 `x-validation.json` 和 `y-validation.json`。候选在 `calibration/<版本>.xy-candidate.json`，操作员确认历史在 `calibration/measurement-history.json`。保留旧 `calibration/inbox`，自动采集不覆盖外部导入的硬件编号或图片。停止、磁盘或相机异常时允许保留部分原图，界面不发布可确认候选。
 
-[向导反例](../../MicroCleaningVision/test/test_calibration_wizard.py) 覆盖标定对焦、双轴授权、原图重算、独立留出、供电变化、停止、撤销、冻结帧、曝光变化、无效纹理、过期 PIN、行程框、虚假参数与合成数据隔离。首轮一例失败，128 像素测试替身中 Y 位移超出半幅，读数被原算法正确拒绝。将替身扩至 256 像素，保留原拒绝条件。初轮修正后通过 51 主项、6 子项。独立审核发现维护过期和原始文件完整性问题，补充修复后在集成工作树复跑 54 主项、6 子项通过。后续独审发现等待批准期间收紧行程仍可发出首段，补上写入前的配置与相机复查。新增 10 个反例分别在确认前及板端武装后注入上述变化，均未发出 XY 移动指令。最终本专项 64 主项、6 子项通过，排除 1 项非标定的工作流测试。结论仅限合成图与假板。
+[向导反例](../../MicroCleaningVision/test/test_calibration_wizard.py) 覆盖标定对焦、双轴授权、原图重算、独立留出、供电变化、停止、撤销、冻结帧、曝光变化、无效纹理、过期 PIN、行程框、虚假参数与合成数据隔离。首轮一例失败，128 像素测试替身中 Y 位移超出半幅，读数被原算法正确拒绝。将替身扩至 256 像素，保留原拒绝条件。初轮修正后通过 51 主项、6 子项。独立审核发现维护过期和原始文件完整性问题，补充修复后在集成工作树复跑 54 主项、6 子项通过。后续独审发现等待批准期间收紧行程仍可发出首段，补上写入前的配置与相机复查。新增 10 个反例分别在确认前及板端武装后注入上述变化，均未发出 XY 移动指令。该轮本专项 64 主项、6 子项通过，排除 1 项非标定的工作流测试。结论仅限合成图与假板。
 
 从集成工作树的 `MicroCleaningVision` 目录在离线环境复跑，勿与同一模拟串口的其他测试共用锁目录。
 
@@ -31,4 +32,12 @@
 $env:PYTHONPATH=(Resolve-Path '../acceptance/power-focus-1214').Path
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
 python -B -X utf8 -m pytest -p no:cacheprovider -q test/test_calibration_wizard.py test/vision/test_xy_registration.py test/vision/test_xy_calibration.py test/test_kiosk_evidence.py -k 'not registered_no_spray'
+```
+
+## 画面方向专项补验
+
+独立标定分支离线通过 32 主项、6 子项。上方两条环境配置生效后，从相同目录执行下列命令。测微尺和纹理分别覆盖 X、Y 原方向与反向图像。保持台账符号不变、仅反转合成画面的位移时，三遍拟合仍能一致，但方向核对必须拒绝。另两条假板反例检查方向不符后不再回程、无候选、无配置改写，依赖集成版桥接程序，未计入此处数字。
+
+```powershell
+python -B -X utf8 -m pytest -p no:cacheprovider -q test/test_calibration_wizard.py::test_synthetic_ruler_plan_prevents_whole_tick_alias_and_uses_disjoint_holdout test/test_calibration_wizard.py::test_image_direction_tracks_signed_pulses_and_rejects_reversed_bench test/vision/test_xy_registration.py test/vision/test_xy_calibration.py
 ```
