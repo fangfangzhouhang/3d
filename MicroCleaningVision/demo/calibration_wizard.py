@@ -1,5 +1,7 @@
 """Operator-led XY metrology. Motion goes only through the existing bridge worker."""
 from dataclasses import asdict, dataclass, field
+from hashlib import sha256
+import json
 import math
 from pathlib import Path
 import secrets
@@ -9,7 +11,6 @@ import cv2
 import numpy as np
 
 from demo import kiosk_evidence as evidence, xy_scale, xy_scan
-from demo.capture_store import _write_json
 from demo.focus_run import FocusRun
 from demo.jog_panel import JogIntent
 from demo.mv_camera import MindVisionFrames
@@ -80,6 +81,28 @@ class _Batch:
     checks: dict = field(default_factory=dict)
     sample_settings: tuple | None = None
     sequence: int | None = None
+    asset_hashes: dict[str, str] = field(default_factory=dict)
+
+    def keep(self, name, data):
+        # Commit the bytes supplied by the worker at acquisition time, never a
+        # directory-wide baseline computed from files after both axes finish.
+        digest = sha256(data).hexdigest()
+        with (self.folder / name).open("xb") as output:
+            output.write(data)
+        self.asset_hashes[name] = digest
+
+    def keep_json(self, name, data):
+        self.keep(name, (json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2)
+                         + "\n").encode("utf8"))
+
+    def verify_assets(self):
+        if self.folder.is_symlink() or {p.name for p in self.folder.iterdir()} != set(self.asset_hashes):
+            raise ValueError("标定批次文件发生变化，请重新采集")
+        for name, digest in self.asset_hashes.items():
+            path = self.folder / name
+            if (path.is_symlink() or not path.is_file() or path.stat().st_size > 32_000_000
+                    or evidence.digest(path) != digest):
+                raise ValueError("标定原图或验证记录发生变化，请重新采集")
 
 
 def _message(exc):
@@ -160,10 +183,11 @@ class CalibrationWizard:
                 capture_id = secrets.token_hex(12)
                 folder = self.root / "calibration" / "captures" / capture_id
                 folder.mkdir(parents=True)
-                (folder / "hardware.txt").write_text(args["hardware"].strip(), encoding="utf8")
+                batch = _Batch(folder, position, focus_id, self._camera_provider, self.generation)
+                batch.keep("hardware.txt", args["hardware"].strip().encode("utf8"))
             except (ValueError, OSError) as exc:
                 raise self._wizard_error("CALIBRATION_PLAN", _message(exc)) from exc
-            self._cal_batch = _Batch(folder, position, focus_id, self._camera_provider, self.generation)
+            self._cal_batch = batch
             wizard = dict(status="ready", axis="x", hardware=args["hardware"].strip(), plan=plan,
                           method=args["method"], pitch_um=float(args["pitch_um"]) if args["pitch_um"] else None,
                           ruler_id=args["ruler_id"].strip(),
@@ -190,9 +214,10 @@ class CalibrationWizard:
             raise self._wizard_error("CALIBRATION_PLAN", str(exc)) from exc
         w.update(axis=axis, frames=0, status="capturing", message="正在检查首帧及参照物方向")
         cal.update(status="capturing")
-        self._launch(lambda gen: self._capture_axis(gen, cal, batch, axis))
+        deadline = self.maintenance_until
+        self._launch(lambda gen: self._capture_axis(gen, cal, batch, axis, deadline))
 
-    def _capture_axis(self, gen, cal, batch, axis):
+    def _capture_axis(self, gen, cal, batch, axis, deadline):
         w = cal["wizard"]
         plan = w["plan"]
         number = "xy".index(axis)
@@ -201,13 +226,19 @@ class CalibrationWizard:
         extent = sign * plan["extent_steps"]
         start = origin.xy()[number]
         label = axis.upper()
+        # Unlocking a new PIN session must not revive an older pending consent.
+        def permitted():
+            return self.maintenance_until == deadline and deadline > time.monotonic()
+
         run = FocusRun(self.controller, origin, [
             ("实机" if self.mode == "real" else "模拟") + f" · 仅授权本次 {label} 轴标定",
             f"{label} 从 {start} 到 {start+extent} 步（{extent:+d} 步），三遍往返，保持 Z 不变。",
             "请确认全程净空、方向与行程余量。可随时停止，中止不自动返回。"
-        ], scope="calibration")
+        ], scope="calibration", permit=permitted)
 
         def check():
+            if not permitted():
+                raise ValueError("维护授权已过期或已更换，请核实位置并重新输入 PIN")
             if not self._alive(gen) or not run.valid():
                 raise ValueError(self._power_reason() or "标定已停止或武装已解除，请先核对位置")
             if self._power_reason():
@@ -241,6 +272,7 @@ class CalibrationWizard:
             check()
 
         try:
+            batch.verify_assets()
             checks, manifests = [], []
             for repeat in range(plan["sweeps"]):
                 frames, files = [], []
@@ -258,7 +290,7 @@ class CalibrationWizard:
                     ok, encoded = cv2.imencode(".png", image)
                     if not ok:
                         raise ValueError("无法保存原图，请核对存储空间")
-                    (batch.folder / name).write_bytes(encoded.tobytes())
+                    batch.keep(name, encoded.tobytes())
                     frames.append((offset, image))
                     files.append([offset, name])
                     with self.lock:
@@ -276,13 +308,13 @@ class CalibrationWizard:
             check()
             batch.position = run.expected
             batch.sweeps[axis], batch.checks[axis], batch.scales[axis] = manifests[:2], manifests[2], scale
-            w["verification"][axis] = verification
-            _write_json(batch.folder / f"{axis}-validation.json",
-                        dict(result=verification, frames=manifests[2], reading=asdict(checks[2]),
-                             focus_id=batch.focus_id, authorization=run.run_id, source=w["source"]))
+            batch.keep_json(f"{axis}-validation.json",
+                            dict(result=verification, frames=manifests[2], reading=asdict(checks[2]),
+                                 focus_id=batch.focus_id, authorization=run.run_id, source=w["source"]))
             candidate = self._cal_finish(batch, w) if axis == "y" else None
             with self.lock:
                 check()
+                w["verification"][axis] = verification
                 if candidate:
                     cal.update(**candidate, status="candidate")
                     w.update(status="verified", version=candidate["candidate"]["version"],
@@ -296,7 +328,8 @@ class CalibrationWizard:
                 self._publish()
         except Exception as exc:
             with self.lock:
-                message = self._power_reason() or _message(exc)
+                message = self._power_reason() or (_message(exc) if permitted() else
+                    "维护授权已过期或已更换，请核实位置并重新输入 PIN")
                 w.update(status="failed", message=message)
                 cal.update(status="failed", error=message)
                 self.sink.disarm("CALIBRATION_INTERRUPTED")
@@ -328,15 +361,17 @@ class CalibrationWizard:
 
     def _cal_finish(self, batch, w):
         folder = batch.folder
-        _write_json(folder / "batch.json", dict(source=w["source"], method=w["method"],
-                    pitch_um=w["pitch_um"], ruler_id=w["ruler_id"], **batch.sweeps))
+        batch.keep_json("batch.json", dict(source=w["source"], method=w["method"],
+                        pitch_um=w["pitch_um"], ruler_id=w["ruler_id"], **batch.sweeps))
+        batch.verify_assets()
         version = secrets.token_hex(12)
         path = folder.parents[1] / (version + ".xy-candidate.json")
         raw = metrology.Candidate(w["source"], w["ruler_id"], w["pitch_um"],
                                   batch.scales["x"], batch.scales["y"], w["method"])
         metrology.save_candidate(path, raw)
         candidate = dict(**evidence.summarize(path), version=version, hardware=w["hardware"],
-                         capture_id=folder.name, measured_at=evidence.utc())
+                         capture_id=folder.name, asset_hashes=dict(batch.asset_hashes),
+                         measured_at=evidence.utc())
         if evidence.candidate_hardware(self.root, candidate) != w["hardware"]:
             raise ValueError("设备编号发生变化，请重新准备")
         initial = dict.fromkeys("xy", dict(steps_per_mm=self._xy_steps_per_mm(strict=True),

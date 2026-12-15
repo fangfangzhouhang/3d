@@ -86,7 +86,10 @@ def test_automatic_capture_uses_existing_focus_and_never_activates_synthetic(rea
     assert kiosk_evidence.candidate_hardware(b.root, candidate) == OPTIONS["hardware"]
     assert kiosk_evidence.hardware(b.root) == "other"
     root = b.root / "calibration" / "captures" / candidate["capture_id"]
-    replay = measure_file(root / "batch.json", root / "replay.xy-candidate.json")
+    assert candidate["asset_hashes"] == {p.name: kiosk_evidence.digest(p) for p in root.iterdir()}
+    assert {"x-validation.json", "y-validation.json", "batch.json", "hardware.txt"} <= set(candidate["asset_hashes"])
+    assert len(candidate["asset_hashes"]) == 2 * w["total"] + 4
+    replay = measure_file(root / "batch.json", b.root / "replay.xy-candidate.json")
     for axis in "xy":
         assert getattr(replay, axis).steps_per_mm == pytest.approx(candidate["axes"][axis]["steps_per_mm"])
         report = json.loads((root / (axis + "-validation.json")).read_bytes())
@@ -111,8 +114,10 @@ def test_synthetic_ruler_plan_prevents_whole_tick_alias_and_uses_disjoint_holdou
             sweeps.append(sweep)
         scale, independent = wizard.metrology.verify_sweeps(sweeps)
         assert len(scale.sweeps) == 2 and independent["relative_error"] < .01
+        # A single recycled image among otherwise unrelated readings must fail.
+        copied = replace(sweeps[2], readings=(sweeps[0].readings[0], *sweeps[2].readings[1:]))
         with pytest.raises(ValueError, match="repeated frame"):
-            wizard.metrology.verify_sweeps([*sweeps[:2], sweeps[0]])
+            wizard.metrology.verify_sweeps([*sweeps[:2], copied])
         with pytest.raises(ValueError):
             wizard.metrology.verify_sweeps([*sweeps[:2], replace(sweeps[2], steps_per_mm=640.)])
 
@@ -195,3 +200,44 @@ def test_blank_frame_fails_before_motion_prompt(ready):
     state, prompts = answer_until_idle(b)
     assert not prompts and not _commands(board)
     assert "纹理" in state["calibration"]["error"]
+
+
+def test_expired_pin_cannot_release_waiting_movement_or_revive_after_unlock(ready):
+    b, board = ready
+    action(b, "calibration.prepare", **OPTIONS)
+    token = _start(b, "x")
+    b.maintenance_until = 0
+    send(b, "confirm", {"id": token, "answer": True})
+    state, prompts = answer_until_idle(b)
+    assert not prompts and not _commands(board)
+    assert state["calibration"]["status"] == "failed"
+    assert "维护" in state["calibration"]["error"]
+    assert not state["armed"] and not state["scan_focus"]
+    action(b, "maintenance.unlock", pin=b.pin)
+    with pytest.raises(IntentError):
+        send(b, "confirm", {"id": token, "answer": True})
+    with pytest.raises(IntentError):
+        send(b, "calibration.capture", {"axis": "x"})
+    action(b, "calibration.cancel")
+    assert not _commands(board) and not b.snapshot()["calibration_focus"]
+
+
+@pytest.mark.parametrize("change", ["reading", "png"])
+def test_never_rebaseline_damaged_x_files_during_y(ready, change):
+    b, board = ready
+    action(b, "calibration.prepare", **OPTIONS)
+    assert action(b, "calibration.capture", axis="x")["calibration"]["status"] == "x_done"
+    root = b._cal_batch.folder
+    if change == "reading":
+        path = root / "x-validation.json"
+        proof = json.loads(path.read_bytes())
+        proof.update(reading={}, frames=[])
+        path.write_text(json.dumps(proof), encoding="utf8")
+    else:
+        (root / "x-1-1.png").unlink()
+    movements = _commands(board)
+    send(b, "calibration.capture", {"axis": "y"})
+    state, prompts = answer_until_idle(b)
+    assert not prompts and _commands(board) == movements
+    assert state["calibration"]["status"] == "failed"
+    assert "candidate" not in state["calibration"]
