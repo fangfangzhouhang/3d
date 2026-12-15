@@ -6,6 +6,7 @@ import './slide-align.js';
 import {loopRoute,usesWorkflowWorkspace,workflowStepsHTML} from './loop.js';
 import {flowHTML,workStep} from './flow.js';
 import {bindCameraTaps,updateCameraOverlay,cancelPendingLight} from './live-view.js';
+import {Calibration} from './calibration-workflow.js';
 import {cameraStatus,scanSafetyHTML} from './camera-view.js';
 import {createDraft,draftDirty} from './annotation.js';
 import {DEFAULT_XY_STEPS_PER_MM,gearStepsForMm,validStepsPerMm,xyGearsForScale} from './xy-scale.js';
@@ -16,6 +17,8 @@ export const DOUBLE_TAP_WINDOW_MS=360, DOUBLE_TAP_DISTANCE_PX=24, TAP_MAX_DURATI
 const tools = new Map([['jog','手动控制'],['detect','实时画面']]);
 
 function activeAutofocus(state){
+  if(state?.phase==='scanning'||state?.calibration?.wizard?.status==='capturing'||
+     ['scan','calibration'].includes(state?.confirmation?.scope))return true;
   return state?.confirmation?.scope==='autofocus'||(state?.busy&&
     [state.scan_focus,state.target_focus].some(f=>f?.scope==='autofocus'&&['positioning','focusing'].includes(f.status)));
 }
@@ -117,6 +120,7 @@ workflowSignal(intent,keepalive=false){
 }
 async load(signal){try{const r=await fetch('/api/state',{signal});if(!r.ok)throw Error();this.accept(await r.json())}catch{this.online=false;this.network();this.renderHeader()}}
 accept(s){
+  if(this.exiting)return;
   const previous=this.state;
   if(previous?.session===s.session&&previous.revision>s.revision)return;
   if(previous?.session!==s.session||s.stopped||s.busy||s.confirmation||!s.light?.available)cancelPendingLight(this);
@@ -129,6 +133,7 @@ accept(s){
      (previous?.session!==s.session||previous?.scan?.status!=='failed'))this.mockWorkflowEntry=true;
   if(previous?.session!==s.session||previous?.panorama?.frame!==s.panorama?.frame)this.workspaceFrame=null;
   if(previous&&previous.session!==s.session){
+    this.calUI=null;this.savedCal=null;
     this.overlay=null;this.confirmId=null;
     this.querySelector('#modal').replaceChildren();
     this.notify('桥已重启：已重新读取桥端账本，请核对状态');
@@ -170,7 +175,17 @@ accept(s){
   if(this.logOpen)this.renderLogs();
   if(pendingExit)void this.navigate(pendingExit.id,pendingExit.mode,{step:pendingExit.step});
 }
-network(){this.querySelector('#network').innerHTML=this.online?'':'<div class="offline" role="status">桥未连接 · 操作暂停 · 正在重连</div>';this.querySelector('mcv-slide-align')?.updateState(this.state,{online:this.online});if(!this.online){cancelPendingLight(this);this.querySelector('mcv-jog')?.setOffline();this.querySelector('mcv-live-view')?.setOffline()}}
+network(){
+if(this.exiting)return;
+if(!this.online){
+  this.calUI?.render();
+  if(this.state?.phase==='scanning'){
+    this.querySelector('.work img[data-camera-frame]')?.remove();
+    const caption=this.querySelector('.work .stage-caption');
+    if(caption)caption.textContent='连接中断 · 扫描进度待核实';
+  }
+}
+this.querySelector('#network').innerHTML=this.online?'':'<div class="offline" role="status">桥未连接 · 请核对现场 · 若桥已退出，请按 Alt+F4 后人工重启</div>';this.querySelector('mcv-slide-align')?.updateState(this.state,{online:this.online});if(!this.online){cancelPendingLight(this);this.querySelector('mcv-jog')?.setOffline();this.querySelector('mcv-live-view')?.setOffline()}}
 currentFlowStep(){
   if(tools.has(this.route)&&this.toolOrigin)return this.toolOrigin.step;
   if(this.flowStep!==null&&this.flowStep!==undefined)return this.flowStep;
@@ -190,6 +205,7 @@ rememberToolOrigin(){
   }
 }
 renderHeader(){
+  if(this.exiting||this.calUI)return;
   const header=this.querySelector('#header');
   if(this.route==='home'){
     if(header.firstElementChild)header.replaceChildren();
@@ -275,6 +291,7 @@ renderHeader(){
 reviewRoute(){return usesWorkflowWorkspace(this.state)?'work':'review'}
 async navigate(id,mode=null,{discardTreatment=false,step=null}={}){
 const requestedId=id;
+if(this.calUI||this.exiting)return;
 if(['review','report'].includes(id)&&usesWorkflowWorkspace(this.state))id='work';
 const destination={id,mode,...(step===null?{}:{step})};
 if(this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return}
@@ -302,6 +319,8 @@ if(id==='jog')await this.querySelector?.('mcv-jog')?.loading;
 }
 treatmentHasPendingOffset(){const a=this.state?.treatment;if(!a?.active||!a.nozzle_mm||Math.hypot(a.delta_mm?.x||0,a.delta_mm?.y||0)<1e-9)return false;const target=this.state.targets.find(t=>t.id===a.target_id),shot=target?.history?.findLast(x=>x.source==='处理台点喷');return !shot?.nozzle_mm||Math.hypot(a.nozzle_mm.x-shot.nozzle_mm.x,a.nozzle_mm.y-shot.nozzle_mm.y)>1e-9}
 renderPage(){
+if(this.exiting)return;
+if(this.calUI){this.calUI.render();this.renderPending();return}
 updateCameraOverlay(this);
 this.renderHeader();
 // Keep the cover's focus and long-press target in place during bridge updates.
@@ -347,19 +366,24 @@ const openGuide=sameStep&&previousSix?.querySelector('.six-guide details[open]')
 const priorGuide=this.querySelector('.six-guide');
 const scanScroll=this.querySelector('.work .rail')?.scrollTop;
 const auditScroll=this.querySelector('.work .audit')?.scrollTop;
+const priorResult=this.querySelector('.work .audit .focus-result');
+const priorFocus=this.querySelector('mcv-work')?.data.state?.scan_focus;
+const preserveCollapse=priorResult&&!priorResult.open&&priorFocus?.status==='focused'&&
+  priorFocus.attempt_id===s.scan_focus?.attempt_id;
 const openDetail=this.querySelector('mcv-work')?.data.state?.session===s.session&&this.querySelector('.work .audit details[open]');
 const retainedDetails=sameStep?[...previousSix.querySelectorAll('details[open][data-remember]')].map(el=>el.dataset.remember):[];
 const workReviewScroll=usesWorkflowWorkspace(s)&&sameStep?this.querySelector('.real-review-workspace .panorama-rail')?.scrollTop:undefined;
 const content=this.querySelector('#content');content.replaceChildren();mount(content,page.component,{state:s,gear:this.gear,gearMm:this.adjustGearMm,gearGroup:this.gearGroup,markMode:this.markMode,reviewMode:this.reviewMode,workspaceFrame:this.workspaceFrame,mockWorkflowEntry:this.mockWorkflowEntry,editor:this.annotationDraft,treatmentGearMm:this.treatmentGearMm,treatmentSource:this.treatmentSource,treatmentHistory:this.treatmentHistory,id:page.id,online:this.online,send:(...args)=>this.send(...args)});if(adjustScroll!==undefined&&this.querySelector('.adjust-console'))this.querySelector('.adjust-console').scrollTop=adjustScroll;
 const nextGuide=this.querySelector('.six-guide');
+if(preserveCollapse)this.querySelector('.work .audit .focus-result')?.removeAttribute('open');
 if(!routeChanged&&priorGuide&&nextGuide?.dataset.guide===priorGuide.dataset.guide){
   nextGuide.replaceWith(priorGuide);
   if(openDetail){
     const selector=openDetail.matches('.focus-result')?'.focus-result':'details:not(.focus-result)';
     this.querySelector('.work .audit '+selector)?.setAttribute('open','');
   }
-  if(scanScroll)this.querySelector('.work .rail')?.scrollTo(0,scanScroll);
-  if(auditScroll)this.querySelector('.work .audit')?.scrollTo(0,auditScroll);
+  if(scanScroll)this.querySelector('.work .rail:not(.run-monitor)')?.scrollTo(0,scanScroll);
+  if(auditScroll)this.querySelector('.work .rail:not(.run-monitor) .audit')?.scrollTo(0,auditScroll);
 }
 for(const key of retainedDetails)this.querySelector('details[data-remember="'+key+'"]')?.setAttribute('open','');
 if(openGuide)this.querySelector('.six-guide details')?.setAttribute('open','');
@@ -392,7 +416,7 @@ if(['target.spray','target.recheck'].includes(intent)&&this.querySelector?.('mcv
 // Losing the event stream does not imply the command endpoint is lost.
 if(!this.state||(!this.online&&intent!=='stop')){this.notify('桥未连接，未发送操作');return false}
 const power=motorPower(this.state,this.online);
-const motion=['arm','jog','scan.focus','detect','rescan','target.focus','target.position','workflow.visit','adjust.cancel'].includes(intent)
+const motion=['arm','jog','calibration.capture','scan.focus','detect','rescan','target.focus','target.position','workflow.visit','adjust.cancel'].includes(intent)
   ||(intent==='confirm'&&args.answer===true&&this.state.confirmation?.kind==='motion');
 if(motion&&power.blocked){this.notify(power.label+'，未发送操作');return false}
 if(intent==='arm'&&args.mode==='session'&&this.route==='work'&&!this.state.workflow&&
@@ -414,7 +438,7 @@ try{
     signal,body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent,args})});
   const result=await r.json();
   if(!r.ok)throw Error(result.message||result.error);
-  await this.load(signal);
+  if(intent!=='maintenance.action'||args.command!=='exit')await this.load(signal);
   return true;
 }catch(err){
   if(intent==='stop'){
@@ -511,6 +535,18 @@ if(action==='guide.toggle'||action==='guide.hide'){
   return;
 }
 if(action==='calibration.open'){
+  if(this.state.busy||this.state.confirmation||this.state.adjustment?.active||this.state.treatment?.active)
+    return this.notify('请先结束当前操作，再进行标定');
+  this.overlay=null;this.closeModal(false);this.calUI=new Calibration(this);return;
+}
+if(action==='tool.back'&&this.savedCal){
+  const form=this.savedCal;
+  await this.navigate('work');
+  if(this.route!=='work')return;
+  this.savedCal=null;this.calUI=new Calibration(this);this.calUI.form=form;
+  this.calUI.page=1;this.calUI.touched=true;this.calUI.render();return;
+}
+if(action==='cal.import'){
   this.overlay='calibration';
   this.calGuideIndex=guideHidden(this.state,'xy')?null:0;
   this.showOverlay(calibration(this.state,this.calGuideIndex));return;
@@ -523,6 +559,10 @@ if(action==='cal.guide'){
   host.innerHTML=calibrationGuide(args.index,this.state);
   host.querySelector('.primary, .guide-toggle')?.focus({preventScroll:true});
   return;
+}
+if(this.calUI&&this.overlay!=='calibration'&&
+   (action.startsWith('cal.')||action.startsWith('calibration.')||['scan.focus','arm','zero','camera.open','camera.restart','disarm'].includes(action))){
+  await this.calUI.click(action,args,actionNode);return;
 }
 if(action==='calibration.measure'||action==='calibration.approve'){
   if(action==='calibration.approve')Object.assign(args,{operator:this.querySelector('#cal-operator').value,confirm:true});
@@ -584,12 +624,26 @@ if(action==='camera.capture'){
 if(action==='logs'){this.logOpen=!this.logOpen;this.renderLogs();return}
 if(action==='overlay.close'){this.pendingNavigation=null;this.overlay=null;this.closeModal();return}
 if(action==='pin.key'){const input=actionNode.closest('mcv-pin').querySelector('input');input.value=args.key==='清空'?'':args.key==='退格'?input.value.slice(0,-1):(input.value+args.key).slice(0,12);return}
-if(action==='pin.submit'){const pin=this.querySelector('#modal input').value;if(await this.send('maintenance.unlock',{pin},actionNode))this.maintenance();return}
+if(action==='pin.submit'){const pin=this.querySelector('#modal input').value;if(await this.send('maintenance.unlock',{pin},actionNode)){
+    if(this.calUI){this.overlay=null;this.closeModal(false);this.calUI.render()}
+    else this.maintenance();
+  }return}
 if(action==='scale'){document.documentElement.style.fontSize=(args.value*16)+'px';try{localStorage.setItem('mcv-scale',args.value)}catch{}this.notify('显示缩放已保存');return}
 if(action==='gallery'){this.overlay=null;this.closeModal(false);this.navigate('gallery');return}
 if(action==='maintenance.action'){
 if(args.command==='reboot'&&!args.confirmed){this.overlay='reboot-confirm';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="reboot-confirm-title"><div class="dialog-head"><h2 id="reboot-confirm-title">重启这台电脑？</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>会关闭当前桌面应用；请先保存其他工作。</p><div class="row">'+button('取消','overlay.close')+button('确认重启','maintenance.action',{command:'reboot',confirmed:true},'danger')+'</div></section>');return}
-if(await this.send(action,{command:args.command},actionNode)){this.overlay=null;this.closeModal(false);this.notify(args.command==='continue'?'已返回运行':'维护指令已提交给本机 launcher')}return}
+if(await this.send(action,{command:args.command},actionNode)){
+  this.overlay=null;this.closeModal(false);
+  if(args.command==='exit'){
+    this.exiting=true;this.online=false;this.events.close();clearInterval(this.clockTimer);
+    window.removeEventListener('pagehide',this.leavePage);
+    this.querySelector('#header').replaceChildren();
+    this.querySelector('#network').replaceChildren();
+    this.querySelector('#content').innerHTML='<section class="page"><h1>已请求退出</h1><p>'+
+      (this.state.kiosk_managed?'启动器正在收尾。':'若浏览器仍在，请手动关闭此窗口（Alt + F4）。')+'</p></section>';
+  }else this.notify(args.command==='continue'?'已返回运行':'已提交给本机启动器');
+}
+return}
 if(action==='stop'){
   if(await this.send('stop',{},actionNode)){this.overlay=null;this.closeModal(false)}
   return;
@@ -633,7 +687,7 @@ startLogoHold(logo,point=null){
 }
 openPin(){if(this.state?.confirmation){this.notify('请先处理当前确认请求');return}this.overlay='pin';this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-label="维护解锁"><div class="dialog-head"><h2>维护入口</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>输入本机 PIN</p><div id="pin-mount"></div></section>');mount(this.querySelector('#pin-mount'),'mcv-pin',{});this.querySelector('#modal input').focus()}
 showOverlay(html){const host=this.querySelector?.('#modal');if(!host)return;this.querySelector('.d8-flow-help[open]')?.removeAttribute('open');this.lastFocus=document.activeElement;host.innerHTML='<div class="overlay">'+html+'</div>';this.querySelector('#modal button')?.focus()}
-maintenance(){this.overlay='maintenance';this.showOverlay('<section class="dialog stack" role="dialog" aria-modal="true" aria-label="维护菜单"><div class="dialog-head"><h2>维护菜单</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>仅影响本机 Kiosk；不重发任何运动命令。</p>'+button('XY 标定','calibration.open')+button('继续运行','maintenance.action',{command:'continue'},'primary')+button('重启界面','maintenance.action',{command:'restart_ui'})+button('退出到桌面','maintenance.action',{command:'exit'})+button('重启电脑','maintenance.action',{command:'reboot'},'danger')+'<h3>显示缩放</h3><div class="row">'+[.875,1,1.125].map(value=>button((value*100)+'%','scale',{value})).join('')+'</div>'+button('组件展示 · 内部','gallery')+'<h3>注册页面</h3><div class="row">'+[...pages.values()].filter(p=>p.navOrder===null&&!p.internal).map(p=>button(p.title,'nav',{id:p.id})).join('')+'</div>'+button('关闭','overlay.close')+'</section>')}
+maintenance(){this.overlay='maintenance';this.showOverlay('<section class="dialog stack" role="dialog" aria-modal="true" aria-label="维护菜单"><div class="dialog-head"><h2>维护菜单</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>仅影响本机 Kiosk；不重发任何运动命令。</p>'+button('XY 标定','calibration.open')+button('继续运行','maintenance.action',{command:'continue'},'primary')+(this.state.kiosk_managed?button('重启界面','maintenance.action',{command:'restart_ui'}):'')+button('退出到桌面','maintenance.action',{command:'exit'})+(this.state.kiosk_managed?button('重启电脑','maintenance.action',{command:'reboot'},'danger'):'')+'<h3>显示缩放</h3><div class="row">'+[.875,1,1.125].map(value=>button((value*100)+'%','scale',{value})).join('')+'</div>'+button('组件展示 · 内部','gallery')+'<h3>注册页面</h3><div class="row">'+[...pages.values()].filter(p=>p.navOrder===null&&!p.internal).map(p=>button(p.title,'nav',{id:p.id})).join('')+'</div>'+button('关闭','overlay.close')+'</section>')}
 renderConfirmation(){
 const pending=this.state?.confirmation;
 if(pending?.id===this.confirmId){

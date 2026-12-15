@@ -15,7 +15,8 @@ const directions = [
 // Older snapshots may omit a scale. An explicit invalid reading must stay unknown.
 function axisScale(state, axis) {
   if (axis !== 'Z' && state.xy_scale_warning) return null;
-  const value = axis === 'Z' ? state.z_steps_per_mm : state.steps_per_mm;
+  const value = axis === 'Z' ? state.z_steps_per_mm
+    : axis === 'Y' && state.y_steps_per_mm !== undefined ? state.y_steps_per_mm : state.steps_per_mm;
   if (value === undefined) return axis === 'Z' ? Z_STEPS_PER_MM : DEFAULT_XY_STEPS_PER_MM;
   return validStepsPerMm(value, null);
 }
@@ -279,7 +280,9 @@ export class ManualControlPage extends KnobControls {
         || this.lastMove?.reference !== p.reference_epoch) {
       this.lastMove = null;
     }
-    text('[data-distance-xy]', s.xy_scale_warning ? 'XY 配置无效' : 'XY ' + distance(this.steps, axisScale(s, 'X')));
+    const x=axisScale(s,'X'),y=axisScale(s,'Y');
+    text('[data-distance-xy]', s.xy_scale_warning ? 'XY 配置无效' : x===y ? 'XY ' + distance(this.steps,x)
+      : 'X ' + distance(this.steps,x) + '　Y ' + distance(this.steps,y));
     text('[data-distance-z]', 'Z ' + distance(this.steps, axisScale(s, 'Z')));
     text('[data-distance-receipt]', this.lastMove?.summary || '');
     this._setMarkup(get('[data-readings]'), ['X','Y','Z'].map(axis => {

@@ -1011,3 +1011,19 @@ mcv-live-view[compact]:not([floating]){
 /* Status overlays must leave both stop controls operable during reconnect. */
 #network .offline{pointer-events:none}
 #toast .toast{z-index:410}
+
+/* Live scan and focus stay above the fold, even after reading a long guide. */
+.work .rail.run-monitor>:not(.audit){display:none}
+.work .rail.run-monitor>.audit{display:flex;flex:1 0 auto;flex-direction:column;justify-content:safe center;padding:clamp(12px,1.5vw,28px)}
+.run-monitor .focus-run{display:grid;gap:clamp(6px,1vw,18px)}
+.run-monitor .focus-readings{gap:clamp(6px,1vh,14px)}
+.focus-plot figcaption,.scan-route .row{display:flex;justify-content:space-between;color:var(--ink);font-variant-numeric:tabular-nums}
+.focus-plot figcaption{font-size:clamp(14px,1.2vw,19px)}
+.focus-plot [data-focus-latest]{stroke-width:1.5}
+.scan-route{display:grid;gap:clamp(10px,2.5vh,28px)}
+.scan-route h3,.scan-route p{margin:0}
+.scan-grid{display:grid;grid-template-columns:repeat(var(--nx),1fr);grid-template-rows:repeat(var(--ny),1fr);height:clamp(105px,29vh,320px);gap:clamp(3px,.45vw,7px)}
+.scan-grid i{border:1px solid var(--line);background:var(--bg);border-radius:3px}
+.scan-grid .visited{background:var(--muted)}
+.scan-grid .current{background:var(--paper);outline:1px solid var(--paper);outline-offset:1px}
+@media(max-height:650px){.work .rail.run-monitor>.audit{padding:10px}.run-monitor .focus-run{gap:3px}.run-monitor .focus-plot{margin:0}}

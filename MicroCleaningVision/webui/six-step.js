@@ -18,7 +18,7 @@ export function fixedHeight(s){
 }
 
 const hints=[
- ['放平样品，核对零点和行程后再扫描。','打开相机，归零并武装后选择范围。每段位移单独确认，按蛇形路径取图。','M12 16H80V37H12V58H80 M71 50L80 58L71 66'],
+ ['放平样品，核对零点和行程后再扫描。','打开相机，归零并武装后选择范围。确认一次后按蛇形路径取图，每段仍检查运动条件。','M12 16H80V37H12V58H80 M71 50L80 58L71 66'],
  ['圈出未固化区域，再点选要处理的目标。','只在原图标点，避开已固化结构。对齐图只作复查。','M16 18H63V54H16Z M43 32L75 44L62 49L70 61L64 65L56 52L47 62Z'],
  ['选中目标，留足 Z 轴行程再对焦。','对焦只确认一次。横轴是高度，纵轴是清晰度。出现双峰或曲线过平，请调光再试。','M10 54H82 M11 51Q25 50 34 28T53 30T81 51 M43 8V62'],
  ['对照十字检查位置，无需修正可直接退出。','修正前核对方向与步数。每个目标单独对焦和微调。','M46 7V65 M15 36H77 M28 18H64V54H28Z M62 13L73 13L73 24 M73 13L57 29'],
@@ -96,10 +96,15 @@ export function focusPlot(f){
   const best=f.status==='focused'?f.Z_focus:f.best_z_um;
   const mark=Number.isFinite(best)&&best>=x0&&best<=x1?
     '<path data-focus-peak d="M'+x(best)+' 2V96" stroke="var(--paper)" stroke-dasharray="3 3"/>':'';
-  return readings+'<figure class="focus-plot"><figcaption>清晰度</figcaption>'+
+  const latest=rows.at(-1), peak=Math.max(...rows.map(r=>r.score));
+  const score=v=>Number(v.toPrecision(4)).toString();
+  const point='<rect data-focus-latest x="'+(x(latest.z_um)-4)+'" y="'+(y(latest.score)-4)+
+    '" width="8" height="8" rx="4" fill="var(--paper)" stroke="var(--bg)"/>';
+  return readings+'<figure class="focus-plot"><figcaption><span>清晰度 '+score(latest.score)+
+    '</span><span>峰值 '+score(peak)+'</span></figcaption>'+
     '<svg role="img" aria-label="Z 高度与清晰度曲线" viewBox="0 0 300 100">'+
-    '<path d="M4 9H296M4 50H296M4 91H296" stroke="var(--line)"/>'+curves+mark+'</svg>'+
-    '<div><span>'+heightText(x0)+'</span><span>'+(x0===x1?'':heightText(x1))+'</span></div></figure>';
+    '<path d="M4 9H296M4 50H296M4 91H296" stroke="var(--line)"/>'+curves+mark+point+'</svg>'+
+    '<div><span>'+heightText(x0)+'</span><span>'+rows.length+' 个采样</span><span>'+(x0===x1?'':heightText(x1))+'</span></div></figure>';
 }
 
 function curve(t){

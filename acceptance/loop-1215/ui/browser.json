@@ -1,0 +1,103 @@
+{
+  "scope": "全拦截页面状态与交互模拟，无设备、无实机桥",
+  "runs": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "actions": [
+        {
+          "intent": "scan.focus",
+          "args": {}
+        },
+        {
+          "intent": "confirm",
+          "args": {
+            "id": "one",
+            "answer": true
+          }
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        },
+        {
+          "intent": "confirm",
+          "args": {
+            "id": "expired",
+            "answer": false
+          }
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        }
+      ],
+      "shots": [
+        "800x480-confirm.png",
+        "800x480-progress.png",
+        "800x480-stopped.png",
+        "800x480-failed.png"
+      ],
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "actions": [
+        {
+          "intent": "scan.focus",
+          "args": {}
+        },
+        {
+          "intent": "confirm",
+          "args": {
+            "id": "one",
+            "answer": true
+          }
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        },
+        {
+          "intent": "confirm",
+          "args": {
+            "id": "expired",
+            "answer": false
+          }
+        },
+        {
+          "intent": "stop",
+          "args": {}
+        }
+      ],
+      "shots": [
+        "1920x1080-confirm.png",
+        "1920x1080-progress.png",
+        "1920x1080-stopped.png",
+        "1920x1080-failed.png"
+      ],
+      "errors": []
+    }
+  ]
+}

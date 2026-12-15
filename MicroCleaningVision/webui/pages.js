@@ -40,7 +40,7 @@ function focusControls(s,online){
     button(f?'重新对焦':'自动对焦','scan.focus',{},'primary',!!reason,reason)+
     button('跳过并留痕','scan.skipFocus',{},'',busy||!s.position?.known||s.phase!=='live')+'</div>';
 }
-function focusReason(s,online){
+export function focusReason(s,online){
   if(!online)return '等待桥连接';
   if(s.stopped)return '已停止，请复位后重新归零';
   if(s.confirmation)return s.confirmation.scope==='autofocus'?'请确认本次自动对焦':'请核对本次移动';
@@ -57,9 +57,22 @@ function focusReason(s,online){
     return req.down_reason||'请检查 Z 下行保护，未放行时可跳过对焦';
   return !req.armed_session?'请持续武装后再对焦':'';
 }
+function scanRoute(s){
+  const {done=0,total,rows,columns}=s.scan||{};
+  const grid=Number.isSafeInteger(rows)&&Number.isSafeInteger(columns)&&rows>0&&columns>0&&rows*columns===total&&total<=512;
+  const current=Math.min(done,total-1);
+  const cells=grid?Array.from({length:total},(_,i)=>{
+    const row=Math.floor(i/columns),col=i%columns;
+    const order=row*columns+(row%2?columns-1-col:col);
+    return '<i class="'+(order<done?'visited':order===current?'current':'')+'"></i>';
+  }).join(''):'';
+  return '<section class="scan-route" aria-label="扫描路径"><h3>'+(done>=total?'正在拼接全图':'蛇形采集')+'</h3>'+
+    (grid?'<div class="scan-grid" aria-hidden="true" style="--nx:'+columns+';--ny:'+rows+'">'+cells+'</div>':'')+
+    '<p class="muted">'+(done>=total?'完成后查看全景图':grid?'白格为当前采集点，灰格已走过。':'正在采集扫描画面。')+'</p></section>';
+}
 function focusAudit(s,online){
   const f=s.scan_focus,req=s.focus_requirements||{},reason=focusReason(s,online);
-  if(online&&!s.stopped&&s.busy&&f?.status==='focusing'&&!s.confirmation){
+  if(!s.stopped&&s.busy&&f?.status==='focusing'&&!s.confirmation){
     return '<section class="focus-run" aria-label="自动对焦进度">'+focusPlot(f)+'</section>';
   }
   const stale=['skipped','focused'].includes(f?.status)&&!fixedHeight(s);
@@ -207,7 +220,7 @@ const metrics=this.querySelector('#metrics');
 [{label:'对焦方差',value:s.focus??'—',status:cameraFrameLabel(s)||'等待画面',limit:'未设实物合格阈值',tone:'b'},
 {label:'污染目标',value:ts.length||'—',unit:'处',status:phase==='review'?'等待审核':real?'待人工补标':'Mock 场景',limit:'数量不代表清洁程度',tone:'a'}].forEach(d=>mount(metrics,'mcv-metric',d));
 [{text:p.known?'位置来自脉冲账本，勿作物理反馈。':'位置未知：点动前先人工对位并归零。',level:'warning'},
-{text:real?'逐格移动需人工确认。喷洗与复检属于 MOCK 模拟。':'扫描与复检使用模拟流程。'}].forEach(d=>fill(this,'#hints','mcv-hint',d));
+{text:real?'扫描整次确认。喷洗与复检属于 MOCK 模拟。':'扫描与复检使用模拟流程。'}].forEach(d=>fill(this,'#hints','mcv-hint',d));
 if(s.report)this.querySelector('#targets').innerHTML='<p>'+e(s.report.conclusion)+'</p><p class="muted">检测 '+s.report.before+' 处 · 处理 '+s.report.processed+' 处 · 剩余 '+s.report.residual+' 处</p><small>合成结果 · 本机 JSON 已归档</small>';
 else if(!ts.length)this.querySelector('#targets').innerHTML=real&&!s.panorama
   ? '<p class="muted" data-scan-empty>实机尚未扫描</p>'
@@ -233,14 +246,20 @@ if(real||explicitMock){
   const height=focusFirst(s)&&fixedHeight(s)?'<p data-fixed-height>'+
     (s.scan_focus.status==='skipped'?'已跳过对焦':'对焦完成')+' · 固定 Z '+e(s.scan_focus.z_steps)+' 步</p>'+
     (s.scan_focus.status==='focused'&&s.scan_focus.samples?.length?
-      '<details class="focus-result"><summary>最佳焦点 '+e(s.scan_focus.Z_focus)+' µm · 曲线</summary>'+
+      '<details class="focus-result" open><summary>最佳焦点 '+e(s.scan_focus.Z_focus)+' µm · 曲线</summary>'+
       focusPlot(s.scan_focus)+'</details>':'')+
     (phase==='live'?button('重新对焦','scan.focus',{},'',!!focusReason(s,online)):''):'';
   audit.innerHTML=focusing?focusAudit(s,online):'<h3>扫描准备</h3>'+height+'<p '+(problem?'role="alert"':'role="status"')+'>'+
     e(problem||reason||'请选择扫描范围')+'</p>'+(problem&&reason?'<p>'+e(reason)+'</p>':'')+
     (s.error&&problem!==s.error?'<p role="alert">'+e(s.error)+'</p>':'')+scanFootprintHTML(s);
   const rail=this.querySelector('.rail');
-  rail.insertBefore(audit,focusing?rail.querySelector('.position-card'):rail.querySelector('.work-light'));
+  const running=audit.querySelector('.focus-run');
+  if(phase==='scanning')audit.innerHTML=scanRoute(s);
+  if(running||phase==='scanning'){
+    // A prior scroll position must never bury the live chart during a run.
+    rail.classList.add('run-monitor');
+    rail.prepend(audit);
+  }else rail.insertBefore(audit,focusing?rail.querySelector('.position-card'):rail.querySelector('.work-light'));
 }else if(s.mode==='mock'&&['idle','live'].includes(phase)){
   const entry=this.querySelector('.brand-card');
   entry.classList.add('six-entry');
