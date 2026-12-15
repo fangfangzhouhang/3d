@@ -76,6 +76,7 @@ class _Batch:
     focus_id: str
     camera: object
     generation: int
+    mode: str
     scales: dict = field(default_factory=dict)
     sweeps: dict = field(default_factory=dict)
     checks: dict = field(default_factory=dict)
@@ -183,7 +184,7 @@ class CalibrationWizard:
                 capture_id = secrets.token_hex(12)
                 folder = self.root / "calibration" / "captures" / capture_id
                 folder.mkdir(parents=True)
-                batch = _Batch(folder, position, focus_id, self._camera_provider, self.generation)
+                batch = _Batch(folder, position, focus_id, self._camera_provider, self.generation, self.mode)
                 batch.keep("hardware.txt", args["hardware"].strip().encode("utf8"))
             except (ValueError, OSError) as exc:
                 raise self._wizard_error("CALIBRATION_PLAN", _message(exc)) from exc
@@ -205,30 +206,60 @@ class CalibrationWizard:
         if not axis or not batch or action != "calibration.capture" or args != {"axis": axis}:
             raise self._wizard_error("CALIBRATION_ORDER", "请按准备、X 轴、Y 轴的顺序标定")
         if (batch.generation != self.generation or batch.position != position or batch.focus_id != focus_id
-                or batch.camera is not self._camera_provider):
+                or batch.mode != self.mode or batch.camera is not self._camera_provider):
             raise self._wizard_error("CALIBRATION_STALE", "位置、相机或焦点已改变，请重新准备标定")
         try:
-            if self._cal_signs(position, w["plan"]) != w["plan"]["directions"]:
+            signs = self._cal_signs(position, w["plan"])
+            if signs != w["plan"]["directions"]:
                 raise ValueError("轴方向变化，请重新准备")
+            # Copy effective integer boundaries, including mutable JSON lists.
+            box = xy_scan.parse_xy_travel_box_steps(self._scan_config.get("xy_travel_box_steps"))
         except ValueError as exc:
             raise self._wizard_error("CALIBRATION_PLAN", str(exc)) from exc
         w.update(axis=axis, frames=0, status="capturing", message="正在检查首帧及参照物方向")
         cal.update(status="capturing")
         deadline = self.maintenance_until
-        self._launch(lambda gen: self._capture_axis(gen, cal, batch, axis, deadline))
+        power = self._power_identity
+        plan = dict(w["plan"])
+        self._launch(lambda gen: self._capture_axis(gen, cal, batch, axis, deadline, plan, box, power))
 
-    def _capture_axis(self, gen, cal, batch, axis, deadline):
+    def _capture_axis(self, gen, cal, batch, axis, deadline, plan, box, power):
         w = cal["wizard"]
-        plan = w["plan"]
         number = "xy".index(axis)
         sign = plan["directions"][number]
         origin = batch.position
         extent = sign * plan["extent_steps"]
         start = origin.xy()[number]
         label = axis.upper()
-        # Unlocking a new PIN session must not revive an older pending consent.
+        failure = ""
+
         def permitted():
-            return self.maintenance_until == deadline and deadline > time.monotonic()
+            # Also runs inside motion_authorization before a wire write. Only
+            # inspect memory and the camera's cached reference, never the SDK,
+            # position files or the bridge lock. Latch any observed revocation.
+            nonlocal failure
+            if failure:
+                return False
+            cfg = self._scan_config
+            try:
+                if self.maintenance_until != deadline or deadline <= time.monotonic():
+                    failure = "维护授权已过期或已更换，请核实位置并重新输入 PIN"
+                elif (self.mode != batch.mode or self._camera_provider is not batch.camera
+                      or not self.state["camera"] or self.state["phase"] != "live"
+                      or self._cal_batch is not batch or not self._cal_focus_in_progress
+                      or (self.state.get("scan_focus") or {}).get("attempt_id") != batch.focus_id):
+                    failure = "标定环境、相机或焦点已变化，请重新准备"
+                elif (w["plan"] != plan or self._cal_signs(origin, plan) != plan["directions"]
+                      or xy_scan.parse_xy_travel_box_steps(cfg.get("xy_travel_box_steps")) != box):
+                    failure = "标定方向或行程设置已变化，请重新核对范围"
+                elif self._power_identity != power or self._power_reason():
+                    failure = self._power_reason() or "电机供电状态变化，请核实位置"
+                elif self.mode == "real" and (self.state["evidence"] != "camera"
+                                               or batch.camera.preview() is None):
+                    failure = "实时相机信号中断，请检查相机后重新准备"
+            except (TypeError, ValueError, KeyError, AttributeError):
+                failure = "标定方向、行程或相机信号异常，请重新核实"
+            return not failure
 
         run = FocusRun(self.controller, origin, [
             ("实机" if self.mode == "real" else "模拟") + f" · 仅授权本次 {label} 轴标定",
@@ -238,7 +269,7 @@ class CalibrationWizard:
 
         def check():
             if not permitted():
-                raise ValueError("维护授权已过期或已更换，请核实位置并重新输入 PIN")
+                raise ValueError(failure)
             if not self._alive(gen) or not run.valid():
                 raise ValueError(self._power_reason() or "标定已停止或武装已解除，请先核对位置")
             if self._power_reason():
@@ -248,8 +279,6 @@ class CalibrationWizard:
 
         def move(offset):
             check()
-            if self._cal_signs(origin, plan) != plan["directions"]:
-                raise ValueError("行程配置变化，请重新准备")
             expected = list(origin.xy())
             expected[number] += offset
             delta = expected[number] - run.expected.xy()[number]
@@ -328,8 +357,7 @@ class CalibrationWizard:
                 self._publish()
         except Exception as exc:
             with self.lock:
-                message = self._power_reason() or (_message(exc) if permitted() else
-                    "维护授权已过期或已更换，请核实位置并重新输入 PIN")
+                message = self._power_reason() or failure or _message(exc)
                 w.update(status="failed", message=message)
                 cal.update(status="failed", error=message)
                 self.sink.disarm("CALIBRATION_INTERRUPTED")

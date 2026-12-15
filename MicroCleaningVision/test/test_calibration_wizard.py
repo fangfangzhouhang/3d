@@ -241,3 +241,41 @@ def test_never_rebaseline_damaged_x_files_during_y(ready, change):
     assert not prompts and _commands(board) == movements
     assert state["calibration"]["status"] == "failed"
     assert "candidate" not in state["calibration"]
+
+
+@pytest.mark.parametrize("when", ["prompt", "after_arm"])
+@pytest.mark.parametrize("fault", ["box", "direction", "mode", "camera", "signal"])
+def test_calibration_rechecks_live_authorization_before_xy_write(ready, when, fault):
+    b, board = ready
+    b._scan_config["xy_travel_box_steps"] = [-10, 10, -10, 10]
+    action(b, "calibration.prepare", **OPTIONS)
+    token = _start(b, "x")
+    original = b._camera_provider
+
+    def change():
+        if fault == "box":
+            b._scan_config["xy_travel_box_steps"][:] = [-1, 1, -1, 1]
+        elif fault == "direction":
+            b._scan_config["x_direction"] = -1
+        elif fault == "mode":
+            b.mode = "mock"
+        elif fault == "camera":
+            b._camera_provider = SimpleNamespace(preview=original.preview)
+        else:
+            original.preview = lambda: None
+
+    if when == "after_arm":
+        board.on_arm = change
+    else:
+        change()
+    try:
+        send(b, "confirm", {"id": token, "answer": True})
+        state, prompts = answer_until_idle(b)
+        assert not prompts and not _commands(board)
+        assert not state["armed"] and not state["scan_focus"]
+        assert state["calibration"]["status"] == "failed"
+        assert ("行程" if fault in ("box", "direction") else "相机") in state["calibration"]["error"]
+        assert sum(m == "ARM" for _, m in board.transfers) == int(when == "after_arm")
+    finally:
+        b.mode = "real"
+        b._camera_provider = original
