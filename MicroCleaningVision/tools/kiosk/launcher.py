@@ -1,13 +1,17 @@
 """Windows local kiosk supervisor. Never sends or replays motion commands."""
 from __future__ import annotations
 import argparse
+import hashlib
+import hmac
+import http.client
+import secrets
+import socket
 import json
 import os
 import subprocess
 import sys
 import time
 from pathlib import Path
-from urllib.request import urlopen
 
 PROJECT = Path(__file__).resolve().parents[2]
 # Keep both module and direct-script entrypoints supported.
@@ -17,12 +21,20 @@ else:
     from .config import load_config
 
 def health(port):
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=.6)
     try:
-        with urlopen(f"http://127.0.0.1:{port}/api/health", timeout=.6) as response:
-            data = json.load(response)
-        return data if data.get("protocol") == "mcv-web-v1" and data.get("mode") == "mock" else None
-    except (OSError, ValueError):
+        connection.request("GET", "/api/health")
+        response = connection.getresponse()
+        if response.status != 200:
+            return None
+        data = json.loads(response.read(4096))
+        if (isinstance(data, dict) and data.get("protocol") == "mcv-web-v1"
+                and data.get("mode") in ("mock", "real") and data.get("session")):
+            return data
+    except (OSError, ValueError, http.client.HTTPException):
         return None
+    finally:
+        connection.close()
 
 def edge_path(config):
     if config.get("browser"):
@@ -37,7 +49,15 @@ def edge_path(config):
     raise FileNotFoundError("Microsoft Edge not found; configure browser in kiosk.json")
 
 class Supervisor:
-    def __init__(self, config, config_path, runtime):
+    def __init__(self, config, config_path, runtime, *, real=False, serial_port=None, output_root=None):
+        self.mode = "real" if real else "mock"
+        self.serial_port = serial_port
+        self.output_root = (Path(output_root).resolve() if output_root else
+                            PROJECT / "output" / "web_kiosk" if real else Path(runtime).resolve() / "mock")
+        self.owner = None
+        self._command_key = None
+        self.profile = Path(runtime).resolve() / ("edge-" + secrets.token_hex(8))
+        self.health_lost = False
         self.config, self.config_path, self.root = config, Path(config_path).resolve(), Path(runtime).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.control = self.root / "maintenance-command.json"
@@ -54,30 +74,45 @@ class Supervisor:
         self.log.flush()
 
     def start_bridge(self):
-        command = [sys.executable, "-B", "-m", "demo.web_bridge", "--mock", "--port", str(self.port),
-            "--output-root", str(self.root / "mock"), "--config", str(self.config_path),
+        tag = secrets.token_hex(24)
+        self._command_key = tag.encode()
+        self.owner = hashlib.sha256(self._command_key).hexdigest()
+        command = [sys.executable, "-B", "-m", "demo.web_bridge", "--" + self.mode, "--port", str(self.port),
+            "--output-root", str(self.output_root), "--config", str(self.config_path),
             "--control-path", str(self.control)]
+        if self.mode == "real" and self.serial_port:
+            command.extend(["--serial-port", self.serial_port])
         self.bridge = self.popen(command, cwd=PROJECT, stdout=self.log, stderr=self.log,
+            env=dict(os.environ, MCV_KIOSK_INSTANCE=tag),
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         deadline = time.monotonic() + 10
-        while time.monotonic() < deadline:
+        while self.mode == "real" or time.monotonic() < deadline:
+            if self.mode == "real" and time.monotonic() >= deadline:
+                # Do not orphan a slow physical bridge or start a second copy.
+                self.note("Waiting for the original real bridge to finish starting")
+                deadline = time.monotonic() + 30
             if self.bridge.poll() is not None:
                 raise RuntimeError("Bridge exited during startup; see launcher.log")
             info = health(self.port)
             if info:
+                self.check_identity(info)
                 self.session = info["session"]
-                self.note("Mock bridge ready: " + self.session)
+                self.note(self.mode + " bridge ready")
                 return
             time.sleep(.15)
-        self.stop_process(self.bridge)
         raise RuntimeError("Bridge health timeout")
+
+    def check_identity(self, info):
+        if self.owner and (info.get("mode") != self.mode or info.get("bridge_pid") != self.bridge.pid
+                           or info.get("launcher_instance") != self.owner):
+            raise RuntimeError("Unexpected service on kiosk port; refusing to manage it")
 
     def start_browser(self):
         self.browser = self.popen([edge_path(self.config),
             "--kiosk", f"http://127.0.0.1:{self.port}/", "--edge-kiosk-type=fullscreen",
             "--no-first-run", "--disable-session-crashed-bubble",
             "--overscroll-history-navigation=0",
-            "--user-data-dir=" + str(self.root / "edge-profile")],
+            "--user-data-dir=" + str(self.profile)],
             stdout=self.log, stderr=self.log)
         self.note("Dedicated Edge kiosk started")
 
@@ -103,17 +138,33 @@ class Supervisor:
     def consume_control(self):
         if not self.control.is_file():
             return None
+        # Claim one complete command. Reading and then unlinking the public
+        # path could discard a newer exit while processing an older UI restart.
+        claimed = self.root / ("command-" + secrets.token_hex(12) + ".processing")
         try:
-            data = json.loads(self.control.read_text(encoding="utf-8"))
+            self.control.rename(claimed)
+        except OSError:
+            return None
+        try:
+            data = json.loads(claimed.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
-        self.control.unlink(missing_ok=True)
-        if data.get("session") != self.session:
+        finally:
+            claimed.unlink(missing_ok=True)
+        if not isinstance(data, dict) or not self.session or data.get("session") != self.session:
             self.note("Ignored stale maintenance command")
             return None
         command = data.get("command")
         if command not in ("restart_ui", "exit", "reboot"):
             return None
+        if self._command_key:
+            # The public session identifier does not grant maintenance access.
+            expected = hmac.digest(self._command_key, f"{self.session}:{command}".encode(), "sha256").hex()
+            signature = data.get("signature")
+            if (not isinstance(signature, str) or not signature.isascii()
+                    or not hmac.compare_digest(signature, expected)):
+                self.note("Ignored unverified launcher command")
+                return None
         return command
 
     def step(self):
@@ -122,14 +173,31 @@ class Supervisor:
             # Persist before closing children so the watchdog cannot resurrect them.
             self.exit_flag.write_text(command, encoding="utf-8")
             self.exiting = True
+            # A hosted bridge sends its HTTP reply, stops accepting intents and
+            # releases camera, journals and controllers before returning. Never
+            # kill it during that drain. A failed drain must never reboot Windows.
+            if self.owner and self.bridge is not None:
+                try:
+                    status = self.bridge.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    self.note("Waiting for bridge cleanup; leaving the kiosk visible")
+                    status = self.bridge.wait()
+                if status:
+                    self.note("Bridge did not exit cleanly; reboot cancelled")
+                    return False
             self.close_browser()
-            self.stop_process(self.bridge)
             self.note("Maintenance exit: " + command)
             if command == "reboot":
                 subprocess.run(["shutdown", "/r", "/t", "10"], check=True,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return False
         if command == "restart_ui":
+            if self.owner:
+                info = health(self.port)
+                if (not info or info.get("session") != self.session or self.bridge.poll() is not None):
+                    self.note("UI restart refused; bridge unavailable or replaced")
+                    return True
+                self.check_identity(info)
             self.close_browser()
             self.start_browser()
             return True
@@ -137,40 +205,75 @@ class Supervisor:
             self.exiting = True
             return False
         info = health(self.port)
+        if info:
+            self.check_identity(info)
+            if info["session"] != self.session:
+                raise RuntimeError("Unexpected service on kiosk port; refusing to manage it")
         if self.bridge is None or self.bridge.poll() is not None or not info:
-            self.note("Bridge lost; restarting process without replay")
+            # Exit can race a watchdog poll after consume_control(). Re-check
+            # next tick instead of launching an orphan UI or restarting a bridge.
+            if self.control.is_file():
+                return True
+            if self.mode == "real":
+                if self.bridge is None or self.bridge.poll() is not None:
+                    self.note("Real bridge exited; manual review required. No automatic restart")
+                    return False
+                if not self.health_lost:
+                    self.note("Real bridge health unavailable; no automatic restart")
+                    self.health_lost = True
+                return True
+            self.note("Mock bridge lost; restarting without replay")
             self.stop_process(self.bridge)
             self.start_bridge()
-        elif info["session"] != self.session:
-            raise RuntimeError("Unexpected service on kiosk port; refusing to manage it")
+        self.health_lost = False
         if self.browser is None or self.browser.poll() is not None:
             self.note("Browser lost; restarting dedicated kiosk")
             self.start_browser()
         return True
 
     def run(self):
-        if health(self.port):
-            raise RuntimeError("Kiosk port already in use; refusing duplicate launcher")
+        # Refuse *any* existing listener, even one returning non-MCV responses.
+        with socket.socket() as probe:
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            probe.bind(("127.0.0.1", self.port))
         self.control.unlink(missing_ok=True)
         self.exit_flag.unlink(missing_ok=True)
         try:
+            # Discover an invalid browser path before starting a physical bridge.
+            edge_path(self.config)
             self.start_bridge()
             self.start_browser()
             while self.step():
                 time.sleep(min(2, max(.2, float(self.config.get("heartbeat_seconds", 2)))))
         finally:
-            self.close_browser()
-            self.stop_process(self.bridge)
+            if self.mode == "mock":
+                self.close_browser()
+                self.stop_process(self.bridge)
+            elif not self.exiting:
+                # Leave the disconnection warning visible. An operator must
+                # inspect the original instance before manually restarting.
+                self.note("Supervisor interrupted. Inspect the original bridge and desktop before restarting")
             self.log.close()
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path(__file__).with_name("kiosk.json"))
     parser.add_argument("--runtime", type=Path, default=PROJECT / "output" / "kiosk")
+    parser.add_argument("--real", action="store_true", help="explicit physical bridge, never auto-restarted")
+    parser.add_argument("--serial-port", help="real only; otherwise use the existing local config")
+    parser.add_argument("--output-root", type=Path, help="preserve existing bridge records and position ledgers")
     args = parser.parse_args()
     if os.name != "nt":
         parser.error("This launcher targets Windows / Microsoft Edge")
     config, pin_warning = load_config(args.config)
+    if args.serial_port and not args.real:
+        parser.error("--serial-port requires explicit --real")
+    port = args.serial_port or config.get("serial_port")
+    if args.real and (pin_warning or not isinstance(port, str) or not port.strip()):
+        parser.error("Real launch requires an explicit serial port and a valid local maintenance PIN")
+    if type(config.get("port", 8765)) is not int or not 0 < config.get("port", 8765) <= 65535:
+        parser.error("Kiosk port must be a fixed port between 1 and 65535")
     args.runtime.mkdir(parents=True, exist_ok=True)
     # OS releases this lock on crashes; no stale PID ownership guesses.
     import msvcrt
@@ -180,7 +283,8 @@ def main():
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
             parser.error("A kiosk launcher already owns this runtime directory")
-        supervisor = Supervisor(config, args.config, args.runtime)
+        supervisor = Supervisor(config, args.config, args.runtime, real=args.real,
+                                serial_port=args.serial_port, output_root=args.output_root)
         if pin_warning:
             supervisor.note(pin_warning)
         supervisor.run()
