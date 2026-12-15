@@ -167,14 +167,22 @@ placeReportMap(){
   const map=overview?.querySelector('figure');
   if(!map)return;
   const rail=this.querySelector('.panorama-rail');
+  const history=overview.parentElement;
   const wide=window.matchMedia('(orientation:landscape) and (min-width:1101px) and (min-height:700px)');
+  const compact=window.matchMedia('(orientation:landscape) and (min-width:750px) and (max-height:600px)');
   const place=()=>{
+    // A single map node is moved with its caption, never cloned or rescaled
+    // separately from its annotation plane. Keep the event column independent.
+    if(compact.matches)rail.append(overview);
+    else if(overview.parentElement!==history)history.prepend(overview);
     const target=wide.matches?rail:overview;
     if(map.parentElement!==target)target.append(map);
   };
   place();
-  wide.addEventListener('change',place);
-  this.stopReportLayout=()=>wide.removeEventListener('change',place);
+  for(const media of [wide,compact])media.addEventListener('change',place);
+  this.stopReportLayout=()=>{
+    for(const media of [wide,compact])media.removeEventListener('change',place);
+  };
 }
 render(){
 this.stopReportLayout?.();
@@ -249,8 +257,9 @@ if(real||explicitMock){
       '<details class="focus-result" open><summary>最佳焦点 '+e(s.scan_focus.Z_focus)+' µm · 曲线</summary>'+
       focusPlot(s.scan_focus)+'</details>':'')+
     (phase==='live'?button('重新对焦','scan.focus',{},'',!!focusReason(s,online)):''):'';
-  audit.innerHTML=focusing?focusAudit(s,online):'<h3>扫描准备</h3>'+height+'<p '+(problem?'role="alert"':'role="status"')+'>'+
-    e(problem||reason||'请选择扫描范围')+'</p>'+(problem&&reason?'<p>'+e(reason)+'</p>':'')+
+  audit.innerHTML=focusing?focusAudit(s,online):'<h3>扫描准备</h3>'+height+
+    (problem||reason||!s.scan_previews?'<p '+(problem?'role="alert"':'role="status"')+'>'+
+      e(problem||reason||'请选择扫描范围')+'</p>':'')+(problem&&reason?'<p>'+e(reason)+'</p>':'')+
     (s.error&&problem!==s.error?'<p role="alert">'+e(s.error)+'</p>':'')+scanFootprintHTML(s);
   const rail=this.querySelector('.rail');
   const running=audit.querySelector('.focus-run');
@@ -259,7 +268,24 @@ if(real||explicitMock){
     // A prior scroll position must never bury the live chart during a run.
     rail.classList.add('run-monitor');
     rail.prepend(audit);
-  }else rail.insertBefore(audit,focusing?rail.querySelector('.position-card'):rail.querySelector('.work-light'));
+  }else if(focusing){
+    rail.insertBefore(audit,rail.querySelector('.position-card'));
+  }else{
+    // Keep the travel warning and measured curve visible together. Secondary
+    // checks can be opened without displacing the camera or stopping controls.
+    rail.classList.add('scan-plan');
+    const travel=audit.querySelector('.scan-footprint details');
+    const tools=travel||document.createElement('details');
+    tools.classList.add('scan-tools');
+    if(!travel)tools.innerHTML='<summary></summary>';
+    tools.querySelector('summary').textContent=(travel?'行程与脉冲 · ':'')+'起点与指引'+(real?' · 照明':'');
+    tools.append(...rail.querySelectorAll('.position-card,.six-guide,.work-light'));
+    rail.append(audit);
+    if(!travel)rail.append(tools);
+    const refocus=audit.querySelector('[data-action="scan.focus"]');
+    if(refocus)this.querySelector('.work-scanning-controls .row').append(refocus);
+    if(height)audit.querySelector('h3').remove();
+  }
 }else if(s.mode==='mock'&&['idle','live'].includes(phase)){
   const entry=this.querySelector('.brand-card');
   entry.classList.add('six-entry');
@@ -268,7 +294,12 @@ if(real||explicitMock){
   begin.setAttribute('aria-label','MOCK 全流程');
   begin.textContent='开始六步演练 →';
   entry.append(begin);
-  this.querySelector('.audit').innerHTML='<h3>五步脚本示例</h3><p>上方五步使用预设目标。要自己标点，请选「六步演练」。</p><p class="muted">XY 标定请长按左上角 MCV 4 秒</p>';
+  const rail=entry.parentElement,more=document.createElement('details');
+  more.className='example-details';
+  more.innerHTML='<summary>脚本状态与记录</summary>';
+  more.append(...[...rail.children].filter(el=>el!==entry&&!el.matches('.position-card')));
+  rail.append(more);
+  this.querySelector('.audit').innerHTML='<h3>五步脚本示例</h3><p>标点请选择六步演练。</p><p class="muted">标定请长按 MCV 4 秒。</p>';
 }
 if(target&&phase==='review'&&!real)fill(this,'#target-detail','mcv-glass',target);
 }

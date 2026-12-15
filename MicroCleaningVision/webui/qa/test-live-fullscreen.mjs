@@ -1,3 +1,4 @@
+import {layoutAssets,layoutShot} from './layout-audit.mjs';
 // Browser/UI contract only. No bridge, SDK, camera, actuator or network server.
 // Static modules are fulfilled from this checkout. Every write is intercepted
 // and checked against an allowlist. The marked 1024x684 chart follows the
@@ -200,6 +201,7 @@ async function exercise(browser, viewport, output, result) {
     result.capture.push({intent,status,feedback:await get('feedback').innerText()});
   };
   try {
+    await layoutAssets(page);
     await page.goto(origin + '/#detect');
     assert.deepEqual(errors, []);
     await page.waitForFunction(() => document.querySelector('mcv-shell')?.state?.revision === 1);
@@ -419,6 +421,7 @@ async function exercise(browser, viewport, output, result) {
     await page.waitForFunction(() => document.querySelector('[data-manual-camera] img')?.naturalWidth > 0);
     await page.waitForFunction(() => !document.querySelector('mcv-jog.d6-view-enter'));
     await snap('manual-chart-fixture');
+    await layoutShot(page,'07c-manual-live',false);
     const light = page.locator('[data-manual-light] input');
     assert.equal(await light.inputValue(),String(result.lightTail));
     await light.focus();

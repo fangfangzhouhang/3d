@@ -1,3 +1,4 @@
+import {layoutAssets,layoutShot} from './layout-audit.mjs';
 // Verify UI-only transitions that a synthetic calibration must never perform in a real bridge.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -61,6 +62,7 @@ for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本
     assert.equal(await page.getByRole('button',{name:'重启电脑'}).count(),managed?1:0);
   };
   try{
+    await layoutAssets(page);
     await page.goto(host+'/#work');
     await page.waitForFunction(()=>document.querySelector('mcv-shell')?.state?.maintenance);
     await open();await tap('XY 标定');
@@ -68,9 +70,11 @@ for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本
     await tap('Q');await tap('A');await tap('确定');
     await tap('确认量测');await tap('核对应用');
     assert.deepEqual(actions,['calibration.approve']);
+    if(!managed)await layoutShot(page,'08f-apply',false);
     await tap('核对并应用');await tap('取消');
     assert.deepEqual(actions,['calibration.approve']);
     await tap('核对并应用');await tap('确认应用');
+    if(!managed)await layoutShot(page,'08g-applied',false);
     await tap('恢复上一版');await tap('确认恢复');
     await page.getByText('当前使用原始定位配置。',{exact:true}).waitFor();
     await tap('完成');
@@ -78,6 +82,7 @@ for(const [width,height] of [[800,480],[1920,1080]])test('模拟页面 · 版本
     await open();await tap('退出到桌面');
     await page.getByText('已请求退出',{exact:true}).waitFor();
     await page.getByText(managed?/专属窗口仍在，请手动关闭本窗口/:/浏览器仍在，请手动关闭此窗口/).waitFor();
+    if(!managed)await layoutShot(page,'08h-exit',false);
     assert.ok(await page.evaluate(()=>window.streamClosed));
     assert.deepEqual(actions,['calibration.approve','calibration.apply','calibration.rollback','maintenance.action']);
     assert.deepEqual(faults,[]);

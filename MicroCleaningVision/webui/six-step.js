@@ -52,9 +52,9 @@ export function guide(n,s,visible=!guideHidden(s,n)){
   // Keep preferences bound to a task even when the displayed number changes.
   const [original,detail,d]=hints[n-1];
   const first=focusFirst(s);
-  const action=first&&n===3?'在扫描起点调好清晰度。':original;
-  const why=first&&n===3?'确认一次，自动粗扫、精扫并回到最佳焦点。每阶段按峰位规划段数。对焦成功后按固定高度扫描。跳过仅记录当前高度。':
-    first&&n===4?'按标点移到目标，核对十字后逐个微调。':detail;
+  const action=first&&n===3?'在扫描起点调好清晰度。':n===5?'回位说明':original;
+  const why=first&&n===3?'确认一次后观察曲线。竖虚线标历史峰值，亮点标最近采样。复核通过后按固定高度扫描，跳过只记录当前高度。':
+    first&&n===4?'按标点移到目标，核对十字后逐个微调。':n===5?original+detail:detail;
   const toggle=btn(visible?'收起':'操作指引','guide.toggle',{topic:n,visible:!visible},'guide-toggle');
   return '<section class="six-guide" data-guide="'+n+'">'+(visible?
     '<details><summary>'+action+'</summary><div class="guide-explanation">'+picture(d)+'<p>'+why+'</p></div>'+
@@ -65,44 +65,68 @@ export function guide(n,s,visible=!guideHidden(s,n)){
 // The server plans a new set of movements after each peak. A sample is not
 // a segment, and the highest sample is not an accepted final focus plane.
 const stageNames={positioning:'定位',coarse:'粗扫',fine:'精扫',return:'回到最佳焦点'};
+const activities={origin:'起点采样',search:'寻找峰值',reverse:'折返搜索',refine:'精扫找峰',verify:'回焦复核'};
 const heightText=z=>Number.isFinite(z)?Number(z.toFixed(3))+' µm':'—';
-function focusReadings(f){
-  const stage=stageNames[f.stage]||(/^refine_\d+$/.test(f.stage)?'精扫 '+f.stage.split('_')[1]:'对焦准备');
+function focusReadings(f,peak){
+  const done=f.status==='focused',live=['positioning','focusing'].includes(f.status);
+  const recovery=f.recovery_target==='origin'?'起点':f.recovery_target==='candidate'?'候选点':'';
+  const activity=f.activity==='recover'?(recovery?'返回'+recovery:'回位'):activities[f.activity];
+  const stage=activity||stageNames[f.stage]||(/^refine_\d+$/.test(f.stage)?'精扫 '+f.stage.split('_')[1]:'对焦准备');
   const counted=Number.isInteger(f.total_segments)&&f.total_segments>0&&Number.isInteger(f.segment);
   const progress=counted?'第 '+f.segment+' / '+f.total_segments+' 段':'规划中';
-  const done=f.status==='focused';
-  const best=done?f.Z_focus:f.best_z_um;
+  const returning=f.stage==='return'&&!f.activity;
+  const best=done?f.Z_focus:returning?f.best_z_um:peak;
+  const reason=f.status==='low_confidence'?'低置信 · 未确认焦点':'未确认焦点';
+  const row=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
   return '<div class="focus-readings">'+
-    (done?'':'<div class="focus-stage" role="status"><strong>'+stage+'</strong><span>'+progress+'</span></div>')+
-    '<div><span>当前高度</span><strong>'+heightText(f.current_z_um)+'</strong></div>'+
-    '<div><span>'+(done?'最佳焦点':f.stage==='return'?'回焦目标':'峰值采样')+'</span><strong>'+heightText(best)+'</strong></div></div>';
+    (done?'':'<div class="focus-stage" role="status"><strong>'+(live?stage:reason)+'</strong><span>'+(live?progress:'')+'</span></div>')+
+    row('当前高度',heightText(f.current_z_um))+
+    row(done?'最佳焦点':returning?'回焦目标':'峰值采样',heightText(best))+
+    (recovery&&!done?row(recovery+' · '+(live?'回位目标':f.recovery_verified===true?'已复核':'未核实'),heightText(f.recovery_z_um)):'')+
+    '</div>';
 }
 
 export function focusPlot(f){
   const rows=(f.samples||[]).filter(r=>Number.isFinite(r.z_um)&&Number.isFinite(r.score));
-  const readings=focusReadings(f);
-  if(!rows.length)return readings+'<p class="muted">正在等待清晰度采样</p>';
+  const highest=rows.reduce((best,r)=>!best||r.score>best.score?r:best,null);
+  const peak=Number.isFinite(f.peak_z_um)?f.peak_z_um:highest?.z_um??f.best_z_um;
+  const readings=focusReadings(f,peak);
+  if(!rows.length)return readings+'<p class="muted">'+(f.status==='focusing'?'正在等待清晰度采样':'没有有效采样')+'</p>';
   const x0=Math.min(...rows.map(r=>r.z_um)), x1=Math.max(...rows.map(r=>r.z_um));
-  const top=Math.max(...rows.map(r=>r.score))||1;
+  const high=highest.score,low=Math.min(...rows.map(r=>r.score)),span=high-low;
+  // Visual scale only. Keep a zero baseline for flat traces, sparse input
+  // or tiny fluctuations. The bridge alone decides whether a peak is usable.
+  const zoom=rows.length>=3&&high>0&&low>high*.55&&span>=high*.025;
+  const margin=zoom?Math.max(span*.1,(high*.14-span)/2):0;
+  const top=zoom?high+margin:Math.max(high,0),bottom=zoom?low-margin:Math.min(0,low);
   const x=z=>x0===x1?150:6+288*(z-x0)/(x1-x0);
-  const y=v=>91-82*v/top;
-  const curves=[...new Set(rows.map(r=>r.phase))].map(phase=>{
-    const series=rows.filter(r=>r.phase===phase);
-    return '<g stroke="'+(phase==='coarse'?'var(--muted)':'var(--paper)')+'">'+
-      '<polyline fill="none" stroke-width="2" '+(phase==='coarse'?'stroke-dasharray="5 4" ':'')+
-      'points="'+series.map(r=>x(r.z_um)+','+y(r.score)).join(' ')+'"/>'+
+  const y=v=>91-82*(v-bottom)/(top-bottom||1);
+  // Preserve actual Z coordinates, including repeated measurements. Never
+  // join a reversal, a new phase or two scores measured at the same height.
+  const runs=[];
+  for(const r of rows){
+    const run=runs.at(-1),last=run?.at(-1);
+    const dir=last?Math.sign(r.z_um-last.z_um):0;
+    if(!last||last.phase!==r.phase||!dir||run.length>1&&dir!==Math.sign(last.z_um-run.at(-2).z_um))runs.push([r]);
+    else run.push(r);
+  }
+  const curves=runs.map(series=>{
+    const coarse=series[0].phase==='coarse';
+    return '<g stroke="'+(coarse?'var(--muted)':'var(--paper)')+'">'+
+      (series.length>1?'<polyline fill="none" stroke-width="2" '+(coarse?'stroke-dasharray="5 4" ':'')+
+      'points="'+series.map(r=>x(r.z_um)+','+y(r.score)).join(' ')+'"/>':'')+
       series.map(r=>'<circle cx="'+x(r.z_um)+'" cy="'+y(r.score)+'" r="2" fill="var(--card)"/>').join('')+'</g>';
   }).join('');
-  const best=f.status==='focused'?f.Z_focus:f.best_z_um;
-  const mark=Number.isFinite(best)&&best>=x0&&best<=x1?
-    '<path data-focus-peak d="M'+x(best)+' 2V96" stroke="var(--paper)" stroke-dasharray="3 3"/>':'';
-  const latest=rows.at(-1), peak=Math.max(...rows.map(r=>r.score));
+  const mark=Number.isFinite(peak)&&peak>=x0&&peak<=x1?
+    '<path data-focus-peak d="M'+x(peak)+' 2V96" stroke="var(--paper)" stroke-dasharray="3 3"/>':'';
+  const latest=rows.at(-1);
   const score=v=>Number(v.toPrecision(4)).toString();
   const point='<rect data-focus-latest x="'+(x(latest.z_um)-4)+'" y="'+(y(latest.score)-4)+
     '" width="8" height="8" rx="4" fill="var(--paper)" stroke="var(--bg)"/>';
-  return readings+'<figure class="focus-plot"><figcaption><span>清晰度 '+score(latest.score)+
-    '</span><span>峰值 '+score(peak)+'</span></figcaption>'+
-    '<svg role="img" aria-label="Z 高度与清晰度曲线" viewBox="0 0 300 100">'+
+  return readings+'<figure class="focus-plot"><figcaption><span>最近清晰度 '+score(latest.score)+
+    '</span><span>峰值 '+score(highest.score)+'</span></figcaption>'+
+    (zoom?'<div class="focus-scale">纵轴范围 '+score(bottom)+' – '+score(top)+'</div>':'')+
+    '<svg role="img" aria-label="Z 高度与清晰度曲线，亮点为最近采样，竖虚线为历史峰值" viewBox="0 0 300 100" preserveAspectRatio="none">'+
     '<path d="M4 9H296M4 50H296M4 91H296" stroke="var(--line)"/>'+curves+mark+point+'</svg>'+
     '<div><span>'+heightText(x0)+'</span><span>'+rows.length+' 个采样</span><span>'+(x0===x1?'':heightText(x1))+'</span></div></figure>';
 }
@@ -183,7 +207,7 @@ function history(s,panorama){
     '<p class="muted">'+excluded+' 团已排除　·　'+(decisions.length-automatic)+' 次人工决定'+
     (automatic?'　·　结束时自动跳过 '+automatic+' 团':'')+'</p>'+
     '<p class="muted">按回执计数，未核验实际位置。</p><p class="six-warn">未接泵，无真实喷射。</p></div>';
-  return '<section class="six-history"><div class="six-overview">'+metrics+
+  return '<section class="six-history" tabindex="0" aria-label="逐团复检与决定记录"><div class="six-overview">'+metrics+
     (panorama?'<figure inert>'+panorama+'<figcaption>扫描原图 · 仅供核对目标</figcaption></figure>':'')+'</div>'+
     (w.warnings||[]).map(warning).join('')+
     (s.targets||[]).map(t=>{
@@ -236,12 +260,13 @@ export function workspace(s,{online,deviceControls,views}){
   if(n===comparePage||n===mark){
     const a=w.alignment;
     const compare=a?.preview?'<div class="six-compare"><figure><img src="'+e(s.panorama.frame)+'"><figcaption>原拼图 · 定位依据</figcaption></figure><figure><img src="'+e(a.preview)+'"><figcaption>'+(a.success?'对齐图':'原图回退')+' · 复查用，不参与定位</figcaption></figure></div>':'';
-    const info='<section class="card"><h3>拼图复查 · '+e(s.panorama.frame_count)+' 帧</h3><p>未覆盖 '+e(s.scan.uncovered_pixel_count??'未知')+' px</p>'+
+    const info='<section class="card compare-status"><h3>拼图复查 · '+e(s.panorama.frame_count)+' 帧</h3><p>未覆盖 '+e(s.scan.uncovered_pixel_count??'未知')+' px</p>'+
       (a?'<p class="'+(a.success?'six-good':'six-warn')+'">邻边成功率 '+(a.success_rate==null?'未知':(a.success_rate*100).toFixed(1)+'%')+' · '+
         (a.success?'对齐完成':'回退原图 · '+e([a.reason,...a.rejected||[]].filter(Boolean).map(k=>alignmentReasons[k]||k).join(' · ')))+'</p>':'')+
       btn('重建对照','workflow.align',{},'',lock)+'</section>';
     if(n===comparePage){
-      left+=info+'<section class="card"><p>复查用，不参与定位。标点请回原图。</p>'+arm+views.rescan+'</section>'+views.footprint;
+      left+=info+'<section class="card compare-actions"><p>复查用，不参与定位。标点请回原图。</p>'+arm+views.rescan+'</section>'+
+        (views.footprint?'<details class="compare-plan" data-remember="compare-plan"><summary>查看扫描行程</summary>'+views.footprint+'</details>':'');
       right=compare||views.panorama;
       actions=step('在原图标点 →',mark,true);
     }else{
@@ -253,7 +278,7 @@ export function workspace(s,{online,deviceControls,views}){
   }else if(n===3){
     const adaptive=req.strategy==='adaptive';
     left+=views.focus+'<section class="card six-strategy">'+
-      btn(adaptive?'自适应已开启 · 切回固定':'开启自适应','workflow.adaptive',{enabled:!adaptive},'',lock)+
+      btn(adaptive?'自适应已开启 · 切回稳健':'开启自适应','workflow.adaptive',{enabled:!adaptive},'',lock)+
       '<details data-remember="strategy"><summary>对焦参数</summary><p>'+e(req.score)+' · ±'+e(req.half)+' µm</p><p>粗扫 '+e(req.coarse)+' µm　精扫起点 '+e(req.fine)+' µm</p></details></section>'+targets+deviceControls;
     right=curve(t&&s.target_focus?.target_id===t.id?{...t,focus:s.target_focus}:t);
     actions=step('← 人工标点',2)+step('检查微调 →',4,true,!t?.included||t.Z_focus==null);
@@ -297,13 +322,13 @@ export function workspace(s,{online,deviceControls,views}){
         (t&&visited(t)?'已回位，可保存报告或登记决定':'已在目标位置。要验证回位，先确认行程安全，再手动点动 XY 离开。'):
       !req.armed_session?'回位前请持续武装':'';
     const arrived=t&&visited(t);
-    left='<section class="card six-return"><h3>'+e(t?.id)+' · 回位检查</h3>'+
+    left='<section class="card six-return"><h3>'+e(t?.id)+' · 回位检查</h3>'+left+
       (unavailable?'<p class="'+(arrived&&unavailable.startsWith('已回位')?'six-good':'six-warn')+'">'+e(unavailable)+'</p>':'')+
       '<details data-remember="return-position"><summary>核对位置与步数</summary><p>当前　'+position(s.position)+'<br>目标　'+position(end)+'</p></details>'+
       btn('手动点动','nav',{id:'jog'},unavailable.startsWith('已在目标')?'primary':'',lock)+arm+
       btn('确认回位并复检','workflow.visit',{id:t?.id},unavailable?'':'primary',lock||!w.ready||!t?.included||!!unavailable)+'</section>'+
-      targets+left+
-      '<section class="card"><h3>'+e(t?.id)+' · 人工决定</h3><p>登记补喷只记建议，不启动设备，也不算最终决定。</p>'+
+      targets+
+      '<section class="card recheck-choice"><h3>'+e(t?.id)+' · 人工决定</h3><p>补喷仅记建议，不执行，不算最终决定。</p>'+
       ['respray','skip','force'].map(choice=>btn(names[choice],'workflow.decide',{id:t?.id,choice},'',lock||!t?.included)).join('')+'</section>';
     right=history(s,views.panorama);
     const unresolved=included.filter(r=>{

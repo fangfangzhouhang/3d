@@ -1,3 +1,4 @@
+import {layoutAssets,layoutShot,layoutEnabled} from './layout-audit.mjs';
 // Run from MicroCleaningVision with node webui/qa/six-step.mjs.
 // This fixture never receives a bridge URL. All intents target its own loopback Mock.
 import assert from 'node:assert/strict';
@@ -126,8 +127,11 @@ async function start() {
   page.setDefaultTimeout(5500);
   page.on('pageerror',error=>{console.error('pageerror',error.message);errors.push(error.message)});
   page.on('response',async r=>{
-    if (!r.ok() && r.request().method()==='POST') console.log(r.status(),await r.text());
+    // A restart deliberately closes the page while the Mock may still be
+    // replying. Log status synchronously without reading a discarded body.
+    if (!r.ok() && r.request().method()==='POST') console.log('HTTP',r.status(),r.request().url());
   });
+  await layoutAssets(page);
   await page.goto(url+'/#work');
   await wait(()=>document.querySelector('mcv-shell')?.state?.mode==='mock');
 }
@@ -135,6 +139,10 @@ async function shot(label) {
   assert.deepEqual(errors,[]);
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:join(screens,label+'.png'), animations:'disabled'});
+  const alias={'01-origin-normal':'01a-origin','01-low-confidence':'01f-low','01-compare':'02c-compare','02-draw':'03b-editor',
+    '02-targets':'03c-marks','04-adjust':'04b-adjust','04-checked':'04c-checked','05-review':'05b-review','06-force':'06a-report',
+    '01-restart-after-restore':'01g-restart','01-scan-failed':'02d-failed'};
+  if(alias[label]&&!(label==='02-draw'&&await state().then(s=>s.scan_focus?.status==='skipped')))await layoutShot(page,alias[label]);
   console.log('OK',label);
 }
 async function checkFailure(label) {
@@ -231,6 +239,7 @@ async function scan(fail=false,low=false) {
     else await originFocus(low);
     await field('detect').first().waitFor();
     assert.ok(await page.locator('.work .audit [data-scan-footprint]').count());
+    if(!fail&&!low)await layoutShot(page,'02a-plan');
     await click('扫描 3×3 mm');
   }
   if(!fail){
@@ -255,6 +264,7 @@ async function scan(fail=false,low=false) {
       for(const [width,height] of [[800,480],[1920,1080]]){
         await page.setViewportSize({width,height});
         await shot(width+'x'+height+'-scan-live');
+        await layoutShot(page,'02b-scan',false);
         assert.ok(await page.locator('.scan-grid').isVisible());
         assert.ok(await stream.isVisible());
       }
@@ -277,10 +287,18 @@ async function draw(x,y) {
   await click('＋ 添加人工形状');
   await click('矩形');
   const box=await page.locator('[data-editor-canvas]').boundingBox();
-  const left=box.x+box.width*x,top=box.y+box.height*y;
+  let left=box.x+box.width*x,top=box.y+box.height*y,dx=47,dy=36;
+  if(layoutEnabled){
+    // Use the same source pixels at both UI revisions, independently of zoom.
+    const origin=await page.locator('mcv-annotation').evaluate((view,[x,y])=>{
+      const {width,height}=view.dimensions();
+      return {...view.imageToClient([width*x,height*y]),scale:view.editor.view.scale};
+    },[x,y]);
+    left=origin.x;top=origin.y;dx=20*origin.scale;dy=16*origin.scale;
+  }
   await page.mouse.move(left,top);
   await page.mouse.down();
-  await page.mouse.move(left+47,top+36,{steps:6});
+  await page.mouse.move(left+dx,top+dy,{steps:6});
   await page.mouse.up();
   if (!before) await shot('02-draw');
   await click('完成 → 全图审核');
@@ -415,12 +433,14 @@ async function calibrationWizard(){
   await page.mouse.up();
   await page.locator('#modal input').fill(pin);
   await field('pin.submit').click();
+  await layoutShot(page,'08-menu');
   await click('XY 标定');
   const book=page.locator('.cal-work');
   const shotBoth=async label=>{
     for(const [width,height] of [[800,480],[1920,1080]]){
       await page.setViewportSize({width,height});
       await shot(width+'x'+height+'-'+label);
+      await layoutShot(page,({'prepare':'08a','focus-ready':'08b','plan-X':'08c','plan-Y':'08d','verify':'08e'})[label]+'-'+label,false);
       assert.deepEqual(await book.evaluate(host=>[...host.querySelectorAll('header,footer,.cal-stage,.cal-controls,button:not(.text-button)')].flatMap(n=>{
         const r=n.getBoundingClientRect();
         return r.width>0&&(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<0||n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+2)?[[n.tagName,n.textContent.slice(0,18),n.scrollWidth,n.clientWidth,n.scrollHeight,n.clientHeight]]:[];
@@ -479,6 +499,7 @@ try {
   await start();
   if(process.argv.includes('--calibration'))await calibrationWizard();
   else {
+  await layoutShot(page,'00a-entry');
   await scan();
   await click('← 扫描与对照');
   await step(legacy?1:2);
@@ -491,6 +512,7 @@ try {
   assert.doesNotMatch(await page.locator('.six').innerText(),/rejected_edges|insufficient_overlap/);
   await shot('01-compare');
   await click('在原图标点 →');
+  await layoutShot(page,'03a-start');
   const first=await draw(.43,.42);
   const second=await draw(.56,.59);
   await field('target.review').last().click();
@@ -505,6 +527,7 @@ try {
     await click('检查微调 →');
   }else await locateAtScanZ();
   await step(4);
+  await layoutShot(page,'04a-locate');
   await click('微调当前目标');
   await field('adjust.exit').waitFor();
   await shot('04-adjust');
@@ -514,11 +537,13 @@ try {
   await click('去复检 →');
   await step(5);
   await arm();
+  await layoutShot(page,'05a-ready');
   const initial=(await state()).position;
   await click('手动点动');
   await page.locator('[data-gears] button').first().click();
   await click('X+');
   await page.waitForFunction(x=>{const s=document.querySelector('mcv-shell').state;return !s.busy&&s.position.x_steps!==x},initial.x_steps);
+  await layoutShot(page,'07a-manual');
   await page.locator('.manual-exit').click();
   await step(5);
   await arm();

@@ -46,8 +46,8 @@ mcv-shell:has(.cal-work) #content{padding:0;overflow:hidden}
  .cal-work .btn{padding:.28em .52em}
  .cal-pitches .btn{padding:.18em}
  .cal-work>header{gap:9px}
- .cal-work .cal-controls>.text-button{min-height:32px}
- .cal-work .cal-controls>details summary{min-height:34px}
+ .cal-work[data-page="0"] .cal-controls{padding-block:7px;gap:5px}
+ .cal-work .cal-controls>.text-button,.cal-work .cal-controls>details summary{min-height:44px}
  .cal-work .cal-controls .row .btn{padding-inline:.25em}
  .cal-work .cal-instructions{padding:14px}
  .cal-work .cal-reading{gap:8px}
@@ -55,3 +55,27 @@ mcv-shell:has(.cal-work) #content{padding:0;overflow:hidden}
  .cal-keyboard{padding:16px}
 }
 @media(orientation:portrait){.cal-work>main,.cal-work[data-page]>main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.cal-work>header small{display:none}}
+
+/* Keep source text outside the image and reserve a straight, inset edge. */
+.cal-work .cal-stage:has(img){background:var(--bg)}
+.cal-stage img{inset:5px 7px auto;width:calc(100% - 14px);height:calc(100% - 37px)}
+.cal-stage .cal-camera-label{margin:0;line-height:30px;font-size:clamp(14px,1vw,19px);background:none;color:var(--muted)}
+.cal-work .cal-reading{font-variant-numeric:lining-nums tabular-nums}
+@media(orientation:landscape) and (min-height:760px){
+  .cal-work{font-size:clamp(18px,1.38vw,27px)}
+  .cal-work>header small,.cal-work .muted{font-size:clamp(16px,1.15vw,22px)}
+  .cal-controls{gap:clamp(12px,2.3vh,28px)}
+  .cal-work .cal-controls>.cal-reading{min-height:2.6em;border-bottom:1px solid var(--line)}
+  .cal-work .cal-controls>.cal-reading strong{font-size:1.16em}
+  .cal-work .cal-controls .cal-placement{flex-direction:column;gap:2.15em;padding-bottom:1.2em}
+  .cal-placement .cal-drawing{width:48%;max-height:17vh}
+  .cal-placement .cal-drawing.vertical{margin-block:2em}
+  .cal-placement strong{font-size:1.18em}
+  .cal-work .cal-drawing:not(.vertical){max-width:500px}
+  .cal-instructions,.cal-comparison{gap:2.4vh}
+  .cal-work .cal-comparison table{font-size:clamp(16px,1.25vw,24px)}
+  .cal-comparison :is(td,th){padding-block:1em}
+  .cal-work .focus-readings{gap:.7em}
+  .cal-work .focus-plot{font-size:.9em;margin-top:1.3em}
+  .cal-work .focus-plot figcaption{font-size:1em}
+}
