@@ -13,3 +13,7 @@
 - 共享 MCV-Captures 原已映射到 Drive 大创数据库。新组读 dataset_inbox，统一库 cured_uncured_v1 以 catalog.json 为准。117 张已核对，树脂 62、塑料隔离 24、触屏待认材质 31。C 盘原件保留，原件和未审草稿均勿清理。
 - 「树脂 / 待审核」共 12 张，暗区候选 + SAM 2.1，41 个掩码，人工通过 0。首张 20.922 秒，余下中位 0.969 秒，整批 31.402 秒，不含人工和云同步。首图优先核对沟槽边缘。保留该批原始版本以便同图比较。
 - [验收与复验](../acceptance/review-1216/DELIVERY.md) · [过程 P0–P4](review/PROCESS.md) · [旧现场状态](https://github.com/fangfangzhouhang/3d/blob/5952fa76a82c6f4b57af5668f66851782b508e64/context/STATUS.md)。先人工审 12 张、验独立手机和一组新采集。外部多模态 API 尚未调用，外发和费用需另获许可。
+
+## P5 · 视觉改版进行中
+
+原版与验收基线 ac3d2fb。独立审美初审见 [过程记录](review/PROCESS.md)。本轮只改审核工作台前端，待同图复审。
