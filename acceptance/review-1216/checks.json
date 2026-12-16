@@ -1,0 +1,86 @@
+{
+  "as_of": "2026-12-16",
+  "branch": "exp/llm-preannotate",
+  "base": "b748f3d7f489eb739fb0a40815ee22520bbdc078",
+  "code_checkpoints": {
+    "ui": "08aa961",
+    "pipeline": "06f76ee",
+    "store": "746ab20",
+    "concurrency_fix": "bd1a34a",
+    "integrated_ui": "e489150"
+  },
+  "local": {
+    "source_sha256_verified": {
+      "legacy_resin": 62,
+      "legacy_plastic": 24,
+      "touch_unknown": 31
+    },
+    "verified_copies": 117,
+    "ingest_seconds": 1.388,
+    "rescan": {
+      "seconds": 0.021,
+      "added": 0,
+      "skipped": 117,
+      "errors": 0
+    },
+    "checked_filesets": 117,
+    "statuses": {
+      "pending": 105,
+      "draft": 12,
+      "verified": 0
+    },
+    "machine_masks": 41,
+    "box_only": 0,
+    "median_processing_seconds_excluding_save": 0.672
+  },
+  "cloud": {
+    "method": "Drive connector names and byte sizes against local copies",
+    "raw_matches": 117,
+    "current_version_dirs": 12,
+    "current_version_files_matched": 89,
+    "catalog_size_match": true,
+    "checklist_present": true,
+    "summary_present": true,
+    "remote_content_sha256": "NOT_EVALUATED"
+  },
+  "verify": {
+    "exit_code": 0,
+    "python_tests": 26,
+    "synthetic_chrome_widths": [
+      1440,
+      1024,
+      390,
+      320
+    ],
+    "seed": {
+      "structure": 8,
+      "residue": 2,
+      "ignore": 11,
+      "uncured_pixels": [
+        0,
+        851
+      ],
+      "human_verified": false
+    },
+    "same_host_private_network": "unauthorized -> pair -> 117 items -> logout -> 401",
+    "independent_synthetic_http": {
+      "concurrent_submissions": [
+        200,
+        409
+      ],
+      "missing_index_rejected": true,
+      "training_flag_tamper_rejected": true,
+      "restart_preserved": true,
+      "revocation_checked": true
+    }
+  },
+  "outstanding": {
+    "human_precision_recall": "NOT_EVALUATED",
+    "physical_mobile": "NOT_PERFORMED",
+    "live_camera_group": "NOT_PERFORMED",
+    "vlm_remote_inference": "NOT_PERFORMED",
+    "training_enabled": false,
+    "test_ground_truth_allowed": false,
+    "merged_to_main": false
+  }
+}
