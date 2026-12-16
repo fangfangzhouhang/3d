@@ -1,0 +1,502 @@
+"""Single-host file store for the review studio. No network, camera or SQLite writes."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import threading
+from datetime import datetime, timezone
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from uuid import uuid4
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+
+class Conflict(ValueError):
+    """Another reviewer or processing task has already saved a revision."""
+
+
+_SCHEMA = 1
+_ACTIONS = {"process": "draft", "draft": "draft", "approve": "verified", "reject": "rejected"}
+# From exp/cured-uncured-framework@6772a3c configs/classes_v2.json, low to high.
+_CLASSES = {
+    2: ("substrate", (80, 210, 120)),
+    1: ("uncured_target", (255, 90, 70)),
+    0: ("cured_structure", (50, 180, 255)),
+    255: ("ignore_uncertain", (150, 150, 150)),
+}
+_ROLES = {"pre_develop", "golden_clean", "post_spray", "recheck"}
+_CATEGORIES = {"已固化的标准件": "cured_standard", "未固化": "uncured"}
+_FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG"}
+_MAX_BYTES = 64 * 1024 * 1024
+_MAX_PIXELS = 25_000_000
+_MAX_INPUT = 64 * 1024 * 1024
+_IO_LOCK = threading.RLock()
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
+def _check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _hash(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _file_hash(path):
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def _encoded(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _read_json(path):
+    _check(path.stat().st_size <= _MAX_INPUT, "JSON 文件过大")
+    obj = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_invalid_constant)
+    _check(isinstance(obj, dict), "JSON 内容不是对象")
+    return obj
+
+
+def _invalid_constant(_):
+    raise ValueError("JSON 存在无效数值")
+
+
+def _atomic_write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, prefix=".writing-", delete=False) as tmp:
+        scratch = Path(tmp.name)
+        try:
+            tmp.write(data)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        except BaseException:
+            tmp.close()
+            scratch.unlink(missing_ok=True)
+            raise
+    try:
+        scratch.replace(path)
+    finally:
+        scratch.unlink(missing_ok=True)
+
+
+def _safe(path):
+    # Refuse both symlinks and Windows directory junctions when scanning shares.
+    _check(not path.is_symlink() and not getattr(path, "is_junction", lambda: False)(),
+           "目录入口或文件不能是符号链接或联接")
+    return path
+
+
+def _read_photo(path):
+    _safe(path)
+    _check(path.is_file() and path.stat().st_size <= _MAX_BYTES, "原图文件无效或过大")
+    raw = path.read_bytes()
+    with Image.open(io.BytesIO(raw)) as im:
+        _check(im.format == _FORMATS[path.suffix.lower()] and im.width * im.height <= _MAX_PIXELS
+               and getattr(im, "n_frames", 1) == 1, "原图尺寸或格式无效")
+        _check(im.getexif().get(274, 1) == 1, "原图有未归一化的旋转标记")
+        im.load()
+        return raw, im.width, im.height
+
+
+def _source(path, source, material, group="", metadata=None):
+    raw, width, height = _read_photo(path)
+    digest = _hash(raw)
+    entry = dict(id=digest, sha256=digest, name=path.name, width=width, height=height,
+                 source=source, material=material, group=group, status="pending", revision=0,
+                 count=0, seconds=0.0, review_seconds=0.0, human_verified=False, train_allowed=False,
+                 test_ground_truth_allowed=False, imported_at=_now(), metadata=metadata or {})
+    return entry, raw
+
+
+def _signature(path):
+    st = _safe(path).stat()
+    return [st.st_size, st.st_mtime_ns]
+
+
+def _group_files(directory):
+    """Validate a complete, published capture group before staging any member."""
+    _safe(directory)
+    children = list(directory.iterdir())
+    subdir = None
+    if len(children) == 1 and children[0].name in _CATEGORIES.values():
+        subdir = children[0].name
+        children = list(_safe(children[0]).iterdir())
+    _check(all(_safe(p).is_file() for p in children), "含异常子目录")
+    manifests = [p for p in children if p.name == "group.json" or p.name.endswith("__group.json")]
+    _check(len(manifests) == 1, "组登记缺失或重复")
+    manifest = manifests[0]
+    group = _read_json(manifest)
+    _check(group.get("group_id") == directory.name, "组登记与目录编号不一致")
+    for field in ("design_id", "batch_id", "resin_batch"):
+        _check(isinstance(group.get(field), str) and group[field].strip(), f"组登记缺少 {field}")
+    _check(("category" not in group and subdir is None) or
+           (subdir is not None and isinstance(group.get("category"), str)
+            and _CATEGORIES.get(group["category"]) == subdir), "组分类与归档目录不一致")
+    photos = sorted(p for p in children if p.suffix.lower() == ".png")
+    expected = {manifest, *photos, *(p.with_suffix(".json") for p in photos)}
+    _check(photos and set(children) == expected, "缺照片、配套记录或含多余文件")
+    material = {"uncured": "resin", "cured_standard": "standard"}.get(subdir, "unknown")
+    files = []
+    for path in photos:
+        sidecar = _read_json(path.with_suffix(".json"))
+        _check(sidecar.get("file") == path.name and sidecar.get("source") == "camera" and
+               re.search(r"(?:^|__)camera-[^/\\]+\.png$", path.name), "文件名不匹配或非相机来源")
+        _check(isinstance(sidecar.get("role"), str) and sidecar["role"] in _ROLES,
+               "照片角色无效")
+        files.append((path, "inbox", material, directory.name, dict(group=group, sidecar=sidecar)))
+    return files
+
+
+def _point(pair, size):
+    _check(isinstance(pair, list) and len(pair) == 2 and
+           all(type(n) in (int, float) and 0 <= n < end for n, end in zip(pair, size)),
+           "标注坐标越界或非法")
+    return tuple(int(n) for n in pair)
+
+
+def _raster(item, size):
+    box, polygon, encoded = (item.get(k) for k in ("box", "polygon", "mask"))
+    if box is not None:
+        _check(isinstance(box, list) and len(box) == 4, "候选框格式错误")
+        x1, y1 = _point(box[:2], size)
+        x2, y2 = _point(box[2:], size)
+        _check(x1 <= x2 and y1 <= y2, "候选框坐标顺序无效")
+    _check(polygon is None or encoded is None, "同一实例不能同时提供掩码和多边形")
+    if polygon is not None:
+        _check(isinstance(polygon, list) and 3 <= len(polygon) <= 100000, "多边形点数量无效")
+        pts = [_point(p, size) for p in polygon]
+        twice_area = sum(x * v - u * y for (x, y), (u, v) in zip(pts, pts[1:] + pts[:1]))
+        _check(twice_area != 0, "多边形退化")
+        im = Image.new("L", size)
+        ImageDraw.Draw(im).polygon(pts, fill=255)
+        return im
+    if encoded is None:
+        _check(box is not None, "缺少实例掩码、多边形或候选框")
+        return None
+    _check(isinstance(encoded, str) and len(encoded) < _MAX_BYTES, "掩码编码无效")
+    try:
+        with Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))) as im:
+            _check(im.format == "PNG" and im.mode in ("L", "1") and im.size == size
+                   and im.n_frames == 1, "掩码尺寸或 PNG 格式不符")
+            data = np.asarray(im.convert("L"))
+    except (ValueError, OSError, Image.DecompressionBombError) as exc:
+        raise ValueError("掩码格式、尺寸或编码错误") from exc
+    _check(np.all((data == 0) | (data == 255)) or np.all(data <= 1), "掩码必须为二值")
+    return Image.fromarray((data != 0).astype(np.uint8) * 255)
+
+
+def _compose(path, raw_path, row, instances, approve):
+    """Keep independent instance masks intact; resolve priority in label.png only."""
+    size = row["width"], row["height"]
+    label = np.full(size[::-1], 255, dtype=np.uint8)
+    covered = np.zeros(size[::-1], dtype=bool)
+    seen = set()
+    descriptions = []
+    by_class = {cls: [] for cls in _CLASSES}
+    (path / "masks").mkdir()
+    for index, inst in enumerate(instances):
+        _check(isinstance(inst, dict), "实例格式错误")
+        key, cls = inst.get("id"), inst.get("cls")
+        _check(isinstance(key, str) and 0 < len(key) <= 100 and key.strip() and key not in seen,
+               "实例编号缺失或重复")
+        _check(type(cls) is int and cls in _CLASSES, "实例类别无效")
+        seen.add(key)
+        origin = inst.get("origin", "unknown")
+        _check(isinstance(origin, str) and len(origin) <= 100, "实例来源格式错误")
+        record = dict(id=key, cls=cls, label=_CLASSES[cls][0], origin=origin,
+                      name=inst.get("name", key), location_type=inst.get("location_type", "unknown"),
+                      confidence=inst.get("confidence"), spray_priority=None)
+        descriptions.append(record)
+        mask = _raster(inst, size)
+        if mask is None:
+            _check(not approve, "框草稿必须补齐分割轮廓才能通过")
+            record.update(bbox=inst["box"], box_only=True, mask=None)
+            continue
+        rect = mask.getbbox()
+        _check(rect, "空掩码不能作为实例")
+        x1, y1, x2, y2 = rect
+        px = np.asarray(mask.crop(rect)) != 0
+        area = int(px.sum())
+        _check(not (approve and cls == 1 and area < 5), "不足 5 像素的疑似残胶须改为不可判")
+        center_x = x1 + float(np.dot(px.sum(axis=0), np.arange(x2 - x1))) / area
+        center_y = y1 + float(np.dot(px.sum(axis=1), np.arange(y2 - y1))) / area
+        filename = f"masks/{index + 1:04d}.png"
+        mask.save(path / filename)
+        record.update(area_px=area, centroid_px=[center_x, center_y], bbox=[x1, y1, x2-1, y2-1],
+                      mask=filename, mask_sha256=_file_hash(path / filename))
+        by_class[cls].append((filename, rect))
+    # Stream masks in order rather than keeping all of them in RAM.
+    for cls, files in by_class.items():
+        for name, (x1, y1, x2, y2) in files:
+            with Image.open(path / name) as mask:
+                selected = np.asarray(mask.crop((x1, y1, x2, y2))) != 0
+            label[y1:y2, x1:x2][selected] = cls
+            covered[y1:y2, x1:x2][selected] = True
+    Image.fromarray(label).save(path / "label.png")
+    (path / "instances.json").write_bytes(_encoded(descriptions))
+    with Image.open(raw_path) as photo:
+        overlay = photo.convert("RGB")
+    for cls, (_, color) in _CLASSES.items():
+        pixels = (label == cls) & covered
+        if np.any(pixels):
+            overlay.paste(color, (0, 0, *size), Image.fromarray(pixels.astype(np.uint8) * 105))
+    draw = ImageDraw.Draw(overlay)
+    for record in descriptions:
+        if record.get("box_only"):
+            draw.rectangle(record["bbox"], outline=_CLASSES[record["cls"]][1], width=2)
+    overlay.save(path / "overlay.png")
+    return {name: _file_hash(path / name) for name in ("label.png", "instances.json", "overlay.png")}
+
+
+def _summary(entry):
+    return {k: v for k, v in entry.items() if k not in ("metadata", "version_dir", "version_sha256")}
+
+
+def _stage(path, source, material, group, metadata, catalog, raw_root):
+    """Return a descriptor and a new cache binding or a verified cache hit."""
+    key = "/".join((source, material, group, path.name))
+    sig = _signature(path)
+    if metadata:
+        sig.append(_hash(_encoded(metadata)))
+    previous = catalog["cache"].get(key, {})
+    known = catalog["images"].get(previous.get("id"))
+    if known and previous["signature"] == sig:
+        cached = raw_root / (known["id"] + Path(known["name"]).suffix.lower())
+        if cached.is_file() and _signature(cached) == previous.get("stored"):
+            return key, previous, known, True
+    entry, raw = _source(path, source, material, group, metadata)
+    _check(_signature(path) == sig[:2], "原图在读取期间变化，稍后刷新")
+    digest = entry["id"]
+    old = catalog["images"].get(digest)
+    if old:
+        _check((old["material"], old["group"], old["source"]) == (material, group, source)
+               and (not metadata or old["metadata"] == metadata),
+               "相同原图已有不同来源、分组或元数据，需人工核对")
+    entry = old or entry
+    stored = _safe(raw_root / (digest + Path(entry["name"]).suffix.lower()))
+    if not stored.exists():
+        _atomic_write(stored, raw)
+    _check(_file_hash(stored) == digest, "存档原图哈希不符，未覆盖")
+    return key, dict(id=digest, signature=sig, stored=_signature(stored)), entry, bool(old)
+
+
+class Store:
+    """The local review server is the sole writer. Drive distributes read-only snapshots."""
+
+    def __init__(self, root: Path):
+        self.root = _safe(Path(root))
+        self.raw = _safe(self.root / "raw")
+        self.history = _safe(self.root / "history")
+        self.catalog = _safe(self.root / "catalog.json")
+        for directory in (self.root, self.raw, self.history):
+            directory.mkdir(parents=True, exist_ok=True)
+
+    def _read(self):
+        if not self.catalog.exists():
+            return {"schema": _SCHEMA, "images": {}, "cache": {}}
+        doc = _read_json(_safe(self.catalog))
+        _check(doc.get("schema") == _SCHEMA and isinstance(doc.get("images"), dict)
+               and isinstance(doc.get("cache"), dict), "审核索引损坏，禁止覆盖")
+        return doc
+
+    def _publish(self, catalog):
+        data = _encoded(catalog)
+        _check(len(data) <= _MAX_INPUT, "审核索引超出单库上限，请拆分数据集")
+        _atomic_write(self.catalog, data)
+
+    def _entry(self, key, doc=None):
+        _check(isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key), "照片编号无效")
+        entry = (self._read() if doc is None else doc)["images"].get(key)
+        _check(entry and key == entry.get("id") == entry.get("sha256"), "未找到照片")
+        return entry
+
+    def image_path(self, id):
+        entry = self._entry(id)
+        ext = Path(entry["name"]).suffix.lower()
+        _check(ext in _FORMATS, "原图格式错误")
+        return _safe(_safe(self.raw) / (id + ext))
+
+    def ingest(self, archive: Path, legacy: Path | None = None):
+        """Never edits the inputs. Incomplete groups do not become visible in the catalog."""
+        archive = _safe(Path(archive))
+        stats = dict(added=0, skipped=0, errors=[])
+        with _IO_LOCK:
+            catalog = self._read()
+            dirty = False
+
+            def admit(files):
+                nonlocal dirty
+                changes = []
+                seen = set()
+                for spec in files:
+                    candidate = _stage(*spec, catalog, self.raw)
+                    key, cache, entry, skip = candidate
+                    _check(entry["id"] not in seen, "组内重复照片")
+                    seen.add(entry["id"])
+                    changes.append(candidate)
+                for key, cache, entry, skip in changes:
+                    dirty |= catalog["cache"].get(key) != cache
+                    catalog["images"][entry["id"]] = entry
+                    catalog["cache"][key] = cache
+                    stats["skipped" if skip else "added"] += 1
+
+            def scan(path, spec=None):
+                try:
+                    admit([spec] if spec else _group_files(path))
+                except (OSError, ValueError, Image.DecompressionBombError) as exc:
+                    stats["errors"].append(dict(name=path.name,
+                                                reason=str(exc) if isinstance(exc, ValueError)
+                                                else "无法读取或验证采集文件"))
+
+            if legacy is not None:
+                for name, material in (("树脂", "resin"), ("塑料", "plastic")):
+                    folder = _safe(_safe(Path(legacy)) / name)
+                    if not folder.is_dir():
+                        stats["errors"].append(dict(name=name, reason="历史目录不存在"))
+                        continue
+                    for path in sorted(folder.iterdir()):
+                        if path.suffix.lower() in _FORMATS:
+                            scan(path, (path, "legacy", material, "", None))
+            if archive.is_dir():
+                inbox = _safe(archive / "dataset_inbox")
+                if inbox.is_dir():
+                    for group in sorted(inbox.iterdir()):
+                        if not group.name.startswith(".") and group.is_dir():
+                            scan(group)
+                for path in sorted(archive.glob("camera-*.png")):
+                    # Flat files have no trustworthy part/group or material identity.
+                    scan(path, (path, "touch", "unknown", "", None))
+            else:
+                stats["errors"].append(dict(name=archive.name, reason="归档目录不存在"))
+            if dirty or not self.catalog.exists():
+                self._publish(catalog)
+            stats["total"] = len(catalog["images"])
+            return stats
+
+    def items(self):
+        return [_summary(e) for e in self._read()["images"].values()]
+
+    def detail(self, id):
+        entry = self._entry(id)
+        result = dict(_summary(entry), instances=[], reviewer="", note="", provenance={})
+        if entry["revision"]:
+            version = entry["version_dir"]
+            _check(re.fullmatch(r"\d+-[0-9a-f]{32}", version), "版本路径无效")
+            folder = _safe(_safe(_safe(self.history) / id) / version)
+            path = _safe(folder / "review.json")
+            _check(_file_hash(path) == entry["version_sha256"], "审核记录完整性校验失败")
+            record = _read_json(path)
+            _check(record["id"] == id and record["revision"] == entry["revision"]
+                   and record["status"] == entry["status"], "审核索引与版本不一致")
+            for k in ("instances", "reviewer", "note", "provenance"):
+                result[k] = record[k]
+        return result
+
+    def audit(self, id):
+        """Validate the current package on demand without changing its eligibility."""
+        with _IO_LOCK:
+            entry = self._entry(id)
+            current = self.detail(id)
+            _check(_file_hash(self.image_path(id)) == id, "原图哈希不符")
+            result = dict(id=id, revision=entry["revision"], status=current["status"],
+                          source=None, count=current["count"], human_verified=False,
+                          train_allowed=False, test_ground_truth_allowed=False)
+            if not entry["revision"]:
+                return result
+            folder = self.history / id / entry["version_dir"]
+            record = _read_json(folder / "review.json")
+            verified = record["status"] == "verified"
+            _check(record["source"] in {"model", "human"}
+                   and record["human_verified"] is verified and entry["human_verified"] is verified
+                   and not record["train_allowed"] and not record["test_ground_truth_allowed"]
+                   and not entry["train_allowed"] and not entry["test_ground_truth_allowed"],
+                   "核验标志与用途不符")
+            _check(not verified or (record["source"] == "human" and record["reviewer"].strip()),
+                   "缺少人工核验依据")
+            for filename in ("label.png", "instances.json", "overlay.png"):
+                _check(_file_hash(_safe(folder / filename)) == record["artifacts"][filename],
+                       f"{filename} 校验失败")
+            instances = json.loads((folder / "instances.json").read_text(encoding="utf-8"))
+            _check(isinstance(instances, list) and
+                   len(instances) == len(current["instances"]) == result["count"], "实例清单数量不符")
+            for i, description in enumerate(instances):
+                _check(description["id"] == current["instances"][i]["id"], "实例编号不符")
+                if description.get("box_only"):
+                    _check(not verified, "候选框不能作为已核验分割")
+                    continue
+                name = f"{i + 1:04d}.png"
+                mask = _safe(_safe(folder / "masks") / name)
+                _check(description["mask"] == f"masks/{name}" and
+                       _file_hash(mask) == description["mask_sha256"], "实例掩码校验失败")
+            result.update(source=record["source"], human_verified=verified)
+            return result
+
+    def save(self, id, revision: int, action: str, instances: list, reviewer: str = "",
+             note: str = "", seconds: float = 0.0, provenance: dict | None = None,
+             confirmed_empty: bool = False, confirmed_material: bool = False):
+        with _IO_LOCK:
+            catalog = self._read()
+            entry = self._entry(id, catalog)
+            _check(type(revision) is int, "版本号无效")
+            if revision != entry["revision"]:
+                raise Conflict("图片已由其他会话更新，请刷新后重试")
+            _check(isinstance(action, str) and action in _ACTIONS, "未知审核动作")
+            _check(type(seconds) in (int, float) and 0 <= seconds < 1e9, "耗时无效")
+            _check(isinstance(reviewer, str) and len(reviewer) <= 100 and
+                   isinstance(note, str) and len(note) <= 4096, "审核信息无效")
+            _check(isinstance(instances, list) and len(instances) <= 512, "标注实例数量无效")
+            _check(type(confirmed_material) is bool and type(confirmed_empty) is bool, "确认标记无效")
+            _check(provenance is None or isinstance(provenance, dict), "来源格式错误")
+            reviewer = reviewer.strip()
+            if action in ("approve", "reject"):
+                _check(reviewer, "请填写审核人")
+            if action == "process":
+                _check(entry["status"] == "pending" or entry.get("action") == "process",
+                       "机器不能覆盖人工版本")
+            if action in ("process", "approve"):
+                _check(entry["material"] != "plastic", "塑料样本已隔离")
+            approve = action == "approve"
+            if approve:
+                _check(instances or confirmed_empty, "空图须单独确认")
+                _check(confirmed_material or entry["material"] != "unknown", "请先确认未知材质")
+            previous = self.detail(id)
+            photo = self.image_path(id)
+            _check(_file_hash(photo) == id, "原图哈希变化，无法提交")
+            version = f"{revision + 1:06d}-{uuid4().hex}"
+            machine = action == "process"
+            status = _ACTIONS[action]
+            update = dict(revision=revision + 1, status=status, action=action, count=len(instances),
+                          seconds=seconds if machine else entry["seconds"],
+                          review_seconds=entry.get("review_seconds", 0) + (0 if machine else seconds),
+                          human_verified=approve, confirmed_material=confirmed_material and approve,
+                          train_allowed=False, test_ground_truth_allowed=False, updated_at=_now())
+            record = dict(id=id, sha256=id, parent=entry.get("version_dir"),
+                          parent_sha256=entry.get("version_sha256"), reviewer=reviewer,
+                          note=note, instances=instances, source="model" if machine else "human",
+                          provenance=provenance if machine and provenance is not None else previous["provenance"],
+                          confirmed_empty=confirmed_empty and not instances and approve, **update)
+            _check(len(_encoded(record)) <= _MAX_INPUT - 1024, "本次审核记录过大")
+            directory = _safe(_safe(self.history) / id)
+            directory.mkdir(exist_ok=True)
+            with TemporaryDirectory(dir=directory, prefix=".preparing-") as work:
+                stage = Path(work)
+                record["artifacts"] = _compose(stage, photo, entry, instances, approve)
+                encoded = _encoded(record)
+                (stage / "review.json").write_bytes(encoded)
+                stage.rename(directory / version)
+            entry.update(update, version_dir=version, version_sha256=_hash(encoded))
+            # The only commit point. Even after a crash, an orphan version is never active.
+            self._publish(catalog)
+            return self.detail(id)
