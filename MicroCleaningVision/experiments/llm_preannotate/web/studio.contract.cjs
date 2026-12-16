@@ -4,18 +4,23 @@ const {chromium}=require('playwright');
 (async()=>{
  const browser=await chromium.launch({headless:true,channel:process.env.MCV_TEST_BROWSER||'chrome'});
  try{
-  for (const width of [1440,390]){
+  for (const width of [1440,1024,390,320]){
    const page=await browser.newPage({viewport:{width,height:width>700?900:844}});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const item={id:'a'.repeat(64),name:'probe-contract-0001.png',source:'legacy',material:'resin',status:'pending',width:640,height:480,group:'TEST',count:0,revision:0,instances:[]};
    const plastic={...item,id:'b'.repeat(64),material:'plastic',name:'plastic.png'};
    const body={items:[item,plastic],jobs:[],csrf:'test-session',capabilities:{sam:true,llm:false},local:true};
    const data='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#647484"/><path d="M230 200 h200 v112 h-200Z" fill="#aabbcd"/></svg>';
-   let last=null,conflict=false;
+   let last=null,conflict=false,authorized=width!==320;
    await page.route('**/*',async route=>{
     const q=route.request(),u=new URL(q.url()).pathname;
     if(u==='/')return route.fulfill({path:path.join(__dirname,'index.html')});
     if(['/studio.js','/studio.css'].includes(u))return route.fulfill({path:path.join(__dirname,u.slice(1))});
+    if(u==='/api/login'){
+     assert.equal(q.postDataJSON().token,'temporary-fixture');authorized=true;
+     return route.fulfill({json:{ok:true}});
+    }
+    if(!authorized)return route.fulfill({status:401,json:{error:'配对'}});
     if(u==='/api/state')return route.fulfill({json:body});
     if(u.startsWith('/api/image/'))return route.fulfill({body:data,contentType:'image/svg+xml'});
     if(u.startsWith('/api/item/'))return route.fulfill({json:u.endsWith(item.id)?item:plastic});
@@ -30,13 +35,15 @@ const {chromium}=require('playwright');
     return route.fulfill({status:404});
    });
    page.setDefaultTimeout(5000);
-   await page.goto('http://localhost:9988/');await page.locator('#polygon:enabled').waitFor();
+   await page.goto('http://localhost:9988/');
+   if(width===320){await page.fill('#token','temporary-fixture');await page.locator('#confirm').click();}
+   await page.locator('#polygon:enabled').waitFor();
    const click=id=>page.locator('#'+id).click();
    if(process.env.MCV_TEST_SCREENSHOTS)await page.screenshot({path:path.join(process.env.MCV_TEST_SCREENSHOTS,'contract-'+width+'.png'),fullPage:true});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
-   if(width<700)await click('queueOpen');
+   if(width<=1050)await click('queueOpen');
    await click('batch');await click('confirm');
-   if(width<700)await click('queueClose');
+   if(width<=1050)await click('queueClose');
    await click('polygon');
    const draw=async(x,y)=>page.locator('#canvas').click({position:{x,y}});
    const box=await page.locator('#canvas').boundingBox(),x=box.width/2,y=box.height/2;
@@ -45,7 +52,7 @@ const {chromium}=require('playwright');
    await page.locator('#instances select').selectOption('0');
    await click('undo');await click('save');await click('confirm');
    assert.equal(last.instances[0].cls,1);assert.equal(last.instances[0].polygon.length,3);
-   assert.ok(last.seconds>=0||last.review_seconds>=0);
+   assert.ok(last.seconds>=0);
    await click('positive');await draw(x,y);await click('negative');await draw(x+23,y-20);await click('finish');
    await page.locator('#instances .objrow').nth(1).waitFor();
    assert.equal(await page.locator('#approve').isDisabled(),true);

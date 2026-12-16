@@ -82,6 +82,10 @@ aside{background:var(--panel)}
 #position{white-space:nowrap;color:#c6d4e4;font-size:13px}
 .navBtns{gap:6px}
 .viewFoot{height:36px;border-top:1px solid var(--line);justify-content:flex-start;gap:20px}
+#dimensions,#xy{flex:none}
+#timing{text-align:right;line-height:1.3}
+.pairCode,.pairUrl{user-select:all;overflow-wrap:anywhere}
+.pairCode{display:block;color:var(--teal);font-size:22px;letter-spacing:2px;border:1px solid var(--line);background:var(--base);padding:10px 15px;text-align:center;border-radius:7px}
 #stage{position:relative;min-height:0;flex:1;background-color:#0e151d;background-image:radial-gradient(circle,#1d2a37 1px,transparent 1px);background-size:16px 16px;isolation:isolate;overflow:hidden}
 #canvas,#empty{position:absolute;inset:0;width:100%;height:100%}
 #canvas{touch-action:none;cursor:grab}
@@ -168,7 +172,7 @@ dialog textarea{min-height:65px;resize:vertical}
  #rescan{padding:7px;width:34px;flex:none}
  main{display:flex;flex-direction:column}
  .viewHead{min-height:54px}
- .viewFoot{height:30px;gap:10px}
+ .viewFoot{min-height:30px;height:auto;gap:10px;padding-block:4px}
  .fileBlock h2{font-size:13px}.fileBlock>span,.viewFoot{font-size:11px}
  .navBtns{gap:3px}
  #stage{min-height:clamp(282px,47dvh,520px)}
@@ -197,4 +201,5 @@ dialog textarea{min-height:65px;resize:vertical}
  #notice{font-size:11.5px;margin-bottom:6px}
 }
 @media(max-width:380px){.toolsRow svg,#process svg,.actions svg{display:none}.zoomTools i{margin:0}.top{gap:4px}.brand svg{display:none}}
+@media(max-width:350px){.top{gap:1px}.brand strong{font-size:16px}.toolsRow button,#process,#palette button{font-size:11px;padding-inline:2px}.navBtns button.icon{width:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
