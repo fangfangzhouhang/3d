@@ -56,7 +56,7 @@ let state={items:[],jobs:[],capabilities:{}}, item=null, photo=null, shown=[], a
 let change=0, conflict=false, loading=false, busy=false, refreshing=false, dirty=false, authRequired=false;
 let selection=null, tool='pan', cls=1, marks=[], instances=[], history=[], overlay=true;
 let view={x:0,y:0,z:1},fitScale=1,autoFit=true,maskCache=new Map(),gesture=null,pointers=new Map();
-let toastTimer,clock=Date.now(),elapsed=0,maskError=false;
+let toastTimer,clock=Date.now(),elapsed=0,maskError=false,segmentTime=null;
 function alertBar(text,bad=false){
  clearTimeout(toastTimer);const t=$('toast');t.textContent=text;t.hidden=false;t.classList.toggle('error',bad);
  toastTimer=setTimeout(()=>{t.hidden=true;},bad?6400:3200);
@@ -194,6 +194,10 @@ async function refresh(force=false){
   if(changedList){summary();queue();updateUI();}
   const fresh=state.items.find(i=>i.id===activeId);
   if(!loading&&!busy&&!$('modal').open){
+   if(!item&&!activeId&&!shown.length){
+    $('emptyTitle').textContent=state.items.length?'暂无匹配样本':'采集队列为空';
+    $('emptyNote').textContent=state.items.length?'更换筛选条件后再试。':'发布采集组后，点击「刷新采集」。';
+   }
    if(!item&&!activeId&&shown.length)await openItem(shown[0].id,true);
    else if(item&&fresh&&fresh.revision!==item.revision){
     if(changed()){conflict=true;updateUI();}else await openItem(fresh.id,true);
@@ -230,7 +234,7 @@ async function warmMasks(){
 }
 function resetEditor(){
  photo=null;item=null;selection=null;marks=[];instances=[];history=[];maskCache.clear();
- maskError=conflict=dirty=false;elapsed=0;tool='pan';autoFit=true;overlay=true;gesture=null;pointers.clear();
+ maskError=conflict=dirty=false;elapsed=0;segmentTime=null;tool='pan';autoFit=true;overlay=true;gesture=null;pointers.clear();
 }
 async function openItem(id,force=false){
  if(!id||(!force&&id===activeId&&photo&&!conflict))return;
@@ -246,7 +250,7 @@ async function openItem(id,force=false){
   item=record;photo=image;instances=[...(record.instances||[])];clock=Date.now();fit();await warmMasks();
  }catch(e){
   if(token===change){
-   activeId=null;$('emptyTitle').textContent='打开样本失败';$('emptyNote').textContent=e.message;
+   $('emptyTitle').textContent='打开样本失败';$('emptyNote').textContent=e.message+' 请在队列中点选图片重试。';
    alertBar(e.message,true);
   }
  }finally{if(token===change){loading=false;updateUI();queue(false);redraw();}}
@@ -376,12 +380,13 @@ function undo(){
  }
  updateUI();redraw();
 }
-function editable(){return item&&photo&&!busy&&!loading&&!conflict&&!maskError&&item.status!=='verified'&&!running(jobs().get(item.id));}
+function editable(){return item&&photo&&!busy&&!loading&&!conflict&&!maskError&&item.status!=='verified'&&item.material!=='plastic'&&!running(jobs().get(item.id));}
 function newId(){
  let id=Date.now().toString(36);while(instances.some(s=>s.id===id))id+='x';return id;
 }
 async function finish(){
  if(!editable()||!marks.length)return;
+ if(tool!=='polygon'&&marks.length>128){alertBar('单次最多 128 个点，请撤销多余点。');return;}
  if(tool==='polygon'){
   if(marks.length<3)return;
   const area=Math.abs(marks.reduce((v,[x,y],i)=>{
@@ -403,7 +408,7 @@ async function finish(){
   });
   marks=[];mutate([...instances,...add]);busy=true;await warmMasks();
   const time=res.provenance?.seconds??(performance.now()-start)/1000;
-  $('timing').textContent='点选分割 '+secs(time);alertBar('新增 '+add.length+' 个实例，耗时 '+secs(time)+'。请检查后保存。');
+  segmentTime=time;alertBar('新增 '+add.length+' 个实例，耗时 '+secs(time)+'。请检查后保存。');
  }catch(e){alertBar(e.message,true);}
  finally{busy=false;updateUI();}
 }
@@ -436,7 +441,10 @@ function updateUI(){
  $('filename').title=item?.name||'';
  $('fileInfo').textContent=item?[sourceName(item),item.group].filter(Boolean).join(' · '):'';
  $('dimensions').textContent=item?item.width+' × '+item.height+' px':'—';
- $('timing').textContent=running(j)?'正在处理…':(item?.seconds!=null&&item.seconds>0?'处理 '+secs(item.seconds):item?.provenance?.seconds!=null?'处理 '+secs(item.provenance.seconds):'尚无处理计时');
+ const machine=item?.seconds||item?.provenance?.seconds;
+ const times=[machine?'处理 '+secs(machine):'',segmentTime!=null?'点选 '+secs(segmentTime):'',item?.review_seconds?'审核 '+secs(item.review_seconds):''].filter(Boolean);
+ $('timing').textContent=running(j)?'正在处理…':times.join(' · ')||'尚无处理计时';
+ $('timing').title=$('timing').textContent;
  $('badge').textContent=statuses[stage]||'—';$('badge').dataset.status=stage;
  $('revision').textContent=item?'版本 '+item.revision:'';
  $('hint').textContent=verified?'该版本已核验，可切换原图与叠加图对照。':tool==='polygon'?'依次点出轮廓，至少三个顶点。点首点或「完成」闭合。':tool==='positive'||tool==='negative'?'正点选中目标，负点排除周围区域。完成后运行 SAM 分割。':sam?'正负点引导 SAM 分割，也可以直接勾画多边形。':'可手绘多边形。当前未启用 SAM 点选。';
@@ -467,7 +475,7 @@ function updateUI(){
  const hint=$('notice');hint.classList.toggle('error',conflict||maskError);
  hint.textContent=conflict?'其他设备已更新本图，请重新载入后再审。':maskError?'掩码无法读取，已暂停审核。':!item?'请选择样本。':running(j)?'处理完成后可开始审核。':verified?'已完成核验，当前只读。':plastic?'塑料样本仅供对照，禁止通过。':boxOnly?'仅有框的实例请先替换成精细轮廓。':marks.length?'先完成或取消当前绘制。':dirty?'修改尚未保存。':'请核对整幅图，留意漏标和结构误标。';
  if(conflict||maskError){
-  const retry=el('button','subtle','重新载入');retry.onclick=()=>openItem(item.id);hint.append(retry);
+  const retry=el('button','subtle','重新载入');retry.onclick=()=>{if(canLeave())openItem(item.id,true);};hint.append(retry);
  }
  renderObjects();queue(false);
 }
@@ -520,7 +528,7 @@ function review(action){
 function processImages(batch){
  if(busy||!canLeaveProcessing())return;
  const j=jobs();
- const ids=batch?shown.filter(s=>s.status==='pending'&&s.material==='resin'&&!running(j.get(s.id))).map(s=>s.id):[item.id];
+ const ids=batch?shown.filter(s=>s.status==='pending'&&s.material==='resin'&&!running(j.get(s.id))).slice(0,128).map(s=>s.id):[item.id];
  if(!ids.length)return;
  const mode=el('select');mode.append(new Option('本机处理','local'));
  if(state.capabilities.llm&&state.local)mode.append(new Option('大模型预标注（外发图片）','llm'));
@@ -530,7 +538,7 @@ function processImages(batch){
   const external=mode.value==='llm';warning.hidden=!external;warning.querySelector('input').disabled=!external;
   explain.textContent=external?'图片将传送给外部模型服务，结果只会生成待审核草稿。':'在工作台所在电脑执行。结果仅作草稿，需要人工核验。';
  };mode.onchange();
- dialog(batch?'批量处理':'处理当前图',[batch?'仅处理筛选范围内未处理的树脂样本，共 '+ids.length+' 张。':item.name,label,explain,warning],'开始处理',async()=>{
+ dialog(batch?'批量处理':'处理当前图',[batch?'仅处理筛选范围内未处理的树脂样本，本次 '+ids.length+' 张，每次最多 128 张。':item.name,label,explain,warning],'开始处理',async()=>{
   const res=await api('/api/process',{ids,mode:mode.value});alertBar('已加入处理队列 '+res.queued+' 张。');
   setTimeout(()=>refresh(true),0);
  });
@@ -539,7 +547,15 @@ function canLeaveProcessing(){
  if(changed()){alertBar('请先完成标注并保存草稿。');return false;}
  return true;
 }
-$('search').oninput=()=>queue();$('source').onchange=$('state').onchange=()=>queue();
+function filterQueue(){
+ queue();
+ if(changed()||busy||shown.some(i=>i.id===activeId))return;
+ if(shown.length){openItem(shown[0].id,true);return;}
+ change++;loading=false;activeId=null;resetEditor();
+ $('emptyTitle').textContent='暂无匹配样本';$('emptyNote').textContent='更换筛选条件后再试。';
+ updateUI();redraw();
+}
+$('search').oninput=filterQueue;$('source').onchange=$('state').onchange=filterQueue;
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('queueOpen').onclick=()=>{$('queuePanel').classList.add('open');$('shade').hidden=false;};
 $('queueClose').onclick=$('shade').onclick=closeQueue;
