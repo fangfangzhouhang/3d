@@ -82,5 +82,67 @@
     "training_enabled": false,
     "test_ground_truth_allowed": false,
     "merged_to_main": false
+  },
+  "ui_review": {
+    "from": "ac3d2fb",
+    "revision": "4ee9f43",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "reference": "5952fa7:MicroCleaningVision/webui/tokens.css",
+    "independent_visual_review": "before, R1, R2",
+    "same_sample_1440x900": {
+      "before_px_approx": [
+        816,
+        612
+      ],
+      "after_px_approx": [
+        944,
+        708
+      ]
+    },
+    "synthetic_contract_passed_widths": [
+      1440,
+      1024,
+      390,
+      320
+    ],
+    "real_read_only_chrome_viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        430,
+        932
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        648
+      ],
+      [
+        844,
+        390
+      ]
+    ],
+    "library_overflow_count": {
+      "desktop": 0,
+      "phone": 0
+    },
+    "real_reviews_submitted": 0,
+    "physical_phone": "NOT_PERFORMED"
   }
 }

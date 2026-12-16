@@ -3,6 +3,7 @@
 updated_at: 2026-12-16
 review_studio_20261216:
   branch: exp/llm-preannotate
+  ui_review: {revision: 4ee9f43, themes: [light, dark], independent_visual_review: true, chrome_viewports: 7}
   evidence: ../acceptance/review-1216/DELIVERY.md
   data: {legacy_resin: 62, isolated_plastic: 24, touch_material_unknown: 31}
   benchmark: {drafts: 12, masks: 41, human_verified: 0, batch_seconds: 31.402}
