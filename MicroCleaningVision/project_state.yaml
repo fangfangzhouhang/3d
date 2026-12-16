@@ -1,6 +1,15 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-12-01
+updated_at: 2026-12-16
+review_studio_20261216:
+  branch: exp/llm-preannotate
+  evidence: ../acceptance/review-1216/DELIVERY.md
+  data: {legacy_resin: 62, isolated_plastic: 24, touch_material_unknown: 31}
+  benchmark: {drafts: 12, masks: 41, human_verified: 0, batch_seconds: 31.402}
+  checks: {python: 26, synthetic_browser_widths: 4, integrity_filesets: 117}
+  external_vlm_used: false
+  training_enabled: false
+  pending: [human_review, independent_mobile, fresh_capture_group]
 ui_merge_20261130:
   branch: feat/ui-merge-knob-camera
   base_commit: d7f397aeed9070ea9744db8a66453622d257ac48

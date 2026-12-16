@@ -1,5 +1,7 @@
 # HANDOFF — 接手说明（新 agent / 压缩恢复后按此顺序读）
 
+> 2026-12-16 审核工作台接手请先核实 exp/llm-preannotate，按 [当前状态](STATUS.md) 和 [逐阶段记录](review/PROCESS.md) 恢复。下文保留项目交接通则和历史入口。
+
 ## 阅读顺序
 
 1. GOAL.md — 最终目标、定版口径、红线（稳定层）

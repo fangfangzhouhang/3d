@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-16 · 显微审核工作台试用分支
+
+MCV-Captures 的 dataset_inbox 接收已发布组。cured_uncured_v1 内用原图 SHA-256 去重，catalog.json 确定有效版本，按 revision 提交。未覆盖像素为 255。见[数据约定](../../experiments/llm_preannotate/DATA.md)。
+
 ## 2026-12-01：F407 候选接口发布
 
 F103 USART2 与旧回复继续由 [F103 串口协议](../硬件组/串口协议与参数.md) 定义。[F407 RC2 Host Contract](../../firmware/protocol/F407/Host_Integration_Contract_v1.0.0-rc2.md) 固定 USART3、Boot ID、一次性 ARM、状态及重启规则，供负责 Host 的成员适配。共同 STEP 回包、F407 增量和有意差异见 [协议索引](../../firmware/protocol/README.md)。

@@ -1,5 +1,9 @@
 # ARCHITECTURE｜整个系统怎么工作
 
+## 2026-12-16 · 显微审核工作台试用分支
+
+独立入口 experiments/llm_preannotate/start-review.cmd。游戏本串行处理并独占写入，浏览器只发预设审核任务，Drive 同步原图及版本。与 kiosk、桥、固件隔离。见[运行说明](../../experiments/llm_preannotate/README.md)。
+
 ## 2026-12-01：固件入口分离
 
 F103 的 pump/motion/common 作为同一子树移到 `firmware/STM32F103C8T6/`。F407 RC2 的 Core/Drivers/USER 独立，板级为 M144Z-M4、USART3 DMA。共享校准输入与实物记录独立于固件编译目录。主机模块的业务和授权逻辑保持，仅校准路径同步。[双平台导航](../../firmware/README.md)

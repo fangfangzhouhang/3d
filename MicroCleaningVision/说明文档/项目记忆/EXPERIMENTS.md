@@ -1,5 +1,9 @@
 # EXPERIMENTS｜做过什么，结果怎样
 
+## 2026-12-16 · 显微审核工作台试用分支
+
+e489150 集成版在游戏本对 12 张 640×480 旧树脂图跑本地暗区提议与 SAM 2.1 Tiny，整批 31.402 秒，首张 20.922 秒，余下中位 0.969 秒。41 个掩码均未核验。命令及逐图记录见[验收](../../../acceptance/review-1216/DELIVERY.md)。
+
 ## EXP-FIRMWARE-LAYOUT-20261201：目录迁移与 RC2 离线复测
 
 基线为 GitHub `0033c6e0` 与已核验 SHA-256 的 RC2 发布件。F103 路径迁移和 F407 构建按 [入库验证记录](../../firmware/STM32F407ZGT6/Docs/Repository_Reorganization_Report.md) 核对。无新板卡、场地或负载证据。下方历史条目中的旧固件路径指各自记录时刻。
