@@ -7,6 +7,6 @@
 - 四树 mcv-review-{integration,ui,data,pipeline}-1216/3d。子分支 feat/mcv-review-{ui,data,pipeline}-1216。集成者独占服务、接口、文档和合并。其他三树按 web、store、pipeline 隔离。
 - 先读 context/GOAL.md、STATUS.md、DECISIONS.md、HANDOFF.md 及 review/PROCESS.md。按 git rev-parse HEAD 和远端分支回读确认当前版本，禁止根据旧检出补丢失内容。
 
-## P1 本机副本已核对
+## P2 集成验收中
 
-已登记 117 张，原件保留，详见 review/PROCESS.md。当前正在合并模型、存储及工作台并做实测。外部大模型、人工审核和实机验收未进行。
+已导入 117 张并核实本地哈希，三条子树已集成，独立审查发现的并发与索引风险已修。详见 review/PROCESS.md。正在确认 Drive 远端、实图计时、配对和使用体验。未启动训练、人工放行或外部模型。

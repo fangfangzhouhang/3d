@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 import hashlib
 import io
 import json
@@ -11,7 +12,7 @@ from pathlib import Path
 import re
 import threading
 from datetime import datetime, timezone
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory, gettempdir
 from uuid import uuid4
 
 import numpy as np
@@ -303,12 +304,43 @@ class Store:
         for directory in (self.root, self.raw, self.history):
             directory.mkdir(parents=True, exist_ok=True)
 
+    @contextmanager
+    def _write_guard(self):
+        # Serialize read-modify-publish across ports and processes on the one host.
+        # Never rely on a cloud-synced lock. Other devices use the HTTP service.
+        name = _hash(os.path.normcase(str(self.root.resolve())).encode())
+        filename = Path(gettempdir()) / ("mcv-review-" + name + ".lock")
+        with _IO_LOCK, _safe(filename).open("a+b") as fh:
+            try:
+                fh.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                raise Conflict("其他进程正在保存，请稍后刷新") from exc
+            yield  # Closing the handle releases the OS lock, including on failure.
+
     def _read(self):
         if not self.catalog.exists():
+            _check(not any(self.raw.iterdir()) and not any(self.history.iterdir()),
+                   "数据仍在但索引缺失，请等待 Drive 恢复，禁止自动重建")
             return {"schema": _SCHEMA, "images": {}, "cache": {}}
         doc = _read_json(_safe(self.catalog))
         _check(doc.get("schema") == _SCHEMA and isinstance(doc.get("images"), dict)
                and isinstance(doc.get("cache"), dict), "审核索引损坏，禁止覆盖")
+        for key, entry in doc["images"].items():
+            _check(isinstance(entry, dict) and key == entry.get("id") == entry.get("sha256")
+                   and re.fullmatch("[0-9a-f]{64}", key)
+                   and type(entry.get("revision")) is int and entry["revision"] >= 0
+                   and entry.get("train_allowed", False) is False
+                   and entry.get("test_ground_truth_allowed", False) is False
+                   and entry.get("human_verified", False) is (entry.get("status") == "verified")
+                   and ((not entry["revision"] and entry["status"] == "pending")
+                        or (entry["revision"] and _ACTIONS.get(entry.get("action")) == entry.get("status"))),
+                   "索引身份、用途或审核标记异常，请恢复可信版本")
         return doc
 
     def _publish(self, catalog):
@@ -332,7 +364,7 @@ class Store:
         """Never edits the inputs. Incomplete groups do not become visible in the catalog."""
         archive = _safe(Path(archive))
         stats = dict(added=0, skipped=0, errors=[])
-        with _IO_LOCK:
+        with self._write_guard():
             catalog = self._read()
             dirty = False
 
@@ -399,7 +431,13 @@ class Store:
             _check(_file_hash(path) == entry["version_sha256"], "审核记录完整性校验失败")
             record = _read_json(path)
             _check(record["id"] == id and record["revision"] == entry["revision"]
-                   and record["status"] == entry["status"], "审核索引与版本不一致")
+                   and record["status"] == entry["status"]
+                   and record["action"] == entry["action"]
+                   and record["human_verified"] is entry["human_verified"]
+                   and not record["train_allowed"] and not record["test_ground_truth_allowed"]
+                   and (not entry["human_verified"] or
+                        (record["source"] == "human" and record["reviewer"].strip())),
+                   "审核索引与版本不一致")
             for k in ("instances", "reviewer", "note", "provenance"):
                 result[k] = record[k]
         return result
@@ -446,7 +484,7 @@ class Store:
     def save(self, id, revision: int, action: str, instances: list, reviewer: str = "",
              note: str = "", seconds: float = 0.0, provenance: dict | None = None,
              confirmed_empty: bool = False, confirmed_material: bool = False):
-        with _IO_LOCK:
+        with self._write_guard():
             catalog = self._read()
             entry = self._entry(id, catalog)
             _check(type(revision) is int, "版本号无效")

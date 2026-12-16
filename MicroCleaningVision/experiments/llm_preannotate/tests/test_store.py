@@ -196,6 +196,34 @@ class StoreTests(unittest.TestCase):
         self.store.save(self.resin, 0, "draft", [instance()])
         self.assertEqual(self.store.detail(self.resin)["revision"], 1)
 
+    def test_nonempty_root_missing_index_is_not_reinitialized(self):
+        index = self.root / "catalog.json"
+        index.rename(self.root / "backup.json")
+        with self.assertRaisesRegex(ValueError, "索引缺失"):
+            self.store.ingest(self.root)
+        self.assertFalse(index.exists())
+
+    def test_training_permission_in_catalog_is_rejected(self):
+        index = self.root / "catalog.json"
+        data = read(index)
+        data["images"][self.resin]["train_allowed"] = True
+        index.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "用途"):
+            self.store.items()
+
+    def test_distinct_process_cannot_commit_while_write_locked(self):
+        import subprocess
+        import sys
+        script = ("from store import Store, Conflict; from pathlib import Path; import sys\n"
+                  "try: Store(Path(sys.argv[1])).save(sys.argv[2],0,'draft',[])\n"
+                  "except Conflict: sys.exit(42)")
+        with self.store._write_guard():
+            result = subprocess.run([sys.executable, "-B", "-c", script, str(self.root), self.resin],
+                                    cwd=Path(store.__file__).parent, timeout=20)
+        self.assertEqual(result.returncode, 42)
+        self.assertEqual(self.store.detail(self.resin)["revision"], 0)
+        self.store.save(self.resin, 0, "draft", [])
+
     def test_two_writers_with_same_revision(self):
         def edit(_):
             try:
