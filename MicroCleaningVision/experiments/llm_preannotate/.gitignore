@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.log
+.runtime/
+*.png
+*.jpg
+*.jpeg
+.env
+outputs/
+cache/
+*.db
+*.sqlite*
+*.pt
+*.pth
