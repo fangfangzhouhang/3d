@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-16",
+  "sample": "first 12 legacy resin images sorted by filename, 640x480",
+  "method": "local-dark-v1 + SAM 2.1 Hiera Tiny",
+  "external_model": false,
+  "human_review": false,
+  "accuracy": "NOT_EVALUATED",
+  "clock": "server job includes save; seconds excludes save; wall includes client polling, excludes Drive upload",
+  "wall_seconds": 31.402,
+  "warm_job_median_seconds": 0.969,
+  "mask_count": 41,
+  "items": [
+    {
+      "n": 1,
+      "job_seconds": 20.922,
+      "seconds": 20.672,
+      "status": "draft",
+      "error": "",
+      "instances": 2,
+      "masks": 2,
+      "boxes": 0,
+      "load": 18.572
+    },
+    {
+      "n": 2,
+      "job_seconds": 0.687,
+      "seconds": 0.453,
+      "status": "draft",
+      "error": "",
+      "instances": 2,
+      "masks": 2,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 3,
+      "job_seconds": 0.969,
+      "seconds": 0.672,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 4,
+      "job_seconds": 1.015,
+      "seconds": 0.703,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 5,
+      "job_seconds": 0.937,
+      "seconds": 0.641,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 6,
+      "job_seconds": 0.906,
+      "seconds": 0.609,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 7,
+      "job_seconds": 0.969,
+      "seconds": 0.672,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 8,
+      "job_seconds": 1.141,
+      "seconds": 0.828,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 9,
+      "job_seconds": 0.969,
+      "seconds": 0.672,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 10,
+      "job_seconds": 1.047,
+      "seconds": 0.703,
+      "status": "draft",
+      "error": "",
+      "instances": 4,
+      "masks": 4,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 11,
+      "job_seconds": 0.813,
+      "seconds": 0.516,
+      "status": "draft",
+      "error": "",
+      "instances": 2,
+      "masks": 2,
+      "boxes": 0,
+      "load": 0
+    },
+    {
+      "n": 12,
+      "job_seconds": 0.906,
+      "seconds": 0.578,
+      "status": "draft",
+      "error": "",
+      "instances": 3,
+      "masks": 3,
+      "boxes": 0,
+      "load": 0
+    }
+  ]
+}

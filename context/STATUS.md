@@ -7,6 +7,8 @@
 - 四树 mcv-review-{integration,ui,data,pipeline}-1216/3d。子分支 feat/mcv-review-{ui,data,pipeline}-1216。集成者独占服务、接口、文档和合并。其他三树按 web、store、pipeline 隔离。
 - 先读 context/GOAL.md、STATUS.md、DECISIONS.md、HANDOFF.md 及 review/PROCESS.md。按 git rev-parse HEAD 和远端分支回读确认当前版本，禁止根据旧检出补丢失内容。
 
-## P2 集成验收中
+## P3 已可试用
 
-已导入 117 张并核实本地哈希，三条子树已集成，独立审查发现的并发与索引风险已修。详见 review/PROCESS.md。正在确认 Drive 远端、实图计时、配对和使用体验。未启动训练、人工放行或外部模型。
+启动 MicroCleaningVision/experiments/llm_preannotate/start-review.cmd。游戏本本机端口 8768，手机在同一 Tailscale 专网用工作台的一次性配对码连接，勿在仓内记录地址及口令。已有服务勿重复开。数据根为 Drive 大创数据库/cured_uncured_v1，catalog.json 指向当前版本。禁止清理未审草稿、旧件或现场工作树。
+- 117 张入库，62 树脂、24 塑料隔离、31 历史触屏待确认材质。12 张本地样本草稿、41 掩码，未人工审批，未训练。云端已核对。逐项计时与测试见 review/PROCESS.md 及 acceptance/review-1216/。
+- 尚待负责人实际看图和人工抽查、独立手机及新采集组验证。多模态 API 调用需真实图外发及费用许可。以后优化前保留本轮 12 张基线，按同图比较，不要把机器计时当人工效率。
