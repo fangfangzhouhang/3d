@@ -3,112 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#141d28">
-<title>微觅 · 显微标注审核</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fafaf9">
+<title>微觅 · 显微审核</title>
 <link rel="stylesheet" href="studio.css">
 <script defer src="studio.js"></script>
 </head>
 <body>
 <header class="top">
-  <button id="queueOpen" class="icon mobile" data-ico="list" aria-label="查看样本队列"></button>
   <div class="brand">
-    <svg viewBox="0 0 36 36" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 12V7a4 4 0 0 1 4-4h5m12 0h5a4 4 0 0 1 4 4v5m0 12v5a4 4 0 0 1-4 4h-5m-12 0H7a4 4 0 0 1-4-4v-5"/>
-      <circle cx="18" cy="18" r="8.6" opacity=".75"/><circle cx="18" cy="18" r="3" fill="currentColor" stroke="none"/></g></svg>
+    <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65">
+      <circle cx="18" cy="18" r="15.7"/><ellipse cx="18" cy="18" rx="8.5" ry="15.7" transform="rotate(39 18 18)"/>
+      <ellipse cx="18" cy="18" rx="8.5" ry="15.7" transform="rotate(-39 18 18)"/><circle cx="18" cy="18" r="3.3" fill="currentColor"/>
+    </svg>
     <strong>微觅</strong>
-    <h1>显微标注审核</h1>
   </div>
-  <div id="progress" aria-live="polite"><span id="progressText">正在读取队列</span><progress value="0" max="1" id="progressBar"></progress></div>
-  <span id="connect" class="status" title="审核服务连接状态">连接中</span>
-  <button id="rescan" class="subtle" data-ico="refresh" aria-label="从采集目录刷新"><span>刷新采集</span></button>
-  <button id="help" class="icon" data-ico="help" aria-label="工作台操作说明"></button>
+  <nav class="crumbs" aria-label="工作区">
+    <button id="queueOpen" data-ico="grid" aria-haspopup="dialog" aria-label="打开样本库">样本库</button>
+    <span data-ico="right"></span><h1>显微审核</h1>
+  </nav>
+  <div class="utilities">
+    <span id="connect" class="status" title="审核服务连接状态">连接中</span>
+    <button id="help" class="icon" data-ico="help" aria-label="工作台操作说明"></button>
+    <button id="theme" class="icon" aria-label="切换深色模式"></button>
+  </div>
 </header>
 <main>
-  <aside id="queuePanel" aria-label="样本队列">
-    <div class="queueTop">
-      <div class="row"><h2>样本队列</h2><span id="count" class="count">0</span>
-        <button class="icon mobile right" id="queueClose" data-ico="close" aria-label="关闭队列"></button>
-      </div>
-      <label class="search"><span data-ico="search"></span><input id="search" type="search" placeholder="查找文件名或批次" aria-label="查找文件名或批次"></label>
-      <div class="filters">
-        <select id="source" aria-label="筛选来源">
-          <option value="all">全部来源</option><option value="resin">树脂</option><option value="camera">触摸屏</option><option value="plastic">塑料</option>
-        </select>
-        <select id="state" aria-label="筛选状态">
-          <option value="all">全部状态</option><option value="pending">未处理</option><option value="draft">待审核</option><option value="verified">已通过</option><option value="rejected">已退回</option><option value="failed">处理失败</option>
-        </select>
-      </div>
-    </div>
-    <nav id="queue" aria-label="样本列表"></nav>
-    <div class="queueBottom">
-      <button id="batch" class="wide" data-ico="stack">批量处理</button>
-      <output id="job"></output>
-    </div>
-  </aside>
-  <div id="shade" hidden></div>
   <section class="viewer" aria-label="显微照片">
-    <div class="viewHead">
-      <div class="fileBlock"><h2 id="filename">未选择样本</h2><span id="fileInfo"></span></div>
-      <div class="navBtns">
-        <button id="prev" class="icon" data-ico="left" aria-label="上一张"></button>
-        <span id="position">—</span>
-        <button id="next" class="icon" data-ico="right" aria-label="下一张"></button>
-      </div>
-    </div>
     <div id="stage">
       <canvas id="canvas" aria-label="原图与标注，支持拖动和双指缩放"></canvas>
       <div id="empty"><b data-ico="image"></b><strong id="emptyTitle">正在载入样本</strong><span id="emptyNote"></span></div>
-      <div class="float compare" aria-label="图像显示">
-        <button id="raw" aria-pressed="false">原图</button><button id="overlay" aria-pressed="true" data-ico="layers">叠加</button>
-      </div>
-      <div class="float zoomTools">
-        <button id="pan" class="icon" data-ico="pan" aria-pressed="true" aria-label="平移图片"></button>
-        <i></i><button id="minus" class="icon" data-ico="minus" aria-label="缩小"></button>
-        <button id="scale" title="按原始像素显示">100%</button>
-        <button id="plus" class="icon" data-ico="plus" aria-label="放大"></button>
-        <button id="fit" class="icon" data-ico="fit" aria-label="适应画布"></button><i></i>
-        <button id="undo" class="icon" data-ico="undo" aria-label="撤销"></button>
-      </div>
       <div class="float" id="currentEdit" hidden>
         <span id="pointCount"></span><button id="finish" class="primary">完成</button>
         <button id="cancelEdit" class="icon" data-ico="close" aria-label="取消当前绘制"></button>
       </div>
     </div>
     <div class="viewFoot">
-      <span id="dimensions">—</span><span id="xy">X —　Y —</span>
-      <span id="timing" class="right">尚未处理</span>
+      <div class="compare" aria-label="图像显示">
+        <button id="raw" aria-pressed="false" title="按住 M 临时查看原图">原图</button>
+        <button id="overlay" aria-pressed="true" data-ico="layers">叠加</button>
+      </div>
+      <div class="zoomTools">
+        <button id="minus" class="icon" data-ico="minus" aria-label="缩小"></button>
+        <button id="scale" title="按原始像素显示">100%</button>
+        <button id="plus" class="icon" data-ico="plus" aria-label="放大"></button>
+        <button id="fit" class="icon" data-ico="fit" aria-label="适应画布"></button>
+      </div>
+      <div class="sceneTools">
+        <button id="pan" class="icon" data-ico="pan" aria-pressed="true" aria-label="平移图片"></button>
+        <button id="undo" class="icon" data-ico="undo" aria-label="撤销"></button>
+        <button id="focusView" class="icon" data-ico="expand" aria-pressed="false" aria-label="专注看图"></button>
+      </div>
     </div>
   </section>
   <aside class="inspector" aria-label="标注与审核">
-    <div class="tools">
-      <div class="row"><h2>标注工具</h2><span id="badge" class="badge right">—</span></div>
-      <div class="toolsRow">
-        <button id="positive" data-ico="positive" aria-pressed="false">正点</button>
-        <button id="negative" data-ico="negative" aria-pressed="false">负点</button>
-        <button id="polygon" data-ico="polygon" aria-pressed="false">多边形</button>
+    <header class="sample">
+      <div class="row pager">
+        <span id="badge" class="badge">—</span>
+        <div class="navBtns right">
+          <button id="prev" class="icon" data-ico="left" aria-label="上一张"></button>
+          <span id="position">—</span>
+          <button id="next" class="icon" data-ico="right" aria-label="下一张"></button>
+        </div>
       </div>
-      <div id="palette" aria-label="新标注类别">
-        <button data-cls="0"><i></i>已固化</button><button data-cls="1"><i></i>未固化</button>
-        <button data-cls="2"><i></i>基底</button><button data-cls="255"><i></i>不可判</button>
+      <div class="row subject">
+        <h2 id="sampleTitle">显微样本</h2>
+        <button id="detailOpen" class="icon" data-ico="info" aria-label="样本详情" aria-expanded="false"></button>
       </div>
-      <div class="hint" id="hint"></div>
-      <button id="process" class="wide accent" data-ico="scan">处理当前图</button>
-      <div id="processInfo"></div>
+      <div class="meta"><span id="captureDate"></span><span id="shortTiming"></span></div>
+    </header>
+    <div class="modes" aria-label="标注模式">
+      <button id="inspectMode" data-ico="locate" aria-pressed="true">候选区域 <span id="objCount">0</span></button>
+      <button id="editMode" data-ico="pen" aria-pressed="false">修订</button>
     </div>
-    <div class="objects">
-      <div class="row"><h2>标注实例</h2><span class="count" id="objCount">0</span><span class="right" id="revision"></span></div>
+    <div id="workPane">
+      <div id="editTools" hidden>
+        <div class="toolsRow">
+          <button id="positive" data-ico="positive" aria-pressed="false">正点</button>
+          <button id="negative" data-ico="negative" aria-pressed="false">负点</button>
+          <button id="polygon" data-ico="polygon" aria-pressed="false">多边形</button>
+        </div>
+        <div id="palette" aria-label="新标注类别">
+          <button data-cls="0"><i></i>已固化</button><button data-cls="1"><i></i>未固化</button>
+          <button data-cls="2"><i></i>基底</button><button data-cls="255"><i></i>不可判</button>
+        </div>
+        <div class="hint" id="hint"></div>
+      </div>
       <div id="instances"></div>
+      <button id="quickProcess" class="secondary" data-ico="scan" hidden>处理当前图</button>
+      <button id="caution" data-ico="spark" hidden>留意沟槽与阴影<span data-ico="right"></span></button>
     </div>
-    <div class="review">
+    <section id="details" hidden aria-labelledby="detailTitle">
+      <div class="row"><h2 id="detailTitle">样本详情</h2><button id="detailBack" class="icon right" data-ico="close" aria-label="返回审核"></button></div>
+      <dl>
+        <dt>文件</dt><dd id="filename"></dd>
+        <dt>来源</dt><dd id="fileInfo"></dd>
+        <dt>尺寸</dt><dd id="dimensions"></dd>
+        <dt>版本</dt><dd id="revision"></dd>
+        <dt>耗时</dt><dd id="timing"></dd>
+      </dl>
+      <span id="xy" hidden></span>
+      <p id="processInfo"></p>
+      <button id="process" class="secondary" data-ico="scan">处理当前图</button>
+    </section>
+    <footer class="review">
       <div id="notice" aria-live="polite"></div>
       <div class="actions">
         <button id="reject" data-ico="back">退回</button><button id="save" data-ico="save">保存草稿</button>
         <button id="approve" class="primary" data-ico="check">审核通过</button>
       </div>
-    </div>
+    </footer>
   </aside>
 </main>
+<dialog id="queuePanel" aria-labelledby="libraryTitle">
+  <div class="library">
+    <div class="row libraryHead">
+      <h2 id="libraryTitle">样本库</h2><span id="count" class="count">0</span>
+      <div id="progress" aria-live="polite"><span id="progressText">正在读取队列</span><progress value="0" max="1" id="progressBar"></progress></div>
+      <button class="icon right" id="queueClose" data-ico="close" aria-label="关闭样本库"></button>
+    </div>
+    <div class="filters">
+      <label class="search"><span data-ico="search"></span><input id="search" type="search" placeholder="搜索文件或批次" aria-label="搜索文件或批次"></label>
+      <select id="source" aria-label="筛选来源">
+        <option value="all">全部来源</option><option value="resin">树脂</option><option value="camera">触摸屏</option><option value="plastic">塑料</option>
+      </select>
+      <select id="state" aria-label="筛选状态">
+        <option value="all">全部状态</option><option value="pending">未处理</option><option value="draft">待审核</option><option value="verified">已通过</option><option value="rejected">已退回</option><option value="failed">处理失败</option>
+      </select>
+    </div>
+    <nav id="queue" aria-label="样本列表"></nav>
+    <div class="row queueBottom">
+      <button id="rescan" data-ico="refresh" aria-label="从采集目录刷新">刷新采集</button>
+      <output id="job"></output>
+      <button id="batch" class="primary right" data-ico="stack">批量处理</button>
+    </div>
+  </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="modal" aria-labelledby="dialogTitle"><form id="form">
   <div class="row"><h2 id="dialogTitle"></h2><button class="icon right" type="button" id="dismiss" data-ico="close" aria-label="关闭弹窗"></button></div>
