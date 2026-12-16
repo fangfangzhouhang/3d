@@ -100,6 +100,9 @@ aside{background:var(--panel)}
 .compare{right:16px;top:16px}
 .compare button{font-size:12px;gap:5px}
 .compare svg{width:15px}
+.compare i{height:18px;width:1px;background:#394a5a;margin:0 4px}
+#device{color:#d1dfeb}
+#device svg{color:var(--teal)}
 .zoomTools,#currentEdit{left:50%;transform:translateX(-50%);bottom:18px}
 .zoomTools i{height:18px;width:1px;background:#394a5a;margin:0 4px}
 .zoomTools button.icon{width:34px}
@@ -132,6 +135,9 @@ aside{background:var(--panel)}
 .objrow.active{background:#233344}
 .objrow button{font-size:12px;background:transparent;border-color:transparent;justify-content:flex-start;padding:5px}
 .objrow .objname{flex:1;min-width:0;display:flex;gap:6px}
+.objname svg{width:14px;height:14px;color:var(--muted)}
+.objrow.active .objname{color:var(--color);border-color:transparent;background:none}
+.objrow.active .objname svg{color:inherit}
 .objname span{overflow:hidden;text-overflow:ellipsis}
 .objrow select{font-size:12px;padding:6px 3px;color:var(--color)}
 .objrow .remove{width:28px;justify-content:center;color:var(--muted)}
@@ -167,7 +173,7 @@ dialog textarea{min-height:65px;resize:vertical}
  body{height:auto;min-height:100dvh;overflow:auto}
  .top{position:sticky;top:0;z-index:5;gap:6px;padding:0 9px;height:52px}
  .brand{gap:7px}.brand svg{height:25px;width:25px}.brand strong{font-size:18px}
- h1,.status,#rescan span,#xy{display:none}
+ h1,.status,#rescan span,#xy,#device span{display:none}
  #progress{font-size:12px}
  #rescan{padding:7px;width:34px;flex:none}
  main{display:flex;flex-direction:column}
@@ -201,5 +207,6 @@ dialog textarea{min-height:65px;resize:vertical}
  #notice{font-size:11.5px;margin-bottom:6px}
 }
 @media(max-width:380px){.toolsRow svg,#process svg,.actions svg{display:none}.zoomTools i{margin:0}.top{gap:4px}.brand svg{display:none}}
+@media(max-width:380px){#progress{font-size:11px}#device,#rescan,#help,#queueOpen{width:30px;padding:4px}.top{padding:0 6px}}
 @media(max-width:350px){.top{gap:1px}.brand strong{font-size:16px}.toolsRow button,#process,#palette button{font-size:11px;padding-inline:2px}.navBtns button.icon{width:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
