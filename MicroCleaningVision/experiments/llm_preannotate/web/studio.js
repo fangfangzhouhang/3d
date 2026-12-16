@@ -2,6 +2,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const icons = {
+ tags:'M10 4 6 20M18 4l-4 16M4 9h17M3 15h17',
  list:'M3 5h18M3 12h18M3 19h18',
  refresh:'M20 11a8 8 0 1 0-2 6M20 4v7h-7',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01',
@@ -38,6 +39,9 @@ function button(label, key, fn, cls='icon'){
 }
 const phone=button('连接手机','phone',connectDevice);phone.id='device';phone.hidden=true;
 $('help').before(phone);
+const guides=button('显示或隐藏实例编号','tags',()=>{showGuides=!showGuides;pressed('guides',showGuides);redraw();},'');
+guides.id='guides';guides.append(document.createTextNode('编号'));guides.setAttribute('aria-pressed','true');
+document.querySelector('.compare').prepend(guides,el('i'));
 document.querySelectorAll('[data-ico]').forEach(n=>{
  n.prepend(icon(n.dataset.ico));if(n.ariaLabel)n.title=n.ariaLabel;
 });
@@ -57,6 +61,7 @@ let change=0, conflict=false, loading=false, busy=false, refreshing=false, dirty
 let selection=null, tool='pan', cls=1, marks=[], instances=[], history=[], overlay=true;
 let view={x:0,y:0,z:1},fitScale=1,autoFit=true,maskCache=new Map(),gesture=null,pointers=new Map();
 let toastTimer,clock=Date.now(),elapsed=0,maskError=false,segmentTime=null;
+let showGuides=true,guideHits=[];
 function alertBar(text,bad=false){
  clearTimeout(toastTimer);const t=$('toast');t.textContent=text;t.hidden=false;t.classList.toggle('error',bad);
  toastTimer=setTimeout(()=>{t.hidden=true;},bad?6400:3200);
@@ -174,20 +179,26 @@ function queue(render=true){
  list.replaceChildren(fragment);list.scrollTop=scroll;
 }
 function summary(){
- const items=state.items,done=items.filter(i=>i.status==='verified').length,total=items.length;
- $('progressText').textContent='已通过 '+done+' / '+total;
+ const items=state.items.filter(i=>i.material!=='plastic'),done=items.filter(i=>i.status==='verified').length,total=items.length;
+ $('progressText').textContent='已通过 '+done+' / 可审 '+total;
+ $('progress').title='可审核 '+total+' 张，已排除 '+(state.items.length-total)+' 张塑料对照图';
  $('progressBar').max=total||1;$('progressBar').value=done;
  const runs=state.jobs||[],waiting=runs.filter(running).length,errors=runs.filter(j=>j.state==='error').length;
  const finished=runs.filter(j=>j.state==='done'&&Number.isFinite(j.seconds));
  const average=finished.length?finished.reduce((v,j)=>v+j.seconds,0)/finished.length:null;
  $('job').textContent=[waiting?'排队和处理 '+waiting+' 张':'',errors?'失败 '+errors+' 张':'',average!=null?'本轮平均 '+secs(average):''].filter(Boolean).join(' · ');
- const local=state.local;phone.hidden=false;phone.title=local?'连接手机':'断开当前设备';
- phone.setAttribute('aria-label',phone.title);phone.replaceChildren(icon(local?'phone':'logout'));
+ const local=state.local;phone.hidden=false;phone.className='subtle';phone.title=local?'连接手机，配对码有效期 5 分钟':'断开当前设备';
+ phone.setAttribute('aria-label',local?'连接手机':'断开当前设备');
+ phone.replaceChildren(icon(local?'phone':'logout'),el('span','',local?'连接手机':'断开设备'));
 }
 async function refresh(force=false){
  if(refreshing||authRequired)return;refreshing=true;
  try{
   const next=await api('/api/state');if(authRequired)return;
+  // Keep the sample groups in backend order. Within the historical touchscreen
+  // collection use the UTC capture timestamp encoded in camera-YYYYMMDDTHHMMSSZ.
+  const captures=next.items.filter(i=>i.source==='touch').sort((a,b)=>b.name.localeCompare(a.name));
+  let captureIndex=0;next.items=next.items.map(i=>i.source==='touch'?captures[captureIndex++]:i);
   const old=state;state=next;
   $('connect').className='status ok';$('connect').textContent=state.local?'本机在线':'远程在线';
   const changedList=force||JSON.stringify(old.items)!==JSON.stringify(next.items)||JSON.stringify(old.jobs)!==JSON.stringify(next.jobs);
@@ -225,9 +236,15 @@ async function warmMasks(){
    const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
    const cc=c.getContext('2d');cc.drawImage(im,0,0);
    const data=cc.getImageData(0,0,c.width,c.height);
-   for(let i=0;i<data.data.length;i+=4)data.data[i+3]=data.data[i];
+   let l=c.width,t=c.height,r=-1,b=-1;
+   for(let i=0;i<data.data.length;i+=4){
+    data.data[i+3]=data.data[i];
+    if(!data.data[i])continue;
+    const x=(i/4)%c.width,y=Math.floor(i/4/c.width);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+   }
+   if(r<0)throw Error('空掩码');
    cc.putImageData(data,0,0);cc.globalCompositeOperation='source-in';
-   maskCache.set(s.mask,{c,cc,color:null});
+   maskCache.set(s.mask,{c,cc,color:null,bounds:[l,t,r,b]});
   }catch{if(change===token)maskError=true;}
  }));
  if(token===change){redraw();updateUI();}
@@ -270,7 +287,82 @@ function zoom(z,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
  z=Math.max(fitScale*.3,Math.min(Math.max(8,fitScale*8),z));
  view.x=x-(x-view.x)*z/view.z;view.y=y-(y-view.y)*z/view.z;view.z=z;autoFit=false;redraw();
 }
+function bounds(s){
+ if(s.polygon?.length){
+  const xs=s.polygon.map(v=>v[0]),ys=s.polygon.map(v=>v[1]);
+  return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+ }
+ return maskCache.get(s.mask)?.bounds||s.box;
+}
+function focusInstance(i){
+ const box=bounds(instances[i]);
+ if(!box)return;
+ setOverlay(true);
+ if(selection===i){selection=null;fit();}
+ else{
+  const [x1,y1,x2,y2]=box,w=canvas.clientWidth,h=canvas.clientHeight;
+  const z=Math.max(fitScale,Math.min(Math.max(fitScale*2,10),w*.47/(x2-x1+1),(h-104)*.5/(y2-y1+1)));
+  view={x:(w-(x1+x2+1)*z)/2,y:(h-(y1+y2+1)*z)/2-4,z};
+  autoFit=false;selection=i;redraw();
+ }
+ renderObjects();
+ if(matchMedia('(max-width:720px)').matches)$('stage').scrollIntoView({block:'center'});
+}
+// Number chips, leaders and corner brackets are measured in screen pixels.
+// Keep both endpoints outside the object. Never export display aids as annotations.
+function drawGuides(w,h){
+ const rects=instances.map((s,i)=>{
+  const b=bounds(s);if(!b)return null;
+  const [l,t,r,bottom]=b,z=view.z;
+  return {i,l:l*z+view.x-5,r:(r+1)*z+view.x+5,t:t*z+view.y-5,b:(bottom+1)*z+view.y+5};
+ }).filter(r=>r&&r.r>0&&r.l<w&&r.b>0&&r.t<h);
+ const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
+ const stage=$('stage').getBoundingClientRect();
+ const reserved=Array.from(document.querySelectorAll('#stage .float:not([hidden])')).map(n=>{
+  const r=n.getBoundingClientRect();return {l:r.left-stage.left-4,r:r.right-stage.left+4,t:r.top-stage.top-4,b:r.bottom-stage.top+4};
+ });
+ const used=[...rects,...reserved];
+ const stroke=(color,width)=>{
+  ctx.strokeStyle='rgba(12,24,34,.83)';ctx.lineWidth=width+2;ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+ };
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='650 12px "Segoe UI",sans-serif';
+ rects.sort((a,b)=>(b.i===selection)-(a.i===selection));
+ for(const target of rects){
+  const {i,l,t,r,b}=target,color=colors[instances[i].cls],active=i===selection;
+  const len=Math.min(9,(r-l)*.3,(b-t)*.3);
+  ctx.beginPath();
+  for(const x of [l,r])for(const y of [t,b]){
+   ctx.moveTo(x+(x===l?len:-len),y);ctx.lineTo(x,y);ctx.lineTo(x,y+(y===t?len:-len));
+  }
+  stroke(active?'#fff':color,active?2.3:1.6);
+  const text=fmt(i+1),bw=Math.max(29,ctx.measureText(text).width+13),bh=21;
+  let chip;
+  for(const distance of [18,34,52]){
+   for(const [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]]){
+    const x=dx===1?r:dx===-1?l:(l+r)/2,y=dy===1?b:dy===-1?t:(t+b)/2;
+    const cx=x+dx*(distance+bw/2+5),cy=y+dy*(distance+bh/2);
+    const area={l:cx-bw/2,r:cx+bw/2,t:cy-bh/2,b:cy+bh/2};
+    if(area.l<5||area.r>w-5||area.t<5||area.b>h-5||used.some(a=>overlap(a,area)))continue;
+    const leg={l:Math.min(x,cx),r:Math.max(x,cx),t:Math.min(y,cy),b:Math.max(y,cy)};
+    if(used.some(a=>a!==target&&overlap(a,leg)))continue;
+    chip={...area,x,y,cx,cy,dx,dy,i};break;
+   }
+   if(chip)break;
+  }
+  if(!chip)continue;
+  const {x,y,cx,cy,dx,dy}=chip;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx-dx*(bw/2+5),cy);ctx.lineTo(cx,cy);stroke(color,1.35);
+  ctx.beginPath();ctx.roundRect(chip.l,chip.t,bw,bh,5);
+  ctx.fillStyle=active?color:'#13202ef5';ctx.fill();ctx.strokeStyle=active?'#fff':color;ctx.lineWidth=1.4;ctx.stroke();
+  ctx.fillStyle=active?'#0e1a26':'#fff';ctx.fillText(text,cx,cy+.5);
+  guideHits.push(chip);used.push({l:chip.l-4,r:chip.r+4,t:chip.t-4,b:chip.b+4});
+ }
+ ctx.restore();
+}
 function redraw(){
+ guideHits=[];
  const {clientWidth:w,clientHeight:h}=canvas;
  const dpr=Math.min(3,window.devicePixelRatio||1);
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
@@ -294,7 +386,7 @@ function redraw(){
     ctx.beginPath();s.polygon.forEach(([px,py],k)=>k?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();
     ctx.globalAlpha=selected?.55:.3;ctx.fill();ctx.globalAlpha=1;ctx.stroke();
    }
-   if(s.box&&(selected||(!s.polygon&&!s.mask))){
+   if(s.box&&!s.polygon&&!s.mask){
     const [x1,y1,x2,y2]=s.box;
     ctx.setLineDash([6/z,4/z]);ctx.strokeRect(x1,y1,x2-x1,y2-y1);
    }
@@ -313,8 +405,9 @@ function redraw(){
   }
  }
  ctx.restore();
+ if(overlay&&showGuides)drawGuides(w,h);
 }
-function setOverlay(b){overlay=b;pressed('raw',!b);pressed('overlay',b);redraw();}
+function setOverlay(b){overlay=b;pressed('raw',!b);pressed('overlay',b);guides.disabled=!b||!photo;redraw();}
 function originalXY(e){
  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  return {x,y,px:Math.floor((x-view.x)/view.z),py:Math.floor((y-view.y)/view.z)};
@@ -345,8 +438,13 @@ canvas.onpointermove=e=>{
 };
 function endPointer(e,cancel){
  const g=gesture;gesture=null;pointers.delete(e.pointerId);canvas.classList.remove('grabbing');
- if(!g||cancel||g.pan||g.pinch||busy||loading||!photo||tool==='pan')return;
+ if(!g||cancel||g.pinch||busy||loading||!photo)return;
  const pos=originalXY(e);
+ if(g.pan||tool==='pan'){
+  const hit=guideHits.find(a=>pos.x>=a.l-3&&pos.x<=a.r+3&&pos.y>=a.t-3&&pos.y<=a.b+3);
+  if(hit&&Math.hypot(g.x-pos.x,g.y-pos.y)<5)focusInstance(hit.i);
+  return;
+ }
  if(!inside(pos)||Math.hypot(g.x-pos.x,g.y-pos.y)>10)return;
  setOverlay(true);
  const pt=[pos.px,pos.py];
@@ -422,7 +520,8 @@ function renderObjects(){
   const group=el('div','objrow'+(selection===i?' active':''));group.dataset.cls=s.cls;
   const focus=el('button','objname'),name=(s.mask?'掩码':s.polygon?'轮廓':'候选框')+' '+fmt(i+1);
   focus.append(el('i'),el('span','',name));focus.title=name+' · '+s.id+' · '+(s.origin||'');
-  focus.onclick=()=>{selection=selection===i?null:i;setOverlay(true);renderObjects();};
+  focus.title=selection===i?'恢复全图':'居中放大'+name;focus.setAttribute('aria-pressed',String(i===selection));
+  focus.append(icon(selection===i?'fit':'search'));focus.onclick=()=>focusInstance(i);
   const select=el('select');select.setAttribute('aria-label',name+'分类');
   for(const [v,t] of Object.entries(types))select.append(new Option(t,v,false,+v===s.cls));
   select.disabled=!editable();select.onchange=()=>mutate(instances.map((inst,n)=>i===n?{...inst,cls:+select.value,origin:'human'}:inst));
@@ -443,7 +542,7 @@ function updateUI(){
  $('dimensions').textContent=item?item.width+' × '+item.height+' px':'—';
  const machine=item?.seconds||item?.provenance?.seconds;
  const times=[machine?'处理 '+secs(machine):'',segmentTime!=null?'点选 '+secs(segmentTime):'',item?.review_seconds?'审核 '+secs(item.review_seconds):''].filter(Boolean);
- $('timing').textContent=running(j)?'正在处理…':times.join(' · ')||'尚无处理计时';
+ $('timing').textContent=running(j)?statuses[j.state]+'…':j?.state==='error'?'处理失败 · 用时 '+secs(j.seconds):times.join(' · ')||'尚无处理计时';
  $('timing').title=$('timing').textContent;
  $('badge').textContent=statuses[stage]||'—';$('badge').dataset.status=stage;
  $('revision').textContent=item?'版本 '+item.revision:'';
@@ -455,6 +554,7 @@ function updateUI(){
   b.setAttribute('aria-pressed',String(+b.dataset.cls===cls));b.disabled=!edit;
  }
  for(const k of ['fit','minus','plus','raw','overlay','scale'])$(k).disabled=!photo;
+ guides.disabled=!photo||!overlay;
  pressed('raw',!overlay);pressed('overlay',overlay);
  canvas.classList.toggle('editing',tool!=='pan');
  $('currentEdit').hidden=!marks.length;
@@ -466,7 +566,7 @@ function updateUI(){
  $('process').disabled=blocked||plastic||!processable||dirty;
  $('process').replaceChildren(icon('scan'),document.createTextNode(running(j)?statuses[stage]:stage==='failed'?'重新处理':item?.status==='draft'?'重新处理':'处理当前图'));
  const provenance=item?.provenance||{},warning=(provenance.warnings||[]),notes=[
-  j?.state==='error'?j.error:null,provenance.method?'来源 '+provenance.method:null,
+  j?.state==='error'?'处理失败，'+(j.error||'请稍后重试。'):null,provenance.method?'来源 '+provenance.method:null,
   Array.isArray(warning)?warning.join('，'):warning,item?.note||null,item?.reviewer?'审核人 '+item.reviewer:null
  ].filter(Boolean);
  $('processInfo').textContent=notes.join(' · ');$('processInfo').classList.toggle('error',!!j?.error);
@@ -559,7 +659,7 @@ $('search').oninput=filterQueue;$('source').onchange=$('state').onchange=filterQ
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('queueOpen').onclick=()=>{$('queuePanel').classList.add('open');$('shade').hidden=false;};
 $('queueClose').onclick=$('shade').onclick=closeQueue;
-$('fit').onclick=fit;$('minus').onclick=()=>zoom(view.z/1.25);$('plus').onclick=()=>zoom(view.z*1.25);
+$('fit').onclick=()=>{selection=null;fit();renderObjects();};$('minus').onclick=()=>zoom(view.z/1.25);$('plus').onclick=()=>zoom(view.z*1.25);
 $('scale').onclick=()=>zoom(1);$('overlay').onclick=()=>setOverlay(true);$('raw').onclick=()=>setOverlay(false);
 $('finish').onclick=finish;$('cancelEdit').onclick=()=>{marks=[];startTool('pan');};
 $('undo').onclick=undo;
@@ -580,6 +680,7 @@ $('help').onclick=()=>dialog('工作台操作',[
  '从样本队列打开原图。批量处理仅包含当前筛选中未处理的树脂图，机器结果须人工核验。',
  '选择类别后勾画多边形，或使用正点标出目标、负点排除周边，再运行分割。点击实例可高亮显示，也可改类或删除。',
  '滚轮缩放、拖动平移。触屏可用双指缩放和平移。左右方向键切图，Ctrl + Z 撤销，Esc 取消绘制。',
+ '点击列表中的实例或平移模式下的编号即可放大，再点一次恢复全图。可单独关闭编号检查边界。',
  '保护已固化结构，拿不准的区域标为不可判。完成后请保存草稿，或核对全图后署名通过。',
  state.storage?'存储位置　'+state.storage:''
 ].filter(Boolean),'知道了');
