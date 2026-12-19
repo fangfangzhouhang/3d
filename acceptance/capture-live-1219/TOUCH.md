@@ -67,3 +67,7 @@ $out=Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
 python -B -X utf8 acceptance/capture-live-1219/replay.py --out $out --http-only --receiver f4bd9f285b0dadacd715717e1fbe800ccbe7e882
 Get-Content -Raw (Join-Path $out 'exchange.json')
 ```
+
+## 完工复验
+
+正式产品 8b549e1a8382ebd8dfb631db22856945edffb419 已推送并回读。应用源码之外的交付补充、验收结果和回放命令见 [DELIVERY.md](DELIVERY.md)。[拍五选三记录](exchange.json) 由当前真实收件器与隔离触屏桥生成。后端 309 项和 47 子项、浏览器 33 项均通过。全程禁用物理设备，未部署，未喷水。以本节和交付记录为最终状态，开工及接口阶段的“待复验”为历史记录。

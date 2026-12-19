@@ -1,0 +1,1100 @@
+{
+  "scope": "UI simulation only. No devices or production share.",
+  "product": "8b549e1a8382ebd8dfb631db22856945edffb419",
+  "entry": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "errors": [],
+      "intents": [
+        "stop"
+      ],
+      "unexpected": [],
+      "passed": true,
+      "dragging": false,
+      "brightness": [
+        25,
+        77
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "errors": [],
+      "intents": [
+        "stop"
+      ],
+      "unexpected": [],
+      "passed": true,
+      "dragging": false,
+      "brightness": [
+        26,
+        76
+      ]
+    }
+  ],
+  "capture-picker": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "passed": true,
+      "errors": [],
+      "unexpected": [],
+      "intents": [
+        "dataset.open",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.send",
+        "dataset.retry",
+        "dataset.retry",
+        "dataset.open",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.close"
+      ],
+      "screens": {
+        "selection": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "compare": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "review": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "waiting": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "received": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "retake": {
+          "cuts": [],
+          "stopExposed": true
+        }
+      },
+      "files": [
+        "test-camera-0.png",
+        "test-camera-2.png",
+        "test-camera-4.png"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "passed": true,
+      "errors": [],
+      "unexpected": [],
+      "intents": [
+        "dataset.open",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.send",
+        "dataset.retry",
+        "dataset.retry",
+        "dataset.open",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.capture",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.edit",
+        "dataset.close"
+      ],
+      "screens": {
+        "selection": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "compare": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "review": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "waiting": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "received": {
+          "cuts": [],
+          "stopExposed": true
+        },
+        "retake": {
+          "cuts": [],
+          "stopExposed": true
+        }
+      },
+      "files": [
+        "test-camera-0.png",
+        "test-camera-2.png",
+        "test-camera-4.png"
+      ]
+    }
+  ],
+  "guidance": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "reads": [
+        "/api/recheck-preview/bbbbbbbbbbbbbbbbbbbbbbbb",
+        "/api/recheck-preview/bbbbbbbbbbbbbbbbbbbbbbbb",
+        "/api/recheck-preview/bbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unexpected": [],
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "reads": [
+        "/api/recheck-preview/bbbbbbbbbbbbbbbbbbbbbbbb",
+        "/api/recheck-preview/bbbbbbbbbbbbbbbbbbbbbbbb",
+        "/api/recheck-preview/bbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unexpected": [],
+      "errors": []
+    }
+  ],
+  "z-ui": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "passed": true,
+      "panels": {
+        "power-off": {
+          "bad": [],
+          "power": "电机电源未接通",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "power-unknown": {
+          "bad": [],
+          "power": "电机电源未知",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "restored-disarmed": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "下行余量 300 步"
+        },
+        "invalid-scale": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "soft-ready": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "distance-clipped": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 19950 步 · 单次最多 100 步"
+        },
+        "distance-reset": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步 · 单次最多 100 步"
+        },
+        "over-cap": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步 · 单次最多 100 步"
+        },
+        "over-floor": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 40 步 · 请减小步长"
+        },
+        "upper-hit": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "lost-reference": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "位置未知 · 请重新归零"
+        }
+      },
+      "errors": [],
+      "unexpected": [],
+      "intercepted": [
+        {
+          "intent": "jog",
+          "args": {
+            "direction": "DOWN",
+            "steps": 10,
+            "source": "knob"
+          },
+          "status": 409
+        }
+      ],
+      "distances": [
+        {
+          "steps": 1,
+          "shown": [
+            "XY ≈ 3.125 μm",
+            "Z ≈ 1 μm"
+          ]
+        },
+        {
+          "steps": 10,
+          "shown": [
+            "XY ≈ 31.25 μm",
+            "Z ≈ 10 μm"
+          ]
+        },
+        {
+          "steps": 1000,
+          "shown": [
+            "XY ≈ 3.125 mm",
+            "Z ≈ 1 mm"
+          ]
+        },
+        {
+          "steps": 6400,
+          "shown": [
+            "XY ≈ 20 mm",
+            "Z ≈ 6.4 mm"
+          ]
+        },
+        {
+          "steps": 100,
+          "shown": [
+            "XY ≈ 312.5 μm",
+            "Z ≈ 100 μm"
+          ]
+        }
+      ],
+      "clipped": "上次 Z+ · 削边 790 步 ≈ 790 μm",
+      "activity": 1,
+      "header": [
+        {
+          "x": 8,
+          "right": 67.515625,
+          "top": 7,
+          "bottom": 51,
+          "name": "MCV"
+        },
+        {
+          "x": 72.515625,
+          "right": 276.640625,
+          "top": 6,
+          "bottom": 52,
+          "name": "1 / 6\n自动对焦"
+        },
+        {
+          "x": 339.609375,
+          "right": 428.609375,
+          "top": 10.484375,
+          "bottom": 47.484375,
+          "name": "电机电源已接通\nZ 上限位未触发"
+        },
+        {
+          "x": 454.796875,
+          "right": 542.796875,
+          "top": 6.546875,
+          "bottom": 27.4375,
+          "name": "流程已武装"
+        },
+        {
+          "x": 429.609375,
+          "right": 568,
+          "top": 28.4375,
+          "bottom": 51.4375,
+          "name": "物理急停待现场验收"
+        },
+        {
+          "x": 574,
+          "right": 642,
+          "top": 6,
+          "bottom": 52,
+          "name": "实机"
+        },
+        {
+          "x": 648,
+          "right": 716,
+          "top": 6,
+          "bottom": 52,
+          "name": "工具"
+        },
+        {
+          "x": 722,
+          "right": 792,
+          "top": 6,
+          "bottom": 52,
+          "name": "停止"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "passed": true,
+      "panels": {
+        "power-off": {
+          "bad": [],
+          "power": "电机电源未接通",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "power-unknown": {
+          "bad": [],
+          "power": "电机电源未知",
+          "arm": "未武装",
+          "reason": ""
+        },
+        "restored-disarmed": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "下行余量 300 步"
+        },
+        "invalid-scale": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "soft-ready": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "distance-clipped": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 19950 步 · 单次最多 100 步"
+        },
+        "distance-reset": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步 · 单次最多 100 步"
+        },
+        "over-cap": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步 · 单次最多 100 步"
+        },
+        "over-floor": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 40 步 · 请减小步长"
+        },
+        "upper-hit": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "持续已武装",
+          "reason": "下行余量 300 步"
+        },
+        "lost-reference": {
+          "bad": [],
+          "power": "电机电源已接通",
+          "arm": "未武装",
+          "reason": "位置未知 · 请重新归零"
+        }
+      },
+      "errors": [],
+      "unexpected": [],
+      "intercepted": [
+        {
+          "intent": "jog",
+          "args": {
+            "direction": "DOWN",
+            "steps": 10,
+            "source": "knob"
+          },
+          "status": 409
+        }
+      ],
+      "distances": [
+        {
+          "steps": 1,
+          "shown": [
+            "XY ≈ 3.125 μm",
+            "Z ≈ 1 μm"
+          ]
+        },
+        {
+          "steps": 10,
+          "shown": [
+            "XY ≈ 31.25 μm",
+            "Z ≈ 10 μm"
+          ]
+        },
+        {
+          "steps": 1000,
+          "shown": [
+            "XY ≈ 3.125 mm",
+            "Z ≈ 1 mm"
+          ]
+        },
+        {
+          "steps": 6400,
+          "shown": [
+            "XY ≈ 20 mm",
+            "Z ≈ 6.4 mm"
+          ]
+        },
+        {
+          "steps": 100,
+          "shown": [
+            "XY ≈ 312.5 μm",
+            "Z ≈ 100 μm"
+          ]
+        }
+      ],
+      "clipped": "上次 Z+ · 削边 790 步 ≈ 790 μm",
+      "activity": 1,
+      "header": [
+        {
+          "x": 20,
+          "right": 109.1875,
+          "top": 21.75,
+          "bottom": 65.75,
+          "name": "MCV"
+        },
+        {
+          "x": 127.1875,
+          "right": 536.453125,
+          "top": 10,
+          "bottom": 77.5,
+          "name": "1 / 6\n自动对焦"
+        },
+        {
+          "x": 1098.25,
+          "right": 1250.984375,
+          "top": 13.25,
+          "bottom": 74.25,
+          "name": "电机电源已接通\nZ 上限位未触发"
+        },
+        {
+          "x": 1307.09375,
+          "right": 1424.90625,
+          "top": 13.75,
+          "bottom": 42.703125,
+          "name": "流程已武装"
+        },
+        {
+          "x": 1256.984375,
+          "right": 1475.015625,
+          "top": 44.734375,
+          "bottom": 73.734375,
+          "name": "物理急停待现场验收"
+        },
+        {
+          "x": 1491.015625,
+          "right": 1602.90625,
+          "top": 10,
+          "bottom": 77.5,
+          "name": "实机"
+        },
+        {
+          "x": 1618.90625,
+          "right": 1730.796875,
+          "top": 10,
+          "bottom": 77.5,
+          "name": "工具"
+        },
+        {
+          "x": 1746.796875,
+          "right": 1900,
+          "top": 10,
+          "bottom": 77.5,
+          "name": "停止"
+        }
+      ]
+    }
+  ],
+  "fullscreen": [
+    {
+      "viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "deviceScaleFactor": 1,
+      "status": "passed",
+      "noSignal": [
+        "camera-closed",
+        "ordinary-mock",
+        "real-mode-fallback",
+        "mock-with-wrong-evidence",
+        "missing-frame",
+        "stream-replaced",
+        "undecodable-png",
+        "bridge-offline",
+        "manual-bridge-offline"
+      ],
+      "errors": [],
+      "rejected": [],
+      "requests": [
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 39
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 73
+          },
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 503
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 74
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 42
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 81
+          },
+          "status": 200
+        }
+      ],
+      "capture": [
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 503,
+          "feedback": "保存失败"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        }
+      ],
+      "entryLabels": [
+        {
+          "text": "全屏",
+          "width": 62,
+          "height": 56,
+          "textWidth": 28,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "数据采集",
+          "width": 90,
+          "height": 56,
+          "textWidth": 56,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "controls": {
+        "modal": true,
+        "complete": true,
+        "controls": 3,
+        "allReachable": true,
+        "onlyExpected": true,
+        "headerBlocked": true
+      },
+      "fullscreenLabels": [
+        {
+          "text": "退出",
+          "width": 76,
+          "height": 56,
+          "textWidth": 32,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "亮度",
+          "width": 32,
+          "height": 23,
+          "textWidth": 32,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "拍照",
+          "width": 126,
+          "height": 44,
+          "textWidth": 36,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "tabInModal": true,
+      "chart": {
+        "fit": "contain",
+        "opacity": "1",
+        "width": 610.8070175438596,
+        "height": 408,
+        "x": 94.59649122807019,
+        "y": 0,
+        "scale": 0.5964912280701754,
+        "corners": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ]
+      },
+      "lightTail": 73,
+      "datasetToggleReachable": true,
+      "touchEntryExit": true,
+      "stateChangeReturns": [
+        "disarmed",
+        "upperLimit",
+        "busy",
+        "powerLost",
+        "powerUnknown"
+      ],
+      "workflowReturn": {
+        "route": "work",
+        "step": 1,
+        "origin": null,
+        "armed": false,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 73
+      },
+      "mouseDuringFrames": true,
+      "manualReturn": {
+        "route": "jog",
+        "step": 1,
+        "origin": {
+          "id": "work",
+          "mode": null,
+          "step": 1
+        },
+        "armed": true,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 74,
+        "gear": 100
+      },
+      "rapidExitLight": 81,
+      "brokenFrameCleared": true,
+      "manualFocusEntry": true,
+      "confirmationRestored": true,
+      "busyBlocked": true
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "deviceScaleFactor": 1,
+      "status": "passed",
+      "noSignal": [
+        "camera-closed",
+        "ordinary-mock",
+        "real-mode-fallback",
+        "mock-with-wrong-evidence",
+        "missing-frame",
+        "stream-replaced",
+        "undecodable-png",
+        "bridge-offline",
+        "manual-bridge-offline"
+      ],
+      "errors": [],
+      "rejected": [],
+      "requests": [
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 55
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 72
+          },
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "camera.capture",
+          "args": {},
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 503
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 73
+          },
+          "status": 200
+        },
+        {
+          "intent": "dataset.capture",
+          "args": {
+            "group_id": "offline-group-1",
+            "role": "pre_develop"
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 42
+          },
+          "status": 200
+        },
+        {
+          "intent": "light.set",
+          "args": {
+            "percent": 81
+          },
+          "status": 200
+        }
+      ],
+      "capture": [
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "camera.capture",
+          "status": 200,
+          "feedback": "已保存 · 仅照片"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 503,
+          "feedback": "保存失败"
+        },
+        {
+          "intent": "dataset.capture",
+          "status": 200,
+          "feedback": "已保存 · 照片和 JSON"
+        }
+      ],
+      "entryLabels": [
+        {
+          "text": "全屏",
+          "width": 62,
+          "height": 56,
+          "textWidth": 28,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "数据采集",
+          "width": 90,
+          "height": 56,
+          "textWidth": 56,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "controls": {
+        "modal": true,
+        "complete": true,
+        "controls": 3,
+        "allReachable": true,
+        "onlyExpected": true,
+        "headerBlocked": true
+      },
+      "fullscreenLabels": [
+        {
+          "text": "退出",
+          "width": 153.59375,
+          "height": 82.078125,
+          "textWidth": 46.09375,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "亮度",
+          "width": 46,
+          "height": 33,
+          "textWidth": 46,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        },
+        {
+          "text": "拍照",
+          "width": 211,
+          "height": 60,
+          "textWidth": 52,
+          "singleLine": true,
+          "fits": true,
+          "onScreen": true,
+          "accessible": true
+        }
+      ],
+      "tabInModal": true,
+      "chart": {
+        "fit": "contain",
+        "opacity": "1",
+        "width": 1436.46783625731,
+        "height": 959.515625,
+        "x": 241.76608187134502,
+        "y": 0,
+        "scale": 1.4028006213450293,
+        "corners": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ]
+      },
+      "lightTail": 72,
+      "datasetToggleReachable": true,
+      "touchEntryExit": true,
+      "stateChangeReturns": [
+        "disarmed",
+        "upperLimit",
+        "busy",
+        "powerLost",
+        "powerUnknown"
+      ],
+      "workflowReturn": {
+        "route": "work",
+        "step": 1,
+        "origin": null,
+        "armed": false,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 72
+      },
+      "mouseDuringFrames": true,
+      "manualReturn": {
+        "route": "jog",
+        "step": 1,
+        "origin": {
+          "id": "work",
+          "mode": null,
+          "step": 1
+        },
+        "armed": true,
+        "position": {
+          "known": true,
+          "x_steps": 3,
+          "y_steps": 4,
+          "z_steps": 35
+        },
+        "light": 73,
+        "gear": 100
+      },
+      "rapidExitLight": 81,
+      "brokenFrameCleared": true,
+      "manualFocusEntry": true,
+      "confirmationRestored": true,
+      "busyBlocked": true
+    }
+  ]
+}

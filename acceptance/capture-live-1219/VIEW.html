@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>微觅智造 · 正式触屏复验</title>
+<style>
+*{box-sizing:border-box}body{background:#111214;color:#f5f5f4;font:17px/1.6 'Songti SC',SimSun,serif;margin:0}
+main{max-width:1680px;margin:auto;padding:clamp(14px,2.6vw,48px)}header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:18px;border-bottom:1px solid #35363a}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,2vw,31px);letter-spacing:.04em}h2{font-size:21px}
+small,p,a{color:#bcbec1}small{font-size:14px}a{text-underline-offset:4px}
+button,select{font:inherit;cursor:pointer;background:#1b1c20;border:1px solid #383a40;color:#f3f3f3;padding:7px 16px;border-radius:10px;min-height:44px}
+button:hover{border-color:#fff}button[aria-pressed=true]{color:#111;background:#fff}
+nav{margin:18px 0;gap:8px}nav button{border:0;background:transparent}nav span{margin-left:auto}
+section{display:grid;grid-template-columns:minmax(146px,13vw) minmax(0,1fr);gap:clamp(14px,2vw,32px)}
+aside{display:flex;flex-direction:column;gap:5px}aside button{font-size:16px;text-align:left}
+figure{margin:0;min-width:0}img{display:block;margin:auto;border-radius:8px;max-width:100%;max-height:65vh;width:auto;height:auto}
+.screen{padding:8px;background:#070708;border-radius:12px;display:flex;align-items:center;min-height:280px}
+footer{justify-content:space-between;margin-top:14px}figure p{font-size:16px;max-width:65ch}
+@media(max-width:840px){section{display:block}aside{flex-direction:row;overflow-x:auto;margin-bottom:12px}aside button{white-space:nowrap}.screen{min-height:0}nav span{display:none}}
+</style>
+<main>
+<header><div><h1>微觅智造　触屏复验</h1><small>正式程序截图　·　模拟信号　·　未接设备　·　仅供查看</small></div>
+<div class="row"><select aria-label="屏幕尺寸" id="size"><option value="800">800 × 480</option><option value="1920">1920 × 1080</option></select><a href="exchange.json">隔离收件记录</a></div></header>
+<nav aria-label="场景"></nav>
+<section><aside aria-label="状态"></aside><figure><a class="screen" target="_blank"><img alt=""></a>
+<footer><h2></h2><div class="row"><button id="prev" aria-label="上一张">←</button><small id="count"></small><button id="next" aria-label="下一张">→</button></div></footer><p></p></figure></section>
+</main>
+<script>
+const shots=[
+  [
+    "显影",
+    "首页",
+    "home",
+    "从首页进入两个独立工作区。右侧是理想架构示意。"
+  ],
+  [
+    "显影",
+    "起点对焦",
+    "focus",
+    "第一步保留手动粗调、照明、全屏和对焦入口。"
+  ],
+  [
+    "显影",
+    "本轮能力",
+    "ability",
+    "逐项显示供电、位置记录、武装、限位状态和可用能力。"
+  ],
+  [
+    "显影",
+    "手动粗调",
+    "jog",
+    "手动页使用原点动控制和独立停止键。这里的信号来自模拟板。"
+  ],
+  [
+    "显影",
+    "全屏观察",
+    "full",
+    "图像来自测试卡。全屏内点动锁定，退出后回原工作区。"
+  ],
+  [
+    "显影",
+    "确认对焦",
+    "arm",
+    "只有明确确认才允许提交原有对焦请求。本次没有向设备发令。"
+  ],
+  [
+    "显影",
+    "范围预演",
+    "range",
+    "只计算图上像素关系，预演半径与保护框都不能用于实机保护。"
+  ],
+  [
+    "显影",
+    "复检对照",
+    "compare",
+    "滑块对照本轮前后图。这里用的是测试图，无法证明清洗效果。"
+  ],
+  [
+    "采集",
+    "新建采集组",
+    "intake",
+    "登记样品类别、设计编号与批次，再选照片角色。单图只存本机。"
+  ],
+  [
+    "采集",
+    "本机选片",
+    "tray",
+    "先选中缩略图看细节，再独立勾选是否发送。移除可撤销。"
+  ],
+  [
+    "采集",
+    "放大对比",
+    "zoom",
+    "同步放大与检查边角，亮度和旋转只影响预览。"
+  ],
+  [
+    "采集",
+    "重拍选用",
+    "retake",
+    "可以保留旧片，或改选新片。没有破坏性删除。"
+  ],
+  [
+    "采集",
+    "发送前核对",
+    "review",
+    "拍五张，取消第二张，移除第四张。本次只提交第一、三、五张。"
+  ],
+  [
+    "采集",
+    "等待确认",
+    "waiting",
+    "共享目录收到文件后，触屏仍需等待工作台核对入库。"
+  ],
+  [
+    "采集",
+    "收到回执",
+    "received",
+    "这是界面注入回执。真实收件器的隔离验证另见 exchange.json，收件仍待人工审核。"
+  ],
+  [
+    "设备信号",
+    "无相机",
+    "missing",
+    "实机模式相机无信号时，采集窗不显示模拟替代帧。"
+  ],
+  [
+    "设备信号",
+    "上限位触发",
+    "limit",
+    "按模拟限位值和原有方向限制更新界面。"
+  ],
+  [
+    "设备信号",
+    "供电中断",
+    "loss",
+    "模拟掉电后撤销运动许可，供电恢复需要重新核对参考点。"
+  ],
+  [
+    "设备信号",
+    "状态超时",
+    "offline",
+    "设备桥状态失效时关掉画面，供电和限位显示未知，仍可尝试停止。"
+  ],
+  [
+    "设备信号",
+    "停止未确认",
+    "pending",
+    "没有收到停止确认时，界面保留警告。软件停止不能证明机械已经静止。"
+  ],
+  [
+    "设备信号",
+    "已停止",
+    "stop",
+    "桥返回已停止。真实物理急停、位置和设备状态仍需另行验收。"
+  ]
+];
+const q=s=>document.querySelector(s),size=q('#size');
+let i=Math.max(0,shots.findIndex(v=>v[2]===location.hash.slice(1)));
+function chip(text,active,go){
+  const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',String(active));b.onclick=go;return b;
+}
+function show(index){
+  i=(index+shots.length)%shots.length;
+  const [section,title,id,note]=shots[i];
+  q('nav').replaceChildren(...[...new Set(shots.map(v=>v[0]))].map(c=>chip(c,c===section,()=>show(shots.findIndex(v=>v[0]===c)))));
+  q('aside').replaceChildren(...shots.flatMap(([c,label],n)=>c===section?[chip(label,n===i,()=>show(n))]:[]));
+  q('aside [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+  q('img').src=q('.screen').href='screens/'+size.value+'-'+id+'.png';q('img').alt=title;
+  q('h2').textContent=title;q('p').textContent=note;q('#count').textContent=(i+1)+' / '+shots.length;
+  history.replaceState(null,'','#'+id);
+}
+q('#prev').onclick=()=>show(i-1);q('#next').onclick=()=>show(i+1);
+size.onchange=()=>show(i);document.onkeydown=e=>{if(e.target!==size&&['ArrowLeft','ArrowRight'].includes(e.key))show(i+(e.key==='ArrowRight'?1:-1))};
+show(i);
+</script>
+</html>

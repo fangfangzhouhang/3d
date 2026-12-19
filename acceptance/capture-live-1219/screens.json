@@ -1,0 +1,254 @@
+[
+  {
+    "file": "screens/800-home.png",
+    "case": "显影 / 首页",
+    "source": "entry-*/800x480-home.png",
+    "sha256": "2777de013196a554857f2ad0707fd0918cda8ab2328f9640143e60d006001c6d"
+  },
+  {
+    "file": "screens/1920-home.png",
+    "case": "显影 / 首页",
+    "source": "entry-*/1920x1080-home.png",
+    "sha256": "4aa19126df8c28e4cc917b4eb609e5fd5b79db596abd5a185e474dd7f32c9cec"
+  },
+  {
+    "file": "screens/800-focus.png",
+    "case": "显影 / 起点对焦",
+    "source": "guidance-*/800x480-focus.png",
+    "sha256": "502c60879231e86f6a1a2aa7e9fce64bf6fcf77e0f9129cafa4587ccfed40b1f"
+  },
+  {
+    "file": "screens/1920-focus.png",
+    "case": "显影 / 起点对焦",
+    "source": "guidance-*/1920x1080-focus.png",
+    "sha256": "b3a7dc77e1babfc9db1f22d779bf14731b05aa996acb56444063e588412a2f50"
+  },
+  {
+    "file": "screens/800-ability.png",
+    "case": "显影 / 本轮能力",
+    "source": "guidance-*/800x480-ability.png",
+    "sha256": "72eaafa8b29b001b642e703435d2e21d2db7c3f7a6f8c64f1c11b4026088813b"
+  },
+  {
+    "file": "screens/1920-ability.png",
+    "case": "显影 / 本轮能力",
+    "source": "guidance-*/1920x1080-ability.png",
+    "sha256": "402135cef989f51e30970eafd973d1daf141e08b2c5f806d67221a272531119d"
+  },
+  {
+    "file": "screens/800-jog.png",
+    "case": "显影 / 手动粗调",
+    "source": "real-*/manual-800x480.png",
+    "sha256": "011934bd69527987a08a6ab3c9ed93e09216de990e5429f5b26b25631542b191"
+  },
+  {
+    "file": "screens/1920-jog.png",
+    "case": "显影 / 手动粗调",
+    "source": "real-*/manual-1920x1080.png",
+    "sha256": "522cba10aea7b628c00590c127f51f78eb56142d0accbb6209ca4d8dc8463e8d"
+  },
+  {
+    "file": "screens/800-full.png",
+    "case": "显影 / 全屏观察",
+    "source": "fullscreen-*/800x480-offline-chart-fixture.png",
+    "sha256": "4f2ffc6efcf7a2cda4983ddcc52214eae888756be498e60aed1df99d33bd0529"
+  },
+  {
+    "file": "screens/1920-full.png",
+    "case": "显影 / 全屏观察",
+    "source": "fullscreen-*/1920x1080-offline-chart-fixture.png",
+    "sha256": "68323d367e9ce8ee5cf8f57a2fd7ac8f71b6f1c95fdc4558e521b3d48c65e8a5"
+  },
+  {
+    "file": "screens/800-arm.png",
+    "case": "显影 / 确认对焦",
+    "source": "focus/800x480-confirm.png",
+    "sha256": "4455e726637be8ab529401401664aa0e94689238979284b38fbee7a9b81efe93"
+  },
+  {
+    "file": "screens/1920-arm.png",
+    "case": "显影 / 确认对焦",
+    "source": "focus/1920x1080-confirm.png",
+    "sha256": "01d23380bfe5e44f72dca6058c334c0830bca44f37ba4a1f2d62336670e80347"
+  },
+  {
+    "file": "screens/800-range.png",
+    "case": "显影 / 范围预演",
+    "source": "guidance-*/800x480-range.png",
+    "sha256": "aa4ec9722dd0f475273c1a783468726b4f7ada2fa913a67a2b2f2250ff52de84"
+  },
+  {
+    "file": "screens/1920-range.png",
+    "case": "显影 / 范围预演",
+    "source": "guidance-*/1920x1080-range.png",
+    "sha256": "a4fb7546500349483898e4e029f598cfdbe664de06a3d7efe9bb3ca3ceb4f872"
+  },
+  {
+    "file": "screens/800-compare.png",
+    "case": "显影 / 复检对照",
+    "source": "guidance-*/800x480-split.png",
+    "sha256": "b36c0cfcb6cc7c428ecc72f4543e9aff412aa7a0a628b7ad07d4543633ae1897"
+  },
+  {
+    "file": "screens/1920-compare.png",
+    "case": "显影 / 复检对照",
+    "source": "guidance-*/1920x1080-split.png",
+    "sha256": "02e5ebb89990f1de2208f4b8744a1f5d5123664de00b6299fe109feeda5f5f43"
+  },
+  {
+    "file": "screens/800-intake.png",
+    "case": "采集 / 新建采集组",
+    "source": "capture-picker-*/800-intake.png",
+    "sha256": "585da385c726b238fc6a9c15b8ca63c872c0ac56117214604af2aaec4336ae4d"
+  },
+  {
+    "file": "screens/1920-intake.png",
+    "case": "采集 / 新建采集组",
+    "source": "capture-picker-*/1920-intake.png",
+    "sha256": "4b8221bce0133d99ec7a7b71b2b00ff62a535e9ae6ab37a75b2450b9ea3af3ec"
+  },
+  {
+    "file": "screens/800-tray.png",
+    "case": "采集 / 本机选片",
+    "source": "capture-picker-*/800-selection.png",
+    "sha256": "e8cebb86c3a9d7630cbaba729d9a67dae2729d687b3df5d99b839b765610a6bf"
+  },
+  {
+    "file": "screens/1920-tray.png",
+    "case": "采集 / 本机选片",
+    "source": "capture-picker-*/1920-selection.png",
+    "sha256": "b96e4cca0728d13b5fe2f1dc26f4598643264772436098c71f1e4c5f53227bff"
+  },
+  {
+    "file": "screens/800-zoom.png",
+    "case": "采集 / 放大对比",
+    "source": "capture-picker-*/800-compare.png",
+    "sha256": "698720dd5515a435096c0abeaba6fb9d935deeab1718549f45edcc8e45a8f735"
+  },
+  {
+    "file": "screens/1920-zoom.png",
+    "case": "采集 / 放大对比",
+    "source": "capture-picker-*/1920-compare.png",
+    "sha256": "9fd2176035980fe783a55220eacd1d72b4e025d803e3989a4079fe07d7c19614"
+  },
+  {
+    "file": "screens/800-retake.png",
+    "case": "采集 / 重拍选用",
+    "source": "capture-picker-*/800-retake.png",
+    "sha256": "a2453e1dd562d7e5ec0ea0440a16b39b52d92ad777e9c2e7ff7d2428bb60048f"
+  },
+  {
+    "file": "screens/1920-retake.png",
+    "case": "采集 / 重拍选用",
+    "source": "capture-picker-*/1920-retake.png",
+    "sha256": "92c0a121d54948a348532cb39577b8609cfb65883cb702fdab2a8e5978b0c259"
+  },
+  {
+    "file": "screens/800-review.png",
+    "case": "采集 / 发送前核对",
+    "source": "capture-picker-*/800-review.png",
+    "sha256": "38ed2f15b3c0e382971a1d5e35be6310fff4e15e0c2199f09622c93118a5febe"
+  },
+  {
+    "file": "screens/1920-review.png",
+    "case": "采集 / 发送前核对",
+    "source": "capture-picker-*/1920-review.png",
+    "sha256": "e41f25d776f509421ac3311465af00eb035240d578a040fe83c647faa70e0435"
+  },
+  {
+    "file": "screens/800-waiting.png",
+    "case": "采集 / 等待确认",
+    "source": "capture-picker-*/800-waiting.png",
+    "sha256": "7907d9f0b1bd1183199fd4646fc382843944fd88348c153f7924b3fa81623499"
+  },
+  {
+    "file": "screens/1920-waiting.png",
+    "case": "采集 / 等待确认",
+    "source": "capture-picker-*/1920-waiting.png",
+    "sha256": "df99ee3f34f6e0e17fac1aaa354b53b1658e650d9ff11b590bfcb5955478e0ca"
+  },
+  {
+    "file": "screens/800-received.png",
+    "case": "采集 / 收到回执",
+    "source": "capture-picker-*/800-received.png",
+    "sha256": "9913aef844e43c361adba5c1c50373d8901c06f74815adb314b4c232a5c62045"
+  },
+  {
+    "file": "screens/1920-received.png",
+    "case": "采集 / 收到回执",
+    "source": "capture-picker-*/1920-received.png",
+    "sha256": "f18c1cd052a81d15e285d0283259520cdda66ddc36944a37679421a6dc1a27f3"
+  },
+  {
+    "file": "screens/800-missing.png",
+    "case": "设备信号 / 无相机",
+    "source": "entry-*/800x480-no-signal.png",
+    "sha256": "040e9cd7aba305b92a5ef38a250fdd18741e93eae5fdb51491f7314f969b7455"
+  },
+  {
+    "file": "screens/1920-missing.png",
+    "case": "设备信号 / 无相机",
+    "source": "entry-*/1920x1080-no-signal.png",
+    "sha256": "9124e4554f638e6e70fc36f5f01fe373f46e4c057798f462dd8ea50d9e574cf4"
+  },
+  {
+    "file": "screens/800-limit.png",
+    "case": "设备信号 / 上限位触发",
+    "source": "z-*/800x480-upper-hit.png",
+    "sha256": "9d65284c3d00081415c8ec44466c16deaa4fd41ba752b10605ee4a5cb8be4e7a"
+  },
+  {
+    "file": "screens/1920-limit.png",
+    "case": "设备信号 / 上限位触发",
+    "source": "z-*/1920x1080-upper-hit.png",
+    "sha256": "0148a0b7c46c155853465234cd50f21f264137f265d36ca6c605b1e3004b2414"
+  },
+  {
+    "file": "screens/800-loss.png",
+    "case": "设备信号 / 供电中断",
+    "source": "z-*/800x480-power-off.png",
+    "sha256": "e1851fb177e5be0249dc0470ff4f5c93ae1dc4a4f30af01c4ce6c389cd02442e"
+  },
+  {
+    "file": "screens/1920-loss.png",
+    "case": "设备信号 / 供电中断",
+    "source": "z-*/1920x1080-power-off.png",
+    "sha256": "1ac580aaec3af16a74fa87879be475ff5fde1bfbc862144f630d410a9accfdcd"
+  },
+  {
+    "file": "screens/800-offline.png",
+    "case": "设备信号 / 状态超时",
+    "source": "entry-*/800x480-stream-lost.png",
+    "sha256": "44161caf0563a6cb8000326ab9cf61cfd425dd3fa152c2b71e0a167a3597daf6"
+  },
+  {
+    "file": "screens/1920-offline.png",
+    "case": "设备信号 / 状态超时",
+    "source": "entry-*/1920x1080-stream-lost.png",
+    "sha256": "405f4d21e50c92ff6fa29559211954b97162d1f39f4e86db7756d3d7480964fb"
+  },
+  {
+    "file": "screens/800-pending.png",
+    "case": "设备信号 / 停止未确认",
+    "source": "entry-*/800x480-stop-unconfirmed.png",
+    "sha256": "294765347dc3e8554d7e66734cedd9181141e359bec100390d62660a4f898467"
+  },
+  {
+    "file": "screens/1920-pending.png",
+    "case": "设备信号 / 停止未确认",
+    "source": "entry-*/1920x1080-stop-unconfirmed.png",
+    "sha256": "cd1c0282a1b4528bc7a3d3c706ba68ac8be50322cb6a18ac3616972b5e5227fd"
+  },
+  {
+    "file": "screens/800-stop.png",
+    "case": "设备信号 / 已停止",
+    "source": "entry-*/800x480-stopped.png",
+    "sha256": "1e7f4950fb59a6e19818588e6f71ebb3149d09c0ac11c0932562f54cd2189784"
+  },
+  {
+    "file": "screens/1920-stop.png",
+    "case": "设备信号 / 已停止",
+    "source": "entry-*/1920x1080-stopped.png",
+    "sha256": "c6b41e14b129dbf86a0d6696e443308314a5410a3186c9141779eb41736f17c8"
+  }
+]

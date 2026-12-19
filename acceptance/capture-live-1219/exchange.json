@@ -1,0 +1,66 @@
+{
+  "scope": "synthetic frames, real Bridge HTTP and receiver in a temporary share",
+  "hardware": "NOT_PERFORMED",
+  "receiver": "f4bd9f285b0dadacd715717e1fbe800ccbe7e882",
+  "receiver_sha256": "f5002bc2de7685cd030445fc9bef5aed4c6901f1d6455d4f9e27a9e4c942d31f",
+  "captured": [
+    "camera-20261219T104623Z-787b9345b8.png",
+    "camera-20261219T104623Z-3100d7c5bd.png",
+    "camera-20261219T104623Z-f1dde5886d.png",
+    "camera-20261219T104623Z-d7db88f28f.png",
+    "camera-20261219T104624Z-efb5be6793.png"
+  ],
+  "selected": [
+    "camera-20261219T104623Z-787b9345b8.png",
+    "camera-20261219T104623Z-f1dde5886d.png",
+    "camera-20261219T104624Z-efb5be6793.png"
+  ],
+  "removed": "camera-20261219T104623Z-d7db88f28f.png",
+  "unchecked": "camera-20261219T104623Z-3100d7c5bd.png",
+  "group_id": "grp-20261219-unassigned-42475037848388766391957386922472414140",
+  "submission_id": "3a957a46bba64fb5a1c9f946e4d68e50",
+  "receipt": {
+    "schema": "mcv-workbench-receipt-v1",
+    "submission_id": "3a957a46bba64fb5a1c9f946e4d68e50",
+    "group_id": "grp-20261219-unassigned-42475037848388766391957386922472414140",
+    "photos": [
+      {
+        "file": "camera-20261219T104623Z-787b9345b8.png",
+        "sha256": "cd75f9980b5a7c07ef19242b8c41d2caa83e909ef4ae6382b6bc1746855c7df4"
+      },
+      {
+        "file": "camera-20261219T104623Z-f1dde5886d.png",
+        "sha256": "257ceca4e2ada645f78d7dbbb3a5b880e85ce822c5efa24e2690d887b155c74d"
+      },
+      {
+        "file": "camera-20261219T104624Z-efb5be6793.png",
+        "sha256": "3ec3005b147647f1897439fc58a8c58b7fe7a17ee7e92a95a7c9ec2c6d2fa614"
+      }
+    ],
+    "count": 3,
+    "metadata_sha256": "db29878e513c23aab7426c87b53c59283e05d03cf29cde8347d847bb8cd5bba1",
+    "status": "received",
+    "received_at": "2026-12-19T10:46:25.714+00:00"
+  },
+  "stored_hashes": {
+    "camera-20261219T104623Z-787b9345b8.png": "cd75f9980b5a7c07ef19242b8c41d2caa83e909ef4ae6382b6bc1746855c7df4",
+    "camera-20261219T104623Z-f1dde5886d.png": "257ceca4e2ada645f78d7dbbb3a5b880e85ce822c5efa24e2690d887b155c74d",
+    "camera-20261219T104624Z-efb5be6793.png": "3ec3005b147647f1897439fc58a8c58b7fe7a17ee7e92a95a7c9ec2c6d2fa614"
+  },
+  "first": {
+    "added": 3,
+    "skipped": 0,
+    "errors": [],
+    "total": 3
+  },
+  "rescan": {
+    "added": 0,
+    "skipped": 3,
+    "errors": [],
+    "total": 3
+  },
+  "human_verified": 0,
+  "bad_metadata_accepted": false,
+  "restart": "received",
+  "workflow_created": false
+}
