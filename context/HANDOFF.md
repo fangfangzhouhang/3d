@@ -1,7 +1,5 @@
 # HANDOFF — 接手说明（新 agent / 压缩恢复后按此顺序读）
 
-> 2026-12-16 审核工作台接手请先核实 exp/llm-preannotate，按 [当前状态](STATUS.md) 和 [逐阶段记录](review/PROCESS.md) 恢复。下文保留项目交接通则和历史入口。
-
 ## 阅读顺序
 
 1. GOAL.md — 最终目标、定版口径、红线（稳定层）
@@ -44,3 +42,10 @@ ark 确认与施工单同等效力。第 1 步四支修复完成后，必须新�
 ## 2026-12-12 精简与收尾
 
 检查点和会话结束时更新 STATUS.md 的现状，保留有效边界、阻塞及待办，过期内容仅在文末「历史」索引或交给 Git 留存。按[仓库精简与证据保留](../AGENTS.md)清理本任务自建的临时产物，证据随仓。工作树和分支须在任务完成、验收并正式合并后再清理。先列完整路径和分支名逐项核实，归属不明的保留并报告 ark。
+
+## 2026-12-19 · 双端共同入口
+
+按前述顺序阅读，随后进入 [INTEGRATION.md](INTEGRATION.md)。工作台与触屏共用 GOAL、STATUS、DECISIONS、HANDOFF、INTEGRATION。更新由协调者一次编写、同步两端、比对文件内容。分工验收文档只保存模块证据。不可把不同分支的产品树相互覆盖，也不要把已推送、已部署、实物验收三种状态混为一谈。
+
+- [触屏接入前的状态](https://github.com/fangfangzhouhang/3d/blob/c78b65f4eacc63b62773cca20b4236d21ab62be3/context/STATUS.md) · [原型与说明](https://github.com/fangfangzhouhang/3d/blob/c78b65f4eacc63b62773cca20b4236d21ab62be3/acceptance/kiosk-capture-1219/DELIVERY.md)
+- [工作台接入前的状态](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/context/STATUS.md) · [早期联调](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/acceptance/capture-1219/DELIVERY.md) · [审核及训练包](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/acceptance/workflow-1219/DELIVERY.md)
