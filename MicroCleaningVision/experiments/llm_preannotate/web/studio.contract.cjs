@@ -139,6 +139,20 @@ const {chromium}=require('playwright');
    assert.equal(last.action,'approve');assert.equal(await page.locator('#polygon').isDisabled(),true);
    await click('next');await page.locator('#filename').filter({hasText:plastic.name}).waitFor({state:'attached'});
    assert.equal(await page.locator('#approve').isDisabled(),true);
+   body.items.push(...[1,2,3,4].map((n)=>({...item,source:'inbox',id:String(n).repeat(64),status:'pending',
+    name:'camera-20261219T08130'+n+'Z.png',group:n===1?'grp-A-01':'grp-A-010',imported_at:'2026-12-19T08:13:0'+n+'Z',
+    capture:{batch_id:n===1?'早批':'本次测试',part_id:'打印件-7',role:'pre_develop',notes:'注意沟槽'}})));
+   await page.goto('http://localhost:9988/?inbox=1');
+   await page.locator('#deliveryTitle').filter({hasText:'最新 3 张'}).waitFor({timeout:5000});
+   assert.equal(await page.locator('#queue button').count(),4);
+   assert.equal(await page.locator('#deliveryStack img').count(),3);
+   assert.ok(await page.locator('.library').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   await click('onlyDelivery');
+   assert.equal(await page.locator('#queue button').count(),3);
+   await page.fill('#search','沟槽');assert.equal(await page.locator('#queue button').count(),3);
+   await page.selectOption('#source','group:grp-A-01');assert.equal(await page.locator('#queue button').count(),1);
+   await click('onlyDelivery');assert.equal(await page.locator('#queue button').count(),4);
+   await page.selectOption('#source','all');assert.equal(await page.locator('#queue button').count(),6);
    assert.deepEqual(errors,[]);await page.close();console.log(width+'px OK');
   }
  }finally{await browser.close();}

@@ -182,3 +182,47 @@ class ReceiptTests(unittest.TestCase):
         self.receipt.unlink()
         self.assertEqual(store.Store(self.root).ingest(self.archive)["added"], 0)
         self.assert_received()
+
+    def test_rehearsal_cannot_be_imported_to_an_ordinary_store(self):
+        manifest = read_json(self.manifest)
+        manifest["simulation_only"] = True
+        write_json(self.manifest, manifest)
+        self.store.ingest(self.archive)
+        self.assert_not_received()
+        self.assertEqual(read_json(self.receipt)["status"], "rejected")
+        del manifest["simulation_only"]
+        write_json(self.manifest, manifest)
+        meta = self.manifest.parent / self.photos[0]["file"]
+        sidecar = meta.with_suffix(".json")
+        write_json(sidecar, dict(read_json(sidecar), original_source="mock"))
+        self.store.ingest(self.archive)
+        self.assert_not_received()
+
+    def test_reply_write_failure_does_not_require_reimport(self):
+        with patch.object(store, "_write_receipt", side_effect=OSError("offline")):
+            stats = self.store.ingest(self.archive)
+        self.assertEqual(stats["added"], 3)
+        self.assertTrue(stats["errors"])
+        self.assertFalse(self.receipt.exists())
+        self.assertEqual(self.store.ingest(self.archive)["added"], 0)
+        self.assert_received()
+
+    def test_no_receipt_if_index_write_returns_without_persisting(self):
+        with patch.object(self.store, "_publish"):
+            with self.assertRaises(ValueError):
+                self.store.ingest(self.archive)
+        self.assert_not_received()
+
+    def test_changed_selection_does_not_replace_previous_receipt(self):
+        self.store.ingest(self.archive)
+        proof = self.receipt.read_bytes()
+        manifest = read_json(self.manifest)
+        photo = manifest["workbench"]["photos"].pop()
+        write_json(self.manifest, manifest)
+        image = self.manifest.parent / photo["file"]
+        image.unlink()
+        image.with_suffix(".json").unlink()
+        stats = self.store.ingest(self.archive)
+        self.assertTrue(stats["errors"])
+        self.assertEqual(proof, self.receipt.read_bytes())
+        self.assert_received()

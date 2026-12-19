@@ -1,6 +1,19 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
 updated_at: 2026-12-19
+capture_receipt_20261219:
+  branch: exp/llm-preannotate
+  base: 439e432113b3382b2ece72a2199230484da122e6
+  opening_commit: 055bd599a0c6953447c6c9efd2717fd24ca53b8e
+  evidence: ../acceptance/capture-1219/DELIVERY.md
+  protocol: mcv-workbench-receipt-v1
+  fixture: {offered: 5, selected: [1, 3, 5], received: 3, replay_added: 0, verified: 0}
+  separate_local_archiver_probe_seconds: 3.141
+  checks: {studio_python: 95, synthetic_browser_widths: 4, real_archive_audited: 117, unchanged_files: 214}
+  game_laptop_receiver: RUNNING_AT_CHECK
+  deployed_capture_selection: NOT_VERIFIED
+  real_inbox_groups: 0
+  real_smb: NOT_TESTED
 review_export_20261219:
   branch: exp/llm-preannotate
   base: 36bff0024b7c0e4c50401380254dd11300e87371

@@ -146,12 +146,19 @@
     <div class="filters">
       <label class="search"><span data-ico="search"></span><input id="search" type="search" placeholder="搜索文件或批次" aria-label="搜索文件或批次"></label>
       <select id="source" aria-label="筛选来源">
-        <option value="all">全部来源</option><option value="resin">树脂</option><option value="camera">触摸屏</option><option value="plastic">塑料</option>
+        <option value="all">全部来源</option><option value="inbox">触屏收件</option><option value="resin">树脂</option><option value="camera">触摸屏</option><option value="plastic">塑料</option>
+        <optgroup label="已接收的采集组" id="deliveryOptions" hidden></optgroup>
       </select>
       <select id="state" aria-label="筛选状态">
         <option value="all">全部状态</option><option value="pending">未处理</option><option value="draft">待审核</option><option value="verified">已通过</option><option value="rejected">已退回</option><option value="failed">处理失败</option>
       </select>
     </div>
+    <section id="delivery" aria-label="触屏收件" hidden>
+      <div id="deliveryStack" aria-hidden="true"></div>
+      <div class="deliveryText"><strong id="deliveryTitle"></strong><span id="deliveryNote"></span></div>
+      <button id="onlyDelivery" class="secondary" type="button">只看这组</button>
+    </section>
+    <div id="deliveryErrors" role="status" hidden></div>
     <nav id="queue" aria-label="样本列表"></nav>
     <div class="row queueBottom">
       <button id="rescan" data-ico="refresh" aria-label="从采集目录刷新">刷新采集</button>

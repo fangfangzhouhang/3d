@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-19 · 触屏选片与工作台回执
+
+组登记内 workbench 保存 submission_id 和逐图 file、sha256。消费者校验 mcv-workbench-receipt-v1、同一次提交及照片集合。无清单的历史组不发凭据。详见[数据约定](../../experiments/llm_preannotate/CAPTURE.md)。 [收件复验](../../../acceptance/capture-1219/DELIVERY.md)
+
 ## 2026-12-19 · 审核到训练集
 
 本机 /api/export 以 dry_run 区分预检与发布，可选 lighting、rotation。/api/candidate、/api/brush、/api/tidy、/api/contours 按当前修订计算预览。审核署名可空，人工动作仍须确认。 [证据与复验](../../../acceptance/workflow-1219/DELIVERY.md)

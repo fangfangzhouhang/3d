@@ -1,0 +1,16 @@
+{
+  "evidence": "synthetic_only",
+  "group_id": "grp-20261219-unassigned-179767334998960041694",
+  "submission_id": "ba750840c72147718b20f9ba91a4eeca",
+  "received_at": "2026-12-19T09:42:37.313+00:00",
+  "selected": [
+    1,
+    3,
+    5
+  ],
+  "count": 3,
+  "retry_added": 0,
+  "hashes_verified": 3,
+  "approved": 0,
+  "screenshot_http": true
+}

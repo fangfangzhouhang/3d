@@ -457,3 +457,35 @@ progress::-webkit-progress-value{background:var(--accent)}
  .viewFoot .icon,.compare .icon{width:28px}
  .top{gap:5px}
 }
+
+/* Arrival strip keeps the photo selection visible without opening a second dialog. */
+#source{width:clamp(150px,20vw,248px);text-overflow:ellipsis}
+#delivery{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:12px;background:var(--surface);min-width:0}
+#deliveryStack{display:flex;flex:none}
+#deliveryStack:empty{display:none}
+#deliveryStack img{width:56px;height:44px;object-fit:cover;border-radius:7px;box-shadow:0 0 0 2px var(--surface)}
+#deliveryStack img+img{margin-left:-14px}
+.deliveryText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#deliveryNote{color:var(--muted);font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#onlyDelivery{width:auto;flex:none;background:var(--paper)}
+#deliveryErrors{font-size:14px;color:var(--negative);overflow-wrap:anywhere;max-height:3.2em;overflow:auto}
+@media(max-width:700px){
+ #source{width:100%}
+ #delivery{padding:9px;gap:8px;font-size:14px}
+ #deliveryStack img{width:40px;height:36px}
+ #deliveryStack img+img{display:none}
+ #deliveryNote{font-size:12px}
+ #onlyDelivery{padding:6px 10px;font-size:13px}
+}
+@media(max-width:360px),(max-height:460px){
+ #deliveryStack{display:none}
+ #delivery{padding:5px 8px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #source{width:160px}
+ .deliveryText{flex-direction:row;align-items:center;gap:10px}
+ #deliveryTitle{white-space:nowrap}
+}
+.captureLight{display:block;font-size:13px;line-height:1.5;margin-top:4px;color:var(--muted)}
+#source option{font-family:var(--serif)}
+#deliveryStack img,#queue .item img{object-fit:contain}

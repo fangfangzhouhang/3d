@@ -119,18 +119,33 @@ class Studio:
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="review")
         self.report = {}
         self.stopping = threading.Event()
+        self.inbox_stamp = None
+
+    def _inbox_stamp(self):
+        # An atomic group rename changes its parent directory. A periodic full
+        # sweep still catches in-place repairs and sync clients preserving mtime.
+        try:
+            return (self.archive / "dataset_inbox").stat(follow_symlinks=False).st_mtime_ns
+        except OSError:
+            return None
 
     def ingest(self, legacy=None):
         with self.lock:
             start = time.monotonic()
+            observed = self._inbox_stamp()
             self.report = self.store.ingest(self.archive, legacy)
+            self.inbox_stamp = observed
             self.report["seconds"] = round(time.monotonic() - start, 3)
             return self.report
 
     def watch(self, interval):
-        while not self.stopping.wait(interval):
+        deadline = time.monotonic() + interval
+        while not self.stopping.wait(min(3, interval)):
             try:
+                if time.monotonic() < deadline and self._inbox_stamp() == self.inbox_stamp:
+                    continue
                 self.ingest()
+                deadline = time.monotonic() + interval
             except Exception as exc:
                 with self.lock:
                     self.report = {"errors": [{"name": "采集目录", "reason": message(exc)}]}
@@ -138,7 +153,7 @@ class Studio:
     def state(self, local, csrf):
         with self.lock:
             caps = dict(self.pipeline.capabilities())
-            caps.update(local_regions=True, workflow=2, export_yolo=local)
+            caps.update(local_regions=True, workflow=2, export_yolo=local, capture_receipts=1)
             reports = candidate_ids(self.store)
             caps["llm"] = bool(local and self.allow_llm and caps.get("llm"))
             rows = self.store.items()

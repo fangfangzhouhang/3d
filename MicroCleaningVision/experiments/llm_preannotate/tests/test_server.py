@@ -5,6 +5,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image
@@ -64,6 +65,28 @@ class ServiceTests(unittest.TestCase):
             return r.status, json.loads(raw) if r.getheader("Content-Type").startswith("application/json") else raw
         finally:
             conn.close()
+
+    def test_watcher_notices_group_rename_without_a_full_scan_every_tick(self):
+        inbox = self.app.archive / "dataset_inbox"
+        inbox.mkdir()
+        self.app.ingest()
+        stamp = self.app.inbox_stamp
+        self.assertIsNotNone(stamp)
+        ticks = []
+
+        def tick(delay):
+            ticks.append(delay)
+            if len(ticks) == 2:
+                (inbox / "newly-published").mkdir()
+                self.app.inbox_stamp = -1  # allow for coarse filesystem timestamp resolution
+            return len(ticks) > 3
+
+        with patch.object(self.app.stopping, "wait", side_effect=tick), \
+                patch.object(self.app.store, "ingest", wraps=self.app.store.ingest) as ingest:
+            self.app.watch(60)
+        self.assertEqual(ticks, [3, 3, 3, 3])
+        self.assertEqual(ingest.call_count, 1)
+        self.assertEqual(self.app.report["errors"][0]["name"], "newly-published")
 
     def test_host_csrf_origin_and_no_arbitrary_commands(self):
         self.assertEqual(self.request("/api/state", headers={"Host":"other.invalid"})[0], 403)

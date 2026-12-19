@@ -171,7 +171,7 @@ def _write_receipt(archive, reply):
     _atomic_write(path, _encoded(reply))
 
 
-def _group_files(directory, ticket):
+def _group_files(directory, ticket, *, allow_simulated=False):
     """Validate a complete, published capture group before staging any member."""
     _safe(directory)
     children = list(directory.iterdir())
@@ -187,6 +187,7 @@ def _group_files(directory, ticket):
     _check(group.get("group_id") == directory.name, "组登记与目录编号不一致")
     photos = sorted(p for p in children if p.suffix.lower() == ".png")
     group = _selection(group, ticket, photos)
+    _check(allow_simulated or not group.get("simulation_only"), "演练组禁止进入正式审核库")
     for field in ("design_id", "batch_id", "resin_batch"):
         _check(isinstance(group.get(field), str) and group[field].strip(), f"组登记缺少 {field}")
     _check(("category" not in group and subdir is None) or
@@ -198,6 +199,9 @@ def _group_files(directory, ticket):
     files = []
     for path in photos:
         sidecar = _read_json(path.with_suffix(".json"))
+        _check(allow_simulated or not (sidecar.get("simulation_only") or sidecar.get("original_source") == "mock"
+                                       or sidecar.get("frame_kind") == "synthetic_preview"),
+               "演练照片禁止进入正式审核库")
         _check(sidecar.get("file") == path.name and sidecar.get("source") == "camera" and
                re.search(r"(?:^|__)camera-[^/\\]+\.png$", path.name), "文件名不匹配或非相机来源")
         _check(isinstance(sidecar.get("role"), str) and sidecar["role"] in _ROLES,
@@ -315,8 +319,15 @@ def _summary(entry):
         # Only sender-provided labeling context, never the entire acquisition record.
         fields = {key: group[key][:128] for key in ("design_id", "part_id", "batch_id", "resin_batch")
                   if isinstance(group.get(key), str)}
-        notes = sidecar.get("notes") or group.get("notes")
-        row["capture"] = dict(fields, role=sidecar["role"], notes=notes[:1000] if isinstance(notes, str) else "")
+        if isinstance(sidecar.get("captured_at"), str):
+            fields["captured_at"] = sidecar["captured_at"][:48]
+        light = sidecar.get("light_percent")
+        if type(light) in (float, int) and 0 <= light <= 100:
+            fields["light_percent"] = light
+        notes = [value.strip()[:1000] for value in (group.get("notes"), sidecar.get("notes"))
+                 if isinstance(value, str) and value.strip()]
+        row["capture"] = dict(fields, role=sidecar["role"], notes=" · ".join(dict.fromkeys(notes)),
+                              simulation_only=bool(group.get("simulation_only") or sidecar.get("simulation_only")))
     return row
 
 
@@ -352,8 +363,9 @@ def _stage(path, source, material, group, metadata, catalog, raw_root, selected_
 class Store:
     """The local review server is the sole writer. Drive distributes read-only snapshots."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, allow_simulated=False):
         self.root = _safe(Path(root))
+        self._allow_simulated = allow_simulated
         self.raw = _safe(self.root / "raw")
         self.history = _safe(self.root / "history")
         self.catalog = _safe(self.root / "catalog.json")
@@ -478,7 +490,7 @@ class Store:
             def scan(path, spec=None):
                 ticket = {}
                 try:
-                    files = [spec] if spec else _group_files(path, ticket)
+                    files = [spec] if spec else _group_files(path, ticket, allow_simulated=self._allow_simulated)
                     admit(files, ticket)
                 except (OSError, ValueError, Image.DecompressionBombError) as exc:
                     reason = str(exc) if isinstance(exc, ValueError) else "无法读取或验证采集文件"
