@@ -43,6 +43,9 @@ ark 确认与施工单同等效力。第 1 步四支修复完成后，必须新�
 
 检查点和会话结束时更新 STATUS.md 的现状，保留有效边界、阻塞及待办，过期内容仅在文末「历史」索引或交给 Git 留存。按[仓库精简与证据保留](../AGENTS.md)清理本任务自建的临时产物，证据随仓。工作树和分支须在任务完成、验收并正式合并后再清理。先列完整路径和分支名逐项核实，归属不明的保留并报告 ark。
 
-## 2026-12-19 · 当前追加任务恢复入口
+## 2026-12-19 · 双端共同入口
 
-按上方四件套顺序读完，再读[本轮直接要求](KIOSK-CAPTURE-1219.md)。以 [STATUS](STATUS.md) 顶部为准，上一版实验、设备部署转述、当前离线演练和实机验收分开核实。完整研究与反例在[前期讨论归档](KIOSK-20261219/README.md)。触屏和工作台分别有独立分支，不能直接在 main 或工作台分支更改触屏。证据目录和复跑方式以本轮交付索引为准。
+按前述顺序阅读，随后进入 [INTEGRATION.md](INTEGRATION.md)。工作台与触屏共用 GOAL、STATUS、DECISIONS、HANDOFF、INTEGRATION。更新由协调者一次编写、同步两端、比对文件内容。分工验收文档只保存模块证据。不可把不同分支的产品树相互覆盖，也不要把已推送、已部署、实物验收三种状态混为一谈。
+
+- [触屏接入前的状态](https://github.com/fangfangzhouhang/3d/blob/c78b65f4eacc63b62773cca20b4236d21ab62be3/context/STATUS.md) · [原型与说明](https://github.com/fangfangzhouhang/3d/blob/c78b65f4eacc63b62773cca20b4236d21ab62be3/acceptance/kiosk-capture-1219/DELIVERY.md)
+- [工作台接入前的状态](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/context/STATUS.md) · [早期联调](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/acceptance/capture-1219/DELIVERY.md) · [审核及训练包](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/acceptance/workflow-1219/DELIVERY.md)
