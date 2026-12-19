@@ -1,5 +1,9 @@
 # ARCHITECTURE｜整个系统怎么工作
 
+## 2026-12-19 · 本地四版同图对照
+
+独立 compare_local.py 从 frozen_review.py 读取历史机器草稿。pipeline.py 复用本机 SAM，regional.py 生成大块候选并比较提示。输出只进 Drive 新报告，gallery 和 render_comparison 生成离线对照，不回写 Store。审核服务另对待处理树脂图开放模式选择。 [验收与复跑](../../../acceptance/local-1219/DELIVERY.md)
+
 ## 2026-12-16 · 显微审核工作台试用分支
 
 独立入口 experiments/llm_preannotate/start-review.cmd。游戏本串行处理并独占写入，浏览器只发预设审核任务，Drive 同步原图及版本。与 kiosk、桥、固件隔离。见[运行说明](../../experiments/llm_preannotate/README.md)。

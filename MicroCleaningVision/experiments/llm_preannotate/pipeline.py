@@ -269,14 +269,22 @@ class Pipeline:
 
     def process(self, image_path: Path, mode: str = "local") -> dict:
         start = time.perf_counter()
-        if mode not in ("local", "llm"):
+        if mode not in ("local", "v2", "v2.1", "llm"):
             raise ValueError("处理方式无效")
         image, sha = _read(image_path)
-        meta = _meta(sha, "本地暗区候选" if mode == "local" else "多模态模型定位")
+        meta = _meta(sha, "本地暗区候选" if mode != "llm" else "多模态模型定位")
         meta["mode"] = mode
-        if mode == "local":
+        if mode != "llm":
             proposals = local_proposals(image)
             meta["heuristic_version"] = "local-dark-v1.1"
+            if mode in ("v2", "v2.1"):
+                from regional import propose
+                proposals = propose(image, proposals)
+                meta["method"] = "多尺度暗区候选 " + mode.upper()
+                meta["heuristic_version"] = "local-regions-" + mode
+                meta["warnings"].append("面积大不代表未固化，结构边缘、反光和阴影需人工复查。")
+            if len(proposals) > 512:
+                raise ValueError("候选超出 512 个实例的存储容量，请拆图检查。未截断或写入。")
             meta["warnings"].append("暗区可能是沟槽或阴影，请逐团核对类别与边界。")
         else:
             with self.lock:
@@ -303,17 +311,28 @@ class Pipeline:
                 if ready and point is not None:
                     decoded = time.perf_counter()
                     try:
-                        result, score = self.sam.predict([[*point, 1]], box)
+                        if mode == "v2.1" and p.get("kind") == "region":
+                            from regional import choose
+                            result, score = choose(self.sam, p, image.size)
+                        else:
+                            result, score = self.sam.predict([[*point, 1]], box)
                         item.update(**result, origin=mode + "_sam")
                         p["sam_internal_score"] = score
                         masks += 1
                     except Exception as e:
-                        meta["warnings"].append(f"{idx} 分割失败或超出提示范围（{type(e).__name__}）")
+                        if p.get("choice") == "review_box":
+                            meta["warnings"].append(f"{idx} 结构附近或轮廓不稳定，仅框待查。")
+                        else:
+                            meta["warnings"].append(f"{idx} 分割失败或超出提示范围（{type(e).__name__}）")
                     p["decode_seconds"] = time.perf_counter() - decoded
                 if item["box"] is not None:
                     instances.append(item)
                 else:
                     meta["warnings"].append(f"{idx} 只有点且分割失败，待人工处理。")
+        if mode == "v2.1":
+            from regional import deduplicate
+            instances, meta["duplicates"] = deduplicate(instances)
+            masks = sum("mask" in item for item in instances)
         if masks:
             meta["method"] += " + SAM 2"
         if len(instances) > masks:

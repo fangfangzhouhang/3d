@@ -1,0 +1,64 @@
+{
+  "integrity": "PASS",
+  "source_unchanged": 214,
+  "linked_machine_baselines": 12,
+  "first_image_current_revision": 2,
+  "packages": 48,
+  "embedded_images": 60,
+  "overlays_reconstructed": 48,
+  "verified_manifest_entries": 637,
+  "unverified_candidates": {
+    "v1": {
+      "count": 41,
+      "boxes": 0,
+      "area": 6854,
+      "components_1000px": 0,
+      "window": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "v1.1": {
+      "count": 88,
+      "boxes": 0,
+      "area": 13506,
+      "components_1000px": 0,
+      "window": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "v2": {
+      "count": 123,
+      "boxes": 0,
+      "area": 83338,
+      "components_1000px": 16,
+      "window": [
+        1793,
+        1732,
+        1904,
+        1874
+      ]
+    },
+    "v2.1": {
+      "count": 113,
+      "boxes": 8,
+      "area": 50922,
+      "components_1000px": 15,
+      "window": [
+        2364,
+        2748,
+        2582,
+        2449
+      ]
+    }
+  },
+  "accuracy": "NOT_EVALUATED",
+  "human_review": "NOT_PERFORMED",
+  "gold_reference": null,
+  "browser_interaction": "NOT_TESTED_BY_THIS_SCRIPT"
+}

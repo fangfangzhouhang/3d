@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const item={id:'a'.repeat(64),name:'probe-contract-0001.png',source:'legacy',material:'resin',status:'pending',width:640,height:480,group:'TEST',count:0,revision:0,instances:[]};
    const plastic={...item,id:'b'.repeat(64),material:'plastic',name:'plastic.png'};
-   const body={items:[item,plastic],jobs:[],csrf:'test-session',capabilities:{sam:true,llm:false},local:true};
+   const body={items:[item,plastic],jobs:[],csrf:'test-session',capabilities:{sam:true,llm:false,local_regions:true},local:true};
    const data='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#647484"/><path d="M230 200 h200 v112 h-200Z" fill="#aabbcd"/></svg>';
    let last=null,conflict=false,authorized=width!==320;
    await page.route('**/*',async route=>{
@@ -31,7 +31,7 @@ const {chromium}=require('playwright');
      return route.fulfill({json:item});
     }
     if(u==='/api/segment')return route.fulfill({json:{instances:[{id:'t1',cls:1,box:[220,170,320,280],origin:'test'}]}});
-    if(u==='/api/process'){assert.deepEqual(q.postDataJSON().ids,[item.id]);return route.fulfill({json:{queued:1}});}
+    if(u==='/api/process'){assert.deepEqual(q.postDataJSON().ids,[item.id]);assert.equal(q.postDataJSON().mode,'v2.1');return route.fulfill({json:{queued:1}});}
     return route.fulfill({status:404});
    });
    page.setDefaultTimeout(5000);
@@ -55,7 +55,10 @@ const {chromium}=require('playwright');
    const overflow=await page.locator('#queue button').evaluateAll(rows=>rows.some(row=>row.scrollHeight>row.clientHeight+1));
    assert.equal(overflow,false,'library grid content overlaps another row');
    assert.equal(await page.locator('#progressText').innerText(),'已通过 0 / 可审 1');
-   await click('batch');await click('confirm');
+   await click('batch');
+   const model=page.locator('select:has(option[value="v2.1"])');
+   assert.equal(await model.inputValue(),'local');
+   await model.selectOption('v2.1');await click('confirm');
    await page.locator('#queuePanel').waitFor({state:'hidden'});await click('editMode');
    await click('polygon');
    const draw=async(x,y)=>page.locator('#canvas').click({position:{x,y}});

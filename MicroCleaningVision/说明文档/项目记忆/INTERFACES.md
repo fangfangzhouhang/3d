@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-19 · 本地四版同图对照
+
+处理请求 mode 新增 v2 和 v2.1，服务通过 capabilities.local_regions 标明可用，仅限树脂、pending 且 revision=0。报告包 experiment.json 中 gold_reference=null，草稿禁止训练和作为测试真值。橙红轮廓面积按并集像素数，蓝框不计。 [验收与复跑](../../../acceptance/local-1219/DELIVERY.md)
+
 ## 2026-12-16 · 显微审核工作台试用分支
 
 MCV-Captures 的 dataset_inbox 接收已发布组。cured_uncured_v1 内用原图 SHA-256 去重，catalog.json 确定有效版本，按 revision 提交。未覆盖像素为 255。见[数据约定](../../experiments/llm_preannotate/DATA.md)。

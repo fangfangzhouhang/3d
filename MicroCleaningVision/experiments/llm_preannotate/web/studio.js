@@ -762,7 +762,10 @@ function processImages(batch){
  const j=jobs();
  const ids=batch?shown.filter(s=>s.status==='pending'&&s.material==='resin'&&!running(j.get(s.id))).slice(0,128).map(s=>s.id):[item.id];
  if(!ids.length)return;
- const mode=el('select');mode.append(new Option('本机处理','local'));
+ const mode=el('select');mode.append(new Option('本机 V1.1 · 暗点','local'));
+ if(state.capabilities.local_regions&&(batch||item.material==='resin'&&item.status==='pending'&&!item.revision)){
+  mode.append(new Option('本机 V2 · 多尺度','v2'),new Option('本机 V2.1 · 多种分割提示','v2.1'));
+ }
  if(state.capabilities.llm&&state.local)mode.append(new Option('大模型预标注（外发图片）','llm'));
  const label=el('label','','处理方式');label.append(mode);
  const explain=el('p'),warning=checkbox('externalConfirm','确认允许发送本次图片到已配置的模型服务，并接受可能产生的费用。');

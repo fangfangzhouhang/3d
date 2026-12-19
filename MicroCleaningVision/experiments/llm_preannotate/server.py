@@ -135,6 +135,7 @@ class Studio:
     def state(self, local, csrf):
         with self.lock:
             caps = dict(self.pipeline.capabilities())
+            caps["local_regions"] = True
             caps["llm"] = bool(local and self.allow_llm and caps.get("llm"))
             rows = self.store.items()
             rows.sort(key=lambda row: (row["material"] == "plastic", row["source"] != "legacy",
@@ -144,7 +145,7 @@ class Studio:
                         remote_url=self.access.remote_url if local else "", local=local, csrf=csrf)
 
     def queue(self, ids, mode, local):
-        if mode not in ("local", "llm"):
+        if mode not in ("local", "v2", "v2.1", "llm"):
             raise ValueError("处理模式无效")
         if mode == "llm" and not (local and self.allow_llm and self.pipeline.capabilities().get("llm")):
             raise PermissionError("未在游戏本授权大模型服务")
@@ -159,6 +160,8 @@ class Studio:
                     raise ValueError("找不到原图")
                 if row["material"] == "plastic":
                     raise ValueError("塑料样本仅供查阅")
+                if mode in ("v2", "v2.1") and (row["material"] != "resin" or row["status"] != "pending" or row["revision"]):
+                    raise Conflict("多尺度模式仅处理尚无标注的树脂图。已有版本请使用独立对比。")
                 if row["status"] != "pending" and row.get("action") != "process":
                     raise Conflict("不能用自动结果覆盖人工版本")
                 if self.jobs.get(key, {}).get("state") not in ("queued", "running"):

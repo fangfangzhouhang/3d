@@ -24,6 +24,7 @@ class FakePipeline:
 
     def process(self, path, mode):
         self.calls += 1
+        self.mode = mode
         self.started.set()
         self.finish.wait(5)
         return {"instances": [], "provenance": {"method": "fixture"}}
@@ -123,6 +124,19 @@ class ServiceTests(unittest.TestCase):
         check = self.request("/api/item/" + self.key)[1]
         self.assertEqual(check["reviewer"], "fixture")
         self.assertEqual(check["revision"], 1)
+
+    def test_new_modes_are_for_unannotated_resin_only(self):
+        self.assertTrue(self.request("/api/state")[1]["capabilities"]["local_regions"])
+        p = self.app.pipeline
+        p.finish.set()
+        args = dict(ids=[self.key], mode="v2.1")
+        self.assertEqual(self.request("/api/process", args)[0], 200)
+        self.app.pool.shutdown(wait=True)
+        self.assertEqual(p.mode, "v2.1")
+        self.assertEqual(self.app.store.detail(self.key)["revision"], 1)
+        for mode in ("v2", "v2.1"):
+            self.assertEqual(self.request("/api/process", dict(args,mode=mode))[0], 409)
+        self.assertEqual(p.calls, 1)
 
     def test_inflight_worker_cannot_overwrite_human_save(self):
         p = self.app.pipeline
