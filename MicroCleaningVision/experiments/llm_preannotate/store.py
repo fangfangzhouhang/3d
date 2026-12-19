@@ -126,7 +126,52 @@ def _signature(path):
     return [st.st_size, st.st_mtime_ns]
 
 
-def _group_files(directory):
+_RECEIPT_SCHEMA = "mcv-workbench-receipt-v1"
+
+
+def _selection(group, ticket, photos):
+    """Bind the frozen send list to the actual published PNGs, independent of order."""
+    if "workbench" not in group:
+        return group
+    request = group["workbench"]
+    token = request.get("submission_id") if isinstance(request, dict) else None
+    _check(isinstance(token, str) and re.fullmatch("[a-f0-9]{32}", token), "选片提交号无效")
+    ticket.update(schema=_RECEIPT_SCHEMA, submission_id=token, group_id=group["group_id"])
+    _check("category" in group, "选片提交缺少样本分类")
+    selected = request.get("photos")
+    _check(isinstance(selected, list) and selected and len(selected) == len(photos),
+           "选片数量与实际照片不一致")
+    by_name = {}
+    for row in selected:
+        _check(isinstance(row, dict) and isinstance(row.get("file"), str)
+               and isinstance(row.get("sha256"), str) and re.fullmatch("[a-f0-9]{64}", row["sha256"]),
+               "选片清单格式错误")
+        by_name[row["file"]] = row["sha256"]
+    _check(set(by_name) == {p.name for p in photos} and len(set(by_name.values())) == len(photos),
+           "选片文件不一致或有重复照片")
+    ticket.update(photos=[dict(file=k, sha256=by_name[k]) for k in sorted(by_name)], count=len(photos))
+    # A short binding per catalog entry avoids storing the whole list once per photo.
+    return dict(group, workbench=dict(submission_id=token, count=len(photos),
+                                      selection_sha256=_hash(_encoded(ticket["photos"]))))
+
+
+def _receipt_path(archive, ticket):
+    return _safe(_safe(archive / "dataset_receipts") / (ticket["submission_id"] + ".json"))
+
+
+def _write_receipt(archive, reply):
+    path = _receipt_path(archive, reply)
+    if path.exists():
+        old = _read_json(path)
+        if old == reply:
+            return
+        _check(old.get("schema") == _RECEIPT_SCHEMA and old.get("status") == "rejected"
+               and old.get("group_id") == reply["group_id"]
+               and old.get("submission_id") == reply["submission_id"], "提交号的回执已存在且内容不同")
+    _atomic_write(path, _encoded(reply))
+
+
+def _group_files(directory, ticket):
     """Validate a complete, published capture group before staging any member."""
     _safe(directory)
     children = list(directory.iterdir())
@@ -140,12 +185,13 @@ def _group_files(directory):
     manifest = manifests[0]
     group = _read_json(manifest)
     _check(group.get("group_id") == directory.name, "组登记与目录编号不一致")
+    photos = sorted(p for p in children if p.suffix.lower() == ".png")
+    group = _selection(group, ticket, photos)
     for field in ("design_id", "batch_id", "resin_batch"):
         _check(isinstance(group.get(field), str) and group[field].strip(), f"组登记缺少 {field}")
     _check(("category" not in group and subdir is None) or
            (subdir is not None and isinstance(group.get("category"), str)
             and _CATEGORIES.get(group["category"]) == subdir), "组分类与归档目录不一致")
-    photos = sorted(p for p in children if p.suffix.lower() == ".png")
     expected = {manifest, *photos, *(p.with_suffix(".json") for p in photos)}
     _check(photos and set(children) == expected, "缺照片、配套记录或含多余文件")
     material = {"uncured": "resin", "cured_standard": "standard"}.get(subdir, "unknown")
@@ -262,10 +308,19 @@ def _compose(path, raw_path, row, instances, approve):
 
 
 def _summary(entry):
-    return {k: v for k, v in entry.items() if k not in ("metadata", "version_dir", "version_sha256")}
+    row = {k: v for k, v in entry.items() if k not in ("metadata", "version_dir", "version_sha256")}
+    if entry["source"] == "inbox":
+        meta = entry["metadata"]
+        group, sidecar = meta["group"], meta["sidecar"]
+        # Only sender-provided labeling context, never the entire acquisition record.
+        fields = {key: group[key][:128] for key in ("design_id", "part_id", "batch_id", "resin_batch")
+                  if isinstance(group.get(key), str)}
+        notes = sidecar.get("notes") or group.get("notes")
+        row["capture"] = dict(fields, role=sidecar["role"], notes=notes[:1000] if isinstance(notes, str) else "")
+    return row
 
 
-def _stage(path, source, material, group, metadata, catalog, raw_root):
+def _stage(path, source, material, group, metadata, catalog, raw_root, selected_hash=None):
     """Return a descriptor and a new cache binding or a verified cache hit."""
     key = "/".join((source, material, group, path.name))
     sig = _signature(path)
@@ -280,6 +335,7 @@ def _stage(path, source, material, group, metadata, catalog, raw_root):
     entry, raw = _source(path, source, material, group, metadata)
     _check(_signature(path) == sig[:2], "原图在读取期间变化，稍后刷新")
     digest = entry["id"]
+    _check(selected_hash is None or selected_hash == digest, "原图与选片清单的哈希不匹配")
     old = catalog["images"].get(digest)
     if old:
         _check((old["material"], old["group"], old["source"]) == (material, group, source)
@@ -366,18 +422,53 @@ class Store:
         stats = dict(added=0, skipped=0, errors=[])
         with self._write_guard():
             catalog = self._read()
+            # Leave a valid empty index even if the very first import is interrupted.
+            if not self.catalog.exists():
+                self._publish(catalog)
             dirty = False
+            replies = []
+            owners = {}
+            groups = {}
+            for entry in catalog["images"].values():
+                if entry["source"] == "inbox":
+                    binding = entry["metadata"]["group"].get("workbench")
+                    groups[entry["group"]] = binding
+                    if binding:
+                        owners[binding["submission_id"]] = entry["group"]
 
-            def admit(files):
+            def admit(files, ticket):
                 nonlocal dirty
                 changes = []
                 seen = set()
+                if files[0][1] == "inbox":
+                    name, binding = files[0][3], files[0][4]["group"].get("workbench")
+                    _check(name not in groups or groups[name] == binding, "组号已用于另一份选片，请核对原提交")
+                if ticket:
+                    token = ticket["submission_id"]
+                    _check(token not in owners or owners[token] == name, "提交号已绑定其他组")
+                    path = _receipt_path(archive, ticket)
+                    if path.is_file():
+                        old = _read_json(path)
+                        _check(old.get("group_id") == name and old.get("submission_id") == token
+                               and old.get("schema") == _RECEIPT_SCHEMA
+                               and (old.get("status") == "rejected" or
+                                    (old.get("status") == "received" and old.get("photos") == ticket["photos"]
+                                     and old.get("count") == ticket["count"])), "已有回执与本次选片不匹配")
+                    expected = {p["file"]: p["sha256"] for p in ticket["photos"]}
                 for spec in files:
-                    candidate = _stage(*spec, catalog, self.raw)
+                    candidate = _stage(*spec, catalog, self.raw, expected[spec[0].name] if ticket else None)
                     key, cache, entry, skip = candidate
+                    if ticket:
+                        _check(expected[spec[0].name] == entry["id"] and entry["name"] == spec[0].name,
+                               "原图与选片清单的哈希不匹配")
                     _check(entry["id"] not in seen, "组内重复照片")
                     seen.add(entry["id"])
                     changes.append(candidate)
+                if ticket:
+                    owners[token] = name
+                    groups[name] = binding
+                    replies.append(dict(ticket, status="received",
+                                        received_at=max(change[2]["imported_at"] for change in changes)))
                 for key, cache, entry, skip in changes:
                     dirty |= catalog["cache"].get(key) != cache
                     catalog["images"][entry["id"]] = entry
@@ -385,12 +476,17 @@ class Store:
                     stats["skipped" if skip else "added"] += 1
 
             def scan(path, spec=None):
+                ticket = {}
                 try:
-                    admit([spec] if spec else _group_files(path))
+                    files = [spec] if spec else _group_files(path, ticket)
+                    admit(files, ticket)
                 except (OSError, ValueError, Image.DecompressionBombError) as exc:
-                    stats["errors"].append(dict(name=path.name,
-                                                reason=str(exc) if isinstance(exc, ValueError)
-                                                else "无法读取或验证采集文件"))
+                    reason = str(exc) if isinstance(exc, ValueError) else "无法读取或验证采集文件"
+                    stats["errors"].append(dict(name=path.name, reason=reason))
+                    if ticket and ticket["submission_id"] not in owners:
+                        replies.append(dict(schema=_RECEIPT_SCHEMA, group_id=path.name,
+                                            submission_id=ticket["submission_id"], status="rejected",
+                                            reason=reason))
 
             if legacy is not None:
                 for name, material in (("树脂", "resin"), ("塑料", "plastic")):
@@ -412,8 +508,24 @@ class Store:
                     scan(path, (path, "touch", "unknown", "", None))
             else:
                 stats["errors"].append(dict(name=archive.name, reason="归档目录不存在"))
-            if dirty or not self.catalog.exists():
+            if dirty:
                 self._publish(catalog)
+            # The durable catalog is the commit point. A reply failure is repairable on the
+            # next scan and must never roll back a human review or duplicate the images.
+            if any(r["status"] == "received" for r in replies):
+                persisted = self._read()["images"]
+                for reply in replies:
+                    for photo in reply.get("photos", []):
+                        saved = persisted.get(photo["sha256"], {})
+                        _check(saved.get("group") == reply["group_id"] and saved.get("name") == photo["file"]
+                               and saved.get("source") == "inbox", "未能从已发布索引确认收件")
+            for reply in replies:
+                if reply["status"] == "rejected" and reply["submission_id"] in owners:
+                    continue
+                try:
+                    _write_receipt(archive, reply)
+                except (OSError, ValueError):
+                    stats["errors"].append(dict(name=reply["group_id"], reason="回执写入失败，请核对共享目录后刷新"))
             stats["total"] = len(catalog["images"])
             return stats
 
