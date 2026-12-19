@@ -1,0 +1,83 @@
+"""独立分析工具。只读取指定仓库，不写项目，不导入硬件入口。Python 3.12 + NumPy + OpenCV。"""
+import argparse
+import contextlib
+import hashlib
+import io
+import json
+import runpy
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+import numpy as np
+import cv2
+
+PIN = "5952fa76a82c6f4b57af5668f66851782b508e64"
+BASE = "b748f3d7f489eb739fb0a40815ee22520bbdc078"
+DEFAULT = r"D:\翻墙ai\codex\worktrees\mcv-focus-integration-1215\3d"
+parser = argparse.ArgumentParser(description="复跑指定版本的合成复检案例和配对缺口实验")
+parser.add_argument("root", nargs="?", default=DEFAULT)
+parser.add_argument("--output", type=Path, default=Path(__file__).with_name("probe_results.json"))
+args = parser.parse_args()
+repo = Path(args.root).resolve(strict=True)
+def git(*parts):
+    return subprocess.check_output(["git","-C",str(repo),*parts],text=True).strip()
+if git("rev-parse","HEAD") != PIN or git("status","--porcelain","--untracked-files=no"):
+    raise SystemExit("本工具仅复现 5952fa7 的未修改版本，请另用该版本的干净检出。")
+output = args.output.resolve()
+if output.is_relative_to(repo):
+    raise SystemExit("请将分析输出保存在项目目录外。")
+sys.path.insert(0,str(repo/"MicroCleaningVision"))
+from microcleaning.vision.recheck import recheck, RecheckPolicy
+from demo.xy_scan import plan_scan
+script = repo/"acceptance/blind-audit/recheck-ledger.py"
+baseline = script.parent/"evidence/recheck-ledger-independent.txt"
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    refs = runpy.run_path(str(script))
+rows = [json.loads(x) for x in buf.getvalue().splitlines()]
+expected = [json.loads(x) for x in baseline.read_text(encoding="utf-8").splitlines()]
+assert rows == expected and len(rows)==18
+gold, pre, intact = refs["specimen"]("ring")
+roi = refs["roi"]
+def topo(image):
+    mask = (image >= 180).astype("uint8")
+    return {"components":int(cv2.connectedComponents(mask, connectivity=4)[0])-1,
+            "holes":int(cv2.connectedComponents(1-mask, connectivity=8)[0])-2}
+def compare(img, limit=0.95):
+    return recheck(pre,img,gold,roi,comparable=True,policy=RecheckPolicy(min_structure_iou=limit))[0]
+# Goal here is only to distinguish closed and open rings. This is not a definition of part conformance.
+pairs = []
+for g in range(1,17):
+    open_ring, notch = intact.copy(), intact.copy()
+    # Both lose exactly 4*g bright pixels. One spans the wall. The other removes only its outermost row.
+    open_ring[8:12,56-g//2:56-g//2+g] = 125
+    notch[8,56-2*g:56+2*g] = 125
+    cut, shallow = compare(open_ring), compare(notch)
+    assert cut["structure_iou_after"]==shallow["structure_iou_after"]
+    assert cut["decision"]==shallow["decision"] and cut["removal_rate"]==shallow["removal_rate"]
+    assert topo(open_ring)=={"components":1,"holes":0} and topo(notch)=={"components":1,"holes":1}
+    pairs.append(dict(gap_px=g,lost_px=4*g,iou=cut["structure_iou_after"],removal=cut["removal_rate"],
+                      open_topology=topo(open_ring),shallow_topology=topo(notch),
+                      open_decision=cut["decision"],shallow_decision=shallow["decision"],
+                      open_iou_995=compare(open_ring,.995)["decision"],shallow_iou_995=compare(notch,.995)["decision"]))
+plans = []
+for size in (3,5):
+    p = plan_scan(size,size)
+    plans.append(dict(scan_range_mm=size,overlap=p.overlap,rows=p.rows,columns=p.columns,
+        tiles=p.total,raw_mono8_MiB=p.total*p.frame_width_px*p.frame_height_px/2**20))
+report = dict(commit=PIN,base=BASE,unique_commits=git("rev-list","--left-right","--count",BASE+"...HEAD").split(),
+    evidence="Synthetic only. No camera, motion, dispensing or physical verification.",
+    versions={"python":sys.version.split()[0],"numpy":np.__version__,"opencv":cv2.__version__},
+    hashes={str(f.relative_to(repo).as_posix()):hashlib.sha256(f.read_bytes()).hexdigest() for f in
+        [script,baseline,repo/"MicroCleaningVision/microcleaning/vision/recheck.py",repo/"MicroCleaningVision/demo/xy_scan.py"]},
+    audit_outputs_equal=rows==expected,audit_rows=rows,
+    probe_definition="112x96 audit fixture. Top wall 4 px. Remove 4*g pixels either through all four rows, or from the outer row only. Use the same before and reference, compare area, IoU and decision. Topology uses 4-connected foreground and 8-connected background.",
+    ring_bright_px=int((gold>=180).sum()),ring_baseline=topo(gold),pairs=pairs,plans=plans,
+    counts=dict(pairs=len(pairs),open_passed=sum(p["open_decision"]=="pass" for p in pairs),
+        same_decision=sum(p["open_decision"]==p["shallow_decision"] for p in pairs),
+        open_passed_if_iou_995=sum(p["open_iou_995"]=="pass" for p in pairs)))
+output.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+print(json.dumps(dict(audit_equal=report["audit_outputs_equal"],audit_lines=len(rows),counts=report["counts"],plans=plans,example=pairs[2]),ensure_ascii=False))
+

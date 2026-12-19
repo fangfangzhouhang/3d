@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "evidence": "synthetic_fixture_only",
+  "disclaimer": "仅供隔离软件测试。全部像素为合成夹具，正向样本模拟 camera 字段，绝非实拍、人工真值或训练数据。",
+  "kiosk": "5952fa76a82c6f4b57af5668f66851782b508e64",
+  "review": "439e432113b3382b2ece72a2199230484da122e6",
+  "source_sha256": {
+    "MicroCleaningVision/demo/dataset_capture.py": "4907791e0fd4fe11a32514b8b2695b82d2298f6c9ba80ebb324edbf991962699",
+    "MicroCleaningVision/demo/capture_store.py": "613c9b164123aa3b115bc482740167b550cca4d71dc881b31cd163af658a87d3",
+    "MicroCleaningVision/demo/run_package.py": "7e2806333f4c876b59007399965f99ae6392905ebe3a24bc1ec7109c983c06b6",
+    "MicroCleaningVision/experiments/llm_preannotate/store.py": "eee4585a72313314c67fe8bee1002d033deb7d720166355ffd3fb6c06ad43b19"
+  },
+  "checks": {
+    "publish_and_import": {
+      "status": "PASS",
+      "groups": 2,
+      "added": 4,
+      "skipped": 0,
+      "errors": [],
+      "total": 4,
+      "roles": [
+        "golden_clean",
+        "post_spray",
+        "pre_develop",
+        "recheck"
+      ],
+      "byte_hashes_and_metadata_preserved": true,
+      "all_pending": true,
+      "open_groups_hidden": true
+    },
+    "rescan": {
+      "status": "PASS",
+      "catalog_unchanged": true,
+      "added": 0,
+      "skipped": 4,
+      "errors": [],
+      "total": 4
+    },
+    "missing_sidecar": {
+      "status": "PASS",
+      "reason": "缺照片、配套记录或含多余文件",
+      "added": 0,
+      "catalog_unchanged": true
+    },
+    "mock_source": {
+      "status": "PASS",
+      "reason": "文件名不匹配或非相机来源",
+      "added": 0,
+      "catalog_unchanged": true
+    },
+    "same_bytes_different_group": {
+      "status": "PASS",
+      "reason": "相同原图已有不同来源、分组或元数据，需人工核对",
+      "added": 0,
+      "catalog_unchanged": true
+    }
+  },
+  "untested": [
+    "触屏交互与取帧",
+    "实机、真实样本及喷射",
+    "共享盘和跨机同步",
+    "HTTP 服务",
+    "模型与训练"
+  ],
+  "versions": {
+    "python": "3.12.4",
+    "numpy": "2.5.5",
+    "opencv": "4.13.0",
+    "pillow": "13.0.0"
+  },
+  "temporary_directory_removed": true
+}

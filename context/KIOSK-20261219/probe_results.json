@@ -1,0 +1,545 @@
+{
+  "commit": "5952fa76a82c6f4b57af5668f66851782b508e64",
+  "base": "b748f3d7f489eb739fb0a40815ee22520bbdc078",
+  "unique_commits": [
+    "0",
+    "105"
+  ],
+  "evidence": "Synthetic only. No camera, motion, dispensing or physical verification.",
+  "versions": {
+    "python": "3.12.4",
+    "numpy": "2.5.5",
+    "opencv": "4.13.0"
+  },
+  "hashes": {
+    "acceptance/blind-audit/recheck-ledger.py": "fc0a2ae43f9394698264be68b9f17898c0f730378cf19f8dda0ae415cdca1438",
+    "acceptance/blind-audit/evidence/recheck-ledger-independent.txt": "0988180c4d4e8d09151073a859a0653a16b6c082801f1ea07fc07b7fabec080b",
+    "MicroCleaningVision/microcleaning/vision/recheck.py": "d3e29c37ae0411e9019f48f7e14118a582a772506cae24baf7495eff39ac4ef4",
+    "MicroCleaningVision/demo/xy_scan.py": "5b355fbb67ba8bf1edf5613e96820f01d3348f5123d2ff2ab5518169f8d68835"
+  },
+  "audit_outputs_equal": true,
+  "audit_rows": [
+    {
+      "after_px": 720,
+      "area_passed": false,
+      "background_mae": 8.0,
+      "before_px": 720,
+      "case": "uniform_plus_8",
+      "decision": "respray_then_recheck",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.0,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after_px": 720,
+      "area_passed": false,
+      "background_mae": 12.0,
+      "before_px": 720,
+      "case": "uniform_plus_12",
+      "decision": "respray_then_recheck",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.0,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after_px": 720,
+      "area_passed": null,
+      "background_mae": 20.0,
+      "before_px": 720,
+      "case": "uniform_plus_20",
+      "decision": "review",
+      "gold_passed": true,
+      "reasons": [
+        "background_changed"
+      ],
+      "removal_rate": null,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.0,
+      "before_px": 720,
+      "case": "intact_bar",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after": [
+        2,
+        0
+      ],
+      "before": [
+        1,
+        0
+      ],
+      "case": "cut_bar_components_and_holes",
+      "severed_pixels": 12
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.0,
+      "before_px": 720,
+      "case": "cut_bar",
+      "decision": "review",
+      "gold_passed": false,
+      "reasons": [
+        "gold_structure_mismatch"
+      ],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 0.9659090909090909
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.0,
+      "before_px": 720,
+      "case": "intact_ring",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after": [
+        1,
+        0
+      ],
+      "before": [
+        1,
+        1
+      ],
+      "case": "cut_ring_components_and_holes",
+      "severed_pixels": 12
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.0,
+      "before_px": 720,
+      "case": "cut_ring",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 0.9870689655172413
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.0,
+      "before_px": 720,
+      "case": "intact_island",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after": [
+        2,
+        0
+      ],
+      "before": [
+        2,
+        0
+      ],
+      "case": "cut_island_components_and_holes",
+      "severed_pixels": 17
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.0,
+      "before_px": 720,
+      "case": "cut_island",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 0.9529085872576177
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.4413223140495868,
+      "before_px": 720,
+      "case": "local_plus_8_no_removal",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 0.6619834710743802,
+      "before_px": 720,
+      "case": "local_plus_12_no_removal",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 1.0
+    },
+    {
+      "after_px": 60,
+      "area_passed": true,
+      "background_mae": 1.103305785123967,
+      "before_px": 720,
+      "case": "local_plus_20_no_removal",
+      "decision": "pass",
+      "gold_passed": true,
+      "reasons": [],
+      "removal_rate": 0.9166666666666666,
+      "structure_iou_after": 1.0
+    },
+    {
+      "case": "nonadjacent_identical_pixels_different_id",
+      "rejected": "after image reused: a fresh capture is required"
+    },
+    {
+      "case": "reopen",
+      "count": 2,
+      "linked": true,
+      "physical": [
+        false,
+        false
+      ],
+      "recomputed": true
+    },
+    {
+      "case": "different_run_id",
+      "reused_accepted": true
+    }
+  ],
+  "probe_definition": "112x96 audit fixture. Top wall 4 px. Remove 4*g pixels either through all four rows, or from the outer row only. Use the same before and reference, compare area, IoU and decision. Topology uses 4-connected foreground and 8-connected background.",
+  "ring_bright_px": 928,
+  "ring_baseline": {
+    "components": 1,
+    "holes": 1
+  },
+  "pairs": [
+    {
+      "gap_px": 1,
+      "lost_px": 4,
+      "iou": 0.9956896551724138,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "pass",
+      "shallow_iou_995": "pass"
+    },
+    {
+      "gap_px": 2,
+      "lost_px": 8,
+      "iou": 0.9913793103448276,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 3,
+      "lost_px": 12,
+      "iou": 0.9870689655172413,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 4,
+      "lost_px": 16,
+      "iou": 0.9827586206896551,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 5,
+      "lost_px": 20,
+      "iou": 0.978448275862069,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 6,
+      "lost_px": 24,
+      "iou": 0.9741379310344828,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 7,
+      "lost_px": 28,
+      "iou": 0.9698275862068966,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 8,
+      "lost_px": 32,
+      "iou": 0.9655172413793104,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 9,
+      "lost_px": 36,
+      "iou": 0.9612068965517241,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 10,
+      "lost_px": 40,
+      "iou": 0.9568965517241379,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 11,
+      "lost_px": 44,
+      "iou": 0.9525862068965517,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "pass",
+      "shallow_decision": "pass",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 12,
+      "lost_px": 48,
+      "iou": 0.9482758620689655,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "review",
+      "shallow_decision": "review",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 13,
+      "lost_px": 52,
+      "iou": 0.9439655172413793,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "review",
+      "shallow_decision": "review",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 14,
+      "lost_px": 56,
+      "iou": 0.9396551724137931,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "review",
+      "shallow_decision": "review",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 15,
+      "lost_px": 60,
+      "iou": 0.9353448275862069,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "review",
+      "shallow_decision": "review",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    },
+    {
+      "gap_px": 16,
+      "lost_px": 64,
+      "iou": 0.9310344827586207,
+      "removal": 0.9166666666666666,
+      "open_topology": {
+        "components": 1,
+        "holes": 0
+      },
+      "shallow_topology": {
+        "components": 1,
+        "holes": 1
+      },
+      "open_decision": "review",
+      "shallow_decision": "review",
+      "open_iou_995": "review",
+      "shallow_iou_995": "review"
+    }
+  ],
+  "plans": [
+    {
+      "scan_range_mm": 3,
+      "overlap": 0.2,
+      "rows": 7,
+      "columns": 5,
+      "tiles": 35,
+      "raw_mono8_MiB": 212.742919921875
+    },
+    {
+      "scan_range_mm": 5,
+      "overlap": 0.2,
+      "rows": 11,
+      "columns": 8,
+      "tiles": 88,
+      "raw_mono8_MiB": 534.896484375
+    }
+  ],
+  "counts": {
+    "pairs": 16,
+    "open_passed": 11,
+    "same_decision": 16,
+    "open_passed_if_iou_995": 1
+  }
+}

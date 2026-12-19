@@ -1,0 +1,5 @@
+# Retain original byte hashes, including CRLF and the three archived final blank lines.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+probe_5952fa7.py.txt whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+现场取证表.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+触屏升级决策稿.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol

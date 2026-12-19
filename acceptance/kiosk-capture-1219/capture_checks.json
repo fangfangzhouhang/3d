@@ -1,0 +1,122 @@
+{
+  "checks": [
+    "手动和全屏验证 800",
+    "手动和全屏验证 1920"
+  ],
+  "sizes": [
+    {
+      "width": 800,
+      "n": "01-起点",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 800,
+      "n": "01a-手动粗调",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 800,
+      "n": "01f-步长",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 800,
+      "n": "01g-全屏",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 800,
+      "n": "01h-开组",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 800,
+      "n": "01i-数据采集",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 800,
+      "n": "01c-焦点",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 800,
+      "n": "02-扫描",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "01-起点",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "01a-手动粗调",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "01f-步长",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "01g-全屏",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "01h-开组",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "01i-数据采集",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "01c-焦点",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    },
+    {
+      "width": 1920,
+      "n": "02-扫描",
+      "rail": [],
+      "clipped": [],
+      "tiny": []
+    }
+  ],
+  "errors": [],
+  "network": []
+}

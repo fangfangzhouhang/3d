@@ -1,0 +1,34 @@
+{
+  "commit": "5952fa76a82c6f4b57af5668f66851782b508e64",
+  "source_sha256": {
+    "MicroCleaningVision/webui/six-step.js": "5e27d889f7a1f04906725a22bc50125c7b9aacd1ab8d0c11a054bcb3ae2df3b6",
+    "MicroCleaningVision/webui/pages.js": "ff3fec4773d522be1e897aa75e807267c0a5f27499aac54e4f5d812c8da1fdca",
+    "MicroCleaningVision/webui/components.js": "b12893b85f12f88ca8bbcfd3a64dfa550e726b8f9a57b5de624a4d27889448d4",
+    "MicroCleaningVision/webui/assets/home.webp": "dddde0a0bc555ca5d7381f3acf75f1f2a73e4aa997927a12251dbab89b1d7f2c",
+    "MicroCleaningVision/webui/tokens.css": "005ba3e52fc2e378603148dec570f5cd4345b6656aa00ccccc1cf2ae7b6a2966",
+    "MicroCleaningVision/webui/styles.css": "62ce98888680b3c212965a2228ea4384eae5d2069cb063e9467f376ba4d43682",
+    "MicroCleaningVision/webui/annotation.css": "fd15fe44f69df7b47b80921d09e1b37603835e93f36960412a55f2a0bf363208",
+    "MicroCleaningVision/webui/shape-geometry.js": "5aa8a8592e6633ddb704845d9a9f3b18e161728f2229cb97a3cbb867bec0de43",
+    "MicroCleaningVision/webui/motion.js": "8335e51f934fe58c24a9cdb8cf3b50abf85ec213df493447cd3ae0725be18720",
+    "MicroCleaningVision/webui/target-shapes.js": "5b40ac303ac94e4b1283502c826fa42ee62daf6a62f1a52b5ec05df23fe9a9fb",
+    "MicroCleaningVision/webui/annotation.js": "b2ea13381a607e3be3bd3bb81bc1933b3dbb1df2ba4318bc77d955a1a4cf4e7a",
+    "MicroCleaningVision/demo/xy_scale.py": "696ef1d4607d61ffd0d75b9fe77eecee692fb5c9148759e192f7c20517b24887",
+    "MicroCleaningVision/demo/xy_scan.py": "5f44b8d06c2b615cdcccd78816ff6f5b5120a76e2fc9ab9e40f740e5cb889ef4",
+    "MicroCleaningVision/microcleaning/control_system/planning/stage2_position.py": "ff6fe35832a5100aa798223b8877706614b49ab165accc96525a60106129f3ed",
+    "MicroCleaningVision/webui/manual-control.js": "ac155e3a0105c4ec4d5859ff726314893102d4817450de31f3dc3fd043170bd1",
+    "MicroCleaningVision/webui/dataset-capture-panel.js": "367d04932f0c03624f6e7777fe3d04a2eb513230c6b96ee4e3739ab5e772c66f",
+    "MicroCleaningVision/webui/light-controls.js": "26cb5c7fadb686820b5479e9c6a183ab448c00e39745a86280a69c4630bdbc84"
+  },
+  "nominal_parameters": {
+    "STEPS_PER_MM": 320.0,
+    "Z_STEPS_PER_MM": 1000.0,
+    "FIELD_WIDTH_MM": 0.881,
+    "FIELD_HEIGHT_MM": 0.589,
+    "Z_MIN_STEPS": 0,
+    "Z_MAX_STEPS": 20000
+  },
+  "standalone": true,
+  "review_commit": "055bd599a0c6953447c6c9efd2717fd24ca53b8e",
+  "controller": null,
+  "pump_installed": false
+}
