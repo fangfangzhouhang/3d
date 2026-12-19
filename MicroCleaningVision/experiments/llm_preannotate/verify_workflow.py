@@ -25,8 +25,7 @@ def fixture(archive):
         group = f"fixture-{i}"
         folder = archive / "dataset_inbox" / group / "uncured"
         folder.mkdir(parents=True)
-        (folder / "group.json").write_text(json.dumps(dict(group_id=group, category="未固化",
-            design_id="example", batch_id=group, part_id=group, resin_batch="simulated")), encoding="utf-8")
+        photos = []
         for j in range(2):
             image = Image.new("RGB", (320, 240), (207-i*2, 212-j, 213))
             draw = ImageDraw.Draw(image)
@@ -34,8 +33,13 @@ def fixture(archive):
             draw.rectangle((100,95,177,154), fill=(86,83,79))
             name = f"camera-20261219T1100{i}{j}Z-demo.png"
             image.save(folder / name)
+            photos.append(dict(file=name, sha256=sha256((folder / name).read_bytes()).hexdigest()))
             (folder / name).with_suffix(".json").write_text(json.dumps(dict(
                 source="camera", file=name, role="pre_develop")), encoding="utf-8")
+        (folder / "group.json").write_text(json.dumps(dict(
+            group_id=group, category="未固化", design_id="example", batch_id=group, part_id=group,
+            resin_batch="simulated", workbench=dict(submission_id=f"{i + 1:032x}", photos=photos))),
+            encoding="utf-8")
 
 
 def check(archive, use_sam):

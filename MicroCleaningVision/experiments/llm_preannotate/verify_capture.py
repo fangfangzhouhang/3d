@@ -1,4 +1,8 @@
-"""Isolated kiosk archiver -> actual studio HTTP -> durable receipt, no hardware or real data."""
+"""Product selection queue -> automatic review service -> matching kiosk acknowledgement.
+
+Only generated PNGs go through the camera input boundary under TemporaryDirectory.
+No real camera, serial port, machine config or Drive path is used.
+"""
 import argparse
 from hashlib import sha256
 from http.client import HTTPConnection
@@ -10,7 +14,6 @@ import sys
 from tempfile import TemporaryDirectory
 import threading
 import time
-from uuid import uuid4
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -42,60 +45,97 @@ def frame(index):
     return buf.getvalue()
 
 
-def publish(kiosk, root, share):
+def until(predicate, reason, seconds=12):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if predicate():
+            return
+        time.sleep(.04)
+    raise AssertionError(reason)
+
+
+def prepare(kiosk, root, share):
     sys.path.insert(0, str(kiosk.resolve(strict=True)))
     from demo.capture_store import CaptureStore
     from demo.dataset_capture import new_group, dataset_filename
 
-    group = new_group(dict(design_id="DEMO-5", batch_id="模拟采集", resin_batch="TEST",
-                           part_id="A17", category="未固化", notes="仅演练，未接相机"))
-    sender = CaptureStore(root / "触屏本机", archive_dir=share, retry_seconds=0.05)
+    def open_sender():
+        return CaptureStore(root / "触屏本机", archive_dir=share, retry_seconds=.08)
+
+    group = new_group(dict(design_id="DEMO-5", batch_id="合成联调", resin_batch="TEST",
+                           part_id="A17", category="未固化", notes="仅临时目录演练，未接相机"))
+    gid = group["group_id"]
+    sender = open_sender()
     all_frames = {i: frame(i) for i in range(1, 6)}
-    selected = (1, 3, 5)
-    photos = []
+    names, photos = {}, []
     try:
         local, _ = sender.open_dataset(group)
-        for i in selected:
-            name = dataset_filename(group, f"camera-20261219T08130{i}Z-{i:010d}.png")
-            sender.save_dataset_photo(local, all_frames[i], dict(
-                file=name, role="pre_develop", source="camera", notes=f"演练样本 {i:02d}"))
-            photos.append(dict(file=name, sha256=sha256(all_frames[i]).hexdigest()))
-        token = uuid4().hex
-        group["simulation_only"] = True
-        group["workbench"] = dict(submission_id=token, photos=photos)
+        for i, raw in all_frames.items():
+            name = names[i] = dataset_filename(group, f"camera-20261219T08130{i}Z-{i:010d}.png")
+            sender.save_dataset_photo(local, raw, dict(
+                file=name, role="pre_develop", source="camera",
+                captured_at=f"2026-12-19T08:13:0{i}+00:00", notes=f"演练样本 {i:02d}"))
+            if i in (1, 3, 5):
+                photos.append(dict(file=name, sha256=sha256(raw).hexdigest()))
         sender.close_dataset(local, group)
-        require(not share.exists() and sender.dataset_snapshot()["archive_pending"] == 1,
-                "offline group not retained")
-        share.mkdir()
-        published = share / "dataset_inbox" / group["group_id"] / "uncured"
-        deadline = time.monotonic() + 8
-        while not published.is_dir() and time.monotonic() < deadline:
-            time.sleep(0.05)
-        require(published.is_dir(), "group not published on reconnect")
-        require({p.name for p in published.glob("*.png")} == {p["file"] for p in photos},
-                "wrong selection published")
-        require(not list(share.glob("camera-*.png")), "flat image bypass")
-        require(not (share / "dataset_receipts").exists(), "premature receipt")
+        sender.selection_edit(gid, names[2], selected=False)
+        sender.selection_edit(gid, names[4], removed=True)
+        sender.selection_edit(gid, names[3], role="recheck", notes="演练样本 03 · 观察边缘")
+        require(sender.selection_list()["groups"][0]["state"] == "local", "closure was treated as send")
+        chosen = [p["file"] for p in photos]
+        first = sender.selection_send(gid, chosen)
+        token = first["submission_id"]
+        again = sender.selection_send(gid, chosen)
+        require(first["state"] == "queued" and again["submission_id"] == token, "double tap changed send")
+        require(not share.exists(), "created a substitute share while offline")
     finally:
         sender.close()
-    return group["group_id"], token, photos
+    return open_sender, local, all_frames, names, gid, token, photos
 
 
 def check(kiosk, root, screenshot=None):
     share = root / "模拟 MCV-Captures"
-    group, token, photos = publish(kiosk, root, share)
+    open_sender, local, frames, names, group, token, photos = prepare(kiosk, root, share)
     target = share / "dataset_receipts" / (token + ".json")
-    store = Store(share / "cured_uncured_v1", allow_simulated=True)
+    published = share / "dataset_inbox" / group / "uncured"
+    sender = open_sender()
+    try:
+        def remote_state():
+            [row] = sender.selection_list()["groups"]
+            require(row["submission_id"] == token, "restart lost submission")
+            return row["state"]
+        require(remote_state() == "queued" and not share.exists(), "premature success or no local queue")
+        share.mkdir()
+        until(lambda: remote_state() == "published", "restart did not resume publishing")
+        require(not target.exists(), "premature receipt")
+        require({p.name for p in published.glob("*.png")} == {p["file"] for p in photos}
+                and len(list(published.iterdir())) == 7, "wrong selection published")
+        require(not list(share.glob("camera-*.png")), "flat image bypass")
+        result = receive(root, share, group, token, target, photos, remote_state, screenshot)
+        for i, name in names.items():
+            require((local / name).read_bytes() == frames[i], "original camera bytes changed")
+    finally:
+        sender.close()
+    sender = open_sender()
+    try:
+        require(remote_state() == "received", "receipt not durable across kiosk restart")
+        require(sender.selection_retry(group)["state"] == "received", "completed send repeated")
+    finally:
+        sender.close()
+    return result
+
+
+def receive(root, share, group, token, target, photos, remote_state, screenshot):
+    store = Store(share / "cured_uncured_v1")
     studio = Studio(store, share, Pipeline(root / "cache"))
     service = ReviewServer(studio, "127.0.0.1", 0)
     thread = threading.Thread(target=service.serve_forever, args=(0.03,), daemon=True)
     thread.start()
 
-    def request(path, post=False):
+    def request(path):
         client = HTTPConnection("127.0.0.1", service.server_port, timeout=10)
         try:
-            client.request("POST" if post else "GET", "/api/" + path, body="{}" if post else None,
-                           headers={"Content-Type": "application/json", "X-CSRF": studio.access.csrf})
+            client.request("GET", "/api/" + path)
             response = client.getresponse()
             data = response.read()
             require(response.status == 200, "HTTP request failed")
@@ -107,10 +147,9 @@ def check(kiosk, root, screenshot=None):
         started = time.monotonic()
         watcher = threading.Thread(target=studio.watch, args=(60,), daemon=True)
         watcher.start()
-        while not target.is_file() and time.monotonic() - started < 12:
-            time.sleep(0.04)
+        until(lambda: remote_state() == "received", "kiosk never acknowledged studio receipt")
         delay = round(time.monotonic() - started, 3)
-        require(target.is_file(), "automatic scan did not acknowledge the group")
+        require(target.is_file() and request("receiver")["ready"], "automatic receiver not ready")
         report = request("state")["ingest"]
         require(report["added"] == 3 and not report["errors"], f"import failed {report}")
         previous = target.read_bytes()
@@ -118,6 +157,9 @@ def check(kiosk, root, screenshot=None):
         require(receipt["schema"] == "mcv-workbench-receipt-v1" and receipt["status"] == "received"
                 and receipt["group_id"] == group and receipt["submission_id"] == token
                 and receipt["count"] == 3 and receipt["photos"] == photos, "receipt mismatch")
+        [manifest] = (share / "dataset_inbox" / group / "uncured").glob("*group.json")
+        digest = json.loads(manifest.read_bytes())["workbench"]["metadata_sha256"]
+        require(receipt.get("metadata_sha256") == digest, "receipt lost operator metadata")
         rows = request("state")["items"]
         expected = {row["file"]: row["sha256"] for row in photos}
         require(len(rows) == 3 and {r["name"]: r["id"] for r in rows} == expected, "wrong samples")
@@ -126,9 +168,12 @@ def check(kiosk, root, screenshot=None):
                     and row["group"] == group and row["capture"]["part_id"] == "A17", "wrong review state")
             require(sha256(request("image/" + row["id"])).hexdigest() == row["id"], "HTTP image differs")
             require(request("image/" + row["id"] + "?thumb=1").startswith(b"\xff\xd8"), "missing thumbnail")
-        again = request("ingest", True)
-        require(again["added"] == 0 and again["skipped"] == 3 and not again["errors"]
-                and target.read_bytes() == previous, "retry changed the group")
+        require(any(r["capture"]["role"] == "recheck" and "观察边缘" in r["capture"]["notes"]
+                    for r in rows), "edited role/notes missing")
+        target.unlink()  # Fault injection into this disposable share, never a manual import.
+        until(target.is_file, "receiver did not restore a lost receipt automatically")
+        require(len(request("state")["items"]) == 3 and target.read_bytes() == previous,
+                "retry changed the group")
         if screenshot:
             require(not screenshot.exists(), "choose a new screenshot filename")
             subprocess.run(["node", str(Path(__file__).parent / "web/capture.contract.cjs"),
@@ -136,17 +181,22 @@ def check(kiosk, root, screenshot=None):
         return dict(status="PASS", evidence="synthetic_only", selected=[1, 3, 5], excluded=[2, 4],
                     offline_pending=1, auto_receive_seconds=delay, published=3, received=3, http_original_hashes_verified=3,
                     thumbnails=3, duplicates_after_retry=0, receipt_stable=True, human_verified=0,
+                    queued_restart=True, received_restart=True, kiosk_acknowledged=True,
+                    originals_intact=5, manual_imports=0, role_edit=True, restored_receipt=True,
+                    operator_metadata_bound=True,
                     real_camera=False, real_smb=False, browser_checked=bool(screenshot))
     finally:
         service.shutdown()
         service.server_close()
         studio.close()
+        watcher.join(4)
+        thread.join(2)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kiosk", type=Path, required=True,
-                        help="MicroCleaningVision directory from the 5952fa7 kiosk checkout")
+                        help="MicroCleaningVision directory from the official selection-enabled kiosk checkout")
     parser.add_argument("--screenshot", type=Path, help="new PNG path, enables browser assertions")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="mcv-capture-check-") as tmp:

@@ -63,9 +63,21 @@ def _encoded(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        _check(key not in result, "JSON 存在重复字段")
+        result[key] = value
+    return result
+
+
 def _read_json(path):
     _check(path.stat().st_size <= _MAX_INPUT, "JSON 文件过大")
-    obj = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_invalid_constant)
+    try:
+        obj = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_invalid_constant,
+                         object_pairs_hook=_unique_fields)
+    except (UnicodeError, RecursionError, json.JSONDecodeError) as exc:
+        raise ValueError("JSON 文件编码或结构错误") from exc
     _check(isinstance(obj, dict), "JSON 内容不是对象")
     return obj
 
@@ -103,12 +115,16 @@ def _read_photo(path):
     _safe(path)
     _check(path.is_file() and path.stat().st_size <= _MAX_BYTES, "原图文件无效或过大")
     raw = path.read_bytes()
-    with Image.open(io.BytesIO(raw)) as im:
-        _check(im.format == _FORMATS[path.suffix.lower()] and im.width * im.height <= _MAX_PIXELS
-               and getattr(im, "n_frames", 1) == 1, "原图尺寸或格式无效")
-        _check(im.getexif().get(274, 1) == 1, "原图有未归一化的旋转标记")
-        im.load()
-        return raw, im.width, im.height
+    try:
+        with Image.open(io.BytesIO(raw)) as im:
+            _check(im.format == _FORMATS[path.suffix.lower()] and im.width * im.height <= _MAX_PIXELS
+                   and getattr(im, "n_frames", 1) == 1, "原图尺寸或格式无效")
+            _check(im.getexif().get(274, 1) == 1, "原图有未归一化的旋转标记")
+            im.load()
+            return raw, im.width, im.height
+    except (OSError, Image.DecompressionBombError) as exc:
+        # The bytes were already read. Decoder failures here are not transient share locks.
+        raise ValueError("原图内容或尺寸无效") from exc
 
 
 def _source(path, source, material, group="", metadata=None):
@@ -139,20 +155,63 @@ def _selection(group, ticket, photos):
     ticket.update(schema=_RECEIPT_SCHEMA, submission_id=token, group_id=group["group_id"])
     _check("category" in group, "选片提交缺少样本分类")
     selected = request.get("photos")
-    _check(isinstance(selected, list) and selected and len(selected) == len(photos),
-           "选片数量与实际照片不一致")
+    _check(isinstance(selected, list) and selected, "选片清单为空或格式错误")
     by_name = {}
     for row in selected:
         _check(isinstance(row, dict) and isinstance(row.get("file"), str)
                and isinstance(row.get("sha256"), str) and re.fullmatch("[a-f0-9]{64}", row["sha256"]),
                "选片清单格式错误")
+        _check(row["file"] not in by_name and re.fullmatch(r"[^/\\:]+\.png", row["file"]),
+               "选片清单文件名无效或重复")
         by_name[row["file"]] = row["sha256"]
-    _check(set(by_name) == {p.name for p in photos} and len(set(by_name.values())) == len(photos),
+    actual = {p.name for p in photos}
+    _check(actual <= by_name.keys() and len(set(by_name.values())) == len(by_name),
            "选片文件不一致或有重复照片")
+    if actual != by_name.keys():
+        raise FileNotFoundError("选中的照片尚未到齐")
     ticket.update(photos=[dict(file=k, sha256=by_name[k]) for k in sorted(by_name)], count=len(photos))
+    if "metadata_sha256" in request:
+        digest = request["metadata_sha256"]
+        _check(isinstance(digest, str) and re.fullmatch("[a-f0-9]{64}", digest), "组登记摘要无效")
+        ticket["metadata_sha256"] = digest
+    return dict(group, workbench=_binding(ticket))
+
+
+def _binding(ticket):
     # A short binding per catalog entry avoids storing the whole list once per photo.
-    return dict(group, workbench=dict(submission_id=token, count=len(photos),
-                                      selection_sha256=_hash(_encoded(ticket["photos"]))))
+    result = dict(submission_id=ticket["submission_id"], count=ticket["count"],
+                  selection_sha256=_hash(_encoded(ticket["photos"])))
+    if "metadata_sha256" in ticket:
+        result["metadata_sha256"] = ticket["metadata_sha256"]
+    return result
+
+
+def _metadata_digest(group, records):
+    # Canonical v1 extension shared with the sender. Includes the final operator edits.
+    payload = dict(group={k: v for k, v in group.items() if k != "workbench"},
+                   sidecars=sorted(records, key=lambda r: r["file"]))
+    return _hash(json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+                            allow_nan=False).encode("utf-8"))
+
+
+def _confirmed(reply, ticket):
+    if not (reply.get("group_id") == ticket["group_id"]
+            and reply.get("submission_id") == ticket["submission_id"]
+            and reply.get("schema") == _RECEIPT_SCHEMA):
+        return False
+    if reply.get("status") == "rejected":
+        return isinstance(reply.get("reason"), str) and bool(reply["reason"].strip())
+    stamp = reply.get("received_at")
+    if not (isinstance(stamp, str) and re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?(?:Z|\+00:00)", stamp)):
+        return False
+    try:
+        datetime.fromisoformat(stamp)
+    except ValueError:
+        return False
+    return (reply.get("status") == "received" and reply.get("photos") == ticket["photos"]
+            and type(reply.get("count")) is int and reply["count"] == ticket["count"]
+            and reply.get("metadata_sha256") == ticket.get("metadata_sha256"))
 
 
 def _receipt_path(archive, ticket):
@@ -171,7 +230,12 @@ def _write_receipt(archive, reply):
     _atomic_write(path, _encoded(reply))
 
 
-def _group_files(directory, ticket, *, allow_simulated=False):
+def _simulated(record):
+    return (record.get("simulation_only") or record.get("original_source") == "mock"
+            or record.get("frame_kind") == "synthetic_preview" or record.get("source") == "mock")
+
+
+def _group_files(directory, ticket, *, allow_simulated=False, include_unselected=False):
     """Validate a complete, published capture group before staging any member."""
     _safe(directory)
     children = list(directory.iterdir())
@@ -181,32 +245,40 @@ def _group_files(directory, ticket, *, allow_simulated=False):
         children = list(_safe(children[0]).iterdir())
     _check(all(_safe(p).is_file() for p in children), "含异常子目录")
     manifests = [p for p in children if p.name == "group.json" or p.name.endswith("__group.json")]
-    _check(len(manifests) == 1, "组登记缺失或重复")
+    if not manifests:
+        raise FileNotFoundError("组登记尚未到达")
+    _check(len(manifests) == 1, "组登记重复")
     manifest = manifests[0]
     group = _read_json(manifest)
+    if "workbench" not in group and not include_unselected:
+        return []  # Historical closed groups are not evidence of a send decision.
     _check(group.get("group_id") == directory.name, "组登记与目录编号不一致")
     photos = sorted(p for p in children if p.suffix.lower() == ".png")
     group = _selection(group, ticket, photos)
-    _check(allow_simulated or not group.get("simulation_only"), "演练组禁止进入正式审核库")
+    _check(allow_simulated or not _simulated(group), "演练组禁止进入正式审核库")
     for field in ("design_id", "batch_id", "resin_batch"):
         _check(isinstance(group.get(field), str) and group[field].strip(), f"组登记缺少 {field}")
     _check(("category" not in group and subdir is None) or
            (subdir is not None and isinstance(group.get("category"), str)
             and _CATEGORIES.get(group["category"]) == subdir), "组分类与归档目录不一致")
     expected = {manifest, *photos, *(p.with_suffix(".json") for p in photos)}
-    _check(photos and set(children) == expected, "缺照片、配套记录或含多余文件")
+    _check(photos and set(children) <= expected, "缺照片或含多余文件")
+    if set(children) != expected:
+        raise FileNotFoundError("配套记录尚未到齐")
     material = {"uncured": "resin", "cured_standard": "standard"}.get(subdir, "unknown")
     files = []
     for path in photos:
         sidecar = _read_json(path.with_suffix(".json"))
-        _check(allow_simulated or not (sidecar.get("simulation_only") or sidecar.get("original_source") == "mock"
-                                       or sidecar.get("frame_kind") == "synthetic_preview"),
+        _check(allow_simulated or not _simulated(sidecar),
                "演练照片禁止进入正式审核库")
         _check(sidecar.get("file") == path.name and sidecar.get("source") == "camera" and
                re.search(r"(?:^|__)camera-[^/\\]+\.png$", path.name), "文件名不匹配或非相机来源")
         _check(isinstance(sidecar.get("role"), str) and sidecar["role"] in _ROLES,
                "照片角色无效")
         files.append((path, "inbox", material, directory.name, dict(group=group, sidecar=sidecar)))
+    if "metadata_sha256" in ticket:
+        _check(_metadata_digest(group, [spec[4]["sidecar"] for spec in files]) == ticket["metadata_sha256"],
+               "分类、组登记或照片资料与冻结选片不一致")
     return files
 
 
@@ -331,7 +403,8 @@ def _summary(entry):
     return row
 
 
-def _stage(path, source, material, group, metadata, catalog, raw_root, selected_hash=None):
+def _stage(path, source, material, group, metadata, catalog, raw_root, selected_hash=None,
+           *, force_verify=False):
     """Return a descriptor and a new cache binding or a verified cache hit."""
     key = "/".join((source, material, group, path.name))
     sig = _signature(path)
@@ -339,12 +412,13 @@ def _stage(path, source, material, group, metadata, catalog, raw_root, selected_
         sig.append(_hash(_encoded(metadata)))
     previous = catalog["cache"].get(key, {})
     known = catalog["images"].get(previous.get("id"))
-    if known and previous["signature"] == sig:
+    if not force_verify and known and previous["signature"] == sig:
         cached = raw_root / (known["id"] + Path(known["name"]).suffix.lower())
         if cached.is_file() and _signature(cached) == previous.get("stored"):
             return key, previous, known, True
     entry, raw = _source(path, source, material, group, metadata)
-    _check(_signature(path) == sig[:2], "原图在读取期间变化，稍后刷新")
+    if _signature(path) != sig[:2]:
+        raise OSError("原图在读取期间变化")
     digest = entry["id"]
     _check(selected_hash is None or selected_hash == digest, "原图与选片清单的哈希不匹配")
     old = catalog["images"].get(digest)
@@ -363,14 +437,19 @@ def _stage(path, source, material, group, metadata, catalog, raw_root, selected_
 class Store:
     """The local review server is the sole writer. Drive distributes read-only snapshots."""
 
-    def __init__(self, root: Path, *, allow_simulated=False):
+    def __init__(self, root: Path, *, allow_simulated=False, require_existing=False):
         self.root = _safe(Path(root))
+        self._require_existing = require_existing
         self._allow_simulated = allow_simulated
         self.raw = _safe(self.root / "raw")
         self.history = _safe(self.root / "history")
         self.catalog = _safe(self.root / "catalog.json")
         for directory in (self.root, self.raw, self.history):
-            directory.mkdir(parents=True, exist_ok=True)
+            if require_existing:
+                if not directory.is_dir() or not self.catalog.is_file():
+                    raise FileNotFoundError("原审核库尚未就绪")
+            else:
+                directory.mkdir(parents=True, exist_ok=True)
 
     @contextmanager
     def _write_guard(self):
@@ -393,6 +472,8 @@ class Store:
 
     def _read(self):
         if not self.catalog.exists():
+            if self._require_existing:
+                raise FileNotFoundError("原审核索引暂不可用")
             _check(not any(self.raw.iterdir()) and not any(self.history.iterdir()),
                    "数据仍在但索引缺失，请等待 Drive 恢复，禁止自动重建")
             return {"schema": _SCHEMA, "images": {}, "cache": {}}
@@ -428,7 +509,7 @@ class Store:
         _check(ext in _FORMATS, "原图格式错误")
         return _safe(_safe(self.raw) / (id + ext))
 
-    def ingest(self, archive: Path, legacy: Path | None = None):
+    def ingest(self, archive: Path, legacy: Path | None = None, *, include_unselected=False):
         """Never edits the inputs. Incomplete groups do not become visible in the catalog."""
         archive = _safe(Path(archive))
         stats = dict(added=0, skipped=0, errors=[])
@@ -455,20 +536,19 @@ class Store:
                 if files[0][1] == "inbox":
                     name, binding = files[0][3], files[0][4]["group"].get("workbench")
                     _check(name not in groups or groups[name] == binding, "组号已用于另一份选片，请核对原提交")
+                delivered = False
                 if ticket:
                     token = ticket["submission_id"]
                     _check(token not in owners or owners[token] == name, "提交号已绑定其他组")
                     path = _receipt_path(archive, ticket)
                     if path.is_file():
                         old = _read_json(path)
-                        _check(old.get("group_id") == name and old.get("submission_id") == token
-                               and old.get("schema") == _RECEIPT_SCHEMA
-                               and (old.get("status") == "rejected" or
-                                    (old.get("status") == "received" and old.get("photos") == ticket["photos"]
-                                     and old.get("count") == ticket["count"])), "已有回执与本次选片不匹配")
+                        _check(_confirmed(old, ticket), "已有回执缺字段或与本次选片不匹配，请核对原件")
+                        delivered = old.get("status") == "received" and token in owners
                     expected = {p["file"]: p["sha256"] for p in ticket["photos"]}
                 for spec in files:
-                    candidate = _stage(*spec, catalog, self.raw, expected[spec[0].name] if ticket else None)
+                    candidate = _stage(*spec, catalog, self.raw, expected[spec[0].name] if ticket else None,
+                                       force_verify=bool(ticket and not delivered))
                     key, cache, entry, skip = candidate
                     if ticket:
                         _check(expected[spec[0].name] == entry["id"] and entry["name"] == spec[0].name,
@@ -479,8 +559,9 @@ class Store:
                 if ticket:
                     owners[token] = name
                     groups[name] = binding
-                    replies.append(dict(ticket, status="received",
-                                        received_at=max(change[2]["imported_at"] for change in changes)))
+                    if not delivered:
+                        replies.append(dict(ticket, status="received",
+                                            received_at=max(change[2]["imported_at"] for change in changes)))
                 for key, cache, entry, skip in changes:
                     dirty |= catalog["cache"].get(key) != cache
                     catalog["images"][entry["id"]] = entry
@@ -490,10 +571,15 @@ class Store:
             def scan(path, spec=None):
                 ticket = {}
                 try:
-                    files = [spec] if spec else _group_files(path, ticket, allow_simulated=self._allow_simulated)
-                    admit(files, ticket)
-                except (OSError, ValueError, Image.DecompressionBombError) as exc:
-                    reason = str(exc) if isinstance(exc, ValueError) else "无法读取或验证采集文件"
+                    files = [spec] if spec else _group_files(
+                        path, ticket, allow_simulated=self._allow_simulated, include_unselected=include_unselected)
+                    if files:
+                        admit(files, ticket)
+                except OSError:
+                    stats["errors"].append(dict(name=path.name, reason="文件未齐或暂时无法读取，等待自动重试",
+                                                retry=True))
+                except ValueError as exc:
+                    reason = str(exc)
                     stats["errors"].append(dict(name=path.name, reason=reason))
                     if ticket and ticket["submission_id"] not in owners:
                         replies.append(dict(schema=_RECEIPT_SCHEMA, group_id=path.name,
@@ -511,15 +597,17 @@ class Store:
                             scan(path, (path, "legacy", material, "", None))
             if archive.is_dir():
                 inbox = _safe(archive / "dataset_inbox")
+                if inbox.exists() and not inbox.is_dir():
+                    raise ValueError("采集收件目录被文件占用，请核对共享根")
                 if inbox.is_dir():
                     for group in sorted(inbox.iterdir()):
                         if not group.name.startswith(".") and group.is_dir():
                             scan(group)
-                for path in sorted(archive.glob("camera-*.png")):
-                    # Flat files have no trustworthy part/group or material identity.
-                    scan(path, (path, "touch", "unknown", "", None))
+                if include_unselected:
+                    for path in sorted(archive.glob("camera-*.png")):
+                        scan(path, (path, "touch", "unknown", "", None))
             else:
-                stats["errors"].append(dict(name=archive.name, reason="归档目录不存在"))
+                stats["errors"].append(dict(name=archive.name, reason="归档目录暂时不可用", retry=True))
             if dirty:
                 self._publish(catalog)
             # The durable catalog is the commit point. A reply failure is repairable on the
@@ -527,17 +615,39 @@ class Store:
             if any(r["status"] == "received" for r in replies):
                 persisted = self._read()["images"]
                 for reply in replies:
-                    for photo in reply.get("photos", []):
+                    if reply["status"] != "received":
+                        continue
+                    binding = _binding(reply)
+                    records = []
+                    registration = None
+                    for photo in reply["photos"]:
                         saved = persisted.get(photo["sha256"], {})
                         _check(saved.get("group") == reply["group_id"] and saved.get("name") == photo["file"]
-                               and saved.get("source") == "inbox", "未能从已发布索引确认收件")
+                               and saved.get("source") == "inbox"
+                               and saved["metadata"]["group"].get("workbench") == binding,
+                               "未能从已发布索引确认收件")
+                        group = saved["metadata"]["group"]
+                        _check(registration is None or registration == group, "已存组登记不一致，暂停回执")
+                        registration = group
+                        records.append(saved["metadata"]["sidecar"])
+                    if "metadata_sha256" in binding:
+                        _check(_metadata_digest(registration, records) == binding["metadata_sha256"],
+                               "库内组登记或照片资料发生变化，暂停回执")
             for reply in replies:
                 if reply["status"] == "rejected" and reply["submission_id"] in owners:
                     continue
                 try:
+                    # Never use size/mtime as proof when issuing or restoring a receipt.
+                    for photo in reply.get("photos", []):
+                        digest = photo["sha256"]
+                        stored = _safe(_safe(self.raw) / (digest + ".png"))
+                        _check(_file_hash(stored) == digest, "库内原图校验失败，暂停回执")
                     _write_receipt(archive, reply)
-                except (OSError, ValueError):
-                    stats["errors"].append(dict(name=reply["group_id"], reason="回执写入失败，请核对共享目录后刷新"))
+                except ValueError as exc:
+                    stats["errors"].append(dict(name=reply["group_id"], reason=str(exc)))
+                except OSError:
+                    label = "已入库，回执待自动重试" if reply["status"] == "received" else "拒收通知待自动重试"
+                    stats["errors"].append(dict(name=reply["group_id"], reason=label, retry=True))
             stats["total"] = len(catalog["images"])
             return stats
 

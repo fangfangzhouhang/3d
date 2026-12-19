@@ -49,7 +49,7 @@ class StoreTests(unittest.TestCase):
         self.resin = write_photo(self.legacy / "树脂" / "img1.jpg", "red")
         self.plastic = write_photo(self.legacy / "塑料" / "img2.jpg", "blue")
         self.touch = write_photo(self.archive / "camera-1.png", "yellow")
-        self.initial = self.store.ingest(self.archive, self.legacy)
+        self.initial = self.store.ingest(self.archive, self.legacy, include_unselected=True)
 
     def version(self, key):
         entry = read(self.root / "catalog.json")["images"][key]
@@ -89,15 +89,15 @@ class StoreTests(unittest.TestCase):
                          (self.legacy / "树脂" / "img1.jpg").read_bytes())
         self.assertEqual(len(list((self.root / "raw").iterdir())), 3)
         with patch.object(store, "_read_photo", side_effect=AssertionError("unexpected decode")):
-            stats = self.store.ingest(self.archive, self.legacy)
+            stats = self.store.ingest(self.archive, self.legacy, include_unselected=True)
         self.assertEqual(stats, {"added": 0, "skipped": 3, "total": 3, "errors": []})
         self.assertEqual(self.store.detail(self.touch)["material"], "unknown")
         self.assertEqual(self.store.detail(self.resin)["status"], "pending")
         write_photo(self.legacy / "树脂" / "copy.jpg", "red")
-        self.assertEqual(self.store.ingest(self.archive, self.legacy)["total"], 3)
+        self.assertEqual(self.store.ingest(self.archive, self.legacy, include_unselected=True)["total"], 3)
         old = self.store.image_path(self.resin).read_bytes()
         write_photo(self.legacy / "树脂" / "img1.jpg", "green")
-        self.assertEqual(self.store.ingest(self.archive, self.legacy)["total"], 4)
+        self.assertEqual(self.store.ingest(self.archive, self.legacy, include_unselected=True)["total"], 4)
         self.assertEqual(self.store.image_path(self.resin).read_bytes(), old)
 
     def test_group_contract_flat_new_and_bad_groups(self):
@@ -116,7 +116,7 @@ class StoreTests(unittest.TestCase):
             dict(file=second.name, role="pre_develop", source="camera")))
         _, foreign = self.group("invalid", color="cyan")
         foreign.write_text(json.dumps(dict(file=foreign.stem + ".png", role="unknown", source="camera")))
-        stats = self.store.ingest(self.archive)
+        stats = self.store.ingest(self.archive, include_unselected=True)
         self.assertEqual(stats["added"], 3)
         self.assertEqual(len(stats["errors"]), 5)
         self.assertEqual(self.store.detail(resin)["group"], "g")

@@ -155,7 +155,7 @@ class ExportTests(unittest.TestCase):
 
     def test_nontraining_material_and_explicit_confirmation(self):
         key = self.frame(self.path / "camera-20261201T103512Z-x.png")
-        self.store.ingest(self.path)
+        self.store.ingest(self.path, include_unselected=True)
         self.store.save(key, 0, "approve", [BASE, TARGET], "reviewer", confirmed_material=True)
         self.assertEqual(yolo.export_dataset(self.store, dry_run=True)["eligible"], 1)
         db = read(self.store.catalog)

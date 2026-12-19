@@ -15,6 +15,7 @@ import threading
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from functools import lru_cache
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -120,35 +121,84 @@ class Studio:
         self.report = {}
         self.stopping = threading.Event()
         self.inbox_stamp = None
+        self.scanning = threading.Lock()
+        self.watch_seconds = 0
+        self.last_scan = None
+        self.last_tick = None
 
     def _inbox_stamp(self):
-        # An atomic group rename changes its parent directory. A periodic full
-        # sweep still catches in-place repairs and sync clients preserving mtime.
-        try:
-            return (self.archive / "dataset_inbox").stat(follow_symlinks=False).st_mtime_ns
-        except OSError:
-            return None
+        # Rename on publish and deletion of a receipt both change a parent mtime.
+        # Keep the pre-scan inbox stamp so a concurrent send cannot get lost.
+        def mark(path):
+            try:
+                return path.stat(follow_symlinks=False).st_mtime_ns
+            except OSError:
+                return None
+        return (mark(self.archive), mark(self.archive / "dataset_inbox"),
+                mark(self.archive / "dataset_receipts"))
+
+    def receiver(self):
+        with self.lock:
+            errors = self.report.get("errors", [])
+            watching = bool(self.watch_seconds)
+            ticking = watching and self.last_tick is not None and time.monotonic() - self.last_tick < 15
+            return dict(protocol="mcv-workbench-receipt-v1", selection_only=True,
+                        watch_active=watching, sweep_seconds=self.watch_seconds,
+                        production=self.archive == ARCHIVE and self.store.root == ARCHIVE / "cured_uncured_v1"
+                        and not self.store._allow_simulated,
+                        last_scan=self.last_scan, issues=len(errors),
+                        retrying=sum(bool(e.get("retry")) for e in errors),
+                        ready=bool(ticking and self.last_scan and "total" in self.report
+                                   and not self.report.get("unavailable")))
 
     def ingest(self, legacy=None):
-        with self.lock:
+        # Store has its own write guard. Leave state and the reader UI responsive
+        # during a slow scan. Only explicit offline migration can admit old photos.
+        with self.scanning:
             start = time.monotonic()
             observed = self._inbox_stamp()
-            self.report = self.store.ingest(self.archive, legacy)
-            self.inbox_stamp = observed
-            self.report["seconds"] = round(time.monotonic() - start, 3)
-            return self.report
+            if observed[0] is None:
+                raise OSError("采集目录未就绪")
+            report = self.store.ingest(self.archive, legacy, include_unselected=False)
+            finished = self._inbox_stamp()
+            report["seconds"] = round(time.monotonic() - start, 3)
+            with self.lock:
+                self.inbox_stamp = (finished[0], observed[1], finished[2])
+                if finished[0] is None:
+                    report["unavailable"] = True
+                else:
+                    self.last_scan = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                self.report = report
+            return report
+
+    def auto_scan(self):
+        try:
+            return self.ingest()
+        except Exception as exc:
+            reason = "采集目录或审核库暂时不可用，等待自动重试" if isinstance(exc, OSError) else message(exc)
+            with self.lock:
+                self.report = dict(unavailable=True, errors=[dict(name="自动收件", reason=reason, retry=True)])
+                return self.report
 
     def watch(self, interval):
-        deadline = time.monotonic() + interval
-        while not self.stopping.wait(min(3, interval)):
-            try:
+        with self.lock:
+            self.watch_seconds = interval
+            self.last_tick = time.monotonic()
+        deadline = time.monotonic() + (min(6, interval) if self.receiver()["retrying"] else interval)
+        try:
+            while not self.stopping.wait(min(3, interval)):
+                with self.lock:
+                    self.last_tick = time.monotonic()
                 if time.monotonic() < deadline and self._inbox_stamp() == self.inbox_stamp:
                     continue
-                self.ingest()
-                deadline = time.monotonic() + interval
-            except Exception as exc:
+                report = self.auto_scan()
+                retry = any(e.get("retry") for e in report["errors"])
+                deadline = time.monotonic() + (min(6, interval) if retry else interval)
                 with self.lock:
-                    self.report = {"errors": [{"name": "采集目录", "reason": message(exc)}]}
+                    self.last_tick = time.monotonic()
+        finally:
+            with self.lock:
+                self.watch_seconds = 0
 
     def state(self, local, csrf):
         with self.lock:
@@ -163,6 +213,7 @@ class Studio:
                                        row["name"]))
             return dict(items=rows, jobs=[dict(j) for j in self.jobs.values()],
                         capabilities=caps, storage="Google Drive · 大创数据库", ingest=self.report,
+                        receiver=self.receiver(),
                         remote_url=self.access.remote_url if local else "", local=local, csrf=csrf)
 
     def queue(self, ids, mode, local):
@@ -367,6 +418,8 @@ class Handler(BaseHTTPRequestHandler):
         if not csrf and not login:
             return self.send_data(401, {"error": "请先在游戏本生成配对码"})
         if not post:
+            if local and path == "/api/receiver":
+                return self.send_data(200, studio.receiver())
             if path == "/api/state":
                 return self.send_data(200, studio.state(local, csrf))
             match = re.fullmatch("/api/(item|image)/([0-9a-f]{64})", path)
@@ -431,6 +484,26 @@ def private_address():
     return ip
 
 
+def open_store(archive, watch):
+    # Do not create a replacement Google Drive tree at logon before sync mounts.
+    # This machine already has a review catalog. Fresh disposable test roots are
+    # allowed only with a separate --archive.
+    root = archive / "cured_uncured_v1"
+    waiting = False
+    while True:
+        try:
+            if not archive.is_dir() or (archive == ARCHIVE and not (root / "catalog.json").is_file()):
+                raise FileNotFoundError("待挂载的采集目录或已有审核库不可用")
+            return Store(root, require_existing=archive == ARCHIVE)
+        except OSError:
+            if not watch:
+                raise
+            if not waiting:
+                print("等待采集目录与原审核库就绪，每 5 秒重试。请核对 Drive 和已有索引。", flush=True)
+                waiting = True
+            time.sleep(5)
+
+
 def main():
     parser = argparse.ArgumentParser(description="微觅显微审核工作台")
     parser.add_argument("--archive", type=Path, default=ARCHIVE)
@@ -440,11 +513,12 @@ def main():
     parser.add_argument("--port", type=int, default=8768)
     parser.add_argument("--watch", type=int, default=60)
     args = parser.parse_args()
-    if not args.archive.is_dir():
-        parser.error("采集目录不存在，请核对 Drive 盘符")
+    if args.watch < 0:
+        parser.error("--watch 须为非负秒数")
+    args.archive = args.archive.absolute()
     from pipeline import Pipeline
     cache = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "MicroCleaningVision/review-cache"
-    store = Store(args.archive / "cured_uncured_v1")
+    store = open_store(args.archive, args.watch)
     studio = Studio(store, args.archive, Pipeline(cache), args.allow_llm)
     local = ReviewServer(studio, "127.0.0.1", args.port)
     remote = None
@@ -455,8 +529,8 @@ def main():
             studio.access.remote_url = f"http://{address}:{args.port}"
         except (OSError, ValueError, subprocess.SubprocessError):
             print("专网不可用，仅开放本地审核。", flush=True)
-    report = studio.ingest(args.legacy)
-    print(f"已登记 {report['total']} 张，异常 {len(report['errors'])} 项", flush=True)
+    report = studio.ingest(args.legacy) if args.legacy or not args.watch else studio.auto_scan()
+    print(f"已登记 {report.get('total', '未知')} 张，异常 {len(report['errors'])} 项", flush=True)
     if remote:
         threading.Thread(target=remote.serve_forever, daemon=True).start()
     if args.watch > 0:

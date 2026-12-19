@@ -273,17 +273,24 @@ function renderDeliveries(){
  const source=$('source').value,current=source.startsWith('group:');
  const group=current?deliveries.get(source.slice(6)):deliveries.values().next().value;
  const strip=$('delivery'),issues=state.ingest?.errors||[];
- strip.hidden=!group&&source!=='inbox';
+ const receiver=state.receiver;
+ const watch=receiver?(receiver.watch_active?(receiver.ready?'自动收件中':'收件暂不可用，正在重试'):'自动收件未开启'):'';
+ const last=receiver?.last_scan?(' · 上次检查 '+arrivalTime(receiver.last_scan)):'';
+ strip.hidden=!group&&source!=='inbox'&&!issues.length&&(!receiver||receiver.ready);
+ $('deliveryErrors').replaceChildren(...issues.map(issue=>el('div','',issue.name+' · '+issue.reason)));
  $('deliveryErrors').hidden=!issues.length;
- $('deliveryErrors').textContent=issues.length?'有 '+issues.length+' 项采集异常 · '+issues[0].name+' · '+issues[0].reason:'';
  $('deliveryStack').replaceChildren();
  $('onlyDelivery').hidden=!group;
- $('deliveryTitle').textContent=group?('触屏收件 · '+(current?'本组':'最新')+' '+group.rows.length+' 张'):'触屏收件';
+ const title=group?('触屏收件 · '+(current?'本组':'最新')+' '+group.rows.length+' 张'):'触屏收件';
+ $('deliveryTitle').textContent=title+(watch?' · '+watch:'');
+ $('deliveryTitle').title=watch+last;
  if(!group){
-  $('deliveryNote').textContent='等待采集端发送选中的照片';$('deliveryNote').title='';$('onlyDelivery').onclick=null;return;
+  $('deliveryNote').textContent=receiver&&!receiver.watch_active?'请在游戏本启动自动收件':'等待触屏发送选中的照片'+last;
+  $('deliveryNote').title='';$('onlyDelivery').onclick=null;return;
  }
  const meta=group.rows[0].capture;
- const note=[meta?.simulation_only?'隔离演练':null,meta?.design_id,meta?.batch_id,meta?.part_id,'#'+group.name.slice(-6),arrivalTime(group.time)+' 收到'].filter(Boolean).join(' · ');
+ const pending=issues.some(issue=>issue.name===group.name&&issue.reason.includes('回执'));
+ const note=[pending?'回执待核对':null,meta?.simulation_only?'隔离演练':null,meta?.design_id,meta?.batch_id,meta?.part_id,'#'+group.name.slice(-6),arrivalTime(group.time)+' 入库'].filter(Boolean).join(' · ');
  $('deliveryNote').textContent=note;$('deliveryNote').title=group.name;
  for(const row of group.rows.slice(0,3)){
   const thumb=el('img');thumb.alt='';thumb.src=pathFor(row.id)+'?thumb=1';$('deliveryStack').append(thumb);
@@ -359,7 +366,7 @@ function queue(render=true){
   const tag=row.querySelector('em');tag.textContent=statuses[stage]||stage;tag.dataset.status=stage;
   fragment.append(row);
  });
- if(!shown.length)fragment.append(el('p','message',source==='inbox'&&!deliveries.size?'尚未收到采集组。旧版单张拍照请在「触摸屏」中查看。':state.items.length?'没有匹配的样本，请调整筛选。':'队列为空，请刷新采集。'));
+ if(!shown.length)fragment.append(el('p','message',source==='inbox'&&!deliveries.size?'尚未收到采集组。旧版单张拍照请在「触摸屏」中查看。':state.items.length?'没有匹配的样本，请调整筛选。':'队列为空，等待触屏发送照片。'));
  list.replaceChildren(fragment);list.scrollTop=scroll;
  if(focused&&$('queuePanel').open)existing.get(focused)?.focus({preventScroll:true});
 }
@@ -388,8 +395,11 @@ async function refresh(force=false){
   if(reviewLink&&next.items.some(r=>r.has_report&&r.status==='draft')){
    $('source').value='resin';$('state').value='draft';
   }
-  $('connect').className='status ok';$('connect').textContent=state.local?'本机在线':'远程在线';
-  const changedList=force||openInbox||JSON.stringify(old.ingest?.errors)!==JSON.stringify(next.ingest?.errors)||JSON.stringify(old.items)!==JSON.stringify(next.items)||JSON.stringify(old.jobs)!==JSON.stringify(next.jobs);
+  const offline=state.receiver&&!state.receiver.ready;
+  $('connect').className=offline?'status error':'status ok';
+  $('connect').textContent=offline?'收件暂停':state.local?'本机在线':'远程在线';
+  $('connect').title=state.receiver?(state.receiver.watch_active?'自动收件 · 上次检查 '+(arrivalTime(state.receiver.last_scan)||'等待扫描'):'自动收件未开启'):'审核服务连接状态';
+  const changedList=force||openInbox||JSON.stringify(old.receiver)!==JSON.stringify(next.receiver)||JSON.stringify(old.ingest?.errors)!==JSON.stringify(next.ingest?.errors)||JSON.stringify(old.items)!==JSON.stringify(next.items)||JSON.stringify(old.jobs)!==JSON.stringify(next.jobs);
   if(changedList){
    const prior=deliveries;indexDeliveries();
    if(openInbox)$('source').value='inbox';
@@ -403,7 +413,7 @@ async function refresh(force=false){
   if(!loading&&!busy&&!$('modal').open&&!$('queuePanel').open){
    if(!item&&!activeId&&!shown.length){
     $('emptyTitle').textContent=state.items.length?'暂无匹配样本':'采集队列为空';
-    $('emptyNote').textContent=state.items.length?'更换筛选条件后再试。':'发布采集组后，点击「刷新采集」。';
+    $('emptyNote').textContent=state.items.length?'更换筛选条件后再试。':'在触屏上选好照片并发送，工作台将自动接收。';
    }
    if(!item&&!activeId&&shown.length){
     const chosen=reviewLink&&state.items.filter(r=>r.has_report)[Number(reviewLink)-1];
@@ -416,6 +426,7 @@ async function refresh(force=false){
   }
  }catch(e){
   $('connect').textContent='已断开';$('connect').className='status error';
+  if(state.receiver){state.receiver.ready=false;$('deliveryTitle').textContent='收件状态未知 · 正在重连';}
   if(!item&&!authRequired){$('emptyTitle').textContent='无法读取队列';$('emptyNote').textContent=e.message;}
   if(force&&!authRequired)alertBar(e.message,true);
  }finally{refreshing=false;}

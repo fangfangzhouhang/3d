@@ -142,10 +142,15 @@ const {chromium}=require('playwright');
    body.items.push(...[1,2,3,4].map((n)=>({...item,source:'inbox',id:String(n).repeat(64),status:'pending',
     name:'camera-20261219T08130'+n+'Z.png',group:n===1?'grp-A-01':'grp-A-010',imported_at:'2026-12-19T08:13:0'+n+'Z',
     capture:{batch_id:n===1?'早批':'本次测试',part_id:'打印件-7',role:'pre_develop',notes:'注意沟槽'}})));
+   body.receiver={watch_active:true,ready:true,last_scan:'2026-12-19T08:13:06Z'};
+   body.ingest={errors:[{name:'grp-A-010',reason:'已入库，回执待自动重试'},{name:'grp-X',reason:'文件未齐'}]};
    await page.goto('http://localhost:9988/?inbox=1');
    await page.locator('#deliveryTitle').filter({hasText:'最新 3 张'}).waitFor({timeout:5000});
    assert.equal(await page.locator('#queue button').count(),4);
    assert.equal(await page.locator('#deliveryStack img').count(),3);
+   assert.match(await page.locator('#deliveryTitle').innerText(),/自动收件中/);
+   assert.match(await page.locator('#deliveryErrors').innerText(),/文件未齐/);
+   assert.match(await page.locator('#deliveryNote').innerText(),/回执待核对/);
    assert.ok(await page.locator('.library').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    await click('onlyDelivery');
    assert.equal(await page.locator('#queue button').count(),3);

@@ -91,7 +91,8 @@ class ReceiptTests(unittest.TestCase):
         data = read_json(self.manifest)
         del data["workbench"]
         write_json(self.manifest, data)
-        self.assertEqual(self.store.ingest(self.archive)["added"], 3)
+        self.assertEqual(self.store.ingest(self.archive)["added"], 0)
+        self.assertEqual(self.store.ingest(self.archive, include_unselected=True)["added"], 3)
         self.assertEqual(list(self.receipts.glob("*.json")), [])
 
     def test_another_group_cannot_claim_the_same_submission(self):
