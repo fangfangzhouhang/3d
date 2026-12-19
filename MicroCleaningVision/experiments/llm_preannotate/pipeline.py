@@ -137,7 +137,7 @@ def local_proposals(image):
                min(image.height - 1, math.ceil((b + margin + 1) * sy) - 1)]
         point = [int((u + .5) * sx), int((v + .5) * sy)]
         ranked.append((float(dark[v, u]) * math.sqrt(n), {"cls": 1, "box": box, "point": point}))
-    return [p for _, p in sorted(ranked, key=lambda item: -item[0])[:4]]
+    return [p for _, p in sorted(ranked, key=lambda item: -item[0])]
 
 
 def _png(mask):
@@ -276,7 +276,7 @@ class Pipeline:
         meta["mode"] = mode
         if mode == "local":
             proposals = local_proposals(image)
-            meta["heuristic_version"] = "local-dark-v1"
+            meta["heuristic_version"] = "local-dark-v1.1"
             meta["warnings"].append("暗区可能是沟槽或阴影，请逐团核对类别与边界。")
         else:
             with self.lock:
