@@ -1,0 +1,44 @@
+/* Keep both paths inside the original monochrome cover. */
+.home-paths{display:flex;align-items:center;gap:clamp(10px,1.1vw,24px);margin:clamp(22px,5vh,68px) 0 0}
+.home-paths .btn{margin:0;min-height:clamp(56px,7.4vh,88px);display:inline-flex;align-items:center;justify-content:center;gap:.72em;min-width:0;padding:.8em 1.25em;font-size:clamp(16px,1.31vw,30px);font-family:var(--font-serif);white-space:nowrap}
+.home-paths .btn::before{content:"";display:block;width:1em;height:1em;border:1.5px solid currentColor;box-sizing:border-box}
+.home-start::before{transform:scale(.78) rotate(45deg);box-shadow:3px 3px 0 -1px var(--paper),4px 4px 0 -1px currentColor}
+.home-paths .home-capture{align-self:stretch}
+.home-capture::before{border-radius:24%;background:radial-gradient(circle at center,transparent 30%,currentColor 31% 42%,transparent 43%)}
+.home-status{display:flex;align-items:center;gap:1em;margin-top:1.25em;color:var(--muted);font-size:clamp(13px,1vw,22px);font-family:var(--font-serif)}
+.home-status span+span{border-inline-start:1px solid var(--line);padding-left:1em}
+.capture-heading{font-family:var(--font-serif);font-size:var(--type-label);margin-right:auto;white-space:nowrap}
+.capture-view .page-head h1{margin-right:auto}
+.capture-view .capture-connect[hidden],.capture-view .capture-status:empty{display:none}
+.capture-view .live-actions .btn{min-width:0}
+.capture-view .live-actions .capture-status{white-space:normal;text-align:center}
+mcv-shell:has(#network .offline) #toast .toast{bottom:clamp(74px,12vh,120px)}
+mcv-shell:has(.capture-view) #network .offline{max-width:calc(100vw - 1rem);font-size:var(--small);line-height:1.35}
+.home .caption{background:rgba(8,8,8,.72);border-radius:4px;padding:.25em .55em}
+.live-locked{display:block;pointer-events:none;font-size:clamp(12px,.9vw,18px);font-weight:400;color:var(--muted);white-space:nowrap}
+.work-brightness{display:flex;gap:.65em;align-items:center;min-height:44px;white-space:nowrap}
+.work-brightness input{flex:1;min-width:48px;min-height:44px;accent-color:var(--paper);touch-action:pan-y}
+.work-brightness output{font-variant-numeric:tabular-nums;min-width:4ch}
+.stage .focus-full{position:absolute;right:var(--gap);bottom:var(--gap);z-index:4;min-height:44px;background:var(--card);color:var(--paper)}
+@media (min-width:720px) and (orientation:landscape){
+  .live-view.capture-view:has(mcv-dataset-capture-panel:not([hidden])){
+    grid-template-columns:minmax(0,1fr) clamp(328px,38vw,580px);
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+  .capture-view .page-head{grid-column:1/-1;flex-wrap:nowrap}
+  .capture-view .live-frame{grid-area:2/1;min-height:0}
+  .capture-view mcv-dataset-capture-panel{grid-area:2/2/4/3;overflow:auto;min-height:0;padding:0}
+  .live-view.capture-view:has(mcv-dataset-capture-panel:not([hidden])) .live-controls{grid-area:3/1;grid-template-columns:minmax(0,1fr) auto}
+  .capture-view .live-actions{flex-direction:column;max-width:11em;gap:4px}
+  .capture-view .live-actions .btn{width:100%;white-space:nowrap}
+}
+@media (max-height:620px) and (orientation:landscape){
+  .capture-view .live-light{padding:4px 8px}
+  .capture-view .live-light-controls{gap:6px}
+  .capture-view .light-switch,.capture-view .live-actions .btn{min-width:44px;min-height:44px;padding:5px 9px}
+  .capture-view .live-actions{max-width:9em}
+  .capture-view .capture-status{overflow-wrap:anywhere;line-height:1.15;font-size:12px}
+  .capture-view .light-status:empty,.capture-view .capture-status:empty{display:none}
+  .capture-view .live-light-controls h2{font-size:15px}
+}
+@media(max-width:480px){.home-paths .btn{padding:.8em;gap:.5em}}

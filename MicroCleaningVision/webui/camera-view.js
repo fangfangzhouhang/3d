@@ -18,7 +18,8 @@ export function cameraPreview(state) {
     if (!state.camera || !live?.src || live.source !== (state.mode === 'real' ? 'camera' : 'mock')) return null;
     return {...live, label:sourceLabels[live.source]};
   }
-  if (!state?.camera || !state.frame || state.panorama || !previewPhases.has(state.phase)) return null;
+  if (!state?.camera || !state.frame || state.panorama || !previewPhases.has(state.phase)
+      || (state.mode === 'real' && state.capture_frame_stale)) return null;
   const source = state.evidence === 'camera' ? 'camera' : state.mode === 'real' ? 'fallback' : 'mock';
   return { src: state.frame, source, label: sourceLabels[source] };
 }
@@ -36,6 +37,8 @@ export function cameraStatus(state, online) {
 }
 
 function displayFrame(state, { workflow, online }) {
+  if (state.mode === 'real' && !state.panorama && (!online ||
+      (state.capture_frame_stale && state.phase !== 'scanning'))) return null;
   const preview = cameraPreview(state);
   // Never relabel the prior preview, a substitute or a panorama as the live scan.
   if (!workflow || state.phase === 'scanning') return online ? preview : null;

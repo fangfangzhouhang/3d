@@ -40,9 +40,10 @@ def test_open_capture_close_and_publish_one_category(tmp_path, category, archive
         directory, fallback = store.open_dataset(group)
         assert not fallback
         assert directory == local / "dataset_inbox" / group["group_id"]
-        filename = dataset_filename(group, B1_PHOTO)
-        assert filename.encode("utf-8") == (prefix + B1_PHOTO).encode("utf-8")
-        metadata = {"file": filename, "role": "pre_develop", "source": "mock"}
+        source_file = B1_PHOTO.replace("mock-", "camera-")
+        filename = dataset_filename(group, source_file)
+        assert filename.encode("utf-8") == (prefix + source_file).encode("utf-8")
+        metadata = {"file": filename, "role": "pre_develop", "source": "camera"}
         assert store.save_dataset_photo(directory, PNG, metadata) == directory / filename
         destination = archive / "dataset_inbox" / group["group_id"]
         wait_for(lambda: store.dataset_snapshot()["archive_ready"])
@@ -52,21 +53,28 @@ def test_open_capture_close_and_publish_one_category(tmp_path, category, archive
         finished = complete_group(group, {"notes": "offline fixture"})
         store.close_dataset(directory, finished)
         categorized = destination / archive_class
-        wait_for(lambda: categorized.is_dir() and not store.dataset_snapshot()["archive_pending"])
+        assert not destination.exists()
+        assert not store.dataset_snapshot()["archive_pending"]
+        store.selection_send(group["group_id"], [filename])
+        wait_for(lambda: store.selection_list()["groups"][0]["state"] == "published")
         assert set(destination.iterdir()) == {categorized}
         sidecar_name = filename.removesuffix(".png") + ".json"
         manifest_name = prefix + "group.json"
         assert set(path.name for path in directory.iterdir()) == {filename, sidecar_name, manifest_name}
-        assert _hashes(directory) == _hashes(categorized)
+        assert set(_hashes(directory)) == set(_hashes(categorized))
+        assert (directory / filename).read_bytes() == (categorized / filename).read_bytes() == PNG
         assert json.loads((categorized / sidecar_name).read_text(encoding="utf-8")) == metadata
-        assert json.loads((categorized / manifest_name).read_text(encoding="utf-8")) == finished
+        published = json.loads((categorized / manifest_name).read_text(encoding="utf-8"))
+        submission = published.pop("workbench")
+        assert submission["photos"] == [dict(file=filename, sha256=sha256(PNG).hexdigest())]
+        assert published == finished
         assert finished["category"] == category
         assert store.recover_open_dataset() == (None, None)
     finally:
         store.close()
 
 
-def test_closed_group_recovers_after_archive_outage_and_preserves_category(tmp_path):
+def test_unsubmitted_group_is_preserved_locally_on_restart_after_archive_outage(tmp_path):
     local = tmp_path / "local"
     archive = tmp_path / "archive"
     group = new_group({**REGISTRATION, "category": "未固化", "device": "MV02"})
@@ -76,7 +84,7 @@ def test_closed_group_recovers_after_archive_outage_and_preserves_category(tmp_p
         directory, _ = store.open_dataset(group)
         store.save_dataset_photo(directory, PNG, {"file": filename, "role": "golden_clean"})
         store.close_dataset(directory, group)
-        assert store.dataset_snapshot()["archive_pending"] == 1
+        assert store.dataset_snapshot()["archive_pending"] == 0
         before = _hashes(directory)
     finally:
         store.close()
@@ -85,13 +93,16 @@ def test_closed_group_recovers_after_archive_outage_and_preserves_category(tmp_p
     restarted = CaptureStore(local, archive_dir=archive, retry_seconds=0.025)
     try:
         destination = archive / "dataset_inbox" / group["group_id"] / "uncured"
-        wait_for(lambda: destination.is_dir() and not restarted.dataset_snapshot()["archive_pending"])
-        assert _hashes(destination) == before == _hashes(directory)
+        wait_for(lambda: restarted.dataset_snapshot()["archive_ready"])
+        assert not destination.exists()
+        assert before == _hashes(directory)
+        restored = restarted.selection_list()["groups"][0]
+        assert restored["state"] == "local" and restored["category"] == "未固化"
     finally:
         restarted.close()
 
 
-def test_historic_b1_group_keeps_flat_archive_and_original_names(tmp_path):
+def test_historic_b1_group_keeps_original_names_without_automatic_archiving(tmp_path):
     archive = tmp_path / "archive"
     archive.mkdir()
     legacy = {**REGISTRATION, "group_id": "grp-20261202-P99-1234", "part_id": "P99",
@@ -105,9 +116,10 @@ def test_historic_b1_group_keeps_flat_archive_and_original_names(tmp_path):
         finished = complete_group(legacy, {"device": "Historical B1 permits a late device description"})
         store.close_dataset(directory, finished)
         destination = archive / "dataset_inbox" / legacy["group_id"]
-        wait_for(lambda: destination.is_dir() and not store.dataset_snapshot()["archive_pending"])
-        assert _hashes(directory) == _hashes(destination)
-        archived = json.loads((destination / "group.json").read_text(encoding="utf-8"))
+        wait_for(lambda: store.dataset_snapshot()["archive_ready"])
+        assert not destination.exists()
+        assert store.selection_list()["groups"][0]["photos"][0]["file"] == B1_PHOTO
+        archived = json.loads((directory / "group.json").read_text(encoding="utf-8"))
         assert archived == finished
         assert "category" not in archived
     finally:

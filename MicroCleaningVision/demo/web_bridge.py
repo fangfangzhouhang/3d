@@ -19,6 +19,7 @@ import threading
 import time
 from collections import OrderedDict
 from contextlib import nullcontext
+from hashlib import sha256
 from datetime import datetime
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -36,6 +37,7 @@ from demo.focus_observation import FocusFrames, activity, low_confidence_message
 from demo.run_package import DatasetError, RunPackageStore, export_image
 from demo.workflow_archive import WorkflowArchive, scan_inventory
 from tools.kiosk.config import load_config
+from tools.kiosk.local_volume import require_local_volume
 
 VERSION = "mcv-web-v1"
 GUIDE_TOPICS = frozenset(("1", "2", "3", "4", "5", "6", "xy"))
@@ -130,6 +132,11 @@ class Bridge(CalibrationWizard):
                  light_serial_factory=None, target_provider=None):
         if mode not in ("mock", "real"):
             raise IntentError("MODE_NOT_ALLOWED", "仅支持 Mock 和显式配置串口的 Real 点动", 403)
+        # Validate the volume before resolve, directory creation or any board polling.
+        try:
+            require_local_volume(output_root)
+        except ValueError as exc:
+            raise IntentError("LOCAL_OUTPUT_REQUIRED", str(exc), 400) from exc
         self.config_path = Path(config_path or DEFAULT_CONFIG)
         real_config = None
         if mode == "real":
@@ -262,6 +269,7 @@ class Bridge(CalibrationWizard):
         self._z_polling = False
         self._camera_provider = None
         self._camera_publisher = None
+        self._preview_deadline = None
         self._camera_settings = dict(sdk_dir=cfg.get("camera_sdk_dir"),
             exposure_us=cfg.get("camera_exposure_us", 20000), gain=cfg.get("camera_gain"))
         try:
@@ -292,7 +300,7 @@ class Bridge(CalibrationWizard):
         self.light_controller = LightController(light_port, cfg.get("light_baud", 38400),
             cfg.get("light_default_percent", 50), mock=mode == "mock",
             serial_factory=light_serial_factory, on_change=self._publish)
-        default_capture_dir = self.root / "camera-captures"
+        default_capture_dir = self.root / ("camera-captures" if mode == "real" else "mock-camera-captures")
         capture_paths = {}
         for key in ("capture_dir", "archive_dir"):
             value = cfg.get(key)
@@ -300,6 +308,9 @@ class Bridge(CalibrationWizard):
             capture_paths[key] = candidate if candidate is not None and candidate.is_absolute() else None
             if value is not None and capture_paths[key] is None:
                 self._log(f"存证配置 {key} 不是有效绝对路径，已忽略")
+        # Mock sessions never mount a configured production library or resume its queue.
+        if mode == "mock":
+            capture_paths = {"capture_dir": None, "archive_dir": None}
         self.capture_store = CaptureStore(default_capture_dir, **capture_paths,
             on_change=self._publish, export=export_image)
         archive_setting = "run_archive_dir" if mode == "real" else "mock_run_archive_dir"
@@ -1332,6 +1343,10 @@ class Bridge(CalibrationWizard):
         with self.lock:
             previous = self._camera_provider
             self._camera_provider = None
+            self._preview_deadline = None
+            if self._preview_active():
+                self.state.update(frame=None, focus=None, capture_frame_stale=True)
+                self._publish()
         if previous is not None:
             previous.close()
             owner = getattr(previous, "_worker", None)
@@ -1396,6 +1411,14 @@ class Bridge(CalibrationWizard):
             key = image if image is not None else fallback
             error = provider.error if source == "mock" else None
             if key is last_image and has_frame:
+                # The SDK delivers a new immutable array per sample. Pixel-identical
+                # images are valid. Only a stalled provider reuses the same object.
+                if source == "camera" and self._preview_deadline is not None and time.monotonic() > self._preview_deadline:
+                    with self.lock:
+                        if (provider is self._camera_provider and self._preview_active()
+                                and not self.state.get("capture_frame_stale")):
+                            self.state.update(capture_frame_stale=True, focus=None)
+                            self._publish()
                 if error and error != last_error:
                     with self.lock:
                         if (self._preview_active() and fallback is self.frames
@@ -1413,7 +1436,8 @@ class Bridge(CalibrationWizard):
                 if source == "camera" and provider.preview() is None:
                     continue  # Discard a frame superseded by a stream failure during encoding.
                 changed_source = self.state["frame"] is None or self.state["evidence"] != source
-                self.state.update(frame=frame, focus=focus, evidence=source)
+                self._preview_deadline = time.monotonic() + 3 if source == "camera" else None
+                self.state.update(frame=frame, focus=focus, evidence=source, capture_frame_stale=False)
                 last_image, last_error = key, error
                 if changed_source:
                     if source == "camera":
@@ -3252,7 +3276,11 @@ class Bridge(CalibrationWizard):
         """Called under the state lock. A display fallback is never real evidence."""
         if self.mode == "mock":
             return "mock"
+        if self.state["stopped"]:
+            raise IntentError("CAPTURE_STOPPED", "已停止，请先核对现场并复位")
         if (self.state["evidence"] != "camera" or self._camera_provider is None
+                or self.state.get("capture_frame_stale")
+                or (self._preview_deadline is not None and time.monotonic() > self._preview_deadline)
                 or self._camera_provider.preview() is None):
             raise IntentError("NO_PREVIEW_FRAME", "相机无信号，替代画面不能存证。请重新连接相机")
         return "camera"
@@ -3283,7 +3311,7 @@ class Bridge(CalibrationWizard):
                         self.seen.pop(request_id)
                 raise IntentError("PHOTO_SAVE_FAILED", "照片存证失败，请检查本机输出目录", 500) from exc
 
-            default_dir = self.root / "camera-captures"
+            default_dir = self.root / ("camera-captures" if self.mode == "real" else "mock-camera-captures")
             saved = destination.relative_to(self.root) if destination.parent == default_dir else destination
             with self.lock:
                 while len(self.seen) > 512:
@@ -3328,6 +3356,94 @@ class Bridge(CalibrationWizard):
         if xy_warning:
             sidecar["xy_scale_warning"] = xy_warning
         return frame, sidecar
+
+    @staticmethod
+    def _selection_digest(group):
+        # Bind the complete local review, including deselections and edits.
+        # The browser need not echo hundreds of filenames through the 8 KiB gate.
+        proposal = {k: group.get(k) for k in (
+            "group_id", "design_id", "batch_id", "resin_batch", "category", "photos")}
+        payload = json.dumps(proposal, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":"), allow_nan=False).encode("utf8")
+        return sha256(payload).hexdigest()
+
+    def _submit_selection(self, action, args, request_id, signature):
+        """Only queue local work here. Never wait for a share under the control lock."""
+        gid = args.get("group_id")
+        if not isinstance(gid, str) or not gid:
+            raise IntentError("INVALID_ARGS", "请选择本机采集组", 400)
+        edit = {k: v for k, v in args.items() if k not in ("group_id", "file")}
+        if action == "dataset.edit":
+            if (not isinstance(args.get("file"), str) or not edit
+                    or set(edit) - {"selected", "removed", "retake", "role", "notes", "category"}
+                    or any(type(edit[k]) is not bool for k in ("selected", "removed", "retake") if k in edit)
+                    or any(not isinstance(edit[k], str) for k in ("role", "notes", "category") if k in edit)):
+                raise IntentError("INVALID_ARGS", "选片修改字段无效", 400)
+        elif action == "dataset.send":
+            files = args.get("files")
+            compact = (set(args) == {"group_id", "selection_sha256", "count"}
+                       and isinstance(args["selection_sha256"], str)
+                       and re.fullmatch(r"[a-f0-9]{64}", args["selection_sha256"])
+                       and type(args["count"]) is int and args["count"] > 0)
+            if not compact and (set(args) != {"group_id", "files"} or not isinstance(files, list) or not files
+                    or not all(isinstance(n, str) and n for n in files) or len(set(files)) != len(files)):
+                raise IntentError("INVALID_ARGS", "请先核对本组勾选的原图", 400)
+        elif set(args) != {"group_id"}:
+            raise IntentError("INVALID_ARGS", "重试只接受原采集组号", 400)
+        with self._dataset_intent_lock:
+            with self.lock:
+                kiosk_exit.ensure_open(self, None, IntentError)
+                if request_id in self.seen:
+                    if self.seen[request_id] != signature:
+                        raise IntentError("REQUEST_ID_REUSED", "同一编号不能提交不同意图")
+                    return {"accepted": True, "duplicate": True}
+                if self.closed.is_set() or self._dataset_recovery_failed:
+                    raise IntentError("DATASET_UNAVAILABLE", "采集目录不可用，请检查本机记录", 503)
+                if action != "dataset.edit" and self.mode != "real":
+                    raise IntentError("DATASET_SIMULATION", "模拟照片只留本机，不能发往标注库", 409)
+                active = self.state["dataset"]["group"]
+                self.seen[request_id] = signature
+            try:
+                if action == "dataset.edit":
+                    updated = self.capture_store.selection_edit(gid, args["file"], **edit)
+                elif action == "dataset.retry":
+                    updated = self.capture_store.selection_retry(gid)
+                else:
+                    closing = active and active["group_id"] == gid
+                    if closing or compact:
+                        # Verify under the intent lock before closing or freezing any group.
+                        gallery = self.capture_store.selection_list()
+                        current = next((g for g in gallery["groups"] if g["group_id"] == gid), None)
+                        if not current or not gallery["archive_enabled"]:
+                            raise ValueError("采集组或工作台共享目录未就绪，请保留本机照片")
+                        chosen = [f for f in current["photos"]
+                                  if f["selected"] and not f["removed"] and not f["retake"]]
+                        if compact:
+                            if (len(chosen) != args["count"] or
+                                    self._selection_digest(current) != args["selection_sha256"]):
+                                raise ValueError("选片或登记已变化，请重新核对后发送")
+                            files = [f["file"] for f in chosen]
+                        if (set(files) != {f["file"] for f in chosen}
+                                or any(f["source"] != "camera" for f in chosen)):
+                            raise ValueError("选片已变化或包含模拟图，请重新核对")
+                    if closing:
+                        self.capture_store.close_dataset(self._dataset_directory, active)
+                        with self.lock:
+                            self._dataset_directory = None
+                            self.state["dataset"]["group"] = None
+                            self._publish()
+                    updated = self.capture_store.selection_send(gid, files)
+            except (OSError, ValueError) as exc:
+                with self.lock:
+                    self.seen.pop(request_id, None)
+                message = str(exc) if isinstance(exc, ValueError) else "无法保存采集记录，请核对本机存储空间"
+                raise IntentError("DATASET_SELECTION_FAILED", message, 409) from exc
+            with self.lock:
+                while len(self.seen) > 512:
+                    self.seen.popitem(last=False)
+                self._publish()
+            return {"accepted": True, "duplicate": False, "group_id": gid,
+                    "state": updated["state"], "submission_id": updated.get("submission_id")}
 
     def _submit_dataset(self, action, args, request_id, signature):
         # This lock orders dataset intents only. PNG decoding, local disk and
@@ -3456,6 +3572,8 @@ class Bridge(CalibrationWizard):
             if args:
                 raise IntentError("INVALID_ARGS", "拍照存证不接受参数", 400)
             return self._capture_preview(request_id, signature)
+        if action in ("dataset.edit", "dataset.send", "dataset.retry"):
+            return self._submit_selection(action, args, request_id, signature)
         if action in ("dataset.open", "dataset.capture", "dataset.close"):
             return self._submit_dataset(action, args, request_id, signature)
         if action in ("light.set", "light.probe"):
@@ -3826,7 +3944,8 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin and origin != "http://" + expected:
             raise IntentError("ORIGIN_DENIED", "跨站请求被拒绝", 403)
-        if write and not hmac.compare_digest(self.headers.get("X-MCV-Token", ""), self.server.bridge.token):
+        supplied = self.headers.get("X-MCV-Token", "")
+        if write and (not supplied.isascii() or not hmac.compare_digest(supplied, self.server.bridge.token)):
             raise IntentError("TOKEN_DENIED", "页面会话已过期，请刷新", 403)
 
     def _headers(self, status, mime):
@@ -3834,7 +3953,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", mime)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
         self.end_headers()
 
     def _json(self, status, payload):
@@ -3854,10 +3973,48 @@ class Handler(BaseHTTPRequestHandler):
             return store.request_upload(payload["run_id"])
         return store.ack(payload["run_id"], payload["zip_sha256"], payload["remote_path"])
 
+    def _capture_read(self, path):
+        self._allowed(write=True)
+        query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+        bridge = self.server.bridge
+        store = bridge.capture_store
+        try:
+            # Read only registered local files. Transport state is a cached snapshot,
+            # never a live share read. STOP and physical guards have a separate lock.
+            with bridge._dataset_intent_lock:
+                if path == "/api/capture/groups" and not query:
+                    result = store.selection_list()
+                    for group in result["groups"]:
+                        group["selection_sha256"] = bridge._selection_digest(group)
+                elif (path == "/api/capture/photo" and set(query) == {"group_id", "file"}
+                      and all(len(v) == 1 and v[0] for v in query.values())):
+                    result = store.selection_image(query["group_id"][0], query["file"][0])
+                else:
+                    raise IntentError("INVALID_ARGS", "请指定单个采集组和原始照片名", 400)
+        except (OSError, ValueError) as exc:
+            raise IntentError("CAPTURE_NOT_FOUND", "无法读取本机照片或记录", 404) from exc
+        if isinstance(result, bytes):
+            self._headers(200, "image/png")
+            self.wfile.write(result)
+        else:
+            self._json(200, result)
+
     def do_GET(self):
         try:
             self._allowed()
             path = unquote(urlsplit(self.path).path)
+            if path.startswith("/api/capture/"):
+                return self._capture_read(path)
+            preview = re.fullmatch(r"/api/recheck-preview/([a-f0-9]{24})", path)
+            if preview:
+                self._allowed(write=True)
+                if urlsplit(self.path).query:
+                    raise IntentError("INVALID_ARGS", "复检对照不接受路径参数", 400)
+                from demo.recheck_preview import read_preview
+                try:
+                    return self._json(200, read_preview(self.server.bridge, preview[1]))
+                except (ValueError, OSError) as exc:
+                    raise IntentError("RECHECK_PREVIEW_UNAVAILABLE", "本轮复检图像不可用，请核对记录", 404) from exc
             status = re.fullmatch(r"/workflow-runs/([a-f0-9]{24})/status\.json", path)
             if status:
                 report = self.server.bridge.workflow_archive.status(status[1])
@@ -3937,7 +4094,10 @@ class Handler(BaseHTTPRequestHandler):
                             json.dumps(snapshot, ensure_ascii=False) + "\n\n").encode("utf-8"))
                         last = revision
                     else:
-                        self.wfile.write(b": heartbeat\n\n")
+                        # Browser EventSource cannot observe SSE comments. A heartbeat
+                        # describes only transport liveness, never a sensor reading.
+                        stamp = {"session": snapshot["session"], "revision": revision}
+                        self.wfile.write(("event: heartbeat\ndata: " + json.dumps(stamp) + "\n\n").encode())
                     self.wfile.flush()
                     with self.server.bridge.changed:
                         self.server.bridge.changed.wait(timeout=1)

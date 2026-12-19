@@ -5,7 +5,7 @@ import './treatment.js';
 import './slide-align.js';
 import {loopRoute,usesWorkflowWorkspace,workflowStepsHTML} from './loop.js';
 import {flowHTML,workStep} from './flow.js';
-import {bindCameraTaps,updateCameraOverlay,cancelPendingLight} from './live-view.js';
+import {bindCameraTaps,updateCameraOverlay,cancelPendingLight,clearCaptureRole} from './live-view.js';
 import {Calibration} from './calibration-workflow.js';
 import {cameraStatus,scanSafetyHTML} from './camera-view.js';
 import {createDraft,draftDirty} from './annotation.js';
@@ -14,6 +14,7 @@ import {snapshotNumbers,stopNumberAnimations,animateNumbers,decorateHoldTargets,
 registerPage('treatment','单目标处理台','mcv-treatment',null,true);
 registerPage('slide-align','滑动微调','mcv-slide-align',null,true);
 export const DOUBLE_TAP_WINDOW_MS=360, DOUBLE_TAP_DISTANCE_PX=24, TAP_MAX_DURATION_MS=280, TAP_MOVE_PX=12;
+const isTool=id=>id==='capture'||tools.has(id);
 const tools = new Map([['jog','手动控制'],['detect','实时画面']]);
 
 function activeAutofocus(state){
@@ -103,13 +104,27 @@ window.addEventListener('hashchange',()=>{const id=location.hash.slice(1)||'home
 this.clockTimer=setInterval(()=>this.clock(),250);
 this.load();
 this.events=new EventSource('/api/events');
-this.events.addEventListener('state',event=>{try{this.accept(JSON.parse(event.data))}catch{this.notify('状态解析失败')}});
+this.events.addEventListener('state',event=>{
+  try{this.accept(JSON.parse(event.data))}catch{this.loseStream();this.notify('状态解析失败，请核对连接')}
+});
+this.events.addEventListener('heartbeat',event=>{
+  // Heartbeats attest to stream continuity only. A mismatch requires a new snapshot.
+  if(!this.state||this.exiting)return;
+  try{
+    const beat=JSON.parse(event.data);
+    if(!beat?.session||!Number.isSafeInteger(beat.revision))return this.loseStream();
+    if(beat.session!==this.state.session||beat.revision>this.state.revision||!this.online){
+      if(this.online)this.loseStream();
+      this.refreshStream();return;
+    }
+    if(beat.revision===this.state.revision)this.lastStreamAt=performance.now();
+  }catch{this.loseStream()}
+});
 this.events.onopen=()=>{
   // Reconnecting the stream alone does not refresh the power, limit or arm readings.
-  if(!this.online&&this.state?.mode==='real')return this.load();
-  this.online=true;this.network();this.renderHeader();
+  if(!this.online)return this.refreshStream();
 };
-this.events.onerror=()=>{this.online=false;this.network();this.renderHeader()};
+this.events.onerror=()=>this.loseStream();
 this.renderPage();
 }
 disconnectedCallback(){window.removeEventListener('pagehide',this.leavePage);window.removeEventListener('popstate',this.historyTrap);window.removeEventListener('blur',this.stopInteraction);document.removeEventListener?.('visibilitychange',this.visibilityStop);stopHoldVisual(this.holdTarget);this.headerObserver?.disconnect();this.events?.close();clearInterval(this.clockTimer);clearTimeout(this.holdTimer)}
@@ -118,9 +133,33 @@ workflowSignal(intent,keepalive=false){
     body:JSON.stringify({protocol:'mcv-web-v1',request_id:crypto.randomUUID(),intent,args:{}})})
     .then(r=>{if(!r.ok&&!keepalive)this.load()}).catch(()=>{if(!keepalive)this.load()});
 }
-async load(signal){try{const r=await fetch('/api/state',{signal});if(!r.ok)throw Error();this.accept(await r.json())}catch{this.online=false;this.network();this.renderHeader()}}
+loseStream(){
+  if(this.exiting)return;
+  this.streamEpoch=(this.streamEpoch||0)+1;
+  this.online=false;
+  this.network();
+  if(this.route==='work')this.renderPage();
+  else this.renderHeader();
+  this.renderConfirmation();
+}
+async refreshStream(){
+  if(this.refreshing)return;
+  this.refreshing=true;
+  try{await this.load(AbortSignal.timeout(3500))}finally{this.refreshing=false}
+}
+async load(signal){
+  const epoch=this.streamEpoch||0,prior=this.state?.session;
+  try{
+    const r=await fetch('/api/state',{signal,cache:'no-store'});
+    if(!r.ok)throw Error();
+    const s=await r.json();
+    if(epoch!==(this.streamEpoch||0)||prior!==this.state?.session&&this.state?.session!==s.session)return;
+    this.accept(s);
+  }catch{if(epoch===(this.streamEpoch||0))this.loseStream()}
+}
 accept(s){
   if(this.exiting)return;
+  if(!s||!s.session||!Number.isSafeInteger(s.revision))return this.loseStream();
   const previous=this.state;
   if(previous?.session===s.session&&previous.revision>s.revision)return;
   if(previous?.session!==s.session||s.stopped||s.busy||s.confirmation||!s.light?.available)cancelPendingLight(this);
@@ -139,7 +178,7 @@ accept(s){
     this.notify('桥已重启：已重新读取桥端账本，请核对状态');
   }
   if(previous?.phase!==s.phase){this.reviewMode=null;this.flowStep=null}
-  const keepCurrent=(tools.has(this.route)&&!s.adjustment?.active)||(this.route==='slide-align'&&s.treatment?.active&&s.adjustment?.step!=='confirm');
+  const keepCurrent=(isTool(this.route)&&!s.adjustment?.active)||(this.route==='slide-align'&&s.treatment?.active&&s.adjustment?.step!=='confirm');
   let route=keepCurrent?this.route:loopRoute(s,previous,this.route);
   if(this.route==='annotation'&&(s.phase!=='review'||s.stopped||s.adjustment?.active||previous?.session!==s.session)){
     this.annotationDraft=null;route='work';
@@ -171,6 +210,7 @@ accept(s){
   if(s.stopped)this.querySelector('#toast [data-stop-unconfirmed]')?.remove();
   if(route==='gallery'&&!s.maintenance)route='work';
   if(route!==this.route){this.route=route;history.replaceState(null,'','#'+route)}
+  this.lastStreamAt=performance.now();
   this.online=true;this.network();this.renderPage();this.renderConfirmation();
   if(this.logOpen)this.renderLogs();
   if(pendingExit)void this.navigate(pendingExit.id,pendingExit.mode,{step:pendingExit.step});
@@ -187,7 +227,7 @@ if(!this.online){
 }
 this.querySelector('#network').innerHTML=this.online?'':'<div class="offline" role="status">桥未连接 · 请核对现场 · 若桥已退出，请按 Alt+F4 后人工重启</div>';this.querySelector('mcv-slide-align')?.updateState(this.state,{online:this.online});if(!this.online){cancelPendingLight(this);this.querySelector('mcv-jog')?.setOffline();this.querySelector('mcv-live-view')?.setOffline()}}
 currentFlowStep(){
-  if(tools.has(this.route)&&this.toolOrigin)return this.toolOrigin.step;
+  if(isTool(this.route)&&this.toolOrigin)return this.toolOrigin.step;
   if(this.flowStep!==null&&this.flowStep!==undefined)return this.flowStep;
   if(this.route==='annotation')return 2;
   if(this.route==='review')return this.reviewMode==='recheck'||(!this.reviewMode&&this.state?.phase==='recheck_decision')?4:2;
@@ -204,10 +244,19 @@ rememberToolOrigin(){
     this.toolOrigin=flowDestination(step);
   }
 }
+homeStatus(){
+  const label=this.querySelector('[data-home-state]');
+  if(!label)return;
+  const s=this.state;
+  const text=!s?'正在连接设备桥':!this.online?'设备桥未连接':s.mode==='mock'?'模拟模式 · 未接设备':
+    s.stopped?'已停止 · 请核对设备':s.armed?'实机 · '+(s.arm_scope==='workflow'?'流程已武装':'已武装'):'实机 · '+motorPower(s,this.online).label;
+  if(label.textContent!==text)label.textContent=text;
+}
 renderHeader(){
   if(this.exiting||this.calUI)return;
   const header=this.querySelector('#header');
   if(this.route==='home'){
+    this.homeStatus();
     if(header.firstElementChild)header.replaceChildren();
     this.workflowHTML=null;
     if(this.logOpen){this.logOpen=false;this.renderLogs()}
@@ -251,15 +300,16 @@ renderHeader(){
   }
   const authorization=header.querySelector('[data-arm-status]');
   if(authorization){
-    const label=!this.online?'武装状态未知':power.blocked?'禁止武装':!state.armed?'未武装':state.arm_scope==='workflow'?'流程已武装':
+    const label=!this.online?'武装状态未知':state.stopped?'已停止':power.blocked?'禁止武装':!state.armed?'未武装':state.arm_scope==='workflow'?'流程已武装':
       state.arm_mode==='session'?'持续武装中':'单次已武装';
     if(authorization.textContent!==label)authorization.textContent=label;
-    authorization.classList.toggle('is-armed',!!(this.online&&!power.blocked&&state.armed));
+    authorization.classList.toggle('is-armed',!!(this.online&&!state.stopped&&!power.blocked&&state.armed));
     authorization.title=state.arm_scope==='workflow'?'停止、退出流程或连续 10 分钟无操作后解除':'';
   }
   const modeLabel=state.mode==='real'?'实机':state.mode==='mock'?(compact?'模拟':'MOCK'):'待连接';
   const camera=header.querySelector('[data-camera-status]');
-  const cameraLabel=cameraStatus(this.state,this.online);
+  const cameraLabel=this.route==='capture'&&this.online&&state.mode==='real'&&state.camera&&
+    (state.evidence!=='camera'||state.capture_frame_stale)?'相机 · 无信号':cameraStatus(this.state,this.online);
   if(mode.textContent!==modeLabel)mode.textContent=modeLabel;
   if(camera.textContent!==cameraLabel)camera.textContent=cameraLabel;
   const menu=header.querySelector('.tools-menu .menu-panel');
@@ -273,7 +323,7 @@ renderHeader(){
     if(script&&!showScript)script.remove();
     else if(script)script.disabled=!!state.busy||!this.online||!!state.stopped;
   }
-  const workflow=compact
+  const workflow=this.route==='capture'?'<span class="capture-heading">数据采集</span>':compact
     ? workflowStepsHTML(state)
     : flowHTML(state,{step:this.currentFlowStep(),compact:true});
   if(this.workflowHTML!==workflow){
@@ -299,14 +349,16 @@ if(id!==this.route&&activeAutofocus(this.state)){
   const origin=this.route,session=this.state.session;
   if(!await this.send('stop')||this.route!==origin||this.state.session!==session)return;
 }
-if(tools.has(id)&&!tools.has(this.route))this.rememberToolOrigin();
+if(id==='capture')this.toolOrigin={id:'home'};
+else if(this.route==='capture'&&isTool(id))this.toolOrigin={id:'capture'};
+else if(isTool(id)&&!isTool(this.route))this.rememberToolOrigin();
 if(this.annotationDraft&&this.route==='annotation'&&id!=='annotation'){this.pendingNavigation=destination;this.cancelAnnotation();return}
 const leavingAdjustment=Boolean(this.state?.adjustment?.active)&&(!['work','slide-align'].includes(id)||(['review','report'].includes(requestedId)&&usesWorkflowWorkspace(this.state)));
 if(leavingAdjustment){this.pendingNavigation=destination;if(!['work','slide-align','report'].includes(this.route)){this.route='work';history.replaceState(null,'','#work');this.renderPage()}this.overlay='adjust-navigation';this.notify('正在人工微调，先退出微调才能离开本页');this.showOverlay('<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="adjust-nav-title"><div class="dialog-head"><h2 id="adjust-nav-title">正在人工微调</h2>'+button('× 关闭','overlay.close',{},'text-button dialog-close')+'</div><p>正在人工微调，先退出微调才能离开本页；不会静默丢弃偏移账本。</p><div class="row">'+button('继续微调','overlay.close')+button('退出微调','adjust.navigation',{},'primary')+'</div></section>');return}
  if(!pages.has(id))id='home';if(id==='annotation'&&!this.annotationDraft)id=this.reviewRoute();if(id==='treatment'&&!this.state?.treatment?.active)id=this.reviewRoute();
 if(id==='slide-align'&&!this.state?.treatment?.active){await this.openSlide(null);return}
 if(id==='gallery'&&!this.state?.maintenance){this.notify('请先解锁维护菜单');return}
-if(['home','gallery'].includes(id)&&this.state?.arm_scope==='workflow'){
+if(['home','gallery','capture'].includes(id)&&this.state?.arm_scope==='workflow'){
   const session=this.state.session,origin=this.route;
   if(!await this.send('disarm')||this.route!==origin)return;
   if(!this.online||this.state?.session!==session||this.state?.armed!==false){
@@ -314,6 +366,8 @@ if(['home','gallery'].includes(id)&&this.state?.arm_scope==='workflow'){
   }
   if(id==='gallery'&&!this.state.maintenance){this.notify('请先解锁维护菜单');return}
 }
+// A dedicated collection session cannot bleed into the formal workflow.
+if(id==='home'||(id==='work'&&(this.route==='capture'||this.toolOrigin?.id==='capture')))clearCaptureRole(this);
 this.reviewMode=mode;this.flowStep=step;history.replaceState(null,'','#'+id);this.route=id;this.renderPage();
 if(id==='jog')await this.querySelector?.('mcv-jog')?.loading;
 }
@@ -326,8 +380,8 @@ this.renderHeader();
 // Keep the cover's focus and long-press target in place during bridge updates.
 if(this.route==='home'&&this.querySelector('mcv-home'))return;
 const live=this.querySelector('mcv-live-view:not([compact])');
-if(live&&this.route==='detect'){
-  live.data={state:this.state||{},online:this.online,send:live.data.send};
+if(live&&this.renderedRoute===this.route&&['capture','detect'].includes(this.route)){
+  live.data={state:this.state||{},online:this.online,send:live.data.send,id:this.route};
   this.renderPending();
   return;
 }
@@ -390,7 +444,7 @@ if(workReviewScroll!==undefined){
   const rail=this.querySelector('.real-review-workspace .panorama-rail');
   if(rail)rail.scrollTop=workReviewScroll;
 }
-if(page.id==='home')decorateHoldTargets(content);
+if(page.id==='home'){decorateHoldTargets(content);this.homeStatus()}
 if(retainedUpload){retainedUpload.data={runId:s.report.run_id,csrfToken:s.csrf_token};content.querySelector('mcv-dataset-upload')?.replaceWith(retainedUpload)}
 content.firstElementChild?.classList.toggle('d6-view-enter',routeChanged);
 // A workflow step changes inside the same route. Animate the controls on
@@ -412,6 +466,7 @@ if(intent==='stop'||(intent==='confirm'&&args.answer===false)){
 }
 if(['target.spray','target.recheck'].includes(intent)&&this.querySelector?.('mcv-slide-align')?.hasPending){this.notify('位置未落账：请先处理待确认项');return false}
 // Losing the event stream does not imply the command endpoint is lost.
+if(intent!=='stop'&&this.online&&this.state?.mode==='real'&&performance.now()-this.lastStreamAt>5000)this.loseStream();
 if(!this.state||(!this.online&&intent!=='stop')){this.notify('桥未连接，未发送操作');return false}
 const power=motorPower(this.state,this.online);
 const motion=['arm','jog','calibration.capture','scan.focus','detect','rescan','target.focus','target.position','workflow.visit','adjust.cancel'].includes(intent)
@@ -437,6 +492,7 @@ try{
   const result=await r.json();
   if(!r.ok)throw Error(result.message||result.error);
   if(intent!=='maintenance.action'||args.command!=='exit')await this.load(signal);
+  if(intent==='stop'&&this.state?.mode==='real'&&(!this.online||!this.state.stopped))throw Error();
   return true;
 }catch(err){
   if(intent==='stop'){
@@ -570,6 +626,13 @@ if(action==='calibration.measure'||action==='calibration.approve'){
   }
   return;
 }
+if(action==='focus.full'){
+  if(this.route==='work'&&this.online&&this.state?.phase==='live'&&!this.state?.panorama&&!this.state?.workflow){
+    const viewer=document.createElement('mcv-live-view');
+    viewer.setAttribute('compact','');viewer.setAttribute('floating','');
+    this.append(viewer);updateCameraOverlay(this);viewer.openFullscreen();if(!viewer.full)viewer.remove();
+  }return
+}
 if(action==='workflow.image'){this.workspaceFrame=args.kind;this.renderPage();return}
 if(action==='open-prefocus'){
   const s=this.state;
@@ -592,7 +655,7 @@ if(action==='nav'||action==='flow.nav'||action==='tool.nav'||action==='tool.back
   // progress keeps its own navigation. This choice never sends an intent.
   if(actionNode.matches('.home-start')&&this.state?.mode==='mock'&&
      ['idle','live'].includes(this.state.phase)&&!this.state.stopped&&!this.state.busy)this.mockWorkflowEntry=true;
-  const destination=action==='tool.back'?this.toolOrigin||flowDestination(workStep(this.state||{})):args;
+  const destination=action==='tool.back'?(this.route==='capture'?{id:'home'}:this.toolOrigin||flowDestination(workStep(this.state||{}))):args;
   this.overlay=null;this.closeModal(false);
   await this.navigate(destination.id,destination.mode||null,{step:destination.step??null});
   return;
@@ -711,7 +774,14 @@ if(pending){
 else if(this.overlay==='confirm'){this.overlay=null;this.closeModal()}
 }
 renderLogs(){const drawer=this.querySelector('#drawer');drawer.innerHTML=this.logOpen?'<aside class="drawer" aria-label="运行日志"><div class="row"><h2>运行日志</h2>'+button('关闭','logs')+'</div><div id="log-list"></div></aside>':'';if(this.logOpen)(this.state?.logs||[]).slice().reverse().forEach(log=>mount(drawer.querySelector('#log-list'),'mcv-log',{...log,details:true}))}
-clock(){this.querySelectorAll('[data-deadline]').forEach(node=>{const remaining=Math.max(0,Math.ceil(Number(node.dataset.deadline)-Date.now()/1000));node.textContent=remaining;if(!remaining)node.closest('mcv-confirm')?.querySelectorAll('button.primary').forEach(b=>b.disabled=true)})}
+clock(){
+  // Five missed one-second heartbeats invalidate the displayed permission. The
+  // next snapshot has to come from the bridge, never from a locally kept timer.
+  if(this.online&&this.state?.mode==='real'&&performance.now()-this.lastStreamAt>5000){
+    this.loseStream();
+    this.notify('状态更新超时，操作已锁定，请核对设备');
+  }
+  this.querySelectorAll('[data-deadline]').forEach(node=>{const remaining=Math.max(0,Math.ceil(Number(node.dataset.deadline)-Date.now()/1000));node.textContent=remaining;if(!remaining)node.closest('mcv-confirm')?.querySelectorAll('button.primary').forEach(b=>b.disabled=true)})}
 key(event){
 if(event.key==='Escape'&&this.overlay==='confirm'){this.send('confirm',{id:this.confirmId,answer:false});return}
 if(event.key==='Escape'&&this.overlay){this.pendingNavigation=null;this.overlay=null;this.closeModal(false);return}

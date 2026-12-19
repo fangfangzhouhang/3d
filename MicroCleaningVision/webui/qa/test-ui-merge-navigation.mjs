@@ -17,7 +17,7 @@ function waitForRoute(page, id) {
     .catch(error => { throw new Error(`route ${id} did not open`, { cause: error }); });
 }
 
-test('the cover has only a start exit and all other routes keep the global header without navigation intents', { timeout: 120_000 }, async t => {
+test('the cover separates development from capture and every operational route keeps a reachable stop without navigation intents', { timeout: 120_000 }, async t => {
   const qa = await startQA('ui-merge-navigation', { viewport: { width: 1280, height: 800 } });
   t.after(() => qa.close());
   const { page } = qa;
@@ -32,7 +32,7 @@ test('the cover has only a start exit and all other routes keep the global heade
   const tool = label => header.getByRole('button', { name: label, exact: true });
   const cover = page.locator('#content mcv-home');
   const coverBrand = cover.locator('button[data-logo]');
-  const start = cover.getByRole('button', { name: '开始', exact: true });
+  const start = cover.getByRole('button', { name: '正式显影', exact: true });
   const posts = [];
   page.on('request', request => {
     if (request.method() === 'POST') posts.push(new URL(request.url()).pathname);
@@ -72,6 +72,22 @@ test('the cover has only a start exit and all other routes keep the global heade
       await navigateOnly(() => header.getByRole('button',{name:'返回脚本演示',exact:true}).click(), 'work');
     }
     assert.equal(await flowButton(1).getAttribute('aria-current'), 'step', 'Start always selects scan');
+  }
+
+  async function auditManualReturn(origin) {
+    const manual = page.locator('mcv-jog .manual-control-heading');
+    await manual.waitFor({ state: 'visible' });
+    // The compact manual view owns its own STOP and must return to its caller.
+    assert.equal(await header.isVisible(), false);
+    assert.equal(await page.locator('button.global-stop:visible').count(), 1);
+    await manual.locator('button.global-stop[data-action="stop"]').click({ trial: true });
+    assert.equal(await manual.locator('[data-bridge-mode]').innerText(), '模拟');
+    assert.equal(await manual.locator('[data-motor-power]').textContent(), '', 'mock must not claim physical power');
+    assert.equal(await manual.locator('[data-arm-status]').innerText(), '未武装');
+    assert.equal(await manual.locator('[data-axis-reading]:visible').count(), 3);
+    await navigateOnly(() => manual.locator('button.manual-exit[data-action="tool.back"]').click(), origin);
+    await header.waitFor({ state: 'visible' });
+    await header.locator('button.global-stop[data-action="stop"]').click({ trial: true });
   }
 
   async function auditAndExit(id) {
@@ -168,7 +184,7 @@ test('the cover has only a start exit and all other routes keep the global heade
   }
 
   await auditAndExit('work');
-  assert.deepEqual(await cover.locator('button:not([data-logo])').allTextContents(), ['开始']);
+  assert.deepEqual(await cover.locator('button:not([data-logo])').allTextContents(), ['正式显影', '数据采集']);
   assert.equal(await coverBrand.count(), 1);
   assert.match(await coverBrand.innerText(), /微觅智造/);
   assert.equal(await coverBrand.getAttribute('data-action'), null);
@@ -196,7 +212,24 @@ test('the cover has only a start exit and all other routes keep the global heade
   await auditFlowHelp(phases.idle.filter(step => step.disabled));
 
   await navigateOnly(() => tool('手动控制').click(), 'jog');
-  await auditAndExit('jog');
+  await auditManualReturn('work');
+  assert.equal(await flowButton(1).getAttribute('aria-current'), 'step');
+  exits.push('jog');
+  await navigateOnly(() => logo.click(), 'home');
+  await assertCoverHasNoHeader();
+
+  await navigateOnly(() => cover.getByRole('button', { name: '数据采集', exact: true }).click(), 'capture');
+  const intake = page.locator('mcv-live-view .capture-view');
+  await intake.locator('[data-open-picker]').waitFor({ state: 'visible' });
+  assert.equal(await header.locator('.capture-heading').innerText(), '数据采集');
+  assert.equal(await flow.count(), 0, 'collection must not expose development steps');
+  await header.locator('button.global-stop[data-action="stop"]').click({ trial: true });
+  await navigateOnly(() => intake.getByRole('button', { name: '手动粗调', exact: true }).click(), 'jog');
+  await auditManualReturn('capture');
+  await intake.locator('[data-open-picker]').waitFor({ state: 'visible' });
+  await navigateOnly(() => intake.locator('[data-action="tool.back"]').click(), 'home');
+  await assertCoverHasNoHeader();
+  exits.push('capture');
   await enterFromCover();
   await navigateOnly(() => tool('实时画面').click(), 'detect');
   await auditAndExit('detect');

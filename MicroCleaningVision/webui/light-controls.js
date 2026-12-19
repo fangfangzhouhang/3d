@@ -50,8 +50,7 @@ export function makeLightQueue(send, changed, {
   };
 }
 
-export function captureStatus(capture) {
-  if (!capture?.archive_enabled) return '照片存本机';
-  if (capture.archive_pending > 0) return '照片存本机 · 云盘待同步 ' + capture.archive_pending;
-  return capture.archive_ready ? '云盘已同步' : '照片存本机 · 正在核对云盘';
+export function captureStatus() {
+  // Ordinary single shots are local. Only the picker can attest to a group receipt.
+  return '照片存本机';
 }

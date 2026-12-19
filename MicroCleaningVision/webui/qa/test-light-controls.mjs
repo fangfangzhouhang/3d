@@ -77,10 +77,10 @@ test('clearing unavailable or unmounted controls cannot emit an old tail', async
   assert.deepEqual(emitted, [10]);
 });
 
-test('archive hint reflects only bridge state and remains true before the first scan', () => {
+test('ordinary captures stay local regardless of legacy archive hints', () => {
   assert.equal(captureStatus(undefined), '照片存本机');
   assert.equal(captureStatus({archive_enabled: false, archive_pending: 7}), '照片存本机');
-  assert.equal(captureStatus({archive_enabled: true, archive_ready: false, archive_pending: 0}), '照片存本机 · 正在核对云盘');
-  assert.equal(captureStatus({archive_enabled: true, archive_ready: false, archive_pending: 3}), '照片存本机 · 云盘待同步 3');
-  assert.equal(captureStatus({archive_enabled: true, archive_ready: true, archive_pending: 0}), '云盘已同步');
+  assert.equal(captureStatus({archive_enabled: true, archive_ready: false, archive_pending: 0}), '照片存本机');
+  assert.equal(captureStatus({archive_enabled: true, archive_ready: false, archive_pending: 3}), '照片存本机');
+  assert.equal(captureStatus({archive_enabled: true, archive_ready: true, archive_pending: 0}), '照片存本机');
 });

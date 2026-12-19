@@ -1,6 +1,25 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
-updated_at: 2026-12-16
+updated_at: 2026-12-19
+capture_live_20261219:
+  branch: integration/kiosk-focus-layout-20261215
+  baseline: c78b65f4eacc63b62773cca20b4236d21ab62be3
+  shared_record: context/INTEGRATION.md
+  interface: acceptance/capture-live-1219/TOUCH.md
+  receiver_commit: f4bd9f285b0dadacd715717e1fbe800ccbe7e882
+  entrypoints: [formal_six_step, capture]
+  control_source: demo/web_bridge.py
+  explicit_submission: true
+  ordinary_photos: local_only
+  png_preview_max_edge_px: 1024
+  receipt: mcv-workbench-receipt-v1
+  received_is_human_review: false
+  physical_hardware: NOT_PERFORMED
+  deployment: NOT_PERFORMED
+  field_acceptance: pending
+  pump_connected: false
+  spray_allowed: false
+  firmware_changed: false
 focus_stack_capacity_20261216:
   branch: integration/kiosk-focus-layout-20261215
   base_commit: 7177e7957b64f5ebef34ee4bec3041ef5cd90e75

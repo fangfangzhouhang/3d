@@ -114,7 +114,7 @@ test('Mock live lighting controls, failure feedback and in-viewport photos', {ti
   assert.equal(await range.isDisabled(), true);
   assert.equal(await card.getAttribute('aria-disabled'), 'true');
   assert.match(await status.innerText(), /灯光不可用/);
-  assert.equal(await note.innerText(), '照片存本机 · 云盘待同步 2');
+  assert.equal(await note.innerText(), '照片存本机');
   await captureState('unavailable');
   assert.equal(sent().length, beforeFailure + 1);
   assert.deepEqual(qa.pageErrors, []);

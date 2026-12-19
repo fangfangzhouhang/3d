@@ -1,5 +1,11 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-19 · 正式显影与数据采集分开
+
+原 mcv-web-v1 新增带当前令牌的 GET /api/capture/groups、/api/capture/photo 和 /api/recheck-preview/<visit_id>。dataset.edit 改本机草稿，dataset.send 显式确认选片摘要与张数，保留短清单 files 调用。dataset.retry 重用相同提交。关组不发送。共享根 dataset_inbox 仅有已选组，dataset_receipts 返回回执。v1 新组同时校验 metadata_sha256、逐图哈希、身份、数量与 UTC。长边最多 1024 像素的落盘预览 PNG 是传输原件，不是传感器满幅原图。旧组、单图和报告不自动转入标注库。
+
+[双端进度](../../../context/INTEGRATION.md) · [触屏接入和复验](../../../acceptance/capture-live-1219/TOUCH.md)
+
 ## 2026-12-16 · 焦栈容量警告
 
 保存触发保护时 observations.capacity_stop 记录原因 disk_reserve 或 stack_budget、阶段 frame 或 png，以及所需和可用字节数。无容量警告时该键省略。warning 仍用于提示，读数继续。原有 256 MiB 单次上限与 1 GiB 磁盘预留不变。 [复验记录](../../../acceptance/focus-layout-1215/capacity.json)

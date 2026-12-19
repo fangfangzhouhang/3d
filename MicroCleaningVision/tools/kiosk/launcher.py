@@ -17,8 +17,10 @@ PROJECT = Path(__file__).resolve().parents[2]
 # Keep both module and direct-script entrypoints supported.
 if __package__ in (None, ""):
     from config import load_config
+    from local_volume import require_local_volume
 else:
     from .config import load_config
+    from .local_volume import require_local_volume
 
 def health(port):
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=.6)
@@ -52,6 +54,8 @@ class Supervisor:
     def __init__(self, config, config_path, runtime, *, real=False, serial_port=None, output_root=None):
         self.mode = "real" if real else "mock"
         self.serial_port = serial_port
+        require_local_volume(runtime)
+        require_local_volume(output_root or (PROJECT / "output" / "web_kiosk" if real else runtime))
         self.output_root = (Path(output_root).resolve() if output_root else
                             PROJECT / "output" / "web_kiosk" if real else Path(runtime).resolve() / "mock")
         self.owner = None
@@ -291,6 +295,12 @@ def main():
     args = parser.parse_args()
     if os.name != "nt":
         parser.error("This launcher targets Windows / Microsoft Edge")
+    try:
+        require_local_volume(args.runtime)
+        if args.output_root:
+            require_local_volume(args.output_root)
+    except ValueError as exc:
+        parser.error(str(exc))
     config, pin_warning = load_config(args.config)
     if args.serial_port and not args.real:
         parser.error("--serial-port requires explicit --real")

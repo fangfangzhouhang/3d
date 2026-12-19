@@ -1,4 +1,5 @@
 import {View} from './components.js';
+import {CapturePicker} from './capture-picker.js';
 
 const required = {
   design_id: '设计编号',
@@ -20,7 +21,6 @@ const categories = ['已固化的标准件', '未固化'];
 const roles = {
   pre_develop: '显影前',
   golden_clean: '干净参考',
-  post_spray: '喷射后',
   recheck: '复检',
 };
 
@@ -42,14 +42,13 @@ class DatasetCapturePanel extends View {
   bindForm() {
     this.innerHTML = [
       '<section class="live-dataset card" aria-label="数据采集">',
-      '<h2>数据采集</h2><p data-dataset-group role="status" aria-label="当前样本组"></p>',
+      '<div class="cp-entry"><h2>新建采集组</h2><button type="button" class="btn" data-open-picker aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg><span>本机选片</span></button></div><p data-dataset-group role="status" aria-label="当前样本组"></p>',
       '<form autocomplete="off" novalidate><fieldset class="dataset-form" data-dataset-controls disabled>',
       '<div class="dataset-fields" data-dataset-required>',
       '<label>样本分类<select name="category" required><option value="" disabled selected>请选择分类</option>',
       ...categories.map(category => '<option value="' + category + '">' + category + '</option>'),
       '</select></label>',
       ...Object.entries(required).map(field),
-      ...Object.entries(identifiers).map(field),
       '</div><div class="dataset-capture-row" data-dataset-active hidden>',
       '<label>照片角色<select name="role"><option value="" disabled selected>请选择角色</option>',
       ...Object.entries(roles).map(([role, label]) => '<option value="' + role + '">' + label + '</option>'),
@@ -57,11 +56,16 @@ class DatasetCapturePanel extends View {
       '<p data-dataset-source class="muted" hidden></p><p data-dataset-focus role="status" hidden></p>',
       '<p data-dataset-archive class="muted" role="status" hidden></p>',
       '<details data-dataset-metadata><summary>补充登记</summary><div class="dataset-fields">',
-      ...Object.entries(optional).map(field),
-      '</div></details><button type="submit" class="btn primary" data-dataset-open>开组</button>',
-      '<button type="button" class="btn" data-dataset-close hidden>关组</button>',
+      '<div class="dataset-fields cp-identifiers" data-identifiers>',
+      ...Object.entries(identifiers).map(field),
+      '</div>', ...Object.entries(optional).map(field),
+      '</div></details><button type="submit" class="btn primary" data-dataset-open>确认开组</button>',
+      '<button type="button" class="btn" data-dataset-close hidden>保存并关组</button>',
       '</fieldset></form></section>',
     ].join('');
+    this.picker = new CapturePicker(this, roles, categories);
+    this.browse = this.querySelector('[data-open-picker]');
+    this.browse.addEventListener('click', () => this.picker.open(this.groupId));
     this.form = this.querySelector('form');
     this.controls = this.form.querySelector('[data-dataset-controls]');
     this.roleSelect = this.form.elements.namedItem('role');
@@ -89,8 +93,46 @@ class DatasetCapturePanel extends View {
     }));
   }
 
+  // The operator may have filled optional registration after opening the group.
+  // Never let automatic close-on-send silently lose these edits.
+  get unsavedRegistration() {
+    const group = this.data.state?.dataset?.group;
+    return !!group && (this.scale.validity.badInput || Object.entries(this.registration()).some(
+      ([key,value]) => (value ?? '') !== (group[key] ?? '')));
+  }
+
+  get registrationValid() {
+    return this.scale.validity.valid && this.scale.valueAsNumber !== 0;
+  }
+
+  disconnectedCallback() {
+    this.picker?.close();
+  }
+
+  static get observedAttributes() { return ['hidden']; }
+
+  attributeChangedCallback(name, previous, value) {
+    if (name === 'hidden' && value !== null) this.picker?.close();
+  }
+
+  get blocked() {
+    const {online, state, send} = this.data;
+    return !online || !send || !state || !!(state.busy || state.confirmation || state.stopped ||
+      state.adjustment?.active || state.pump || ['stopped','scanning','cleaning','rechecking'].includes(state.phase));
+  }
+
+  get canCapture() {
+    const {preview, state} = this.data;
+    if (this.blocked || !this.groupId || !state.camera || !preview?.src || state.panorama ||
+        !['live','idle'].includes(state.phase) || preview.src !== state.frame) return false;
+    if (state.mode === 'mock') return preview.source === 'mock';
+    return state.mode === 'real' && state.capture_frame_stale !== true && state.evidence === 'camera' && preview.source === 'camera' &&
+      typeof state.frame === 'string' && state.frame.startsWith('data:image/png;base64,iVBORw0KGgo');
+  }
+
   async request(intent, args) {
-    if (!this.data.online || this.pending || !this.data.send) return;
+    if (this.blocked || this.pending || this.picker.root) return;
+    if (intent === 'dataset.capture' && (!this.canCapture || !args.role)) return;
     if (intent !== 'dataset.capture') {
       this.scale.setCustomValidity(this.scale.valueAsNumber === 0 ? '成像尺度必须大于零' : '');
       if (!this.scale.validity.valid) this.form.querySelector('[data-dataset-metadata]').open = true;
@@ -109,11 +151,12 @@ class DatasetCapturePanel extends View {
 
   render() {
     if (!this.form) this.bindForm();
-    const {state, online, preview} = this.data;
+    const {state, preview} = this.data;
     const {group, last_photo: lastPhoto, focus_threshold: threshold,
-      archive_enabled: archiveEnabled, archive_ready: archiveReady, archive_pending: archivePending} = state?.dataset || {};
+      archive_enabled: archiveEnabled} = state?.dataset || {};
     const groupId = group?.group_id ?? null;
-    if (this.groupId !== groupId) {
+    if (this.groupId !== groupId || this.session !== state?.session) {
+      this.session = state?.session;
       this.groupId = groupId;
       this.form.reset();
       this.scale.setCustomValidity('');
@@ -123,7 +166,10 @@ class DatasetCapturePanel extends View {
       }
     }
 
-    this.controls.disabled = !online || this.pending || Boolean(state?.busy);
+    this.picker.update();
+    this.browse.disabled = this.blocked || !state?.csrf_token || !!this.pending;
+    this.controls.disabled = this.blocked || !!this.pending;
+    this.form.querySelector('[data-identifiers]').hidden = Boolean(groupId);
     this.controls.setAttribute('aria-busy', String(Boolean(this.pending)));
     this.form.querySelector('[data-dataset-required]').hidden = Boolean(groupId);
     this.form.querySelector('[data-dataset-open]').hidden = Boolean(groupId);
@@ -134,28 +180,33 @@ class DatasetCapturePanel extends View {
     if (summary.textContent !== summaryLabel) summary.textContent = summaryLabel;
 
     const groupStatus = this.querySelector('[data-dataset-group]');
-    const groupLabel = groupId ? [group.category, groupId].filter(Boolean).join(' · ') : '新建样本组';
+    const heading = this.querySelector('h2');
+    const headingLabel = groupId ? '正在采集' : '新建采集组';
+    if (heading.textContent !== headingLabel) heading.textContent = headingLabel;
+    groupStatus.hidden = !groupId;
+    groupStatus.title = groupId || '';
+    const category = this.picker.groups?.find(g => g.group_id === groupId)?.category ?? group?.category;
+    const groupLabel = groupId ? [group.design_id, group.batch_id, category].filter(Boolean).join(' · ') : '';
     if (groupStatus.textContent !== groupLabel) groupStatus.textContent = groupLabel;
     const source = this.querySelector('[data-dataset-source]');
     const fallback = preview?.source === 'fallback';
     const frameLabel = !preview ? '暂无实时帧' : fallback ? '替代画面不能采集，请重连相机' : preview.source === 'camera' ? '' : 'MOCK · 模拟帧';
     if (source.textContent !== frameLabel) source.textContent = frameLabel;
     source.hidden = !groupId || !frameLabel;
-    this.capture.disabled = !preview || fallback || !this.roleSelect.value;
+    this.capture.disabled = !this.canCapture || !this.roleSelect.value;
     this.capture.title = !preview || fallback ? frameLabel : !this.roleSelect.value ? '请选择照片角色' : '';
 
     const archive = this.querySelector('[data-dataset-archive]');
-    const queueLabel = archivePending > 0 ? '待归档 ' + archivePending + ' 组' :
-      !archiveReady ? '归档待核对' : lastPhoto && !groupId ? '归档队列已清空' : '';
-    const archiveLabel = archiveEnabled ? [groupId ? '关组后进入归档' : '', queueLabel].filter(Boolean).join(' · ')
-      : groupId || lastPhoto ? '归档未配置，照片存本机' : '';
+    const archiveLabel = groupId
+      ? archiveEnabled ? '仅存本机，选片确认后发送' : '仅存本机 · 未配置共享目录'
+      : '';
     if (archive.textContent !== archiveLabel) archive.textContent = archiveLabel;
     archive.hidden = !archiveLabel;
 
     const focus = this.querySelector('[data-dataset-focus]');
-    focus.hidden = !lastPhoto;
+    focus.hidden = !groupId || !lastPhoto;
     if (lastPhoto) {
-      const quality = lastPhoto.qualified ? '合格' : '偏糊，照片已保存，可重拍';
+      const quality = lastPhoto.qualified ? '已保存' : '偏糊，可重拍';
       const text = (roles[lastPhoto.role] ?? lastPhoto.role) + ' · 清晰度 ' + lastPhoto.focus_score + ' · ' + quality;
       focus.dataset.quality = lastPhoto.qualified ? 'qualified' : 'blurry';
       focus.title = '暂定阈值 ' + threshold + ' · ' + lastPhoto.file;

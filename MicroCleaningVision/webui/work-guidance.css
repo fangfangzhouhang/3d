@@ -1,0 +1,88 @@
+/* Reader panels occupy only the workspace. The existing global stop stays on top. */
+mcv-work-guide { display: block; min-width: 0; }
+mcv-work-guide,mcv-work-guide .btn,.wg-panel .btn { -webkit-tap-highlight-color: transparent; }
+mcv-work-guide .btn:active,.wg-panel .btn:active { background: var(--paper); color: var(--bg); }
+.wg-actions,.wg-event-head { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; flex: none; }
+.wg-actions { margin-top: .45em; }
+.wg-actions.wg-mark { grid-template-columns: 1.35fr 1fr; margin: 0; }
+.wg-event-head { grid-template-columns: 1fr auto; }
+.wg-event-head h2 { margin: 0; }
+:is(.work,.six) .wg-actions .btn,.six .wg-event-head .btn {
+  width: 100%; min-width: 0; margin: 0; min-height: max(44px,var(--touch)); padding: .35em .45em; white-space: nowrap;
+}
+.wg-panel {
+  position: fixed; z-index: 140; inset: var(--kiosk-header-size,var(--header)) 0 0;
+  display: grid; grid-template-rows: auto minmax(0,1fr); background: var(--bg); color: var(--ink);
+  font-family: var(--font-serif); font-size: clamp(15px,1.12vw,22px); line-height: 1.55;
+  padding: 0 clamp(16px,2.4vw,60px) clamp(12px,2.4vh,32px); overscroll-behavior: contain;
+}
+.wg-panel .btn { min-height: max(44px,var(--touch)); padding: .35em 1.1em; font-size: 1em; }
+.wg-head,.wg-proof-controls,.wg-slide-control { display: flex; align-items: center; gap: 1em; }
+.wg-head { border-bottom: 1px solid var(--line); padding: .6em 0; }
+.wg-head .btn,.wg-proof-controls span { margin-left: auto; }
+.wg-panel h2,.wg-panel h3,.wg-panel p,.wg-panel dl,.wg-panel dd,.wg-panel figure { margin: 0; }
+.wg-panel h2 { font-size: 1.32em; }
+.wg-panel h3 { font-size: 1.14em; }
+.wg-panel :is(dt,figcaption,.wg-head span,.wg-proof-controls span) { color: var(--muted); }
+.wg-body { min-height: 0; padding-top: clamp(12px,2vh,24px); overflow: auto; display: grid; }
+.wg-empty { place-self: center; max-width: 24em; line-height: 1.75; text-align: center; }
+.wg-capability,.wg-range { display: grid; align-items: center; gap: clamp(18px,3vw,60px); }
+.wg-capability { width: min(100%,64em); justify-self: center; grid-template-columns: .9fr 1.1fr; }
+.wg-capability section { display: grid; gap: 1em; }
+.wg-capability dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.3em; }
+.wg-capability dl div { display: grid; gap: .15em; padding: .7em 0; border-bottom: 1px solid var(--line); }
+.wg-capability dd { font-weight: 650; }
+.wg-range { grid-template-columns: minmax(0,1fr) clamp(255px,28vw,540px); }
+.wg-range svg { display: block; width: 100%; height: 100%; min-height: 0; touch-action: none; background: var(--card); cursor: crosshair; }
+.wg-range svg > :not(image) { vector-effect: non-scaling-stroke; pointer-events: none; }
+.wg-contour,.wg-allowance,.wg-disk,.wg-protect { fill: transparent; stroke: white; stroke-width: 2px; filter: drop-shadow(0 1px 1px black); }
+.wg-allowance { stroke-dasharray: 5 5; }
+.wg-disk { fill: #fff3; }
+.wg-protect { fill: #0007; stroke-dasharray: 12 4; stroke-width: 3px; }
+.wg-range section { display: grid; gap: .65em; }
+.wg-range label { display: block; }
+.wg-range output { float: right; font-variant-numeric: tabular-nums; }
+.wg-panel input[type=range] { display: block; width: 100%; height: max(44px,var(--touch)); margin: 0; accent-color: var(--paper); touch-action: pan-y; }
+.wg-proof { display: grid; grid-template-rows: minmax(0,1fr) auto; gap: 1em; min-height: 0; }
+.wg-images { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7em; min-height: 0; }
+.wg-images figure { display: grid; grid-template-rows: minmax(0,1fr) auto; min-height: 0; gap: .4em; text-align: center; }
+.wg-images img { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: var(--card); }
+.wg-images.wg-slide { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); padding-bottom: max(44px,var(--touch)); }
+.wg-window {
+  display: grid; place-items: center; container-type: size; position: relative; background: var(--card);
+  --wg-fit: min(calc(100cqw - 17em),calc(100cqh * var(--wg-ratio)));
+  --wg-thumb: 22px;
+}
+.wg-pair { position: relative; overflow: hidden; width: var(--wg-fit); aspect-ratio: var(--wg-ratio); }
+.wg-slide img { position: absolute; inset: 0; }
+.wg-slide img:nth-child(2) { clip-path: inset(0 0 0 var(--wg-split,50%)); }
+.wg-pair::after { content: ""; position: absolute; inset: 0 auto 0 var(--wg-split,50%); width: 2px; transform: translateX(-50%); background: var(--paper); pointer-events: none; }
+.wg-slide-control {
+  position: absolute; inset: 100% 0 auto; white-space: nowrap; display: grid;
+  grid-template-columns: minmax(0,1fr) calc(var(--wg-fit) + var(--wg-thumb)) minmax(0,1fr);
+}
+.wg-slide-control span:first-child { text-align: right; }
+/* Thumb centre travels between the image edges, not the edges of its letterbox. */
+.wg-panel .wg-slide-control input { appearance: none; padding: 0; border: 0; background: transparent; }
+.wg-slide-control input::-webkit-slider-runnable-track { height: 4px; background: var(--muted); border-radius: 4px; }
+.wg-slide-control input::-webkit-slider-thumb {
+  appearance: none; border-radius: 50%; background: var(--paper); width: var(--wg-thumb); height: var(--wg-thumb);
+  margin-top: calc(2px - var(--wg-thumb) / 2);
+}
+@media (max-height: 580px) {
+  .six[data-step="5"] .six-return > .six-guide:not(:has(details[open])) { justify-self: end; }
+  .six[data-step="5"] .six-return > h3 { font-size: 13px; }
+  .wg-head { padding: 5px 0; }
+  .wg-body { padding-top: 9px; }
+  .wg-range section { gap: 5px; }
+  .wg-capability dl div { padding: .45em 0; }
+  .wg-range .muted,.wg-proof-controls span { font-size: 14px; }
+  .wg-proof,.wg-images { gap: 6px; }
+  :is(.work,.six) .wg-actions .btn,.six .wg-event-head .btn { font-size: 14px; }
+}
+@media (orientation: portrait) {
+  .wg-capability,.wg-range { grid-template-columns: minmax(0,1fr); }
+  .wg-range { grid-template-rows: minmax(28vh,1fr) auto; }
+  .wg-proof-controls { flex-wrap: wrap; }
+  .wg-proof-controls span { width: 100%; }
+}

@@ -8,6 +8,7 @@ from unittest.mock import patch
 import pytest
 
 from demo.capture_store import CaptureStore
+from demo.dataset_capture import new_group
 from demo.run_package import DatasetError, export_image
 
 
@@ -107,28 +108,27 @@ def test_export_format_error_never_falls_back(tmp_path):
         store.close()
 
 
-def test_archive_pending_recovers_when_destination_returns_without_new_photo(tmp_path):
+def test_standalone_capture_stays_local_when_archive_returns(tmp_path):
     default = tmp_path / "camera-captures"
     archive = tmp_path / "archive"
     store = CaptureStore(default, archive_dir=archive, retry_seconds=RETRY_SECONDS)
     try:
         assert store.save(PNG, photo(6)) == (default / photo(6), False)
         assert (default / photo(6)).read_bytes() == PNG
-        assert store.snapshot()["archive_pending"] == 1
+        assert store.snapshot()["archive_pending"] == 0
         assert not store.snapshot()["archive_ready"]
         assert not archive.exists()
 
         archive.mkdir()
-        wait_for(lambda: store.snapshot()["archive_pending"] == 0)
-        assert store.snapshot()["archive_ready"]
-        assert list(archive.iterdir()) == [archive / photo(6)]
-        assert (archive / photo(6)).read_bytes() == PNG
+        wait_for(lambda: store.dataset_snapshot()["archive_ready"])
+        assert not store.snapshot()["archive_enabled"]
+        assert list(archive.iterdir()) == []
         assert (default / photo(6)).read_bytes() == PNG
     finally:
         store.close()
 
 
-def test_restart_archives_both_local_directories_and_preserves_existing_names(tmp_path):
+def test_restart_never_publishes_flat_photos_from_either_local_directory(tmp_path):
     default = tmp_path / "camera-captures"
     configured = tmp_path / "local-volume"
     archive = tmp_path / "archive"
@@ -140,7 +140,7 @@ def test_restart_archives_both_local_directories_and_preserves_existing_names(tm
         obstruction.unlink()
         assert not initial.save(PNG, photo(8, "camera"))[1]
         assert not initial.save(PNG, photo(9))[1]
-        assert initial.snapshot()["archive_pending"] == 3
+        assert initial.snapshot()["archive_pending"] == 0
     finally:
         initial.close()
 
@@ -152,8 +152,8 @@ def test_restart_archives_both_local_directories_and_preserves_existing_names(tm
     (default / ".interrupted.tmp").write_bytes(b"fixture incomplete file")
     resumed = CaptureStore(default, capture_dir=configured, archive_dir=archive, retry_seconds=RETRY_SECONDS)
     try:
-        wait_for(lambda: resumed.snapshot()["archive_ready"] and not resumed.snapshot()["archive_pending"])
-        assert set(path.name for path in archive.iterdir()) == {photo(7), photo(8, "camera"), photo(9)}
+        wait_for(lambda: resumed.dataset_snapshot()["archive_ready"] and not resumed.snapshot()["archive_pending"])
+        assert set(path.name for path in archive.iterdir()) == {photo(9)}
         assert already_archived.stat().st_mtime_ns == untouched
         assert all(path.read_bytes() == PNG for path in archive.iterdir())
         assert (default / photo(7)).read_bytes() == PNG
@@ -162,6 +162,16 @@ def test_restart_archives_both_local_directories_and_preserves_existing_names(tm
         assert (default / ".interrupted.tmp").read_bytes() == b"fixture incomplete file"
     finally:
         resumed.close()
+
+
+def _submit_one(store, index):
+    group = new_group(dict(design_id="D", batch_id="B", resin_batch="R", category="未固化"))
+    directory, _ = store.open_dataset(group)
+    filename = photo(index, "camera")
+    store.save_dataset_photo(directory, PNG, dict(file=filename, source="camera", role="pre_develop"))
+    store.close_dataset(directory, group)
+    store.selection_send(group["group_id"], [filename])
+    return group["group_id"], directory / filename
 
 
 def test_archive_copy_is_atomic_and_never_blocks_another_local_save(tmp_path):
@@ -175,7 +185,7 @@ def test_archive_copy_is_atomic_and_never_blocks_another_local_save(tmp_path):
     errors = []
 
     def slow_copy(source, destination):
-        if source.name == photo(10):
+        if source.name == photo(10, "camera"):
             Path(destination).write_bytes(PNG[:8])
             copying.set()
             if not release.wait(3):
@@ -190,14 +200,16 @@ def test_archive_copy_is_atomic_and_never_blocks_another_local_save(tmp_path):
         finally:
             second_saved.set()
 
-    with patch("demo.capture_store.shutil.copyfile", side_effect=slow_copy):
+    with patch("demo.capture_selection.shutil.copyfile", side_effect=slow_copy):
         store = CaptureStore(default, archive_dir=archive, retry_seconds=RETRY_SECONDS)
         try:
-            store.save(PNG, photo(10))
+            gid, original = _submit_one(store, 10)
             assert copying.wait(3)
-            assert not (archive / photo(10)).exists()
-            assert len(list(archive.glob("*.tmp"))) == 1
-            assert store.snapshot()["archive_pending"] == 1
+            assert not (archive / "dataset_inbox" / gid).exists()
+            assert len(list(archive.glob(".mcv-stage-*"))) == 1
+            assert store.dataset_snapshot()["archive_pending"] == 1
+            assert store.selection_list()["groups"][0]["state"] == "queued"
+            assert store.selection_image(gid, original.name) == PNG
 
             job = Thread(target=save_second)
             job.start()
@@ -205,16 +217,18 @@ def test_archive_copy_is_atomic_and_never_blocks_another_local_save(tmp_path):
             job.join(timeout=1)
             assert not errors
             assert (default / photo(11)).read_bytes() == PNG
-            assert store.snapshot()["archive_pending"] == 2
+            assert store.dataset_snapshot()["archive_pending"] == 1
         finally:
             release.set()
             try:
-                wait_for(lambda: store.snapshot()["archive_pending"] == 0)
+                wait_for(lambda: store.selection_list()["groups"][0]["state"] == "published")
             finally:
                 store.close()
 
-    assert set(path.name for path in archive.iterdir()) == {photo(10), photo(11)}
-    assert all(path.read_bytes() == PNG for path in archive.iterdir())
+    target = archive / "dataset_inbox" / gid / "uncured" / original.name
+    assert target.read_bytes() == original.read_bytes() == PNG
+    assert not (archive / photo(11)).exists()
+    assert not list(archive.glob(".mcv-stage-*"))
 
 
 def test_archive_copy_error_keeps_pending_and_retries_own_temporary_file(tmp_path):
@@ -237,24 +251,23 @@ def test_archive_copy_error_keeps_pending_and_retries_own_temporary_file(tmp_pat
             raise TimeoutError("fixture was not released")
         return real_copy(source, destination)
 
-    with patch("demo.capture_store.shutil.copyfile", side_effect=fail_first):
+    with patch("demo.capture_selection.shutil.copyfile", side_effect=fail_first):
         store = CaptureStore(default, archive_dir=archive, retry_seconds=RETRY_SECONDS)
         try:
-            store.save(PNG, photo(12))
+            gid, original = _submit_one(store, 12)
             assert retry_started.wait(3)
             assert not attempted[0].exists()
-            assert not (archive / photo(12)).exists()
-            assert store.snapshot()["archive_pending"] == 1
-            assert (default / photo(12)).read_bytes() == PNG
+            assert not (archive / "dataset_inbox" / gid).exists()
+            assert store.dataset_snapshot()["archive_pending"] == 1
+            assert original.read_bytes() == PNG
         finally:
             release.set()
             try:
-                wait_for(lambda: store.snapshot()["archive_pending"] == 0)
+                wait_for(lambda: store.selection_list()["groups"][0]["state"] == "published")
             finally:
                 store.close()
-
-    assert list(archive.iterdir()) == [archive / photo(12)]
-    assert (archive / photo(12)).read_bytes() == PNG
+    assert not list(archive.glob(".mcv-stage-*"))
+    assert (archive / "dataset_inbox" / gid / "uncured" / original.name).read_bytes() == PNG
 
 
 def test_unreachable_archive_does_not_block_close(tmp_path):
@@ -264,22 +277,20 @@ def test_unreachable_archive_does_not_block_close(tmp_path):
     entered = Event()
     release = Event()
     closed = Event()
-    from demo.capture_store import _photos
-
-    def block_share(directory):
-        if directory == archive:
-            entered.set()
-            if not release.wait(3):
-                raise TimeoutError("fixture was not released")
-        return _photos(directory)
+    def block_share(*args):
+        entered.set()
+        if not release.wait(3):
+            raise TimeoutError("fixture was not released")
+        raise OSError("disconnected share")
 
     def close_store():
         store.close()
         closed.set()
 
-    with patch("demo.capture_store._photos", side_effect=block_share):
+    with patch("demo.capture_selection._publish", side_effect=block_share):
         store = CaptureStore(default, archive_dir=archive, retry_seconds=RETRY_SECONDS)
         try:
+            _submit_one(store, 13)
             assert entered.wait(3)
             job = Thread(target=close_store)
             job.start()
@@ -288,5 +299,5 @@ def test_unreachable_archive_does_not_block_close(tmp_path):
         finally:
             release.set()
             store.close()
-            store._worker.join(3)
-            assert not store._worker.is_alive()
+            store._queue.worker.join(3)
+            assert not store._queue.worker.is_alive()

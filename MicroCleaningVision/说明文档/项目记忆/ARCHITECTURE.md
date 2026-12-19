@@ -1,5 +1,11 @@
 # ARCHITECTURE｜整个系统怎么工作
 
+## 2026-12-19 · 正式显影与数据采集分开
+
+tools/kiosk/launcher.py 启动原 demo/web_bridge.py，webui/app.js 仍以设备桥状态和事件为依据，停更后撤销界面可动状态。手动粗调沿用原 manual-control，照明通过同一队列合并请求。work-guidance.js 的能力、图上范围和复检对照不发运动指令。demo/recheck_preview.py 只从登记并核验过的本轮账本读取图像。CaptureStore 保存本机原件和可撤销的选择，SelectionQueue 在后台发布冻结组、核对真实收据。共享目录等待与控制桥的运动锁分开。
+
+[双端进度](../../../context/INTEGRATION.md) · [触屏接入和复验](../../../acceptance/capture-live-1219/TOUCH.md)
+
 ## 2026-12-16 · 稳健对焦与触屏排版
 
 Kiosk 从 web_bridge 选择 robust，autofocus_robust.py 在共用执行器内搜峰，focus_observation.py 记录原图采样时间和高度。维护标定与样品起点复用判定，结果各自隔离。实时曲线用精简数据，最终记录保留完整采样和复拍依据。 [本轮交付与证据](../../../acceptance/focus-layout-1215/DELIVERY.md)

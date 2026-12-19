@@ -164,12 +164,12 @@ def test_open_capture_close_with_optional_identifiers(tmp_path, monkeypatch):
             assert filename.startswith(prefix + "mock-")
             send(bridge, "dataset.close", {"group_id": group_id})
             archived = mirror / "dataset_inbox" / group_id / child
-            manifest = archived / (prefix + "group.json")
-            deadline = time.monotonic() + 5
-            while not manifest.exists() and time.monotonic() < deadline:
-                time.sleep(.03)
+            manifest = local_photo.parent / (prefix + "group.json")
             assert json.loads(manifest.read_text(encoding="utf-8"))["category"] == category
-            assert (archived / filename).read_bytes() == local_photo.read_bytes()
-            assert (archived / local_photo.with_suffix(".json").name).is_file()
+            assert local_photo.read_bytes().startswith(b"\x89PNG")
+            assert local_photo.with_suffix(".json").is_file()
+            assert not archived.exists()
+            assert not bridge.capture_store.selection_list()["archive_enabled"]
+            assert not list(mirror.iterdir())
     finally:
         bridge.close()

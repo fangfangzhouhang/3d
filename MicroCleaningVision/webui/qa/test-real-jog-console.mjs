@@ -111,9 +111,9 @@ with patch('serial.Serial', side_effect=fake_port), \
 async function start(t,mode,viewport,options={}){
   await mkdir(evidence,{recursive:true});
   const root=await mkdtemp(join(evidence,mode+'-'));
-  if(options.kioskConfig!==undefined){
-    await writeFile(join(root,'kiosk.json'),JSON.stringify(options.kioskConfig),'utf8');
-  }
+  // Never mount a real archive or light port while exercising the production bridge.
+  await writeFile(join(root,'kiosk.json'),JSON.stringify({...options.kioskConfig,
+    archive_dir:null,capture_dir:null,run_archive_dir:null,light_port:null}),'utf8');
   if(options.zLimits!==undefined){
     await writeFile(join(root,'z_limits.json'),JSON.stringify(options.zLimits),'utf8');
   }

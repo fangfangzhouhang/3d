@@ -1,5 +1,6 @@
 import {guide,focusPlot,focusFirst,fixedHeight,stepOf} from './six-step.js';
 import './live-view.js';
+import {focusTools} from './work-guidance.js';
 import {View,button,escape as e,fill,mount,setNavigation,portraitStatus,motorPower} from './components.js';
 import {positionCard,renderAdjustment} from './adjust.js';
 import {cameraFrameLabel,cameraViewHTML,scanSafetyHTML} from './camera-view.js';
@@ -13,23 +14,20 @@ export const GEARS=xyGearsForScale(DEFAULT_XY_STEPS_PER_MM);
 export const pages=new Map();
 export function registerPage(id,title,component,icon,internal=false,navOrder=null){pages.set(id,{id,title,component,icon,internal,navOrder});setNavigation([...pages.values()].filter(p=>p.navOrder!==null&&!p.internal).sort((a,b)=>a.navOrder-b.navOrder))}
 class Home extends View{
-render(){this.innerHTML='<section class="home"><img class="hero-image" src="/assets/home.webp" alt="微觅智造整机理想架构示意，非实物照片"><div class="hero-copy"><h1><button type="button" class="cover-brand" data-logo title="长按 4 秒进入维护" aria-label="微觅智造，长按 4 秒进入维护">微觅智造</button></h1><p>微纳 3D 打印聚焦显影技术开拓者</p>'+button('开始','flow.nav',{id:'work',step:1},'primary home-start')+'</div><div class="caption">理想架构示意 · 非实物照片</div></section>'}
+render(){this.innerHTML='<section class="home"><img class="hero-image" src="/assets/home.webp" alt="微觅智造整机理想架构示意，非实物照片"><div class="hero-copy"><h1><button type="button" class="cover-brand" data-logo title="长按 4 秒进入维护" aria-label="微觅智造，长按 4 秒进入维护">微觅智造</button></h1><p>微纳 3D 打印聚焦显影技术开拓者</p><div class="home-paths">'+button('正式显影','flow.nav',{id:'work',step:1},'primary home-start')+button('数据采集','nav',{id:'capture'},'home-capture')+'</div><div class="home-status" role="status"><span data-home-state>正在连接设备桥</span><span>未接泵</span></div></div><div class="caption">理想架构示意 · 非实物照片</div></section>'}
 }
 
 function workLightHTML(state, online) {
   const light = state.light;
-  const disabled = !online || state.busy || state.stopped;
+  const disabled = !online || state.busy || state.stopped || !!state.confirmation;
   if (!light?.available) {
     return '<section class="card work-light" aria-label="照明"><h3>照明</h3>' +
       button('检查灯光连接','light.probe',{},'',disabled) + '</section>';
   }
   const active = light.enabled === true, percent = active ? light.percent : 0;
-  return '<section class="card work-light" aria-label="照明"><h3>照明</h3>' +
-    '<p role="status">' + (active ? e(percent) + '%' : '尚未开启') + '</p><div class="row">' +
-    button('−10%','light.set',{percent:Math.max(0,percent-10)},'',disabled||percent===0) +
-    button('+10%','light.set',{percent:Math.min(100,percent+10)},'',disabled||percent===100) +
-    button(active?'关闭':'开启','light.set',{percent:active?0:light.restore_percent??50},'',disabled) +
-    '</div></section>';
+  return '<section class="card work-light" aria-label="照明"><label class="work-brightness">照明' +
+    '<input data-work-light type="range" min="0" max="100" step="1" value="'+e(percent)+'" '+
+    (disabled?'disabled':'')+' aria-label="照明亮度"><output>'+e(percent)+'%</output></label></section>';
 }
 
 function focusControls(s,online){
@@ -48,7 +46,7 @@ export function focusReason(s,online){
   const power=motorPower(s,online);
   if(power.blocked)return power.label;
   if(!s.camera)return '请打开相机';
-  if(s.mode==='real'&&s.evidence!=='camera')return '相机无信号，请重新连接';
+  if(s.mode==='real'&&(s.evidence!=='camera'||s.capture_frame_stale))return '相机无信号，请重新连接';
   if(!s.position?.known)return '核对起点，先人工归零';
   if(s.armed&&s.arm_scope!=='workflow')return '请先解除手动武装，再点持续武装';
   const req=s.focus_requirements||{};
@@ -71,21 +69,20 @@ function scanRoute(s){
     '<p class="muted">'+(done>=total?'完成后查看全景图':grid?'白格为当前采集点，灰格已走过。':'正在采集扫描画面。')+'</p></section>';
 }
 function focusAudit(s,online){
-  const f=s.scan_focus,req=s.focus_requirements||{},reason=focusReason(s,online);
+  const f=s.scan_focus,reason=focusReason(s,online);
   if(!s.stopped&&s.busy&&f?.status==='focusing'&&!s.confirmation){
     return '<section class="focus-run" aria-label="自动对焦进度">'+focusPlot(f)+'</section>';
   }
   const stale=['skipped','focused'].includes(f?.status)&&!fixedHeight(s);
   const message=stale?'起点已变，请重新对焦或确认跳过。':f?.message;
   const problem=s.scan?.failure_message||s.error;
-  const recover=online&&s.position?.known&&!s.stopped&&!s.busy&&!s.confirmation;
   const z=s.position?.known&&Number.isInteger(s.position.z_steps)?s.position.z_steps+' 步':'未知';
   return '<h3>扫描起点　Z '+e(z)+'</h3>'+
     (message?'<p role="status">'+e(message)+'</p>':'')+
     (problem&&problem!==message?'<p role="alert">'+e(problem)+'</p>':'')+
     (reason&&reason!==message&&reason!==problem?'<p role="status">'+e(reason)+'</p>':'')+
     (!reason&&!message?'<p>确认一次，自动完成对焦。</p>':'')+
-    (recover&&!req.z_window_ready?button('手动调 Z','tool.nav',{id:'jog'}):'')+
+    focusTools(s,online)+
     (f?.samples?.length&&!stale?'<details class="focus-result"><summary>查看清晰度曲线</summary>'+focusPlot(f)+'</details>':'');
 }
 
@@ -103,7 +100,7 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
   const camera = button('打开摄像头','camera.open',{},(s.mode==='real'||explicitMock)&&!s.camera?'primary':'',active||s.camera||s.stopped||(s.mode==='real'&&!online));
   const sessionArmed=s.armed&&s.arm_mode==='session';
   const manualGrant=focusFirst(s)&&s.armed&&s.arm_scope!=='workflow';
-  const readyCamera=s.camera&&(s.mode==='mock'||s.evidence==='camera');
+  const readyCamera=s.camera&&(s.mode==='mock'||(s.evidence==='camera'&&!s.capture_frame_stale));
   const zeroStyle=readyCamera&&!s.position?.known?'primary':'';
   const armStyle=readyCamera&&s.position?.known&&!sessionArmed?'primary':'';
   // A retained frame can still occupy the stage if the camera was closed.
@@ -130,7 +127,7 @@ function workControlsHTML(s, phase, active, online, explicitMock) {
   const presets = '<div class="row" aria-label="扫描范围">'+scanPresetButtons(s,'detect',{online})+'</div>';
   const mark = phase === 'review' ? button('添加人工形状','panorama.mark-toggle',{},'',active||s.stopped) : '';
   return '<div class="card controls work-scanning-controls">' +
-    (scanning ? '' : '<div class="row">'+(s.camera&&phase==='live'&&s.evidence!=='camera'
+    (scanning ? '' : '<div class="row">'+(s.camera&&phase==='live'&&!readyCamera
       ?button('重新连接相机','camera.restart',{},'primary',active||!online||s.stopped):fallbackOpen)+zero+arm+'</div>') +
     (phase === 'review' || scanning ? '' : first?focusControls(s,online):presets) +
     (scanning ? scanProgressHTML(s.scan) : '') +
@@ -150,6 +147,20 @@ disconnectedCallback(){this.stopReportLayout?.()}
 // between pointerdown and pointerup discards a real click on the old button.
 retainWorkflow(s,online){
   const prior=this.data.state;
+  // Do not tear the slider out from under a finger on every camera frame or
+  // light acknowledgement. Any permission, mode or machine state change still
+  // takes the ordinary rendering path immediately, even mid-gesture.
+  if(online&&this.data.online&&s?.light?.available&&!s.busy&&!s.stopped&&!s.confirmation&&
+     this.querySelector('[data-work-light][data-dragging]')){
+    const stable = ({frame,focus,revision,logs,arm_idle_remaining_s,light,...rest}) =>
+      JSON.stringify([rest,light?.available]);
+    if(stable(prior)===stable(s)){
+      const image=this.querySelector('.stage [data-camera-source="camera"]');
+      if(image&&s.frame&&s.frame!==prior.frame)image.src=s.frame;
+      this._data={...this.data,state:s};
+      return true;
+    }
+  }
   if(!this.workflowMarkup||!s||this.data.online!==online||s.confirmation||prior.confirmation||
       ['session','mode','phase','csrf_token','busy','stopped','maintenance'].some(k=>prior[k]!==s[k])||
       prior.position?.reference_epoch!==s.position?.reference_epoch||
@@ -219,13 +230,13 @@ this.innerHTML='<section class="d8-work-shell"><section class="work'+(real?' wor
   '<div class="metrics" id="metrics"></div><div class="card"><div id="status"></div><div class="meta-grid"><div><small>泵 / 阀</small><span>'+
   (real?'无信号 · 未接泵':s.pump?'模拟运行':'未运行')+'</span></div></div></div><div class="card"><h3>闭环进度</h3><div id="steps"></div></div><div class="card" id="hints"><h3>操作提示</h3></div></aside><div class="stage">'+
   (real||explicitMock?'':scanSafetyHTML(s))+cameraViewHTML(s,{workflow:true,online})+
-  '<div id="markers"></div><div id="target-detail"></div><div class="stage-caption">'+e([cameraFrameLabel(s),phaseLabel].filter(Boolean).join(' · '))+
+  '<div id="markers"></div><div id="target-detail"></div><div class="stage-caption">'+e(!online&&phase==='scanning'?'连接中断 · 扫描进度待核实':[online?cameraFrameLabel(s):'连接中断',phaseLabel].filter(Boolean).join(' · '))+
   '</div></div><div class="deck"><div class="card audit"><h3>'+(s.report?'本轮结果':'目标审核')+'</h3><div id="targets"></div></div>'+
   workControlsHTML(s,phase,active,online,explicitMock)+'</div></section></section>';
 fill(this,'#status','mcv-big-status',{label:phaseLabel,state:scanFailed||phase==='stopped'?'near':phase==='done'?'ok':active?'mid':''});
 fill(this,'#steps','mcv-steps',{step:s.step??-1});
 const metrics=this.querySelector('#metrics');
-[{label:'对焦方差',value:s.focus??'—',status:cameraFrameLabel(s)||'等待画面',limit:'未设实物合格阈值',tone:'b'},
+[{label:'对焦方差',value:online?s.focus??'—':'—',status:online?cameraFrameLabel(s)||'等待画面':'连接中断',limit:'未设实物合格阈值',tone:'b'},
 {label:'污染目标',value:ts.length||'—',unit:'处',status:phase==='review'?'等待审核':real?'待人工补标':'Mock 场景',limit:'数量不代表清洁程度',tone:'a'}].forEach(d=>mount(metrics,'mcv-metric',d));
 [{text:p.known?'位置来自脉冲账本，勿作物理反馈。':'位置未知：点动前先人工对位并归零。',level:'warning'},
 {text:real?'扫描整次确认。喷洗与复检属于 MOCK 模拟。':'扫描与复检使用模拟流程。'}].forEach(d=>fill(this,'#hints','mcv-hint',d));
@@ -270,6 +281,10 @@ if(real||explicitMock){
     rail.prepend(audit);
   }else if(focusing){
     rail.insertBefore(audit,rail.querySelector('.position-card'));
+    // A separate viewer can only display the live camera, never a panorama.
+    if(real&&s.phase==='live'&&s.evidence==='camera'&&s.camera&&!s.capture_frame_stale&&!s.panorama&&!s.workflow)
+      this.querySelector('.stage').insertAdjacentHTML('beforeend',
+        button('全屏','focus.full',{},'focus-full',!online||s.busy||s.stopped||!!s.confirmation));
   }else{
     // Keep the travel warning and measured curve visible together. Secondary
     // checks can be opened without displacing the camera or stopping controls.
@@ -400,6 +415,7 @@ customElements.define('mcv-home',Home);customElements.define('mcv-work',Work);cu
 registerPage('home','展示首页','mcv-home','home',false,3);
 registerPage('work','工作页','mcv-work','layout-dashboard',false,0);
 registerPage('detect','实时画面','mcv-live-view','camera');
+registerPage('capture','数据采集','mcv-live-view',null,true);
 registerPage('review','全图审核','mcv-panorama-review','file-report',false,1);
 registerPage('monitor','清洗监控','mcv-empty','layout-dashboard');
 registerPage('report','结果报告','mcv-report','file-report',false,2);

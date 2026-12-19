@@ -1,4 +1,5 @@
 import {button as btn, escape as e,motorPower} from './components.js';
+import {guideButton} from './work-guidance.js';
 import {Z_STEPS_PER_MM} from './xy-scale.js';
 
 const legacyLabels=['扫描全图','人工标点','Z 对焦','人工微调','模拟复检','保存报告'];
@@ -52,8 +53,8 @@ export function guide(n,s,visible=!guideHidden(s,n)){
   // Keep preferences bound to a task even when the displayed number changes.
   const [original,detail,d]=hints[n-1];
   const first=focusFirst(s);
-  const action=first&&n===3?'在扫描起点调好清晰度。':n===5?'回位说明':original;
-  const why=first&&n===3?'确认一次后观察曲线。竖虚线标历史峰值，亮点标最近采样。复核通过后按固定高度扫描，跳过只记录当前高度。':
+  const action=first&&n===3?'先手动粗调到能看清轮廓。':n===5?'回位说明':original;
+  const why=first&&n===3?'点动 X、Y 找到样品，小步调整 Z。回到起点页再确认自动对焦。竖虚线标历史峰值，亮点标最近采样。跳过只记录当前高度。':
     first&&n===4?'按标点移到目标，核对十字后逐个微调。':n===5?original+detail:detail;
   const toggle=btn(visible?'收起':'操作指引','guide.toggle',{topic:n,visible:!visible},'guide-toggle');
   return '<section class="six-guide" data-guide="'+n+'">'+(visible?
@@ -180,7 +181,7 @@ function supersededVisit(s,v,t){
   return latest&&latest!==v&&v.id===t.id&&latest.visit_id&&latest.arrived&&!latest.error&&current(latest,t)&&
     latest.visit_id!==v.visit_id&&Date.parse(latest.arrival)>=Date.parse(v.started);
 }
-function history(s,panorama){
+function history(s,panorama,inspect=''){
   const w=s.workflow, visits=w.visits||[],decisions=w.decisions||[];
   const active=(s.targets||[]).filter(t=>t.included);
   function warning(issue){
@@ -201,12 +202,12 @@ function history(s,panorama){
   const arrived=active.filter(t=>visits.some(v=>v.id===t.id&&v.arrived&&current(v,t))).length;
   const excluded=(s.targets||[]).length-active.length;
   const automatic=decisions.filter(d=>d.early_finish).length;
-  const metrics='<div class="six-summary"><h2>逐团记录</h2>'+
-    '<p><b>'+arrived+' / '+active.length+'</b> 团已回位</p>'+
+  const metrics='<div class="six-summary">'+(inspect?'<div class="wg-event-head"><h2>逐团记录</h2>'+inspect+'</div>':'<h2>逐团记录</h2>')+
+    '<p>回位回执　<b>'+arrived+' / '+active.length+'</b></p>'+
     (active.length?'<progress aria-label="回位进度" value="'+arrived+'" max="'+active.length+'"></progress>':'')+
     '<p class="muted">'+excluded+' 团已排除　·　'+(decisions.length-automatic)+' 次人工决定'+
     (automatic?'　·　结束时自动跳过 '+automatic+' 团':'')+'</p>'+
-    '<p class="muted">按回执计数，未核验实际位置。</p><p class="six-warn">未接泵，无真实喷射。</p></div>';
+    '<p class="muted">未核验实际位置。</p><p class="six-warn">未接泵，无真实喷射。</p></div>';
   return '<section class="six-history" tabindex="0" aria-label="逐团复检与决定记录"><div class="six-overview">'+metrics+
     (panorama?'<figure inert>'+panorama+'<figcaption>扫描原图 · 仅供核对目标</figcaption></figure>':'')+'</div>'+
     (w.warnings||[]).map(warning).join('')+
@@ -216,7 +217,7 @@ function history(s,panorama){
       (!items.length&&t.included?'<p>未走位 · 去除率未知 · 金标准未核验</p>':'')+items.map((v,index)=>{
         const r=v.result,rate=r.removal_rate,prior=supersededVisit(s,v,t);
         return '<div class="six-event"><strong class="'+(prior?'muted':r.decision==='pass'?'six-good':'six-warn')+'">'+
-        (prior?'此前尝试 · ':current(v,t)?'':'历史 · ')+(v.round?'第 '+e(v.round)+' 轮 · ':'')+e(names[r.decision])+'</strong><span>'+(v.arrived?'回执到位':'走位未完成')+
+        (prior?'此前尝试 · ':current(v,t)?'':'历史 · ')+(v.round?'第 '+e(v.round)+' 轮 · ':'')+e(names[r.decision])+'</strong><span>'+(v.arrived?'已收回执':'走位未完成')+
         '　去除率 '+(Number.isFinite(rate)?(100*rate).toFixed(2)+'%':'未知')+'　金标准 '+(r.gold_passed==null?'未核验':r.gold_passed?'通过':'不通过')+'</span></div>'+
         (prior?'<p class="muted" data-previous-visit>'+e(v.error)+'。之后已收到回位回执。</p>':v.error?'<p role="alert">'+e(v.error)+'</p>':r.reasons.length?
           '<details data-remember="reasons-'+e(t.id)+'-'+index+'"><summary>查看判定原因</summary><p>'+
@@ -240,9 +241,9 @@ export function workspace(s,{online,deviceControls,views}){
   const visited=r=>w.visits.some(v=>v.id===r.id&&v.arrived&&current(v,r));
   const included=rows.filter(r=>r.included);
   const tally=n===mark?'已纳入 '+included.length+' / '+rows.length:
-    (n===3?'已对焦 '+included.filter(r=>r.Z_focus!=null).length:n===5?'已回位 '+included.filter(visited).length:
+    (n===3?'已对焦 '+included.filter(r=>r.Z_focus!=null).length:n===5?'已收回执 '+included.filter(visited).length:
       '已微调 '+included.filter(checked).length)+' / '+included.length;
-  const describe=r=>!r.included?'已排除':n===5?(visited(r)?'已回位':'待回位'):
+  const describe=r=>!r.included?'已排除':n===5?(visited(r)?'已收回执':'待回位'):
     checked(r)?'已微调':first?(atFocus(r,s.position)?'已定位':'待定位'):r.Z_focus!=null?'已对焦':'待对焦';
   const blank=n===mark&&!rows.length;
   const example='<figure class="first-shape"><svg viewBox="0 0 220 120" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+
@@ -270,7 +271,8 @@ export function workspace(s,{online,deviceControls,views}){
       right=compare||views.panorama;
       actions=step('在原图标点 →',mark,true);
     }else{
-      left+=btn('＋ 添加人工形状','panorama.mark-toggle',{},rows.length?'':'primary',lock)+targets+deviceControls+views.context;
+      left+='<div class="wg-actions wg-mark">'+btn('＋ 添加人工形状','panorama.mark-toggle',{},rows.length?'':'primary',lock)+
+        guideButton('range',lock)+'</div>'+targets+deviceControls+views.context;
       right=views.panorama;
       actions=step('← 扫描与对照',comparePage)+(first?
         step('去微调 →',4,true,!t?.included):step('去对焦 →',3,true,!t?.included));
@@ -320,18 +322,19 @@ export function workspace(s,{online,deviceControls,views}){
       !checked(t)?'微调起点与焦点不同，请返回重新对焦':
       end.z_steps!==s.position.z_steps?'请先核对安全高度，手动回到目标 Z，或跳过走位':
       end.x_steps===s.position.x_steps&&end.y_steps===s.position.y_steps?
-        (t&&visited(t)?'已回位，可保存报告或登记决定':'已在目标位置。要验证回位，先确认行程安全，再手动点动 XY 离开。'):
+        (t&&visited(t)?'已收回执，可保存报告或登记决定':'已在目标位置。要验证回位，先确认行程安全，再手动点动 XY 离开。'):
       !req.armed_session?'回位前请持续武装':'';
     const arrived=t&&visited(t);
     left='<section class="card six-return"><h3>'+e(t?.id)+' · 回位检查</h3>'+left+
-      (unavailable?'<p class="'+(arrived&&unavailable.startsWith('已回位')?'six-good':'six-warn')+'">'+e(unavailable)+'</p>':'')+
+      (unavailable?'<p class="'+(arrived&&unavailable.startsWith('已收回执')?'six-good':'six-warn')+'">'+e(unavailable)+'</p>':'')+
       '<details data-remember="return-position"><summary>核对位置与步数</summary><p>当前　'+position(s.position)+'<br>目标　'+position(end)+'</p></details>'+
       btn('手动点动','nav',{id:'jog'},unavailable.startsWith('已在目标')?'primary':'',lock)+arm+
       btn('确认回位并复检','workflow.visit',{id:t?.id},unavailable?'':'primary',lock||!w.ready||!t?.included||!!unavailable)+'</section>'+
       targets+
       '<section class="card recheck-choice"><h3>'+e(t?.id)+' · 人工决定</h3><p>补喷仅记建议，不执行，不算最终决定。</p>'+
       ['respray','skip','force'].map(choice=>btn(names[choice],'workflow.decide',{id:t?.id,choice},'',lock||!t?.included)).join('')+'</section>';
-    right=history(s,views.panorama);
+    const latest=t&&w.visits.findLast(v=>v.id===t.id&&current(v,t));
+    right=history(s,views.panorama,guideButton('compare',lock,latest?.visit_id));
     const unresolved=included.filter(r=>{
       const visit=w.visits.findLast(v=>v.id===r.id&&current(v,r));
       return visit?.result?.decision!=='pass'&&!(w.decisions||[]).some(d=>
