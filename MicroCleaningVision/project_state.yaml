@@ -1,6 +1,22 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
 updated_at: 2026-12-19
+review_export_20261219:
+  branch: exp/llm-preannotate
+  base: 36bff0024b7c0e4c50401380254dd11300e87371
+  opening_commit: 1ac8205
+  evidence: ../acceptance/workflow-1219/DELIVERY.md
+  source_files_unchanged: 214
+  real_archive: {pending: 105, draft: 12, verified: 0, export_eligible: 0}
+  preview_only: {images: 12, contours: 103, blue_boxes: 18, geometry_issues: 27, sam_min_score: 0.60}
+  checks: {studio_python: 78, synthetic_browser_widths: 4}
+  synthetic_loader: {ultralytics: '8.4.249', groups: 4, train: 36, val: 2, masks: 76, real_sam_inputs: 1}
+  export: {format: yolo-seg, storage: Google Drive, augment_train_only: true}
+  gold_reference: null
+  external_vlm_used: false
+  training_started: false
+  real_capture_group: NOT_VERIFIED
+  accuracy: NOT_EVALUATED
 local_comparison_20261219:
   branch: exp/llm-preannotate
   base: 739f6612371afca09b316fa0c44db36e17b489a3

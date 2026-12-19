@@ -20,6 +20,7 @@ if __name__ == "__main__":
     if modules.is_dir():
         env["NODE_PATH"] = str(modules) + os.pathsep + env.get("NODE_PATH", "")
     run(["node", "web/studio.contract.cjs"], env)
+    run(python + ["verify_workflow.py"])
     run(python + ["validate_seed.py", "--probe", str(PROBE)])
     if "--offline-tests-only" not in sys.argv:
         run(python + ["review_audit.py"])

@@ -256,7 +256,7 @@ def _compose(path, raw_path, row, instances, approve):
     draw = ImageDraw.Draw(overlay)
     for record in descriptions:
         if record.get("box_only"):
-            draw.rectangle(record["bbox"], outline=_CLASSES[record["cls"]][1], width=2)
+            draw.rectangle(record["bbox"], outline=(38, 132, 255), width=2)
     overlay.save(path / "overlay.png")
     return {name: _file_hash(path / name) for name in ("label.png", "instances.json", "overlay.png")}
 
@@ -486,7 +486,8 @@ class Store:
 
     def save(self, id, revision: int, action: str, instances: list, reviewer: str = "",
              note: str = "", seconds: float = 0.0, provenance: dict | None = None,
-             confirmed_empty: bool = False, confirmed_material: bool = False):
+             confirmed_empty: bool = False, confirmed_material: bool = False,
+             confirm_substrate: bool = False, use_report: bool = False):
         with self._write_guard():
             catalog = self._read()
             entry = self._entry(id, catalog)
@@ -510,7 +511,17 @@ class Store:
             if approve:
                 _check(instances or confirmed_empty, "空图须单独确认")
                 _check(confirmed_material or entry["material"] != "unknown", "请先确认未知材质")
+            _check(type(confirm_substrate) is bool and type(use_report) is bool, "标注来源标记无效")
+            _check(not confirm_substrate or approve, "只可在人工通过时确认基底")
+            _check(not use_report or action != "process", "预览不能覆盖保存版本")
+            empty_before_fill = not instances
+            if confirm_substrate:
+                from mask_edit import fill_substrate
+                instances = fill_substrate(instances, (entry["width"], entry["height"]))
             previous = self.detail(id)
+            if use_report:
+                from mask_edit import candidate_from_report, review_predictions
+                previous["provenance"] = review_predictions(candidate_from_report(self, id))["provenance"]
             photo = self.image_path(id)
             _check(_file_hash(photo) == id, "原图哈希变化，无法提交")
             version = f"{revision + 1:06d}-{uuid4().hex}"
@@ -526,7 +537,8 @@ class Store:
                           note=note, instances=instances, source="model" if machine else "human",
                           human_decision=action in ("approve", "reject"),
                           provenance=provenance if machine and provenance is not None else previous["provenance"],
-                          confirmed_empty=confirmed_empty and not instances and approve, **update)
+                          confirmed_empty=confirmed_empty and empty_before_fill and approve,
+                          substrate_confirmed=confirm_substrate, **update)
             _check(len(_encoded(record)) <= _MAX_INPUT - 1024, "本次审核记录过大")
             directory = _safe(_safe(self.history) / id)
             directory.mkdir(exist_ok=True)

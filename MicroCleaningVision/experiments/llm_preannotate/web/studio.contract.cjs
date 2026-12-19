@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const item={id:'a'.repeat(64),name:'probe-contract-0001.png',source:'legacy',material:'resin',status:'pending',width:640,height:480,group:'TEST',count:0,revision:0,instances:[]};
    const plastic={...item,id:'b'.repeat(64),material:'plastic',name:'plastic.png'};
-   const body={items:[item,plastic],jobs:[],csrf:'test-session',capabilities:{sam:true,llm:false,local_regions:true},local:true};
+   const body={items:[item,plastic],jobs:[],csrf:'test-session',capabilities:{sam:true,llm:false,local_regions:true,export_yolo:true,workflow:2},local:true};
    const data='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#647484"/><path d="M230 200 h200 v112 h-200Z" fill="#aabbcd"/></svg>';
    let last=null,conflict=false,authorized=width!==320;
    await page.route('**/*',async route=>{
@@ -25,6 +25,20 @@ const {chromium}=require('playwright');
     if(u.startsWith('/api/image/'))return route.fulfill({body:data,contentType:'image/svg+xml'});
     if(u.startsWith('/api/item/'))return route.fulfill({json:u.endsWith(item.id)?item:plastic});
     if(q.method()==='POST')assert.equal(q.headers()['x-csrf'],body.csrf);
+    if(u==='/api/export'){
+     const opts=q.postDataJSON();
+     if(!opts.dry_run){assert.equal(opts.lighting,true);assert.equal(opts.rotation,true);}
+     return route.fulfill({json:{eligible:3,train:2,val:1,augmented:opts.dry_run?0:10,ready:true,skipped:{},issues:[],path:opts.dry_run?'':'fixture/data.yaml'}});
+    }
+    if(u==='/api/contours')return route.fulfill({json:{issues:[{id:q.postDataJSON().instances[0].id,reason:'单个实例有孔洞'}]}});
+    if(u==='/api/brush'){
+     const {strokes,instance}=q.postDataJSON();assert.ok(strokes[0].points.length);
+     assert.ok(['add','erase'].includes(strokes[0].mode));
+     return route.fulfill({json:{instance:{...instance,origin:'human_brush',polygon:[[300,200],[340,215],[330,270]]}}});
+    }
+    if(u==='/api/tidy'){
+     return route.fulfill({json:{instance:{...q.postDataJSON().instance,origin:'human_tidy',polygon:[[280,220],[350,220],[350,265]]},removed:12,filled:4}});
+    }
     if(u==='/api/review'){
      if(conflict)return route.fulfill({status:409,json:{error:'conflict'}});
      last=q.postDataJSON();Object.assign(item,{...last,status:last.action==='approve'?'verified':'draft',count:last.instances.length,revision:item.revision+1});
@@ -42,8 +56,18 @@ const {chromium}=require('playwright');
    if(process.env.MCV_TEST_SCREENSHOTS)await page.screenshot({path:path.join(process.env.MCV_TEST_SCREENSHOTS,'contract-'+width+'.png'),fullPage:true});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    assert.equal(await page.locator('#polygon').isVisible(),false);
-   await click('theme');
    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+   await click('theme');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');await click('theme');
+   assert.equal(await page.locator('#reference').isVisible(),false);
+   await click('split');await page.locator('#reference').waitFor();
+   assert.equal(await page.locator('#split').getAttribute('aria-pressed'),'true');
+   const paired=await page.locator('#reference,#canvas').evaluateAll(list=>list.map(el=>[el.clientWidth,el.clientHeight]));
+   assert.deepEqual(paired[0],paired[1]);await click('overlay');
+   assert.equal(await page.locator('#reference').isVisible(),false);
+   await click('exportSet');await page.locator('#exportCounts').filter({hasText:'符合条件'}).waitFor();
+   await page.check('#lighting');await page.check('#rotation');
+   assert.match(await page.locator('#exportCounts').innerText(),/13 张/);
+   await click('confirm');await page.getByText('fixture/data.yaml').waitFor();await click('confirm');
    await click('detailOpen');assert.equal(await page.locator('#filename').innerText(),item.name);
    await click('detailBack');
    await click('queueOpen');
@@ -57,7 +81,7 @@ const {chromium}=require('playwright');
    assert.equal(await page.locator('#progressText').innerText(),'已通过 0 / 可审 1');
    await click('batch');
    const model=page.locator('select:has(option[value="v2.1"])');
-   assert.equal(await model.inputValue(),'local');
+   assert.equal(await model.inputValue(),'v2.1');
    await model.selectOption('v2.1');await click('confirm');
    await page.locator('#queuePanel').waitFor({state:'hidden'});await click('editMode');
    await click('polygon');
@@ -82,6 +106,13 @@ const {chromium}=require('playwright');
    await click('raw');assert.ok(await page.locator('#guides').isDisabled());
    await click('overlay');await click('guides');
    if(process.env.MCV_TEST_SCREENSHOTS)await page.screenshot({path:path.join(process.env.MCV_TEST_SCREENSHOTS,'guides-'+width+'.png'),fullPage:true});
+   await click('geometry');await page.locator('.issue').click();await click('tidy');
+   await page.locator('#finish').filter({hasText:'采用修整'}).waitFor();await click('cancelEdit');
+   assert.equal(await page.locator('#currentEdit').isVisible(),false);
+   await click('tidy');await page.locator('#finish').filter({hasText:'采用修整'}).waitFor();await click('finish');await click('undo');
+   await click('add');await draw(x,y);await page.locator('#erase:enabled').waitFor();await click('erase');await draw(x+3,y);
+   await page.locator('#add:enabled').waitFor();await click('undo');await click('undo');
+   await click('fit');
    await page.locator('#instances select').selectOption('0');
    await click('undo');await click('save');await click('confirm');
    assert.equal(last.instances[0].cls,1);assert.equal(last.instances[0].polygon.length,3);
@@ -100,8 +131,11 @@ const {chromium}=require('playwright');
    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
    await click('theme');await click('focusView');assert.equal(await page.locator('.inspector').isVisible(),false);
    await page.keyboard.press('Escape');assert.equal(await page.locator('.inspector').isVisible(),true);
-   await click('approve');await page.fill('#reviewer','UI contract test');
-   await page.check('#humanConfirm');await click('confirm');
+   await click('reject');await click('confirm');
+   await page.locator('#modal').waitFor({state:'hidden'});assert.equal(last.action,'reject');assert.equal(last.reviewer,'');assert.equal(last.note,'');
+   await click('approve');assert.equal(await page.locator('#confirmBase').isChecked(),false);
+   await page.check('#confirmBase');await click('confirm');await page.locator('#modal').waitFor({state:'hidden'});
+   assert.equal(last.reviewer,'');assert.equal(last.confirm_substrate,true);
    assert.equal(last.action,'approve');assert.equal(await page.locator('#polygon').isDisabled(),true);
    await click('next');await page.locator('#filename').filter({hasText:plastic.name}).waitFor({state:'attached'});
    assert.equal(await page.locator('#approve').isDisabled(),true);

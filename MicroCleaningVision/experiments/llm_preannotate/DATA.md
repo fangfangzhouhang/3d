@@ -13,13 +13,37 @@
 
 数据根的 catalog.json 是唯一有效版本索引。images 按原图 SHA-256 索引，原图在 raw/<sha256>.<扩展名>，保留原始编码和像素。history/<sha256>/<version_dir>/ 存放每次提交的独立版本，目录名含版本号及随机标识。临时目录或没有被索引指向的历史版本不能作为当前审核依据。
 
-- review.json 保存动作、版本、父版本及其哈希、人工署名、备注、原始图形、模型来源、机器耗时 seconds、累计人工耗时 review_seconds、审核状态及派生文件哈希。
+- review.json 保存动作、版本、父版本及其哈希、可选署名和独立的人工决定、备注、原始图形、模型来源、机器耗时 seconds、累计人工耗时 review_seconds、审核状态及派生文件哈希。
 - instances.json 记录类别、实例编号、质心、像素面积、闭区间外接框和对应 masks/ 中原始二值 PNG 的哈希。独立掩码保留重叠。仅有框的降级条目使用 box_only=true，不能直接审批。
 - label.png 为原尺寸单通道类别图。显式不可判 255 优先于固化结构 0，随后是未固化目标 1 和基底 2。未覆盖像素仍为 255。overlay.png 在有实际标注的区域着色，候选框只绘制边缘。
 - 历史记录按 parent 追溯。机器只可写入初始状态或旧机器草稿。提交须携带当前 revision，冲突时重新加载。先写完整版本目录，再原子替换单一索引。撤销、重存或退回后旧审批仅供追溯，不再生效。
 
-## 审计与后续使用
+## 审计与训练副本
 
-读取 catalog.json 中 status 为 verified、human_verified 为真的当前版本，用 Store.audit(id) 校验内容哈希、实例清单及来源。此审核只表示人工已检查，不说明资料齐全或可用于训练。train_allowed 和 test_ground_truth_allowed 恒为 false。分组、批次、不可判区域及用途尚需下游独立审计。不得把该目录当作正式 manifest_v2 或写入既有 mcv.db。
+读取 catalog.json 中 status 为 verified、human_verified 为真的当前版本，用 Store.audit(id) 校验内容哈希、实例清单及来源。审核动作表示人工已检查，名字不作为强制条件。工作库自身的 train_allowed 和 test_ground_truth_allowed 保持 false。训练入口只采用另行审计和发布的独立导出包。不得把该目录当作正式 manifest_v2 或写入既有 mcv.db。
 
 测试仅使用临时合成数据。在 llm_preannotate 目录运行 `python -B -m unittest discover -s tests -p test_store.py -v`。
+
+### 工作台约定
+
+- 保留现有状态与 revision 冲突检查。匿名通过写 human_decision=true、action=approve、source=human 和 human_verified=true。旧版有署名的人工记录仍可核验。不可由请求上传来源或审批标志。拒绝或重新存草稿会使此图退出下次训练导出，旧包不会随之改变。
+- POST /api/candidate、/api/brush、/api/tidy、/api/contours 只计算预览，id 和 revision 必须匹配。笔迹用原图像素，radius 取 1 到 100 的整数，mode 为 add 或 erase。修整采用前景八连通、背景四连通，保留面积最大的主体并填内孔。POST /api/review 接受 use_report、confirm_substrate 布尔值。前者在后端重新核对固定报告清单、原图身份和掩码，后者只可在通过时由人确认，为未标像素增加显式 2 类，显式不可判 255 不会被覆盖。
+- 本机 V2.1 的 SAM 内评分缺失或低于 0.60 时只保留定位框，蓝框无类别涂色。此规则只应用于工作台自动候选。冻结的比较报告不变，原有日期目录保留，不能随意替换成另一个报告。
+- 仅本机端口开放 POST /api/export。dry_run 必须显式传布尔值。lighting、rotation 均可不传，默认关闭。预检只返回合格数量、拆分、未通过原因和问题实例。实际生成时按当前版本重验，输出目录由服务管理，禁止从浏览器指定路径。
+
+### YOLO 实例分割
+
+每次生成新的 `cured_uncured_v1/exports/yolo-seg-时间-随机号/`。同级包含 data.yaml、manifest.json、SHA256SUMS.txt、images/train、images/val、labels/train、labels/val。图片为 PNG，文本标签同名，每行依次是类别和至少三对按宽高归一化的多边形坐标。向训练器提供 data.yaml 的绝对路径。训练器可能另建缓存文件，原包清单只覆盖发布时的内容。
+
+|工作库|训练用途|
+|---|---|
+|0 已固化结构|0 cured_structure|
+|1 未固化目标|1 uncured_target|
+|2 已明确的基底|背景，不生成目标行|
+|255 显式不可判或未标|跳过整张，避免错误负例|
+
+按 255、0、1、2 的优先级取真实可见区域。用原始实例与合成类别图相交，追踪连通轮廓，再回填核对掩码。未审、退回、蓝框、无效轮廓、孔洞和分离碎片不能自动变成训练标签。通过且确认全基底时保留同名空标签作为负样本。需要检查的图会显示在训练集预检中。
+
+优先使用采集 group_id。历史散图用同来源文件名时间，将相邻不超过 60 秒的连拍并为一组，无可用时间的同来源图片合在一组。按整组划分，优先给训练侧保留类别，验证组数量目标约 20%。该方法不能证明跨组工件一定不同，正式评估前要按工件复核。组数变化可能使下一次快照的划分变化，比较模型时固定使用同一份包。
+
+勾选光照会额外输出 0.85 倍、1.15 倍亮度。勾选旋转会额外输出逆时针 90°、180°、270°，非方图同步转换宽高和轮廓。全部开启时训练原图每张产生 5 张额外样本，两种增强不交叉组合。验证保持原始方向和亮度。manifest.json 可追溯源图、修订、分组、跳过原因和各变体参数。导出完成前再次比对索引，版本变化即放弃发布。

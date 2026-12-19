@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-19 · 审核到训练集
+
+本机 /api/export 以 dry_run 区分预检与发布，可选 lighting、rotation。/api/candidate、/api/brush、/api/tidy、/api/contours 按当前修订计算预览。审核署名可空，人工动作仍须确认。 [证据与复验](../../../acceptance/workflow-1219/DELIVERY.md)
+
 ## 2026-12-19 · 本地四版同图对照
 
 处理请求 mode 新增 v2 和 v2.1，服务通过 capabilities.local_regions 标明可用，仅限树脂、pending 且 revision=0。报告包 experiment.json 中 gold_reference=null，草稿禁止训练和作为测试真值。橙红轮廓面积按并集像素数，蓝框不计。 [验收与复跑](../../../acceptance/local-1219/DELIVERY.md)

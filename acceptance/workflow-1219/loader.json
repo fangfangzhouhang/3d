@@ -1,0 +1,63 @@
+{
+  "workflow": {
+    "evidence": "synthetic_only",
+    "real_sam": true,
+    "sam_masks": 2,
+    "groups": 4,
+    "source_images": 8,
+    "status": "PASS",
+    "sha256_verified": 78,
+    "training_started": false,
+    "counts": {
+      "eligible": 8,
+      "train": 6,
+      "val": 2,
+      "augmented": 30
+    }
+  },
+  "ultralytics_loader": {
+    "status": "PASS",
+    "evidence": "synthetic",
+    "ultralytics": "8.4.249",
+    "task": "segment",
+    "mask_ratio": 1,
+    "overlap_mask": false,
+    "training_started": false,
+    "train": {
+      "images": 36,
+      "masks": 72,
+      "class_counts": {
+        "0.0": 36,
+        "1.0": 36
+      },
+      "skipped_images": 0,
+      "image_shape": [
+        3,
+        640,
+        640
+      ],
+      "mask_hw": [
+        640,
+        640
+      ]
+    },
+    "val": {
+      "images": 2,
+      "masks": 4,
+      "class_counts": {
+        "0.0": 2,
+        "1.0": 2
+      },
+      "skipped_images": 0,
+      "image_shape": [
+        3,
+        640,
+        640
+      ],
+      "mask_hw": [
+        640,
+        640
+      ]
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "source_files_unchanged": 214,
+  "samples": [
+    {
+      "sample": 1,
+      "masks": 3,
+      "blue": 1,
+      "fixes": 1
+    },
+    {
+      "sample": 2,
+      "masks": 4,
+      "blue": 0,
+      "fixes": 2
+    },
+    {
+      "sample": 3,
+      "masks": 15,
+      "blue": 1,
+      "fixes": 2
+    },
+    {
+      "sample": 4,
+      "masks": 13,
+      "blue": 4,
+      "fixes": 3
+    },
+    {
+      "sample": 5,
+      "masks": 14,
+      "blue": 2,
+      "fixes": 3
+    },
+    {
+      "sample": 6,
+      "masks": 11,
+      "blue": 2,
+      "fixes": 1
+    },
+    {
+      "sample": 7,
+      "masks": 10,
+      "blue": 0,
+      "fixes": 2
+    },
+    {
+      "sample": 8,
+      "masks": 11,
+      "blue": 1,
+      "fixes": 4
+    },
+    {
+      "sample": 9,
+      "masks": 8,
+      "blue": 1,
+      "fixes": 3
+    },
+    {
+      "sample": 10,
+      "masks": 8,
+      "blue": 0,
+      "fixes": 3
+    },
+    {
+      "sample": 11,
+      "masks": 3,
+      "blue": 3,
+      "fixes": 2
+    },
+    {
+      "sample": 12,
+      "masks": 3,
+      "blue": 3,
+      "fixes": 1
+    }
+  ],
+  "summary": {
+    "masks": 103,
+    "boxes": 18,
+    "held": 10,
+    "geometry_issues": 27,
+    "passed": 76,
+    "tidy_previews": 27,
+    "representable_preview": 27
+  },
+  "eligible": 0,
+  "ready": false,
+  "approval_submitted": false,
+  "accuracy": "NOT_EVALUATED"
+}

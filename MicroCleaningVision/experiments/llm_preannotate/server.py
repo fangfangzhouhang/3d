@@ -24,6 +24,8 @@ from urllib.parse import urlsplit
 from PIL import Image
 
 from store import Conflict, Store
+from mask_edit import apply_strokes, candidate_from_report, candidate_ids, tidy_mask, review_predictions
+from yolo_export import contour_issues, export_dataset
 
 DIR = Path(__file__).resolve().parent
 ARCHIVE = Path(r"D:\Google drive\大创数据库")
@@ -113,6 +115,7 @@ class Studio:
         self.jobs = {}
         self.lock = threading.RLock()
         self.inference = threading.Lock()
+        self.exporting = threading.Lock()
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="review")
         self.report = {}
         self.stopping = threading.Event()
@@ -135,9 +138,12 @@ class Studio:
     def state(self, local, csrf):
         with self.lock:
             caps = dict(self.pipeline.capabilities())
-            caps["local_regions"] = True
+            caps.update(local_regions=True, workflow=2, export_yolo=local)
+            reports = candidate_ids(self.store)
             caps["llm"] = bool(local and self.allow_llm and caps.get("llm"))
             rows = self.store.items()
+            for row in rows:
+                row["has_report"] = row["id"] in reports
             rows.sort(key=lambda row: (row["material"] == "plastic", row["source"] != "legacy",
                                        row["name"]))
             return dict(items=rows, jobs=[dict(j) for j in self.jobs.values()],
@@ -180,7 +186,7 @@ class Studio:
             with self.inference:
                 path = self.store.image_path(key)
                 self._check_photo(path, key)
-                output = self.pipeline.process(path, mode=mode)
+                output = review_predictions(self.pipeline.process(path, mode=mode))
             elapsed = round(time.monotonic() - start, 3)
             with self.lock:
                 self.store.save(key, revision, "process", output["instances"],
@@ -220,6 +226,38 @@ class Studio:
         with self.inference:
             return self.pipeline.segment(path, points, cls)
 
+    def edit(self, data, operation):
+        """Compute a preview only. The sole persistence action is still /api/review."""
+        key = data.get("id")
+        row = self.store.detail(key)
+        if type(data.get("revision")) is not int or data["revision"] != row["revision"]:
+            raise Conflict("其他会话已更新，请先重新载入")
+        if row["material"] == "plastic":
+            raise ValueError("塑料样本仅供查阅")
+        size = row["width"], row["height"]
+        if operation == "candidate":
+            return review_predictions(candidate_from_report(self.store, key))
+        if operation == "contours":
+            items = data.get("instances")
+            if not isinstance(items, list) or len(items) > 512:
+                raise ValueError("实例数量无效")
+            return {"issues": contour_issues(items, size)}
+        if operation == "tidy":
+            return tidy_mask(data.get("instance"), size)
+        if operation == "brush":
+            return {"instance": apply_strokes(data.get("instance"), size, data.get("strokes"))}
+        raise ValueError("不支持此操作")
+
+    def export(self, data):
+        if set(data) - {"lighting", "rotation", "dry_run"} or type(data.get("dry_run")) is not bool:
+            raise ValueError("请选择预检或导出，不能指定输出目录")
+        if not self.exporting.acquire(blocking=False):
+            raise Conflict("正在处理训练集，请稍后重试")
+        try:
+            return export_dataset(self.store, **data)
+        finally:
+            self.exporting.release()
+
     def review(self, data):
         if data.get("action") not in ("approve", "reject", "draft"):
             raise ValueError("请选择审核动作")
@@ -228,7 +266,7 @@ class Studio:
         with self.lock:
             return self.store.save(**{k: data[k] for k in (
                 "id", "revision", "action", "instances", "reviewer", "note", "seconds",
-                "confirmed_empty", "confirmed_material") if k in data})
+                "confirmed_empty", "confirmed_material", "confirm_substrate", "use_report") if k in data})
 
     def close(self):
         self.stopping.set()
@@ -349,6 +387,10 @@ class Handler(BaseHTTPRequestHandler):
             result = studio.queue(data.get("ids"), data.get("mode", "local"), local)
         elif path == "/api/segment":
             result = studio.segment(data)
+        elif path in ("/api/candidate", "/api/brush", "/api/tidy", "/api/contours"):
+            result = studio.edit(data, path.rsplit("/", 1)[1])
+        elif path == "/api/export" and local:
+            result = studio.export(data)
         elif path == "/api/review":
             result = studio.review(data)
         else:

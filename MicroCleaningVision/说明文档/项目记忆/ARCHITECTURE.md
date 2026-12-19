@@ -1,5 +1,9 @@
 # ARCHITECTURE｜整个系统怎么工作
 
+## 2026-12-19 · 审核到训练集
+
+工作台只读核验冻结报告，掩码操作以原图坐标计算预览。人工保存新增修订。导出从当前索引审计来源和完整性，按整组拆分，在 Google Drive 的 exports 下独立发布并在发布前复核版本。 [证据与复验](../../../acceptance/workflow-1219/DELIVERY.md)
+
 ## 2026-12-19 · 本地四版同图对照
 
 独立 compare_local.py 从 frozen_review.py 读取历史机器草稿。pipeline.py 复用本机 SAM，regional.py 生成大块候选并比较提示。输出只进 Drive 新报告，gallery 和 render_comparison 生成离线对照，不回写 Store。审核服务另对待处理树脂图开放模式选择。 [验收与复跑](../../../acceptance/local-1219/DELIVERY.md)

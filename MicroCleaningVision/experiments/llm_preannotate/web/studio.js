@@ -2,6 +2,11 @@
 (() => {
 const $ = id => document.getElementById(id);
 const icons = {
+ split:'M3 4h18v16H3ZM12 4v16',
+ export:'M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5',
+ brush:'m10 13 9-10 2 2-9 10M11 16c0 4-3 5-8 5 3-2 1-6 5-7Z',
+ eraser:'m3 14 10-11 8 7L11 21H9ZM8 9l8 7m-5 5h10',
+ tidy:'M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3ZM19 2v5m-2.5-2.5h5',
  moon:'M21 14A9.3 9.3 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  grid:'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Zm10 0h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -71,6 +76,16 @@ let selection=null, tool='pan', cls=1, marks=[], instances=[], history=[], overl
 let view={x:0,y:0,z:1},fitScale=1,autoFit=true,maskCache=new Map(),gesture=null,pointers=new Map();
 let toastTimer,clock=Date.now(),elapsed=0,maskError=false,segmentTime=null;
 let showGuides=true,guideHits=[];
+const ref=$('reference'),refCtx=ref.getContext('2d');
+const isBrush=()=>tool==='add'||tool==='erase';
+const isBox=s=>!!s.box&&!s.mask&&!s.polygon;
+const hintBlue='#2684ff';
+let paired=false,preview=false,revising=false,replacing=false,cursor=null;
+let reviewLink=new URLSearchParams(location.search).get('sample');
+let strokeBusy=false,proposalInfo=null;
+function optionalTick(id,text){
+ const line=checkbox(id,text);line.querySelector('input').required=false;return line;
+}
 function alertBar(text,bad=false){
  clearTimeout(toastTimer);const t=$('toast');t.textContent=text;t.hidden=false;t.classList.toggle('error',bad);
  toastTimer=setTimeout(()=>{t.hidden=true;},bad?6400:3200);
@@ -85,13 +100,14 @@ function checkbox(id,caption){
 function dialog(title,entries,submitLabel,action,required=false){
  const d=$('modal');
  $('dialogTitle').textContent=title;
+ $('cancel').textContent='取消';$('confirm').hidden=false;
  $('dialogBody').replaceChildren(...entries.map(e=>typeof e==='string'?el('p','',e):e));
  $('dialogError').textContent='';$('cancel').hidden=$('dismiss').hidden=required||!action;
  $('confirm').textContent=submitLabel;$('confirm').disabled=false;
  d.oncancel=e=>{if(required||$('confirm').disabled)e.preventDefault();};
  $('cancel').onclick=$('dismiss').onclick=()=>{if(!$('confirm').disabled)d.close();};
  $('form').onsubmit=async e=>{
-  e.preventDefault();if($('confirm').disabled)return;
+  e.preventDefault();if($('confirm').disabled||$('confirm').hidden)return;
   $('confirm').disabled=true;$('dialogError').textContent='';
   const prior=$('form').onsubmit;
   try{if(action)await action();if(prior===$('form').onsubmit)d.close();}
@@ -99,7 +115,7 @@ function dialog(title,entries,submitLabel,action,required=false){
   finally{$('confirm').disabled=false;}
  };
  if(!d.open)d.showModal();
- const first=$('dialogBody').querySelector('input,textarea');if(first)first.focus();
+ const first=$('dialogBody').querySelector('input:required,textarea:required');if(first)first.focus();
 }
 function clearSession(){
  change++;state={items:[],jobs:[],capabilities:{}};activeId=null;item=null;photo=null;
@@ -145,7 +161,7 @@ async function api(url,payload){
 const jobs = ()=>new Map((state.jobs||[]).map(j=>[j.id,j]));
 const running = j=>['running','queued'].includes(j?.state);
 const stageOf=(i,j)=>running(j)?j.state:j?.state==='error'?'failed':i.status;
-function changed(){return dirty||marks.length>0;}
+function changed(){return dirty||marks.length>0||!!gesture?.stroke;}
 function canLeave(){
  if(busy){alertBar('操作进行中，请稍候。');return false;}
  return !changed()||window.confirm('当前图片还有未保存的标注，确定放弃修改吗？');
@@ -161,7 +177,7 @@ function setTheme(value){
 }
 let preference;
 try{preference=localStorage.getItem('mcv-theme');}catch{}
-setTheme(preference||'light');
+setTheme(preference||'dark');
 $('theme').onclick=()=>{
  const value=document.documentElement.dataset.theme==='dark'?'light':'dark';
  setTheme(value);
@@ -187,7 +203,7 @@ function navigate(next){
  if(next===pane)return;
  if(marks.length){alertBar('请先完成或取消当前绘制。');return;}
  pane=next;
- if(pane!=='edit')tool='pan';
+ if(pane!=='edit'){tool='pan';replacing=false;cursor=null;}
  updateUI();redraw();
  $('workPane').scrollTop=0;
  if(pane==='details')$('detailBack').focus();
@@ -304,16 +320,23 @@ async function refresh(force=false){
   const captures=next.items.filter(i=>i.source==='touch').sort((a,b)=>b.name.localeCompare(a.name));
   let captureIndex=0;next.items=next.items.map(i=>i.source==='touch'?captures[captureIndex++]:i);
   const old=state;state=next;
+  if(reviewLink&&next.items.some(r=>r.has_report&&r.status==='draft')){
+   $('source').value='resin';$('state').value='draft';
+  }
   $('connect').className='status ok';$('connect').textContent=state.local?'本机在线':'远程在线';
   const changedList=force||JSON.stringify(old.items)!==JSON.stringify(next.items)||JSON.stringify(old.jobs)!==JSON.stringify(next.jobs);
-  if(changedList){summary();queue();updateUI();}
+  if(changedList){summary();queue();if(!strokeBusy)updateUI();}
   const fresh=state.items.find(i=>i.id===activeId);
   if(!loading&&!busy&&!$('modal').open&&!$('queuePanel').open){
    if(!item&&!activeId&&!shown.length){
     $('emptyTitle').textContent=state.items.length?'暂无匹配样本':'采集队列为空';
     $('emptyNote').textContent=state.items.length?'更换筛选条件后再试。':'发布采集组后，点击「刷新采集」。';
    }
-   if(!item&&!activeId&&shown.length)await openItem(shown[0].id,true);
+   if(!item&&!activeId&&shown.length){
+    const chosen=reviewLink&&state.items.filter(r=>r.has_report)[Number(reviewLink)-1];
+    reviewLink=null;
+    await openItem((shown.find(r=>r.id===chosen?.id)||shown[0]).id,true);
+   }
    else if(item&&fresh&&fresh.revision!==item.revision){
     if(changed()){conflict=true;updateUI();}else await openItem(fresh.id,true);
    }
@@ -332,6 +355,8 @@ function readImage(src){
 async function warmMasks(){
  const token=change;
  maskError=false;
+ const live=new Set([...instances,...history.flatMap(h=>h.instances)].map(s=>s.mask).filter(Boolean));
+ if(!strokeBusy)for(const key of maskCache.keys())if(!live.has(key))maskCache.delete(key);
  await Promise.all(instances.filter(s=>s.mask&&!maskCache.has(s.mask)).map(async s=>{
   try{
    const im=await readImage('data:image/png;base64,'+s.mask);
@@ -354,7 +379,7 @@ async function warmMasks(){
  if(token===change){redraw();updateUI();}
 }
 function resetEditor(){
- comparing=false;pane='inspect';
+ comparing=preview=revising=replacing=false;cursor=null;proposalInfo=null;pane='inspect';
  photo=null;item=null;selection=null;marks=[];instances=[];history=[];maskCache.clear();
  maskError=conflict=dirty=false;elapsed=0;segmentTime=null;tool='pan';autoFit=true;overlay=true;gesture=null;pointers.clear();
 }
@@ -369,7 +394,17 @@ async function openItem(id,force=false){
   const [record,image]=await Promise.all([api('/api/item/'+encodeURIComponent(id)),readImage(pathFor(id))]);
   if(token!==change)return;
   if(record.width!==image.naturalWidth||record.height!==image.naturalHeight)throw Error('原图尺寸与登记不符，已暂停编辑。');
-  item=record;photo=image;instances=[...(record.instances||[])];clock=Date.now();fit();await warmMasks();
+  item=record;photo=image;instances=[...(record.instances||[])];clock=Date.now();fit();
+  // Only an untouched, first machine draft starts in report preview. A saved
+  // human revision always wins, even when a matching comparison exists.
+  if(state.items.find(r=>r.id===id)?.has_report&&record.revision===1&&record.action==='process'){
+   try{
+    const result=await api('/api/candidate',{id,revision:record.revision});
+    if(token!==change)return;
+    instances=result.instances;proposalInfo=result.provenance;preview=true;
+   }catch(e){if(token!==change)return;alertBar('预览不可用，已显示原记录。'+e.message,true);}
+  }
+  await warmMasks();
  }catch(e){
   if(token===change){
    $('emptyTitle').textContent='打开样本失败';$('emptyNote').textContent=e.message+' 请在队列中点选图片重试。';
@@ -377,6 +412,20 @@ async function openItem(id,force=false){
   }
  }finally{if(token===change){loading=false;updateUI();queue(false);redraw();}}
 }
+async function pendingVersion(){
+ if(!item||busy||loading||!canLeave())return;
+ const {id,revision}=item,previous=preview;
+ busy=true;updateUI();
+ try{
+  const next=previous?item:await api('/api/candidate',{id,revision});
+  if(item?.id!==id)return;
+  instances=next.instances||[];proposalInfo=previous?null:next.provenance;preview=!previous;tool='pan';dirty=false;history=[];marks=[];
+  selection=null;replacing=false;setOverlay(true);fit();await warmMasks();
+ }catch(e){alertBar(e.message,true);}
+ finally{busy=false;updateUI();}
+}
+$('loadReport').onclick=pendingVersion;
+$('revise').onclick=()=>{revising=true;pane='edit';updateUI();};
 function move(delta){
  const i=shown.findIndex(s=>s.id===activeId);if(shown[i+delta])openItem(shown[i+delta].id);
 }
@@ -400,6 +449,9 @@ function bounds(s){
  return maskCache.get(s.mask)?.bounds||s.box;
 }
 function focusInstance(i){
+ if(busy||marks.length){alertBar('请先完成当前操作。');return;}
+ if(isBrush())tool='pan';
+ replacing=false;cursor=null;
  const box=bounds(instances[i]);
  if(!box)return;
  setOverlay(true);
@@ -410,22 +462,25 @@ function focusInstance(i){
   view={x:(w-(x1+x2+1)*z)/2,y:(h-(y1+y2+1)*z)/2-4,z};
   autoFit=false;selection=i;redraw();
  }
- renderObjects();
+ updateUI();
  const focused=$('instances').children[i]?.querySelector('.objname');
  if(focused&&pane!=='details'&&!document.body.classList.contains('focusView')){
-  focused.focus({preventScroll:true});focused.scrollIntoView({block:'nearest',inline:'nearest'});
+  focused.focus({preventScroll:true});
+  if(pane==='edit'&&selection!=null)$('workPane').scrollTop=0;
+  else focused.scrollIntoView({block:'nearest',inline:'nearest'});
  }
 }
 // Number chips, leaders and corner brackets are measured in screen pixels.
 // Keep both endpoints outside the object. Never export display aids as annotations.
 function drawGuides(w,h){
  const rects=instances.map((s,i)=>{
+  if(s.origin==='human_substrate')return null;
   const b=bounds(s);if(!b)return null;
   const [l,t,r,bottom]=b,z=view.z;
   return {i,l:l*z+view.x-5,r:(r+1)*z+view.x+5,t:t*z+view.y-5,b:(bottom+1)*z+view.y+5};
  }).filter(r=>r&&r.r>0&&r.l<w&&r.b>0&&r.t<h);
  const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
- const stage=$('stage').getBoundingClientRect();
+ const stage=canvas.getBoundingClientRect();
  const reserved=Array.from(document.querySelectorAll('#stage .float:not([hidden])')).map(n=>{
   const r=n.getBoundingClientRect();return {l:r.left-stage.left-4,r:r.right-stage.left+4,t:r.top-stage.top-4,b:r.bottom-stage.top+4};
  });
@@ -438,7 +493,7 @@ function drawGuides(w,h){
  ctx.font='bold 13px Georgia,serif';
  rects.sort((a,b)=>(b.i===selection)-(a.i===selection));
  for(const target of rects){
-  const {i,l,t,r,b}=target,color=colors[instances[i].cls],active=i===selection;
+  const {i,l,t,r,b}=target,color=isBox(instances[i])?hintBlue:colors[instances[i].cls],active=i===selection;
   const len=Math.min(9,(r-l)*.3,(b-t)*.3);
   ctx.beginPath();
   for(const x of [l,r])for(const y of [t,b]){
@@ -476,7 +531,15 @@ function redraw(){
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  $('empty').hidden=!!photo;
- if(!photo)return;
+ ref.hidden=$('referenceTag').hidden=$('overlayTag').hidden=!paired||!photo;
+ if(!photo){refCtx.clearRect(0,0,ref.width,ref.height);return;}
+ if(paired){
+  if(ref.width!==canvas.width||ref.height!==canvas.height){ref.width=canvas.width;ref.height=canvas.height;}
+  refCtx.setTransform(dpr,0,0,dpr,0,0);refCtx.clearRect(0,0,w,h);
+  refCtx.save();refCtx.translate(view.x,view.y);refCtx.scale(view.z,view.z);
+  refCtx.imageSmoothingEnabled=view.z<2;refCtx.drawImage(photo,0,0);refCtx.restore();
+  $('overlayTag').textContent=overlay?(preview?'V2.1 草稿':'标注'):'原图';
+ }
  const {x,y,z}=view;$('scale').textContent=Math.round(z*100)+'%';
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.imageSmoothingEnabled=z<2;
  ctx.drawImage(photo,0,0);ctx.beginPath();ctx.rect(0,0,photo.width,photo.height);ctx.clip();
@@ -489,16 +552,28 @@ function redraw(){
    if(s.mask){
     const m=maskCache.get(s.mask);
     if(m){if(m.color!==color){m.cc.fillStyle=color;m.cc.fillRect(0,0,m.c.width,m.c.height);m.color=color;}
-     ctx.globalAlpha=selected?.72:.48;ctx.drawImage(m.c,0,0);ctx.globalAlpha=1;}
+     ctx.globalAlpha=selected?.72:s.origin==='human_substrate'?.09:.48;ctx.drawImage(m.c,0,0);ctx.globalAlpha=1;}
    }else if(s.polygon?.length){
     ctx.beginPath();s.polygon.forEach(([px,py],k)=>k?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();
     ctx.globalAlpha=selected?.55:.3;ctx.fill();ctx.globalAlpha=1;ctx.stroke();
    }
    if(s.box&&!s.polygon&&!s.mask){
     const [x1,y1,x2,y2]=s.box;
-    ctx.setLineDash([6/z,4/z]);ctx.strokeRect(x1,y1,x2-x1,y2-y1);
+    ctx.strokeStyle=hintBlue;ctx.lineWidth=2/z;ctx.setLineDash([6/z,4/z]);ctx.strokeRect(x1,y1,x2-x1+1,y2-y1+1);
    }
    ctx.restore();
+  }
+  if(gesture?.stroke){
+   const {points,radius,mode}=gesture.stroke;
+   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=.66;
+   ctx.strokeStyle=mode==='erase'?'#ff5d68':colors[instances[selection]?.cls]||'#fff';
+   ctx.lineWidth=2*radius+1;ctx.beginPath();ctx.moveTo(...points[0]);
+   for(const [px,py] of points)ctx.lineTo(px+.01,py+.01);
+   ctx.stroke();ctx.restore();
+  }
+  if(isBrush()&&cursor&&inside(cursor)){
+   ctx.beginPath();ctx.arc(cursor.px+.5,cursor.py+.5,Number($('radius').value)+.5,0,Math.PI*2);
+   ctx.lineWidth=3/z;ctx.strokeStyle='#222';ctx.stroke();ctx.lineWidth=1.5/z;ctx.strokeStyle='#fff';ctx.stroke();
   }
   if(tool==='polygon'&&marks.length){
    ctx.beginPath();marks.forEach(([a,b],k)=>k?ctx.lineTo(a,b):ctx.moveTo(a,b));
@@ -513,11 +588,18 @@ function redraw(){
   }
  }
  ctx.restore();
- if(overlay&&showGuides)drawGuides(w,h);
+ if(overlay&&showGuides&&!isBrush())drawGuides(w,h);
 }
-function setOverlay(b){overlay=b;pressed('raw',!b);pressed('overlay',b);guides.disabled=!b||!photo;redraw();}
+function setOverlay(b){
+ overlay=b;pressed('raw',!paired&&!b);pressed('overlay',!paired&&b);pressed('split',paired);
+ guides.disabled=!b||!photo;redraw();
+}
+function showView(mode){
+ const wasPaired=paired;paired=mode==='split';$('stage').classList.toggle('paired',paired);
+ setOverlay(mode!=='raw');if(paired!==wasPaired)fit();
+}
 function originalXY(e){
- const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  return {x,y,px:Math.floor((x-view.x)/view.z),py:Math.floor((y-view.y)/view.z)};
 }
 function inside(p){return item&&p.px>=0&&p.py>=0&&p.px<item.width&&p.py<item.height;}
@@ -527,15 +609,26 @@ function pose(){
 }
 canvas.onpointerdown=e=>{
  if(!photo||busy||loading||e.button>1)return;
- canvas.setPointerCapture(e.pointerId);
+ if(e.currentTarget===canvas&&!overlay&&tool!=='pan')return;
+ e.currentTarget.setPointerCapture(e.pointerId);
  const p=originalXY(e);pointers.set(e.pointerId,p);
  if(pointers.size>1){gesture={pinch:pose()};return;}
- gesture={...p,startX:view.x,startY:view.y,pan:tool==='pan'||e.button===1};
+ gesture={...p,startX:view.x,startY:view.y,pan:e.currentTarget===ref||tool==='pan'||e.button===1};
+ if(!gesture.pan&&isBrush()&&editable()&&inside(p)&&selection!=null){
+  gesture.stroke={mode:tool,radius:Number($('radius').value),points:[[p.px,p.py]]};
+  cursor=p;setOverlay(true);
+ }
  if(gesture.pan)canvas.classList.add('grabbing');
 };
 canvas.onpointermove=e=>{
  const p=originalXY(e);$('xy').textContent=inside(p)?'X '+p.px+'　Y '+p.py:'X —　Y —';
+ if(e.currentTarget===canvas&&isBrush()){cursor=p;if(!gesture)redraw();}
  if(!gesture||!pointers.has(e.pointerId))return;
+ if(gesture.stroke){
+  const pts=gesture.stroke.points,last=pts[pts.length-1];
+  if(inside(p)&&(last[0]!==p.px||last[1]!==p.py)){pts.push([p.px,p.py]);redraw();}
+  return;
+ }
  pointers.set(e.pointerId,p);
  if(gesture.pinch){
   const v=gesture.pinch,n=pose();if(!n)return;
@@ -546,14 +639,19 @@ canvas.onpointermove=e=>{
 };
 function endPointer(e,cancel){
  const g=gesture;gesture=null;pointers.delete(e.pointerId);canvas.classList.remove('grabbing');
- if(!g||cancel||g.pinch||busy||loading||!photo)return;
+ if(!g||cancel||g.pinch||busy||loading||!photo){redraw();return;}
  const pos=originalXY(e);
+ if(g.stroke){
+  if(inside(pos))g.stroke.points.push([pos.px,pos.py]);
+  maskOperation('brush',{strokes:[g.stroke]});return;
+ }
+ if(e.currentTarget===ref||isBrush())return;
  if(g.pan||tool==='pan'){
   const hit=guideHits.find(a=>pos.x>=a.l-3&&pos.x<=a.r+3&&pos.y>=a.t-3&&pos.y<=a.b+3);
   if(hit&&Math.hypot(g.x-pos.x,g.y-pos.y)<5)focusInstance(hit.i);
   return;
  }
- if(!inside(pos)||Math.hypot(g.x-pos.x,g.y-pos.y)>10)return;
+ if(!inside(pos)||Math.hypot(g.x-pos.x,g.y-pos.y)>10||!editable())return;
  setOverlay(true);
  const pt=[pos.px,pos.py];
  if(tool==='polygon'){
@@ -565,6 +663,8 @@ function endPointer(e,cancel){
 canvas.onpointerup=e=>endPointer(e,false);canvas.onpointercancel=e=>endPointer(e,true);
 canvas.onlostpointercapture=e=>{if(pointers.has(e.pointerId))endPointer(e,true);};
 canvas.onwheel=e=>{if(!photo)return;e.preventDefault();const {x,y}=originalXY(e);zoom(view.z*(e.deltaY<0?1.18:1/1.18),x,y);};
+for(const ev of ['onwheel','onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture'])ref[ev]=canvas[ev];
+canvas.onpointerleave=()=>{if(cursor){cursor=null;redraw();}};
 let lastSize;
 new ResizeObserver(()=>{
  const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -574,8 +674,79 @@ new ResizeObserver(()=>{
   view.x+=(w-lastSize.w)/2;view.y+=(h-lastSize.h)/2;redraw();
  }
  lastSize={w,h};
-}).observe($('stage'));
+}).observe(canvas);
+function resetPainting(){tool='pan';replacing=false;cursor=null;marks=[];}
+function applyReplacement(i,result){
+ const next=instances.slice();
+ next[i]={...result,id:instances[i].id,cls:instances[i].cls};
+ mutate(next);selection=i;redraw();updateUI();
+}
+async function maskOperation(operation,extra={}){
+ if(!editable()||selection==null||marks.length)return;
+ const original=instances,idx=selection,instance=instances[idx],key=item.id;
+ if(!instance)return;
+ busy=true;strokeBusy=true;
+ try{
+  const data=await api('/api/'+operation,{id:key,revision:item.revision,instance,...extra});
+  if(item?.id!==key||instances!==original||conflict)return;
+  if(operation==='tidy'){
+   if(!data.filled&&!data.removed){alertBar('轮廓完整，没有孔洞或分离的碎片。');return;}
+   // Display the proposed change first. No audit, version or mask is saved yet.
+   const next=instances.slice();next[idx]=data.instance;instances=next;
+   await warmMasks();redraw();
+   const bar=$('currentEdit');bar.hidden=false;
+   $('pointCount').textContent='填孔 '+data.filled+' px · 去碎片 '+data.removed+' px';
+   $('finish').textContent='采用修整';$('finish').disabled=$('cancelEdit').disabled=false;
+   const accept=await new Promise(resolve=>{
+    const handle=e=>{if(e.key==='Escape'){e.preventDefault();done(false);}};
+    const done=v=>{document.removeEventListener('keydown',handle);resolve(v);};
+    $('finish').onclick=()=>done(true);$('cancelEdit').onclick=()=>done(false);
+    document.addEventListener('keydown',handle);
+   });
+   $('finish').onclick=finish;$('cancelEdit').onclick=cancelPoints;
+   instances=original;
+   if(!accept)return;
+  }
+  busy=false;applyReplacement(idx,data.instance);
+  busy=true;await warmMasks();
+ }catch(e){if(e.code===409)conflict=true;alertBar(e.message,true);}
+ finally{busy=strokeBusy=false;updateUI();redraw();}
+}
+function cancelPoints(){marks=[];startTool('pan');}
+function jumpTo(i){
+ if(selection===i)selection=null;
+ if(pane!=='edit'&&editable())navigate('edit');
+ focusInstance(i);$('workPane').scrollTop=0;
+}
+async function checkGeometry(){
+ if(!editable()||marks.length)return;
+ busy=true;updateUI();
+ try{
+  const result=await api('/api/contours',{id:item.id,revision:item.revision,instances});
+  const rows=result.issues.map(issue=>{
+   const idx=instances.findIndex(s=>s.id===issue.id);
+   const line=el('button','issue',fmt(idx+1)+'　'+issue.reason);
+   line.type='button';line.onclick=()=>{$('modal').close();jumpTo(idx);};return line;
+  });
+  dialog('检查轮廓',rows.length?
+   ['点编号定位。蓝框可补画或删除。碎片与孔洞可先预览「修整」，确认后采用。',...rows]:
+   ['现有轮廓可转换。整图是否标全仍需你判断，随后可在训练集里预检。'],'返回修订');
+ }catch(e){alertBar(e.message,true);}
+ finally{busy=false;updateUI();}
+}
+$('geometry').onclick=checkGeometry;
+$('tidy').onclick=()=>{resetPainting();setOverlay(true);maskOperation('tidy');};
+$('radius').oninput=()=>{$('brushWidth').textContent=$('radius').value+' px';redraw();};
+$('replace').onclick=()=>{
+ if(selection==null||marks.length||!editable())return;
+ replacing=!replacing;if(replacing){cls=instances[selection].cls;startTool(state.capabilities.sam?'positive':'polygon');}
+ else startTool('pan');
+};
 function startTool(next){
+ if(busy||loading)return;
+ if((next==='add'||next==='erase')&&(selection==null||marks.length))return;
+ if(next==='pan'||next==='add'||next==='erase')replacing=false;
+ cursor=null;
  if(marks.length&&next!=='pan'&&((tool==='polygon')!==(next==='polygon'))){
   if(!confirm('切换工具将清空当前未完成的点，确定切换吗？'))return;marks=[];
  }
@@ -584,18 +755,18 @@ function startTool(next){
 }
 function mutate(next){
  if(!editable())return;
- history.push({instances,dirty});if(history.length>50)history.shift();dirty=true;instances=next;selection=null;
+ history.push({instances,dirty,selection});if(history.length>50)history.shift();dirty=true;instances=next;selection=null;replacing=false;
  updateUI();redraw();
 }
 function undo(){
- if(busy)return;
+ if(busy||gesture?.stroke)return;
  if(marks.length)marks.pop();
  else if(history.length){
-  const last=history.pop();instances=last.instances;dirty=last.dirty;selection=null;
+  const last=history.pop();instances=last.instances;dirty=last.dirty;selection=last.selection;resetPainting();
  }
  updateUI();redraw();
 }
-function editable(){return item&&photo&&!busy&&!loading&&!conflict&&!maskError&&item.status!=='verified'&&item.material!=='plastic'&&!running(jobs().get(item.id));}
+function editable(){return item&&photo&&!busy&&!loading&&!conflict&&!maskError&&(item.status!=='verified'||revising)&&item.material!=='plastic'&&!running(jobs().get(item.id));}
 function newId(){
  let id=Date.now().toString(36);while(instances.some(s=>s.id===id))id+='x';return id;
 }
@@ -608,7 +779,10 @@ async function finish(){
    const [a,b]=marks[(i+1)%marks.length];return v+x*b-y*a;
   },0))/2;
   if(area<1){alertBar('轮廓太小或交叉，请重新绘制。',true);return;}
-  const poly={id:newId(),cls,polygon:marks,origin:'human'};marks=[];mutate([...instances,poly]);return;
+  const poly={id:newId(),cls,polygon:marks,origin:'human'};marks=[];
+  if(replacing&&selection!=null){resetPainting();applyReplacement(selection,poly);}
+  else mutate([...instances,poly]);
+  return;
  }
  if(!marks.some(p=>p[2]===1))return;
  const id=item.id,start=performance.now();busy=true;updateUI();
@@ -621,9 +795,12 @@ async function finish(){
    let candidate=s.id||newId();while(occupied.has(candidate))candidate+='x';occupied.add(candidate);
    return {...s,id:candidate};
   });
-  marks=[];mutate([...instances,...add]);busy=true;await warmMasks();
+  const replace=replacing&&selection!=null;
+  marks=[];
+  if(replace){resetPainting();applyReplacement(selection,add[0]);}else mutate([...instances,...add]);
+  busy=true;await warmMasks();
   const time=res.provenance?.seconds??(performance.now()-start)/1000;
-  segmentTime=time;alertBar('新增 '+add.length+' 个实例，耗时 '+secs(time)+'。请检查后保存。');
+  segmentTime=time;alertBar((replace?'已替换当前轮廓':'新增 '+add.length+' 个实例')+'，耗时 '+secs(time)+'。请检查后保存。');
  }catch(e){alertBar(e.message,true);}
  finally{busy=false;updateUI();}
 }
@@ -635,16 +812,17 @@ function renderObjects(){
  }
  instances.forEach((s,i)=>{
   const group=el('div','objrow'+(selection===i?' active':''));group.dataset.cls=s.cls;
+  group.classList.toggle('blue',isBox(s));
   const focus=el('button','objname'),name=(s.mask?'掩码':s.polygon?'轮廓':'候选框')+' '+fmt(i+1);
   focus.setAttribute('aria-label',name);
   focus.append(cropPreview(s),el('span','regionNo',fmt(i+1)));
-  if(pane!=='edit')focus.append(el('i'),el('span','regionClass',types[s.cls]||'不可判'));
+  if(pane!=='edit')focus.append(el('i'),el('span','regionClass',isBox(s)?'蓝框待定':types[s.cls]||'不可判'));
   focus.title=selection===i?'恢复全图':'居中放大'+name;focus.setAttribute('aria-pressed',String(i===selection));
   focus.append(icon(selection===i?'fit':'search'));focus.onclick=()=>focusInstance(i);
   const select=el('select');select.setAttribute('aria-label',name+'分类');
   for(const [v,t] of Object.entries(types))select.append(new Option(t,v,false,+v===s.cls));
-  select.disabled=!editable();select.onchange=()=>mutate(instances.map((inst,n)=>i===n?{...inst,cls:+select.value,origin:'human'}:inst));
-  const remove=button('删除'+name,'trash',()=>mutate(instances.filter((_,n)=>n!==i)),'icon remove');remove.disabled=!editable();
+  select.disabled=!editable()||!!marks.length;select.onchange=()=>mutate(instances.map((inst,n)=>i===n?{...inst,cls:+select.value,origin:'human'}:inst));
+  const remove=button('删除'+name,'trash',()=>mutate(instances.filter((_,n)=>n!==i)),'icon remove');remove.disabled=!editable()||!!marks.length;
   group.append(focus);if(pane==='edit')group.append(select,remove);target.append(group);
  });
  target.scrollTop=scroll;target.scrollLeft=left;
@@ -653,28 +831,50 @@ function updateUI(){
  const j=jobs().get(item?.id),stage=item?stageOf(item,j):'';
  const edit=editable(),blocked=!edit||marks.length>0;
  const boxOnly=instances.some(s=>!s.mask&&!s.polygon),plastic=item?.material==='plastic';
- const verified=item?.status==='verified',sam=!!state.capabilities?.sam;
+ const verified=item?.status==='verified'&&!revising,sam=!!state.capabilities?.sam;
  const processable=item&&(item.status==='pending'||item.status==='draft'&&(item.action==='process'||item.action==null&&!!item.provenance?.method));
  $('filename').textContent=item?.name||(loading?'正在载入…':'未选择样本');
  $('filename').title=item?.name||'';
  $('fileInfo').textContent=item?[sourceName(item),item.group].filter(Boolean).join(' · '):'';
  $('dimensions').textContent=item?item.width+' × '+item.height+' px':'—';
- const machine=item?.seconds||item?.provenance?.seconds;
+ const machine=preview?proposalInfo?.seconds:(item?.provenance?.report?item.provenance.seconds:item?.seconds||item?.provenance?.seconds);
  const times=[machine?'处理 '+secs(machine):'',segmentTime!=null?'点选 '+secs(segmentTime):'',item?.review_seconds?'审核 '+secs(item.review_seconds):''].filter(Boolean);
  $('timing').textContent=running(j)?statuses[j.state]+'…':j?.state==='error'?'处理失败 · 用时 '+secs(j.seconds):(times.length===1&&machine?secs(machine):times.join(' · '))||'尚无处理计时';
  $('timing').title=$('timing').textContent;
  $('badge').textContent=statuses[stage]||'—';$('badge').dataset.status=stage;
  $('revision').textContent=item?String(item.revision):'';
  $('hint').textContent=verified?'该版本已核验，可切换原图与叠加图对照。':tool==='polygon'?'依次点出轮廓，至少三个顶点。点首点或「完成」闭合。':tool==='positive'||tool==='negative'?'正点选中目标，负点排除周围区域。完成后运行 SAM 分割。':sam?'点选分割，或画多边形。':'可手绘多边形。当前未启用 SAM 点选。';
+ const picked=selection!=null?instances[selection]:null;
+ const painting=isBrush();
+ if(!picked&&painting)resetPainting();
+ if(picked&&painting)$('hint').textContent='在标注图上按住拖动，松手更新轮廓。可逐笔撤销。';
+ if(replacing)$('hint').textContent='下一次分割或闭合多边形将替换选中的区域，编号与类别不变。';
+ $('targetLabel').textContent=picked?'选中 '+fmt(selection+1)+' · '+(isBox(picked)?'蓝框待定':types[picked.cls]):'点选编号后修边';
+ for(const name of ['add','erase','tidy','replace']){
+  $(name).disabled=blocked||!picked||(isBox(picked)&&['erase','tidy'].includes(name));
+  pressed(name,name==='replace'?replacing:tool===name);
+ }
+ $('geometry').disabled=blocked||!instances.length;
+ $('brushSize').hidden=!painting;
+ $('revise').hidden=!verified||plastic;
+ $('revise').disabled=busy||loading;
+ $('exportSet').hidden=!state.local||!state.capabilities?.export_yolo;
+ $('exportSet').disabled=busy||loading;
+ const known=state.items.find(r=>r.id===item?.id)?.has_report;
+ $('versionChooser').hidden=!known||pane!=='inspect'||verified;
+ $('versionChooser').dataset.preview=String(preview);
+ $('versionInfo').textContent=preview?'V2.1 预览 · 未保存':(item?.provenance?.report?'含 V2.1 修订':'已保存版本')+' · r'+(item?.revision||0);
+ $('loadReport').textContent=preview?'看已存版':'载入 V2.1';
+ $('loadReport').disabled=blocked;
  for(const key of ['positive','negative','polygon','pan']){
   pressed(key,tool===key);$(key).disabled=key==='pan'?!photo:!edit||(!sam&&key!=='polygon');
  }
  for(const b of document.querySelectorAll('#palette button')){
-  b.setAttribute('aria-pressed',String(+b.dataset.cls===cls));b.disabled=!edit;
+  b.setAttribute('aria-pressed',String(+b.dataset.cls===cls));b.disabled=!edit||replacing;
  }
- for(const k of ['fit','minus','plus','raw','overlay','scale'])$(k).disabled=!photo;
+ for(const k of ['fit','minus','plus','raw','overlay','scale','split'])$(k).disabled=!photo;
  guides.disabled=!photo||!overlay;
- pressed('raw',!overlay);pressed('overlay',overlay);
+ pressed('raw',!paired&&!overlay);pressed('overlay',!paired&&overlay);pressed('split',paired);
  canvas.classList.toggle('editing',tool!=='pan');
  $('currentEdit').hidden=!marks.length;
  $('pointCount').textContent=tool==='polygon'?marks.length+' 个顶点':'正 '+marks.filter(p=>p[2]).length+' / 负 '+marks.filter(p=>!p[2]).length;
@@ -682,9 +882,9 @@ function updateUI(){
  $('finish').disabled=!edit||(tool==='polygon'?marks.length<3:!marks.some(p=>p[2]));
  $('cancelEdit').disabled=busy;$('undo').disabled=busy||(!marks.length&&!history.length);
  $('rescan').disabled=busy||loading;
- $('process').disabled=blocked||plastic||!processable||dirty;
+ $('process').disabled=blocked||plastic||!processable||dirty||preview;
  $('process').replaceChildren(icon('scan'),document.createTextNode(running(j)?statuses[stage]:stage==='failed'?'重新处理':item?.status==='draft'?'重新处理':'处理当前图'));
- const provenance=item?.provenance||{},warning=(provenance.warnings||[]),notes=[
+ const provenance=(preview?proposalInfo:item?.provenance)||{},warning=(provenance.warnings||[]),notes=[
   j?.state==='error'?'处理失败，'+(j.error||'请稍后重试。'):null,provenance.method?'来源 '+provenance.method:null,
   Array.isArray(warning)?warning.join('，'):warning,item?.note||null,item?.reviewer?'审核人 '+item.reviewer:null
  ].filter(Boolean);
@@ -692,7 +892,7 @@ function updateUI(){
  $('save').disabled=blocked;$('reject').disabled=blocked;
  $('approve').disabled=blocked||plastic||boxOnly;
  const hint=$('notice');hint.classList.toggle('error',conflict||maskError);
- hint.textContent=conflict?'其他设备已更新本图，请重新载入后再审。':maskError?'掩码无法读取，已暂停审核。':!item?'请选择样本。':running(j)?'处理完成后可开始审核。':verified?'已完成核验，当前只读。':plastic?'塑料样本仅供对照，禁止通过。':boxOnly?'仅有框的实例请先替换成精细轮廓。':marks.length?'先完成或取消当前绘制。':dirty?'修改尚未保存。':'请核对整幅图，留意漏标和结构误标。';
+ hint.textContent=conflict?'其他设备已更新本图，请重新载入后再审。':maskError?'掩码无法读取，已暂停审核。':!item?'请选择样本。':running(j)?'处理完成后可开始审核。':verified?'已完成核验，当前只读。':plastic?'塑料样本仅供对照，禁止通过。':boxOnly?'蓝框只提示位置。请在修订中补画、替换或删除。':marks.length?'先完成或取消当前绘制。':dirty?'修改尚未保存。':'请核对整幅图，留意漏标和结构误标。';
  if(conflict||maskError){
   const retry=el('button','subtle','重新载入');retry.onclick=()=>{if(canLeave())openItem(item.id,true);};hint.append(retry);
  }
@@ -713,47 +913,131 @@ function updateClock(){
  if(!document.hidden&&photo)elapsed+=(Date.now()-clock)/1000;
  clock=Date.now();
 }
+function exportSummary(result){
+ const details=el('details');
+ const entries=Object.entries(result.skipped);
+ const total=entries.reduce((n,[,count])=>n+count,0);
+ details.append(el('summary','',total+' 张未纳入，查看原因'));
+ for(const [why,n] of entries)details.append(el('p','',why+' · '+n+' 张'));
+ const verified=new Map(state.items.filter(r=>r.status==='verified').map(r=>[r.id,r]));
+ for(const issue of result.issues||[]){
+  const row=verified.get(issue.id);if(!row)continue;
+  const line=el('button','issue',row.name+' · '+issue.reason);
+  line.type='button';line.onclick=()=>{
+   if(!canLeave())return;
+   $('modal').close();$('source').value=$('state').value='all';$('search').value='';
+   queue();openItem(issue.id,true);
+  };
+  details.append(line);
+ }
+ return details;
+}
+$('exportSet').onclick=async()=>{
+ if(busy||loading)return;
+ if(changed()){alertBar('请先保存当前修改，训练集只读取已通过的版本。',true);return;}
+ const light=optionalTick('lighting','光照变化，亮度分别减低和提高 15%');
+ const rotate=optionalTick('rotation','旋转 90°、180°、270°，轮廓同步旋转');
+ const counts=el('div','exportTotals','正在核对已审核图片…');
+ counts.id='exportCounts';
+ const reason=el('p',''),excluded=el('div'),options=el('div');
+ options.append(light,rotate);
+ const explanation='只导出人工通过且标全的树脂图。按组分开训练和验证，只增强训练图。';
+ const body=[explanation,counts,options,reason,excluded];
+ const flags=()=>({lighting:light.querySelector('input').checked,rotation:rotate.querySelector('input').checked});
+ const start=async()=>{
+  $('confirm').textContent='正在生成…';
+  try{
+   const res=await api('/api/export',{dry_run:false,...flags()});
+   if(!res.ready||!res.path)throw Error(res.reason||'样本有更新，请重新预检。');
+   const file=el('code','path',res.path);
+   const copy=el('button','secondary','复制 data.yaml 路径');copy.type='button';
+   copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(res.path);copy.textContent='路径已复制';}
+    catch{copy.textContent='请选中上方路径复制';}
+   };
+   dialog('训练集已生成',[
+    '训练 '+(res.train+res.augmented)+' 张，其中增强 '+res.augmented+' 张。独立验证 '+res.val+' 张。',
+    '在 YOLO 实例分割训练中选择这个文件。',file,copy,exportSummary(res)],'完成');
+  }finally{if($('confirm').textContent==='正在生成…')$('confirm').textContent='生成训练集';}
+ };
+ dialog('导出 YOLO 分割数据',body,'生成训练集',start);
+ const form=$('form').onsubmit;
+ // A preview must not publish a package or leave the user stuck in a modal.
+ $('confirm').hidden=true;
+ const restore=()=>{$('confirm').hidden=false;};
+ $('modal').addEventListener('close',restore,{once:true});
+ try{
+  const res=await api('/api/export',{dry_run:true});
+  if(!$('modal').open||$('form').onsubmit!==form)return;
+  const redrawTotal=()=>{
+   const v=flags(),extra=res.train*((v.lighting?2:0)+(v.rotation?3:0));
+   counts.textContent='符合条件 '+res.eligible+' 张 · 训练 '+res.train+' 张 · 验证 '+res.val+' 张'+
+     (res.ready?'\n增强 '+extra+' 张，合计输出 '+(res.eligible+extra)+' 张。':'');
+  };
+  redrawTotal();options.onchange=redrawTotal;
+  reason.textContent=res.reason||'两项都可选。输出到 Google Drive 的新目录，保留已有版本。';
+  excluded.append(exportSummary(res));
+  if(res.ready)restore();
+  else{
+   $('cancel').textContent='返回审核';
+   reason.textContent+=' 需要两组可用图片，生成时只增强训练图。';
+  }
+ }catch(e){if($('form').onsubmit===form)counts.textContent=e.message;}
+};
 function review(action){
  if(!item||!editable()||marks.length)return;
  const approve=action==='approve',reject=action==='reject';
- const entries=[item.name+'　'+instances.length+' 个实例'];
- if(approve)entries.push('通过后，新版本将进入已审核数据集。');
- if(reject)entries.push('退回后会保留标注和退回原因，供后续修订。');
- if(action!=='draft'){
-  let name='';try{name=sessionStorage.getItem('mcv-reviewer')||'';}catch{}
-  entries.push(textField('审核人署名','reviewer',{required:true,value:name,placeholder:'请输入姓名或工号',autocomplete:'off'}));
- }
- entries.push(textField(reject?'退回原因':'审核备注（可选）','note',{required:reject,textarea:true,value:reject?'':item.note||''}));
+ const entries=[item.name+'　'+instances.length+' 个区域'];
+ const feedback=el('div');
+ const unknown=approve&&item.material==='unknown',empty=approve&&!instances.length;
  if(approve){
-  if(item.material==='unknown')entries.push(checkbox('materialConfirm','我已核实该样本材质为树脂。'));
-  if(!instances.length)entries.push(checkbox('emptyConfirm','再次确认这是一张空标注样本，无遗漏目标。'));
-  entries.push(checkbox('humanConfirm','已核对整图、类别和边界。'));
+  if(!empty)entries.push(feedback);
+  entries.push(empty?'请确认这张图没有遗漏目标。':'请核对整图、类别和轮廓。点击通过会保留旧版并保存本次人工决定。');
+  if(unknown)entries.push('材质未登记。只有确认是树脂后才能通过。');
+  if(item.material==='resin'||unknown){
+   entries.push(optionalTick('confirmBase','我确认未圈出的地方全部是基底，补齐这些区域'));
+   entries.push('不选也能通过。仍有不可判或未标区域的图不会进入训练集。');
+  }
  }
+ if(reject)entries.push('保留标注，稍后可继续修订。');
+ const extra=el('details');
+ extra.append(el('summary','',action==='draft'?'备注（选填）':'审核信息（选填）'));
+ if(action!=='draft')extra.append(textField('审核人（选填）','reviewer',{autocomplete:'off'}));
+ extra.append(textField(reject?'退回原因（选填）':'备注（选填）','note',{textarea:true,value:reject?'':item.note||''}));
+ entries.push(extra);
  const submit=async()=>{
   const reviewer=$('reviewer')?.value.trim()||'',note=$('note').value.trim();
-  if(action!=='draft'&&!reviewer)throw Error('请填写有效署名。');
-  if(reject&&!note)throw Error('请填写退回原因。');
-  if(approve&&!instances.length&&!window.confirm('当前没有任何标注实例。确定按空图核验通过吗？'))return;
-  if(reviewer)try{sessionStorage.setItem('mcv-reviewer',reviewer);}catch{}
   updateClock();
   const id=item.id;
   const body={id,revision:item.revision,action,instances,reviewer,note,seconds:Math.round(elapsed*100)/100,
-   confirmed_empty:!!$('emptyConfirm')?.checked,confirmed_material:!!$('materialConfirm')?.checked};
+   confirmed_empty:empty,confirmed_material:unknown,use_report:preview,confirm_substrate:!!$('confirmBase')?.checked};
   busy=true;updateUI();
   try{
    const updated=await api('/api/review',body);
-   item=updated;instances=updated.instances||[];dirty=false;history=[];selection=null;elapsed=0;clock=Date.now();tool='pan';
+   item=updated;instances=updated.instances||[];preview=revising=dirty=false;history=[];selection=null;elapsed=0;clock=Date.now();resetPainting();
+   await warmMasks();
    const row=state.items.find(i=>i.id===id);
    if(row)Object.assign(row,{revision:item.revision,status:item.status,count:instances.length});
    queue();summary();redraw();
-   alertBar(approve?'审核通过，已写入审核记录。':reject?'已退回，原因已记录。':'草稿已保存。');
+   alertBar(approve?'审核通过，已写入审核记录。':reject?'已退回，保留原记录。':'草稿已保存。');
    setTimeout(()=>refresh(true),0);
   }catch(e){
    if(e.code===409){conflict=true;throw Error('版本冲突，修改未覆盖其他设备的结果。请返回画布重新载入。');}
    throw e;
   }finally{busy=false;updateUI();}
  };
- dialog(approve?'审核通过':reject?'退回样本':'保存草稿',entries,approve?'确认通过':reject?'确认退回':'保存草稿',submit);
+ const acceptance=unknown?(empty?'确认树脂空图并通过':'确认树脂并通过'):(empty?'确认空图并通过':'确认通过');
+ dialog(approve?'审核通过':reject?'退回样本':'保存草稿',entries,approve?acceptance:reject?'确认退回':'保存草稿',submit);
+ if(approve&&!empty&&state.capabilities?.workflow){
+  const key=item.id;
+  api('/api/contours',{id:key,revision:item.revision,instances}).then(({issues})=>{
+   if(!feedback.isConnected||item?.id!==key||!issues.length)return;
+   const label=el('p','',issues.length+' 处需修订才能导出。仍可先通过，稍后再修。');
+   const go=el('button','issue','查看具体位置');go.type='button';
+   go.onclick=()=>{if(busy)return;$('modal').close();navigate('edit');checkGeometry();};
+   feedback.append(label,go);
+  }).catch(()=>{feedback.textContent='请在导出时再检查轮廓。';});
+ }
 }
 function processImages(batch){
  if(busy)return;
@@ -765,6 +1049,7 @@ function processImages(batch){
  const mode=el('select');mode.append(new Option('本机 V1.1 · 暗点','local'));
  if(state.capabilities.local_regions&&(batch||item.material==='resin'&&item.status==='pending'&&!item.revision)){
   mode.append(new Option('本机 V2 · 多尺度','v2'),new Option('本机 V2.1 · 多种分割提示','v2.1'));
+  mode.value='v2.1';
  }
  if(state.capabilities.llm&&state.local)mode.append(new Option('大模型预标注（外发图片）','llm'));
  const label=el('label','','处理方式');label.append(mode);
@@ -787,10 +1072,11 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('queueOpen').onclick=openQueue;
 $('queueClose').onclick=()=>closeQueue();
 $('fit').onclick=()=>{selection=null;fit();renderObjects();};$('minus').onclick=()=>zoom(view.z/1.25);$('plus').onclick=()=>zoom(view.z*1.25);
-$('scale').onclick=()=>zoom(1);$('overlay').onclick=()=>setOverlay(true);$('raw').onclick=()=>setOverlay(false);
-$('finish').onclick=finish;$('cancelEdit').onclick=()=>{marks=[];startTool('pan');};
+$('scale').onclick=()=>zoom(1);$('overlay').onclick=()=>showView('overlay');$('raw').onclick=()=>showView('raw');
+$('split').onclick=()=>showView(paired?'overlay':'split');
+$('finish').onclick=finish;$('cancelEdit').onclick=cancelPoints;
 $('undo').onclick=undo;
-for(const k of ['pan','positive','negative','polygon'])$(k).onclick=()=>startTool(k);
+for(const k of ['pan','positive','negative','polygon','add','erase'])$(k).onclick=()=>startTool(k);
 for(const b of document.querySelectorAll('#palette button'))b.onclick=()=>{cls=Number(b.dataset.cls);updateUI();redraw();};
 $('save').onclick=()=>review('draft');$('approve').onclick=()=>review('approve');$('reject').onclick=()=>review('reject');
 $('process').onclick=()=>processImages(false);$('batch').onclick=()=>processImages(true);
@@ -805,10 +1091,12 @@ $('rescan').onclick=async()=>{
 };
 $('help').onclick=()=>dialog('工作台操作',[
  '打开样本库，点选照片开始审核。批量处理仅包含当前筛选中未处理的树脂图，机器结果须人工核验。',
- '打开「修订」，选择类别后勾画多边形，或使用正点标出目标、负点排除周边，再运行分割。点击实例可高亮显示，也可改类或删除。',
+ '点「对照」可同时看原图和标注。左图只能查看，右图可以修订，两边同步缩放。',
+ '点编号进入「修订」。用补画、擦除修边，或打开「替换选中」后用 SAM 正点、负点重分割。蓝框仅提示位置，请补画或删除。',
  '按住 M 对照原图，松开恢复。滚轮缩放、拖动平移。触屏可用双指缩放和平移。左右方向键切图，Ctrl + Z 撤销，Esc 取消绘制。',
  '点击列表中的实例或平移模式下的编号即可放大，再点一次恢复全图。可单独关闭编号检查边界。',
- '保护已固化结构，拿不准的区域标为不可判。完成后请保存草稿，或核对全图后署名通过。',
+ '用「检查轮廓」定位问题。「修整」仅预览保留最大主体和填孔的效果。请先检查会不会丢掉真实目标，再决定是否采用。',
+ '核对全图后通过，审核信息可不填。确认其余都是基底才勾选补齐。不确定就留空，训练集会跳过。点顶部「训练集」预检、选择增强并生成 YOLO 数据。',
  state.storage?'存储位置　'+state.storage:''
 ].filter(Boolean),'知道了');
 window.addEventListener('beforeunload',e=>{if(changed()){e.preventDefault();e.returnValue='';}});

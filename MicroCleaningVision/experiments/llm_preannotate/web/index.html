@@ -24,6 +24,7 @@
   </nav>
   <div class="utilities">
     <span id="connect" class="status" title="审核服务连接状态">连接中</span>
+    <button id="exportSet" aria-label="导出训练集" title="导出训练集" hidden><span data-ico="export"></span><span>训练集</span></button>
     <button id="help" class="icon" data-ico="help" aria-label="工作台操作说明"></button>
     <button id="theme" class="icon" aria-label="切换深色模式"></button>
   </div>
@@ -31,7 +32,10 @@
 <main>
   <section class="viewer" aria-label="显微照片">
     <div id="stage">
+      <canvas id="reference" aria-label="原图，可同步缩放和拖动" hidden></canvas>
       <canvas id="canvas" aria-label="原图与标注，支持拖动和双指缩放"></canvas>
+      <span id="referenceTag" class="imageTag" hidden>原图</span>
+      <span id="overlayTag" class="imageTag" hidden>标注</span>
       <div id="empty"><b data-ico="image"></b><strong id="emptyTitle">正在载入样本</strong><span id="emptyNote"></span></div>
       <div class="float" id="currentEdit" hidden>
         <span id="pointCount"></span><button id="finish" class="primary">完成</button>
@@ -42,6 +46,7 @@
       <div class="compare" aria-label="图像显示">
         <button id="raw" aria-pressed="false" title="按住 M 临时查看原图">原图</button>
         <button id="overlay" aria-pressed="true" data-ico="layers">叠加</button>
+        <button id="split" aria-pressed="false" title="左右对照，左侧为原图，右侧可编辑" data-ico="split">对照</button>
       </div>
       <div class="zoomTools">
         <button id="minus" class="icon" data-ico="minus" aria-label="缩小"></button>
@@ -77,7 +82,23 @@
       <button id="editMode" data-ico="pen" aria-pressed="false">修订</button>
     </div>
     <div id="workPane">
+      <div id="versionChooser" hidden>
+        <span id="versionInfo"></span>
+        <button id="loadReport" type="button"></button>
+      </div>
+      <button class="secondary" id="revise" hidden>开始新修订</button>
       <div id="editTools" hidden>
+        <div class="editHead">
+          <span id="targetLabel">先点选一个编号</span>
+          <button id="geometry" type="button" title="检查蓝框、孔洞和分离的碎片">检查轮廓</button>
+        </div>
+        <div class="toolsRow brushTools">
+          <button id="add" aria-pressed="false" data-ico="brush">补画</button>
+          <button id="erase" aria-pressed="false" data-ico="eraser">擦除</button>
+          <button id="tidy" data-ico="tidy" title="预览保留主体、去碎片和填孔">修整</button>
+        </div>
+        <label id="brushSize" hidden>半径 <input type="range" id="radius" min="1" max="40" value="5"><output id="brushWidth">5 px</output></label>
+        <div class="editHead"><span>添加区域</span><button type="button" id="replace" aria-pressed="false">替换选中</button></div>
         <div class="toolsRow">
           <button id="positive" data-ico="positive" aria-pressed="false">正点</button>
           <button id="negative" data-ico="negative" aria-pressed="false">负点</button>

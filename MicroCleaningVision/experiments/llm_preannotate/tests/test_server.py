@@ -94,8 +94,59 @@ class ServiceTests(unittest.TestCase):
         self.assertNotEqual(data["csrf"], access.csrf)
         h["X-CSRF"] = data["csrf"]
         self.assertEqual(self.request("/api/pair", {}, h)[0], 404)
+        self.assertFalse(data["capabilities"]["export_yolo"])
+        self.assertEqual(self.request("/api/export", {"dry_run": True}, h)[0], 404)
         self.assertEqual(self.request("/api/logout", {}, h)[0], 200)
         self.assertEqual(self.request("/api/state", headers=h)[0], 401)
+
+    def test_read_only_edits_then_approval_and_training_preflight(self):
+        base = dict(id=self.key, revision=0)
+        box = dict(id="spot", cls=1, box=[4, 4, 12, 14])
+        self.assertEqual(self.request("/api/candidate", base)[0], 400)
+        self.assertEqual(self.request("/api/review", dict(base, action="approve", instances=[box],
+                                                         confirm_substrate=True))[0], 400)
+        problems = self.request("/api/contours", dict(base, instances=[box]))[1]["issues"]
+        self.assertEqual(problems[0]["code"], "box")
+        points = [dict(mode="add", radius=3, points=[[7, 7], [10, 10]])]
+        status, result = self.request("/api/brush", dict(base, instance=box, strokes=points))
+        self.assertEqual(status, 200)
+        preview = result["instance"]
+        self.assertIn("mask", preview)
+        self.assertEqual(self.request("/api/tidy", dict(base, instance=preview))[0], 200)
+        self.assertEqual(self.app.store.detail(self.key)["revision"], 0)
+        self.assertEqual(self.request("/api/export", {"root": "wrong", "dry_run": True})[0], 400)
+        self.assertFalse(self.request("/api/export", {"dry_run": True})[1]["ready"])
+        record = dict(base, action="approve", instances=[preview], confirm_substrate=True)
+        reply, data = self.request("/api/review", record)
+        self.assertEqual((reply, data["status"], data["reviewer"]), (200, "verified", ""))
+        self.assertEqual(data["instances"][-1]["origin"], "human_substrate")
+        self.assertEqual(self.request("/api/brush", dict(base, instance=box, strokes=points))[0], 409)
+        report = self.request("/api/export", {"dry_run": False})[1]
+        self.assertEqual((report["eligible"], report["ready"], report["path"]), (1, False, ""))
+        self.assertFalse((self.app.store.root / "exports").exists())
+        self.assertTrue(self.app.store.audit(self.key)["human_verified"])
+
+    def test_approval_without_base_is_not_complete_for_yolo(self):
+        spot = dict(id="one", cls=1, polygon=[[4,3],[12,4],[11,10],[4,9]])
+        data = dict(id=self.key, revision=0, instances=[spot], action="approve")
+        self.assertEqual(self.request("/api/review", dict(data, use_report=True))[0], 400)
+        self.assertEqual(self.request("/api/review", data)[0], 200)
+        self.assertTrue(self.app.store.audit(self.key)["human_verified"])
+        recap = self.request("/api/export", {"dry_run": True, "lighting": True})[1]
+        self.assertEqual(recap["eligible"], 0)
+        self.assertTrue(any("不可判" in s for s in recap["skipped"]))
+
+    def test_low_scores_keep_only_the_hint_and_respect_stable_ids(self):
+        from mask_edit import review_predictions
+        a = dict(id="A03", cls=1, mask="fake", box=[1, 3, 4, 8])
+        meta = dict(mode="v2.1", proposals=[dict(sam_internal_score=.94), {},
+                                            dict(sam_internal_score=.48, box=[0,0,9,10])])
+        p = review_predictions(dict(instances=[a, dict(a, id="A01")], provenance=meta))
+        self.assertEqual(a["mask"], "fake")
+        self.assertNotIn("mask", p["instances"][0])
+        self.assertEqual(p["instances"][0]["box"], [0,0,9,10])
+        self.assertEqual(p["instances"][1]["mask"], "fake")
+        self.assertEqual(p["provenance"]["held_for_review"], ["A03"])
 
     def test_login_expiry_rate_and_reset(self):
         access = Access()

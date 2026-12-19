@@ -41,6 +41,7 @@ def summarize(root):
                         "", "", "", "", "", "", "", ""])
     result = dict(total=len(rows), groups=dict(groups), statuses=dict(statuses),
                   checked_filesets=len(rows), machine_masks=masks, machine_box_only=boxes,
+                  audited_yolo_export_available=True,
                   median_processing_seconds=statistics.median(times) if times else None,
                   human_precision_recall="NOT_EVALUATED", training_enabled=False)
     return result, pending
