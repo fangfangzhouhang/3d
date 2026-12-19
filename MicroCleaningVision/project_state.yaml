@@ -1,6 +1,20 @@
 # 机器可读快照。完整共同上下文在 说明文档/项目记忆/ 的六份文件。
 # 提交顺序查Git和提交日志；运行/串口查总流程与共同协议；实验结论查原始证据，冲突先核对。
 updated_at: 2026-12-19
+capture_live_20261219:
+  joint_status: ../context/STATUS.md
+  handoff: ../context/MUSE-DEPLOY.md
+  evidence: ../acceptance/capture-live-1219/DELIVERY.md
+  receiver: f4bd9f285b0dadacd715717e1fbe800ccbe7e882
+  product_and_checks: ab91b1a75f5521ba5f44b076f55dc03a7959050d
+  kiosk_product: 4a252c2c33b02b1e91a9d78e1b89fc193463ec3e
+  live_ui_check: {camera: fixture, real_bridge_code: true, software_only: true, captured: 5, received: 3, verified: 0, manual_imports: 0}
+  checks: {studio_python: 116, browser_widths: 4, independent: 5, preserved_files: 214}
+  local_receiver: READY_AT_CHECK
+  physical_device: NOT_PERFORMED
+  remote_share: NOT_PERFORMED
+  hardware_deployment: PENDING_MUSE
+  formal_training: false
 capture_receipt_20261219:
   branch: exp/llm-preannotate
   base: 439e432113b3382b2ece72a2199230484da122e6

@@ -19,3 +19,11 @@
 4. 延续 [v1 数据格式](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/MicroCleaningVision/experiments/llm_preannotate/CAPTURE.md)。清单列原始文件名与原始字节 SHA-256，提交号不变。正式工作台校验整组，发布索引后回读再回执。触屏按版本、组号、提交号、数量、逐张文件名和哈希及时间核对。文件传完不等于工作台已收，已收仍待人工审核。
 5. 双端复验覆盖拍 5 选 1、3、5，取消 2、移除 4，重复点击和断线重启仍为 3 张，错误回执不能报成功。验证无人工中转、自动收件与状态更新，补测实机模式在设备替身下走正式路径。合成测试必须隔离，不能据此声称实机已验收。
 6. 最后核对两条远端分支、交付清单和共同上下文，交给 Muse 部署提示与核对步骤。现场实拍、真实共享链路、设备保护及物理效果由负责人安排验收。
+
+## 软件交付锁定
+
+- 游戏本工作台程序和复验版本 `ab91b1a75f5521ba5f44b076f55dc03a7959050d`。收件器实现在 `f4bd9f2`，后续仅增强界面复验。微型电脑正式程序 8b549e1，配套证据版本 `4a252c2c33b02b1e91a9d78e1b89fc193463ec3e`。以这对程序为准，两个分支名不相互替代。当前交付头另含共同文档和证据。
+- 相同的两端服务复验流程见[工作台交付入口](https://github.com/fangfangzhouhang/3d/blob/exp/llm-preannotate/acceptance/capture-live-1219/DELIVERY.md)，触屏专项见[触屏交付入口](https://github.com/fangfangzhouhang/3d/blob/4a252c2c33b02b1e91a9d78e1b89fc193463ec3e/acceptance/capture-live-1219/TOUCH.md)。双端页面自动对上批次和时间，丢回执、丢组及错误资料已在隔离目录验证。
+- 以[接入后选片合同](https://github.com/fangfangzhouhang/3d/blob/ab91b1a75f5521ba5f44b076f55dc03a7959050d/MicroCleaningVision/experiments/llm_preannotate/CAPTURE.md) 为准。触屏页面发送前按整组选择摘要确认勾选和修改，控制桥仍保留请求大小限制。v1 新提交还要核对 metadata_sha256。原件以采集软件写下的 PNG 为准，未改传感器分辨率。现场仍须用真实设备和权限单独验证。
+- [交给 Muse 的部署单](MUSE-DEPLOY.md) 明确两个软件根、原有数据、登录任务、实机入口、验收与回退。项目最后目的仍是实物显影闭环，选片和审核只是识别数据入口。
+- 这轮验收使用触屏 8b549e1 和工作台 ab91b1a，独立复跑的临时组为 #134069。触屏分支自测另有临时组 #414140，两个不同的测试组不要混读。分支内以往的对焦和原型附件原位保留，当前进度只读共同文档。

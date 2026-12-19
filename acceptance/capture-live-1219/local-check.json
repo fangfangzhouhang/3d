@@ -1,0 +1,33 @@
+{
+  "observed_at": "2026-12-19T18:36:33.0016116+08:00",
+  "service": "127.0.0.1:8768",
+  "profile": {
+    "protocol": "mcv-workbench-receipt-v1",
+    "selection_only": true,
+    "watch_active": true,
+    "sweep_seconds": 60,
+    "production": true,
+    "last_scan": "2026-12-19T18:35:34+08:00",
+    "issues": 0,
+    "retrying": 0,
+    "ready": true
+  },
+  "items": 117,
+  "pending": 105,
+  "draft": 12,
+  "verified": 0,
+  "inbox_rows": 0,
+  "legacy_touch": 31,
+  "archive_files": 214,
+  "archive_sha256_before": "74C5F60399DD36AA465FC2D16C87D74F73A18EEE30334B55407E229E887F5C8B",
+  "archive_sha256_after": "74C5F60399DD36AA465FC2D16C87D74F73A18EEE30334B55407E229E887F5C8B",
+  "unchanged": true,
+  "llm_enabled": false,
+  "local_share": "MCV-Captures",
+  "local_mapping_correct": true,
+  "local_share_online": true,
+  "local_share_method": "Get-SmbShare",
+  "remote_smb_verified": false,
+  "real_device_tested": false,
+  "drive_cloud_verified": false
+}

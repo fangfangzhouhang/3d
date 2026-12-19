@@ -49,3 +49,7 @@ ark 确认与施工单同等效力。第 1 步四支修复完成后，必须新�
 
 - [触屏接入前的状态](https://github.com/fangfangzhouhang/3d/blob/c78b65f4eacc63b62773cca20b4236d21ab62be3/context/STATUS.md) · [原型与说明](https://github.com/fangfangzhouhang/3d/blob/c78b65f4eacc63b62773cca20b4236d21ab62be3/acceptance/kiosk-capture-1219/DELIVERY.md)
 - [工作台接入前的状态](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/context/STATUS.md) · [早期联调](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/acceptance/capture-1219/DELIVERY.md) · [审核及训练包](https://github.com/fangfangzhouhang/3d/blob/c5a481d2986c5451722a55ae1abab0d3800e9cbe/acceptance/workflow-1219/DELIVERY.md)
+
+### 12 月 19 日 · 正式软件交接
+
+到 [双端共同进度](STATUS.md) 取版本，按 [部署单](MUSE-DEPLOY.md) 区分两台机器。临时目录和原型证据不能写成现场结果。现在两分支共用四件套、INTEGRATION、MUSE-DEPLOY。今后每次双端交付由一名协调者更新共同文本，分支各自仅保留模块实现和证据。工作台仓库的 `acceptance/capture-live-1219/verify_pair.py` 可在本次交付版本核对六份记录、正式运行代码及变更清单。新工作从共同状态续接，保留本次版本供复核。

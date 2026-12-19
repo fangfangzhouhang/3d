@@ -1,0 +1,9 @@
+{
+  "desk_base": "c5a481d2986c5451722a55ae1abab0d3800e9cbe",
+  "desk_software": "ab91b1a75f5521ba5f44b076f55dc03a7959050d",
+  "desk_receiver": "f4bd9f285b0dadacd715717e1fbe800ccbe7e882",
+  "kiosk_base": "c78b65f4eacc63b62773cca20b4236d21ab62be3",
+  "kiosk_software": "4a252c2c33b02b1e91a9d78e1b89fc193463ec3e",
+  "kiosk_product_commit": "8b549e1a8382ebd8dfb631db22856945edffb419",
+  "kiosk_delivery": "04347364498108a19366fedf7be3573241bd6cef"
+}

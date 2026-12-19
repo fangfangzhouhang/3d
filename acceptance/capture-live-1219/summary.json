@@ -1,0 +1,111 @@
+{
+  "synthetic_only": true,
+  "real_smb": false,
+  "physical_devices": false,
+  "kiosk_checkout": "8b549e1a8382ebd8dfb631db22856945edffb419",
+  "desk_checkout": "ab91b1a75f5521ba5f44b076f55dc03a7959050d",
+  "kiosk_demo_tree": "d988182a7e8df504a0d08f7dc2a480f31e03ad6d",
+  "kiosk_webui_tree": "9cdbbe95e775bd3bb7fa8506f868c6a63d02525f",
+  "desk_tree": "1ea1a9a2c34af81fc64b07b7bda29cdf26b12e40",
+  "independent": {
+    "synthetic_only": true,
+    "tests": 5,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "reconnect": {
+    "status": "PASS",
+    "evidence": "synthetic_only",
+    "selected": [
+      1,
+      3,
+      5
+    ],
+    "excluded": [
+      2,
+      4
+    ],
+    "offline_pending": 1,
+    "auto_receive_seconds": 3.343,
+    "published": 3,
+    "received": 3,
+    "http_original_hashes_verified": 3,
+    "thumbnails": 3,
+    "duplicates_after_retry": 0,
+    "receipt_stable": true,
+    "human_verified": 0,
+    "queued_restart": true,
+    "received_restart": true,
+    "kiosk_acknowledged": true,
+    "originals_intact": 5,
+    "manual_imports": 0,
+    "role_edit": true,
+    "restored_receipt": true,
+    "operator_metadata_bound": true,
+    "real_camera": false,
+    "real_smb": false,
+    "browser_checked": true
+  },
+  "pages": {
+    "status": "PASS",
+    "evidence": "synthetic charts, two real local HTTP services",
+    "bridge_mode": "real",
+    "physical_devices": false,
+    "real_smb": false,
+    "live_cloud": false,
+    "camera_provider": "fixture",
+    "serial_calls": 0,
+    "originals_matched": 5,
+    "workbench_hashes_matched": 3,
+    "operator_metadata_bound": true,
+    "verified": 0,
+    "formal_workflows": 0,
+    "kiosk_state": "received",
+    "receiver_issues": 0,
+    "pages": 2,
+    "selected": [
+      1,
+      3,
+      5
+    ],
+    "excluded": [
+      2,
+      4
+    ],
+    "captures": 5,
+    "send_taps": 1,
+    "acknowledgement_visible_ms": 6017,
+    "workbench_visible_ms": 2421,
+    "matching_batch_code": "#134069",
+    "local_time_matches": true,
+    "light_status_requests": 1,
+    "workbench_posts": 0,
+    "manual_imports": 0,
+    "browser_errors": 0
+  },
+  "training_package": {
+    "evidence": "synthetic_only",
+    "real_sam": false,
+    "sam_masks": 0,
+    "groups": 4,
+    "source_images": 8,
+    "status": "PASS",
+    "sha256_verified": 78,
+    "training_started": false,
+    "counts": {
+      "eligible": 8,
+      "train": 6,
+      "val": 2,
+      "augmented": 30
+    }
+  },
+  "screenshots": {
+    "pages/01-before-send.png": "d1270971265b5a5e4f252f77df6bc4889360d03709b216e3aee24c468ee36ff9",
+    "pages/02-inbox.png": "e19a1dfab08e5925512b4603a5ac815f52891a317b0d4e2ad68776849e1c5a58",
+    "pages/03-acknowledged.png": "010db553cc6f998307234f2f1a7f118bd310902346bac70b1d8a3317598e1384",
+    "reconnected.png": "9e9a50f5f9f804f82ad1d8e3a62ef64f749e201c689ca66afee8ed9f68b6337d"
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,51 @@
+> <SAM_ENV_PYTHON> -B -X utf8 -m unittest discover -s tests -p test*.py
+等待采集目录与原审核库就绪，每 5 秒重试。请核对 Drive 和已有索引。
+....................................................................................................................
+----------------------------------------------------------------------
+Ran 116 tests in 10.134s
+
+OK
+> node web/studio.contract.cjs
+1440px OK
+1024px OK
+390px OK
+320px OK
+> <SAM_ENV_PYTHON> -B -X utf8 verify_workflow.py
+{
+  "evidence": "synthetic_only",
+  "real_sam": false,
+  "sam_masks": 0,
+  "groups": 4,
+  "source_images": 8,
+  "status": "PASS",
+  "sha256_verified": 78,
+  "training_started": false,
+  "counts": {
+    "eligible": 8,
+    "train": 6,
+    "val": 2,
+    "augmented": 30
+  }
+}
+> <SAM_ENV_PYTHON> -B -X utf8 validate_seed.py --probe  <PROBE_ROOT>
+{"instances": {"residue": 2, "structure": 8, "substrate": 0, "ignore": 11}, "uncured_pixels": [0, 851], "status": "draft", "human_verified": false}
+> <SAM_ENV_PYTHON> -B -X utf8 review_audit.py
+{
+  "total": 117,
+  "groups": {
+    "legacy/plastic": 24,
+    "legacy/resin": 62,
+    "touch/unknown": 31
+  },
+  "statuses": {
+    "pending": 105,
+    "draft": 12
+  },
+  "checked_filesets": 117,
+  "machine_masks": 39,
+  "machine_box_only": 0,
+  "audited_yolo_export_available": true,
+  "median_processing_seconds": 0.672,
+  "human_precision_recall": "NOT_EVALUATED",
+  "training_enabled": false
+}

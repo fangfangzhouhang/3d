@@ -1,5 +1,9 @@
 # INTERFACES｜模块之间怎样传数据
 
+## 2026-12-19 · 正式采集与自动收件联调
+
+工作台只自动接收有 workbench 清单的组。mcv-workbench-receipt-v1 增加 metadata_sha256 核对分类、角色与备注。启动后在本机用 /api/receiver 检查收件状态。详细字段见 [合同](../../experiments/llm_preannotate/CAPTURE.md)。 [双端共同状态](../../../context/STATUS.md) · [复验证据](../../../acceptance/capture-live-1219/DELIVERY.md)
+
 ## 2026-12-19 · 触屏选片与工作台回执
 
 组登记内 workbench 保存 submission_id 和逐图 file、sha256。消费者校验 mcv-workbench-receipt-v1、同一次提交及照片集合。无清单的历史组不发凭据。详见[数据约定](../../experiments/llm_preannotate/CAPTURE.md)。 [收件复验](../../../acceptance/capture-1219/DELIVERY.md)

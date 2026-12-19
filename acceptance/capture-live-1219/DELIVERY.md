@@ -1,12 +1,52 @@
-# 正式采集与工作台双端软件复验
+# 触屏拍摄到标注工作台 · 双端软件交付
 
-两端共同状态以 [INTEGRATION](../../context/INTEGRATION.md) 和 [STATUS](../../context/STATUS.md) 为准。正式工作台入口及接收约定见 [README](../../MicroCleaningVision/experiments/llm_preannotate/README.md) 与 [CAPTURE](../../MicroCleaningVision/experiments/llm_preannotate/CAPTURE.md)。
+[双端共同状态](../../context/STATUS.md) · [部署步骤](../../context/MUSE-DEPLOY.md) · [数据字段约定](../../MicroCleaningVision/experiments/llm_preannotate/CAPTURE.md) · [软件版本](release.json)
 
-首轮双页联调使用两个临时回环 HTTP 服务、正式 Web 页面和真实分支代码，触屏桥选 real 路径，相机输入为 5 张生成图，禁用真实设备与串口。工作台页面不发写请求，触屏点一次发送，1、3、5 进入工作台，2、4 只留本机。资料摘要、逐张原件、触屏 received 及未审核状态均核对通过。另测关组、断开后重启、重复发送和丢回执恢复。尚无现场共享或实机证据。
+## 这次跑过什么
 
-在工作台 MicroCleaningVision/experiments/llm_preannotate 中运行。Kiosk 指向配套正式触屏分支的 MicroCleaningVision 目录，需 Python 3.12、OpenCV、NumPy、Pillow、pyserial、Node、Playwright 和 Chrome。仅使用临时目录。收尾版本还会补齐固定提交、截图和交付清单。
+[点看同一批次的三个画面](JOURNEY.html)
+
+拍 5 张，取消第 2 张，移除第 4 张，把第 3 张改为复检并补备注。采集人在正式触屏页点一次发送。已打开的工作台页只读查询，显示第 1、3、5 张，3 张均未处理。触屏随后自动显示工作台已接收。共同短编号 **#134069** 方便核对，是否签收取决于完整组号、提交号、照片和资料摘要。移除只影响选择，本机 5 张原件都保留。
+
+| 操作者看到的画面 | 本次证据 |
+|---|---|
+| 发送前确认本组 3 / 5 | [触屏确认](01-before-send.png) |
+| 审核员看见相同的组和照片 | [自动入库](02-inbox.png) |
+| 采集人看到接收时间及待审核状态 | [工作台已接收](03-acknowledged.png) |
+
+上述画面使用带编号的合成图。两页由各自正式 HTTP 服务提供。触屏走 real 模式代码路径，相机输入为测试替身，屏蔽串口和设备枚举，未运行运动、对焦、归零、喷洗或真实采集。画面中的实机模式字样仅用于核对代码路径。正式设备、真实图像质量、跨机共享权限、网络时延、Drive 云端同步和生产部署均待现场验收。
+
+## 主张与证据
+
+| 检查 | 结果和限制 |
+|---|---|
+| 双页面自动更新 | [summary.json 的 pages](summary.json) 记录采集 5 次、点击发送 1 次，工作台页面写请求 0 次，手工导入 0 次，浏览器错误 0。发送至工作台显示 2.421 秒，至触屏显示 6.017 秒。均为单次本机隔离实测，不能承诺实机时延。界面核对同一批次短号和本地时间，5 张原件像素与 3 张入库图片哈希匹配。 |
+| 断线恢复与双击 | [reconnect](summary.json) 在共享根离线时双击发送并重建触屏服务，原号自动投递，删除临时回执后监听器自动补写，重启后仍为已接收。复扫重复新增 0，人工通过 0。[恢复后画面](reconnected.png) |
+| 独立反例 | [独立脚本](independent.py) 复现正常收件、无回执丢组、UTC 缺失、旧角色备注、正确资料恢复。5 项通过，跳过 0。独立测试直接驱动真实队列和收件器的单次执行，后台和页面由另两项覆盖。 |
+| 工作台回归 | [定向结果](review-tests.txt) 覆盖 116 个工作台用例及 1440、1024、390、320 四档浏览器界面，包含误收未选片、读锁、重复键、篡改、回执写失败、审核历史不变、慢扫描与冷启动。真实 seed 仍是草稿。 |
+| 已有训练包链路 | [training_package](summary.json) 用另外 4 个合成组、8 张图执行隔离审核和 YOLO 分割导出，训练 6、验证 2、另有训练增强 30，校验 78 个文件。不会把本次触屏收件自动标为人工通过。无真实训练，未接外部模型。 |
+| 游戏本本机 | [运行快照](local-check.json) 记录 8768 接收器和 Get-SmbShare 所见 MCV-Captures 映射。切换前后审核索引、原图和修订历史共 214 个文件逐个校验相同。117 张存量中 105 张未处理，12 张草稿，0 张通过，正式分组 0。没有为演示创建生产收件组。 |
+| 部署前完整性 | [工作台改动校验](SHA256SUMS.txt) 与 [触屏改动校验](TOUCH-SHA256SUMS.txt) 按 Git blob 计算，工作台清单排除它自己。脚本核对两端共同文档、软件目录和两张清单。触屏正式版 8b549e1 与工作台 ab91b1a 已联合复跑。触屏侧后端报告中 309 项与 47 个子项、界面报告 33 项（含分组与子测）均通过，我方另跑[9 项 HTTP](kiosk-http.txt)，这些用例与触屏后端有重叠，不相加。触屏专项证据在[触屏分支的交付目录](https://github.com/fangfangzhouhang/3d/tree/4a252c2c33b02b1e91a9d78e1b89fc193463ec3e/acceptance/capture-live-1219)。 |
+
+## 复验
+
+在两个软件版本对应的干净检出目录复验。工作台和触屏两条远端分支要先取回到同一 Git 仓库以便核对提交。按工作台交付版本打开 PowerShell，当前目录为工作台仓库根。将 $Kiosk 指向另一检出目录的 MicroCleaningVision。需要 Python 3.12、NumPy、Pillow、OpenCV、pyserial、项目依赖、Node、Playwright 和可用 Chrome。需要时指定 NODE_PATH、MCV_TEST_BROWSER。以下命令只使用合成照片，不要求设备或生产库。
 
 ```powershell
-py -3.12 -B -X utf8 verify_link.py --kiosk $Kiosk
-py -3.12 -B -X utf8 verify_capture.py --kiosk $Kiosk
+$Kiosk = '替换为触屏检出目录的绝对路径\MicroCleaningVision'
+$Proof = Join-Path $env:TEMP ('mcv-pair-' + [guid]::NewGuid().ToString('N'))
+py -3.12 -B -X utf8 acceptance/capture-live-1219/verify_pair.py
+py -3.12 -B -X utf8 acceptance/capture-live-1219/replay_link.py --kiosk $Kiosk --out $Proof
 ```
+
+第二条命令运行独立反例、断线重启、双页面交互及合成训练包。比较选择结果、状态和验证项，时间、提交号、组号、截图哈希会随运行变化。临时配置故意不设维护 PIN，提示维护不可用符合预期。若要从头核对工作台全套，游戏本进入 MicroCleaningVision/experiments/llm_preannotate 运行 `py -3.12 -B -X utf8 verify.py`。此命令另需既有本地 SAM 环境与 seed，并只读审计真实库。不要把生产路径传给实验脚本。
+
+## 一个问题为什么需要两边一起改
+
+最初反例中，照片文件一个字节没变，角色和备注却退回旧版。只比照片哈希会给出成功回执。现在发送端冻结最终资料摘要，工作台在入库前和回执前各核对一次，触屏最后核对回执里的同一摘要。原件在任一侧被同大小、同修改时间的不同内容顶替时，补发回执也要再验原件。老的无清单采集组和根目录散图不会自动新增，已有历史仍可查。仍在途的旧版清单若没有资料摘要，只能按旧合同核对照片。
+
+## 边界
+
+程序保存的是相机预览通道的 PNG。MindVisionFrames._resize_preview 会把超出 1024 像素的长边缩小。本文中的原件指控制桥实际落盘的文件。传输不再缩放，标定必须和图像尺寸相符，未验证原生分辨率。游戏本的共享路径通过 Get-SmbShare 和本机注册记录核对，旧的 net share 查询在当前账户下被拒绝。本地映射在线无法证明微型电脑账户已有读写权限。
+
+共享目录可能尚未准备好，收件器会定期重试。工作台入库与触屏成功显示存在短暂先后。已有冲突回执、重号冲突或不同来源的相同原图会留下核对提示，不会强行覆盖原记录。用户关闭浏览器后后台可以继续工作，开机后自动恢复仍需在现场核对登录任务。软件结果不代表操作者或 Muse 已经验收。
