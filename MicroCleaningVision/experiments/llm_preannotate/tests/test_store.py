@@ -71,6 +71,18 @@ class StoreTests(unittest.TestCase):
                                           stage_x=None, exposure_us=11000)))
         return digest, sidecar
 
+    def test_explicit_decision_without_personal_details(self):
+        key = self.resin
+        self.store.save(key, 0, "process", [instance()])
+        self.assertFalse(self.store.audit(key)["human_verified"])
+        self.store.save(key, 1, "reject", [instance()])
+        self.assertEqual(self.store.detail(key)["note"], "")
+        result = self.store.save(key, 2, "approve", [instance()])
+        self.assertEqual(result["reviewer"], "")
+        self.assertTrue(self.store.audit(key)["human_verified"])
+        self.assertTrue(read(self.version(key) / "review.json")["human_decision"])
+        self.assertFalse(result["train_allowed"])
+
     def test_idempotent_non_destructive_import_and_cache(self):
         self.assertEqual(self.initial, {"added": 3, "skipped": 0, "total": 3, "errors": []})
         self.assertEqual(self.store.image_path(self.resin).read_bytes(),
@@ -120,8 +132,6 @@ class StoreTests(unittest.TestCase):
         self.assertFalse(draft["human_verified"])
         with self.assertRaises(store.Conflict):
             save(photo, 0, "approve", [instance()], "A")
-        with self.assertRaises(ValueError):
-            save(photo, 1, "approve", [instance()])
         approved = save(photo, 1, "approve", [instance()], "A", seconds=10,
                         provenance={"model": "changed"})
         self.assertEqual(approved["seconds"], 2.3)

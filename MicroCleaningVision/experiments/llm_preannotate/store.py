@@ -436,7 +436,9 @@ class Store:
                    and record["human_verified"] is entry["human_verified"]
                    and not record["train_allowed"] and not record["test_ground_truth_allowed"]
                    and (not entry["human_verified"] or
-                        (record["source"] == "human" and record["reviewer"].strip())),
+                        (record["source"] == "human" and record["action"] == "approve"
+                         and isinstance(record["reviewer"], str)
+                         and (record["reviewer"].strip() or record.get("human_decision") is True))),
                    "审核索引与版本不一致")
             for k in ("instances", "reviewer", "note", "provenance"):
                 result[k] = record[k]
@@ -461,7 +463,8 @@ class Store:
                    and not record["train_allowed"] and not record["test_ground_truth_allowed"]
                    and not entry["train_allowed"] and not entry["test_ground_truth_allowed"],
                    "核验标志与用途不符")
-            _check(not verified or (record["source"] == "human" and record["reviewer"].strip()),
+            _check(not verified or (record["source"] == "human" and record["action"] == "approve"
+                                    and (record["reviewer"].strip() or record.get("human_decision") is True)),
                    "缺少人工核验依据")
             for filename in ("label.png", "instances.json", "overlay.png"):
                 _check(_file_hash(_safe(folder / filename)) == record["artifacts"][filename],
@@ -498,8 +501,6 @@ class Store:
             _check(type(confirmed_material) is bool and type(confirmed_empty) is bool, "确认标记无效")
             _check(provenance is None or isinstance(provenance, dict), "来源格式错误")
             reviewer = reviewer.strip()
-            if action in ("approve", "reject"):
-                _check(reviewer, "请填写审核人")
             if action == "process":
                 _check(entry["status"] == "pending" or entry.get("action") == "process",
                        "机器不能覆盖人工版本")
@@ -523,6 +524,7 @@ class Store:
             record = dict(id=id, sha256=id, parent=entry.get("version_dir"),
                           parent_sha256=entry.get("version_sha256"), reviewer=reviewer,
                           note=note, instances=instances, source="model" if machine else "human",
+                          human_decision=action in ("approve", "reject"),
                           provenance=provenance if machine and provenance is not None else previous["provenance"],
                           confirmed_empty=confirmed_empty and not instances and approve, **update)
             _check(len(_encoded(record)) <= _MAX_INPUT - 1024, "本次审核记录过大")
