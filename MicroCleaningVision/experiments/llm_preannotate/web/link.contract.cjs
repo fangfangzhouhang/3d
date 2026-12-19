@@ -83,15 +83,25 @@ const endpoints=[address(touchPort),address(deskPort)];
   await touch.waitForFunction(()=>[...document.querySelectorAll('.cp-batch img')].every(i=>i.naturalWidth));
   assert.equal(await node('.cp-batch figure').count(),3);
   assert.equal(await desk.locator('#queue button').count(),0);
+  const code=(await node('.cp-batch-id strong').innerText()).match(/#[0-9]{1,6}$/)?.[0];
+  assert.ok(code,'missing group code on the submission preview');
   await grab(touch,'01-before-send');
   const start=Date.now();
   await pick('submit');
-  await wait('尚未人工审核');
-  const touchMs=Date.now()-start;
+  const [touchMs,deskMs]=await Promise.all([
+   wait('尚未人工审核').then(()=>Date.now()-start),
+   desk.locator('#deliveryTitle').filter({hasText:'最新 3 张'}).waitFor().then(()=>Date.now()-start)
+  ]);
+  assert.ok((await node('.cp-batch-id strong').innerText()).endsWith(code));
+  assert.ok((await desk.locator('#deliveryNote').innerText()).includes(code));
+  const when=await node('.cp-sheet time').evaluate(t=>({utc:t.dateTime,local:t.innerText}));
+  const local=new Date(when.utc);
+  assert.equal(when.local.slice(-8),[local.getHours(),local.getMinutes(),local.getSeconds()]
+   .map(n=>String(n).padStart(2,'0')).join(':'));
+  assert.ok((await desk.locator('#deliveryNote').innerText()).includes(when.local.slice(-8,-3)));
   assert.equal(await node('[data-pick=retry]').count(),0);
   await touch.waitForFunction(()=>[...document.querySelectorAll('.cp-batch img')].every(i=>i.naturalWidth));
   await grab(touch,'03-acknowledged');
-  await desk.locator('#deliveryTitle').filter({hasText:'最新 3 张'}).waitFor();
   await desk.waitForFunction(()=>document.querySelectorAll('#queue button').length===3&&
    [...document.querySelectorAll('#queue img,#deliveryStack img')].every(i=>i.naturalWidth));
   await grab(desk,'02-inbox');
@@ -101,7 +111,8 @@ const endpoints=[address(touchPort),address(deskPort)];
   assert.equal(intents.filter(x=>x==='dataset.send').length,1);
   assert.equal(intents.filter(x=>x==='dataset.capture').length,5);
   process.stdout.write(JSON.stringify({pages:2,selected:[1,3,5],excluded:[2,4],captures:5,send_taps:1,
-   acknowledgement_visible_ms:touchMs,light_status_requests:intents.filter(x=>x==='light.probe').length,
+   acknowledgement_visible_ms:touchMs,workbench_visible_ms:deskMs,matching_batch_code:code,local_time_matches:true,
+   light_status_requests:intents.filter(x=>x==='light.probe').length,
    workbench_posts:deskWrites.length,manual_imports:0,browser_errors:0}));
  }catch(error){
   await grab(touch,'failure-touch');await grab(desk,'failure-desk');
